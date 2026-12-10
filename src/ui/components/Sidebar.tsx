@@ -32,10 +32,10 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           </Tip>
           <div className="grow champ-head">
             <div style={{ fontWeight: 600, fontSize: 15 }}>{champ.name}</div>
-            <LevelSlider value={input.level} onChange={setLevel} compact />
           </div>
           <RuneSummary />
         </div>
+        <LevelSlider value={input.level} onChange={setLevel} />
         {picking && (
           <ChampionPicker
             title="Choose your champion"
