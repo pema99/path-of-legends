@@ -72,7 +72,13 @@ for (const champion of CHAMPIONS) try {
   /** Most-played rune page per role: keystone + 3 primary, 2 secondary, 3 shard perk ids. */
   const runes = {};
   for (const lane of LANES) {
-    const data = await fetchBuild(champion, lane);
+    // A role nobody plays can come back empty: skip that role, keep the champion.
+    const data = await fetchBuild(champion, lane).catch(() => null);
+    if (!data) {
+      lanes[lane] = 0;
+      await sleep(500);
+      continue;
+    }
     lanes[lane] = data.n ?? 0;
     for (const [id, pct] of buildShares(data)) if (pct >= MIN_STORED_SHARE) (items[id] ??= {})[lane] = Math.round(pct * 10) / 10;
     const page = data.summary?.pick?.runes;
