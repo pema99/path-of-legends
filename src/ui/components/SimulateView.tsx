@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { kits } from '../../content/champions';
-import { itemEffect } from '../../content/items';
+import { itemEffect, itemInfo } from '../../content/items';
 import { icons, runesById } from '../../data';
 import type { BreakdownRow, SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
 import { METRIC_LIST } from '../../model/metrics';
 import { useStore } from '../store';
+import { UNIQUE_GROUPS } from '../../content/items/groups';
+import { groupConflict } from '../../model/optimizer';
+import { getItem } from '../../data';
 import { Gold, Icon } from './common';
 import { ItemIcon, ItemPicker } from './items';
 import { Options } from './SettingsView';
@@ -18,6 +21,7 @@ const fmt = (n: number, d = 0) =>
 export function SimulateView({ ev }: { ev: Evaluation }) {
   const { input, setItems, optimizer, setOptimizer } = useStore();
   const metric = optimizer.metric;
+  const conflict = groupConflict(input.items);
 
   return (
     <>
@@ -29,6 +33,11 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
           </span>
         </header>
         <div className="body">
+          {conflict && (
+            <div className="warn small">
+              ⚠ Only one {UNIQUE_GROUPS[conflict]?.label ?? conflict} item can be built: {conflictNames(input.items, conflict)}.
+            </div>
+          )}
           <div className="build-row">
             <ItemSlots items={input.items} onChange={setItems} />
             <div className="item-options">
@@ -120,6 +129,12 @@ function ItemOptions() {
       ))}
     </div>
   );
+}
+
+/** Names of the build's items in a unique group, e.g. "Dark Seal and Mejai's Soulstealer". */
+function conflictNames(items: number[], group: string) {
+  const names = items.filter((id) => itemInfo.get(id)?.groups.includes(group)).map((id) => getItem(id)?.name ?? String(id));
+  return names.join(' and ');
 }
 
 function effectIcon(row: BreakdownRow): string | null {

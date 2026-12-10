@@ -67,6 +67,9 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
   const champion = useStore((s) => s.input.champion);
   const isMelee = champions[champion]?.rangeType === 'Melee';
   const recommended = useMemo(() => new Set(recommendedPool(champion, isMelee)), [champion, isMelee]);
+  // Unique groups already taken by the rest of the build (one Glory item, one pair of boots...).
+  const taken = useMemo(() => new Set(exclude.flatMap((id) => itemInfo.get(id)?.groups ?? [])), [exclude]);
+  const blocked = (i: ItemInfo) => exclude.includes(i.id) || i.groups.some((g) => taken.has(g));
   const list = useMemo(
     () =>
       buildableItems.filter(
@@ -97,8 +100,8 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
             <Icon
               src={icons.item(i.id)}
               size={56}
-              className={exclude.includes(i.id) ? 'off' : 'pickable'}
-              onClick={exclude.includes(i.id) ? undefined : () => onPick(i.id)}
+              className={blocked(i) ? 'off' : 'pickable'}
+              onClick={blocked(i) ? undefined : () => onPick(i.id)}
               alt={i.data.name}
             />
           </Tip>
