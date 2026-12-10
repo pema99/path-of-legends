@@ -148,7 +148,19 @@ export const resolve: Record<number, RuneBehavior> = {
   },
   // Overgrowth: 3 bonus health per stack; at 15 stacks base and bonus health +3.5%.
   8451: {
-    options: [{ id: 'stacks', label: 'Overgrowth stacks', type: 'number', default: 25, min: 0, max: 100, step: 1, affects: ['damage', 'ehp'] }],
+    options: [
+      {
+        id: 'stacks',
+        label: 'Overgrowth stacks (3 health each; +3.5% max health from 15)',
+        type: 'number',
+        default: 25,
+        min: 0,
+        max: 100,
+        step: 1,
+        affects: ['damage', 'ehp'],
+        help: 'One stack per 8 minions or monsters absorbed (120 absorbed = 15 stacks). Its in-game tooltip shows the count. 0 for a fresh Practice Tool game.',
+      },
+    ],
     modifiers: (ctx) => {
       const stacks = ctx.opt<number>('stacks');
       return [
