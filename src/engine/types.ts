@@ -152,6 +152,8 @@ export interface TargetProfile {
   bonusMr: number;
   /** Starting health as a fraction of max (affects Coup de Grace, Cut Down...). */
   startHealthPct: number;
+  /** Can't die: health never drops below 1 (Practice Tool target dummy). */
+  undying?: boolean;
 }
 
 // -------------------------------------------------------------- simulation

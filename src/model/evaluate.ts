@@ -1,7 +1,7 @@
 import { kits } from '../content/champions';
 import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
-import { champions, getItem } from '../data';
+import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
 import { baseSheet, resolveSheet, statAtLevel, statsToBlock } from '../engine/stats';
@@ -49,6 +49,18 @@ export const runeIds = (page: RunePage) => [page.keystone, ...page.primary, ...p
 
 export function targetProfile(input: CalcInput): TargetProfile {
   const e = input.enemy;
+  if (e.champion === TARGET_DUMMY)
+    return {
+      champion: e.champion,
+      level: e.level,
+      maxHealth: DUMMY_STATS.health + e.bonusHealth,
+      armor: DUMMY_STATS.armor + e.bonusArmor,
+      mr: DUMMY_STATS.mr + e.bonusMr,
+      bonusArmor: e.bonusArmor,
+      bonusMr: e.bonusMr,
+      startHealthPct: e.startHealthPct / 100,
+      undying: true,
+    };
   const c = champions[e.champion];
   const armor = statAtLevel(c.stats.armor, e.level);
   const mr = statAtLevel(c.stats.mr, e.level);

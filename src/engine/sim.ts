@@ -216,6 +216,7 @@ class Target implements TargetState {
     if (this.healthMode === 'frozen') return;
     this.hp -= amount;
     if (this.healthMode === 'respawn' && this.hp <= 0) this.hp += this.maxHp;
+    else if (this.profile.undying && this.hp < 1) this.hp = 1;
   }
   getStacks(key: string) {
     const s = this.stacks.get(key);

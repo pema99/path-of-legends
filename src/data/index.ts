@@ -90,6 +90,10 @@ for (const tree of runeTrees) {
   });
 }
 
+/** The Practice Tool target dummy, selectable as the enemy: 1000 health, 0 armor, 0 MR, can't die. */
+export const TARGET_DUMMY = 'TargetDummy';
+export const DUMMY_STATS = { health: 1000, armor: 0, mr: 0 };
+
 export const championList = Object.values(champions).sort((a, b) => a.name.localeCompare(b.name));
 export const getItem = (id: number): ItemData | undefined => items[String(id)];
 
@@ -99,7 +103,10 @@ const DD = 'https://ddragon.leagueoflegends.com/cdn';
 const V = meta.ddragonVersion;
 
 export const icons = {
-  champion: (key: string) => `${DD}/${V}/img/champion/${champions[key]?.icon ?? key + '.png'}`,
+  champion: (key: string) =>
+    key === TARGET_DUMMY
+      ? 'https://raw.communitydragon.org/latest/game/assets/characters/practicetool_targetdummy/hud/dummy_enemy.png'
+      : `${DD}/${V}/img/champion/${champions[key]?.icon ?? key + '.png'}`,
   item: (id: number) => `${DD}/${V}/img/item/${id}.png`,
   rune: (path: string) => `${DD}/img/${path}`,
   kit: (path: string) => `${DD}/${V}/img/${path}`,

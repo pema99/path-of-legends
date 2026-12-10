@@ -217,3 +217,21 @@ describe('optimizer', () => {
     for (let i = 1; i < res.results.length; i++) expect(res.results[i - 1].value).toBeGreaterThanOrEqual(res.results[i].value);
   });
 });
+
+describe('target dummy', () => {
+  it('has 1000 health, 0 armor, 0 MR plus the bonus fields, and never dies', async () => {
+    const { TARGET_DUMMY } = await import('../data');
+    const { targetProfile } = await import('../model/evaluate');
+    const input = defaultInput();
+    input.enemy = { ...input.enemy, champion: TARGET_DUMMY, bonusHealth: 0, bonusArmor: 0, bonusMr: 0, startHealthPct: 100 };
+    const p = targetProfile(input);
+    expect([p.maxHealth, p.armor, p.mr]).toEqual([1000, 0, 0]);
+    // A huge combo can't take it below 1 health, and damage is unmitigated.
+    input.items = [3047, 3084, 3068, 6653, 4645, 3089];
+    input.scenario.combo = ['AA', 'Q', 'AA', 'R', 'W', 'AA', 'Q', 'AA'];
+    const r = evaluate(input, { combo: true }).combo!;
+    expect(r.total).toBeGreaterThan(1000);
+    const basic = r.breakdown.find((b) => b.source === 'Basic Attack')!;
+    expect(basic.total).toBeGreaterThanOrEqual(basic.raw - 1e-6); // no mitigation (amps from items still apply)
+  });
+});

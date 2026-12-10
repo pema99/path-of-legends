@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { kits } from '../../content/champions';
 import { SHARD_ROWS, SHARDS } from '../../content/runes';
-import { championList, champions, icons, runeTrees, runesById } from '../../data';
+import { championList, champions, icons, runeTrees, runesById, TARGET_DUMMY } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
@@ -169,7 +169,8 @@ function LevelSlider({ value, onChange, compact }: { value: number; onChange: (v
 export function EnemyPanel({ ev }: { ev: Evaluation }) {
   const { input, setEnemy } = useStore();
   const e = input.enemy;
-  const c = champions[e.champion];
+  const isDummy = e.champion === TARGET_DUMMY;
+  const name = isDummy ? 'Target Dummy' : champions[e.champion]?.name ?? e.champion;
   const [picking, setPicking] = useState(false);
   return (
     <section className="card">
@@ -180,13 +181,14 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
             <Icon src={icons.champion(e.champion)} size={56} className="clickable" onClick={() => setPicking(true)} />
           </Tip>
           <div className="grow champ-head">
-            <div style={{ fontWeight: 600, fontSize: 15 }}>{c.name}</div>
+            <div style={{ fontWeight: 600, fontSize: 15 }}>{name}</div>
             <div className="dim small">
               {fmt(ev.target.maxHealth)} HP · {fmt(ev.target.armor)} armor · {fmt(ev.target.mr)} MR
+              {isDummy && ' · can\'t die'}
             </div>
           </div>
         </div>
-        <LevelSlider value={e.level} onChange={(level) => setEnemy({ level })} />
+        {!isDummy && <LevelSlider value={e.level} onChange={(level) => setEnemy({ level })} />}
         <div className="grid4">
           <label className="col small">
             <span className="muted">+Armor</span>
@@ -206,7 +208,13 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
           </label>
         </div>
       </div>
-      {picking && <ChampionPicker onClose={() => setPicking(false)} onPick={(champion) => (setEnemy({ champion }), setPicking(false))} />}
+      {picking && (
+        <ChampionPicker
+          withDummy
+          onClose={() => setPicking(false)}
+          onPick={(champion) => (setEnemy({ champion }), setPicking(false))}
+        />
+      )}
     </section>
   );
 }
@@ -216,12 +224,15 @@ function ChampionPicker({
   onClose,
   title = 'Choose enemy champion',
   only,
+  withDummy,
 }: {
   onPick: (key: string) => void;
   onClose: () => void;
   title?: string;
   /** Restrict to these champion keys (my champion: those with a kit). */
   only?: string[];
+  /** Offer the Practice Tool target dummy first (enemy picker). */
+  withDummy?: boolean;
 }) {
   const [q, setQ] = useState('');
   const list = useMemo(
@@ -235,6 +246,14 @@ function ChampionPicker({
       extra={<input type="search" autoFocus placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />}
     >
       <div className="pick-grid">
+        {withDummy && 'target dummy'.includes(q.toLowerCase()) && (
+          <Tip tip={<div className="tip-title">Practice Tool target dummy: 1000 HP, 0 armor, 0 MR, can't die</div>}>
+            <div className="pick-cell" onClick={() => onPick(TARGET_DUMMY)}>
+              <Icon src={icons.champion(TARGET_DUMMY)} size={56} />
+              <span>Target Dummy</span>
+            </div>
+          </Tip>
+        )}
         {list.map((c) => (
           <Tip
             key={c.key}
