@@ -12,6 +12,8 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1004": {
@@ -27,6 +29,11 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1006": {
@@ -42,6 +49,10 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1011": {
@@ -59,6 +70,12 @@
   "recipe": [
    "Ruby Crystal"
   ],
+  "categories": [
+   "fighter",
+   "mage",
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1018": {
@@ -74,6 +91,10 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1026": {
@@ -89,6 +110,11 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1027": {
@@ -104,6 +130,13 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "mage",
+   "tank"
+  ],
+  "nicknames": [
+   "blue"
+  ],
   "hasIcon": true
  },
  "1028": {
@@ -119,6 +152,17 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "support"
+  ],
+  "nicknames": [
+   "red"
+  ],
   "hasIcon": true
  },
  "1029": {
@@ -134,6 +178,15 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1031": {
@@ -151,6 +204,13 @@
   "recipe": [
    "Cloth Armor"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1033": {
@@ -166,6 +226,15 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1036": {
@@ -181,6 +250,12 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1037": {
@@ -196,6 +271,12 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1038": {
@@ -211,6 +292,14 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "bf"
+  ],
   "hasIcon": true
  },
  "1042": {
@@ -226,6 +315,12 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1043": {
@@ -250,6 +345,12 @@
   "recipe": [
    "Dagger"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1052": {
@@ -265,6 +366,14 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [
+   "amptome",
+   "book"
+  ],
   "hasIcon": true
  },
  "1053": {
@@ -283,6 +392,12 @@
   "recipe": [
    "Long Sword"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1054": {
@@ -312,6 +427,17 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "dshield"
+  ],
   "hasIcon": true
  },
  "1055": {
@@ -329,6 +455,15 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "dblade"
+  ],
   "hasIcon": true
  },
  "1056": {
@@ -358,6 +493,14 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "mage",
+   "mana and reg",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "dring"
+  ],
   "hasIcon": true
  },
  "1057": {
@@ -375,6 +518,12 @@
   "recipe": [
    "Null-Magic Mantle"
   ],
+  "categories": [
+   "fighter",
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1058": {
@@ -390,6 +539,12 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "nlr"
+  ],
   "hasIcon": true
  },
  "1082": {
@@ -413,6 +568,12 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "Noxian"
+  ],
   "hasIcon": true
  },
  "1083": {
@@ -436,6 +597,16 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "lifesteal vamp",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "dblade"
+  ],
   "hasIcon": true
  },
  "1086": {
@@ -453,6 +624,10 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1101": {
@@ -480,6 +655,21 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "jungle",
+   "red",
+   "cat",
+   "kitty",
+   "meow"
+  ],
   "hasIcon": true
  },
  "1102": {
@@ -507,6 +697,21 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "jungle",
+   "blue",
+   "dog",
+   "doggo",
+   "woof"
+  ],
   "hasIcon": true
  },
  "1103": {
@@ -534,6 +739,21 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "jungle",
+   "green",
+   "salamander",
+   "lizard",
+   "frog"
+  ],
   "hasIcon": true
  },
  "1120": {
@@ -558,6 +778,10 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "1500": {
@@ -586,6 +810,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1502": {
@@ -612,6 +838,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1503": {
@@ -632,6 +860,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1506": {
@@ -664,6 +894,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1507": {
@@ -684,6 +916,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1508": {
@@ -710,6 +944,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1509": {
@@ -736,6 +972,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1510": {
@@ -762,6 +1000,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1511": {
@@ -782,6 +1022,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1512": {
@@ -802,6 +1044,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1515": {
@@ -822,6 +1066,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "1524": {
@@ -842,6 +1088,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2003": {
@@ -856,6 +1104,13 @@
   "effects": [],
   "recipe": [],
   "limit": "Limited to 5 at a time.",
+  "categories": [
+   "health and reg"
+  ],
+  "nicknames": [
+   "consumable",
+   "red"
+  ],
   "hasIcon": true
  },
  "2010": {
@@ -869,6 +1124,10 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [],
+  "nicknames": [
+   "kleptomancy"
+  ],
   "hasIcon": true
  },
  "2019": {
@@ -888,6 +1147,12 @@
    "Cloth Armor",
    "Long Sword",
    "Cloth Armor"
+  ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "Bloodstone"
   ],
   "hasIcon": true
  },
@@ -909,6 +1174,12 @@
    "Glowing Mote",
    "Pickaxe"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "Bloodstone"
+  ],
   "hasIcon": true
  },
  "2021": {
@@ -928,6 +1199,12 @@
    "Long Sword",
    "Ruby Crystal"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "drill"
+  ],
   "hasIcon": true
  },
  "2022": {
@@ -943,6 +1220,17 @@
   },
   "effects": [],
   "recipe": [],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "support"
+  ],
+  "nicknames": [
+   "haste"
+  ],
   "hasIcon": true
  },
  "2031": {
@@ -963,6 +1251,13 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "health and reg"
+  ],
+  "nicknames": [
+   "consumable",
+   "Green Potion"
+  ],
   "hasIcon": true
  },
  "2055": {
@@ -977,6 +1272,12 @@
   "effects": [],
   "recipe": [],
   "limit": "Can only carry up to 2 Control Wards in the inventory. Limited to 1 Control Ward placed on the map per player.",
+  "categories": [],
+  "nicknames": [
+   "consumable",
+   "orange",
+   "pink"
+  ],
   "hasIcon": true
  },
  "2065": {
@@ -1006,6 +1307,14 @@
    "Aether Wisp",
    "Bandleglass Mirror"
   ],
+  "categories": [
+   "support",
+   "movement"
+  ],
+  "nicknames": [
+   "shurelya",
+   "reverie"
+  ],
   "hasIcon": true
  },
  "2138": {
@@ -1019,6 +1328,15 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [
+   "health and reg",
+   "movement"
+  ],
+  "nicknames": [
+   "consumable",
+   "orange",
+   "white"
+  ],
   "hasIcon": true
  },
  "2139": {
@@ -1032,6 +1350,15 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [
+   "ability power",
+   "mana and reg",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "consumable",
+   "blue"
+  ],
   "hasIcon": true
  },
  "2140": {
@@ -1045,6 +1372,14 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [
+   "attack damage",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "consumable",
+   "red"
+  ],
   "hasIcon": true
  },
  "2150": {
@@ -1059,6 +1394,8 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2151": {
@@ -1073,6 +1410,8 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2152": {
@@ -1087,6 +1426,8 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2420": {
@@ -1115,6 +1456,14 @@
    "Amplifying Tome"
   ],
   "limit": "Transforms into Shattered Armguard when activated, which cannot be activated again. Once shattered, all future purchases are also shattered.",
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "zhg",
+   "zonyas",
+   "zhonyas"
+  ],
   "hasIcon": true
  },
  "2421": {
@@ -1136,6 +1485,8 @@
    "Amplifying Tome"
   ],
   "limit": "Seeker's Armguard transforms into this item upon activation of its Time Stop effect. After breaking the Seeker's Armguard, the shopkeeper will only sell you the Shattered Armguard which has the same recipe and stats but does not include the active effect.",
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2422": {
@@ -1160,6 +1511,8 @@
   ],
   "recipe": [],
   "limit": "Only available with Magical Footwear. Replaces Boots and is gained automatically at no cost after some time. Cannot be purchased beforehand.",
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "2501": {
@@ -1192,6 +1545,11 @@
    "Tunneler",
    "Tunneler"
   ],
+  "categories": [
+   "fighter",
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2502": {
@@ -1220,6 +1578,10 @@
    "Kindlegem",
    "Ruby Crystal"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2503": {
@@ -1253,6 +1615,12 @@
    "Lost Chapter",
    "Fated Ashes"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "bft"
+  ],
   "hasIcon": true
  },
  "2504": {
@@ -1280,6 +1648,10 @@
    "Spectre's Cowl",
    "Negatron Cloak"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2508": {
@@ -1304,6 +1676,10 @@
   "recipe": [
    "Amplifying Tome"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2510": {
@@ -1333,6 +1709,13 @@
    "Blasting Wand",
    "Kindlegem",
    "Dagger"
+  ],
+  "categories": [
+   "mage",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "Spellblade"
   ],
   "hasIcon": true
  },
@@ -1368,6 +1751,11 @@
    "Zeal",
    "Scout's Slingshot"
   ],
+  "categories": [
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2517": {
@@ -1402,6 +1790,10 @@
    "Pickaxe",
    "Long Sword"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2520": {
@@ -1436,6 +1828,12 @@
    "The Brutalizer",
    "Serrated Dirk"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
+  ],
   "hasIcon": true
  },
  "2522": {
@@ -1464,6 +1862,10 @@
    "Lost Chapter",
    "Blasting Wand"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2523": {
@@ -1497,6 +1899,10 @@
    "Noonquiver",
    "Long Sword"
   ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2524": {
@@ -1526,6 +1932,10 @@
    "Cloth Armor",
    "Null-Magic Mantle"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2525": {
@@ -1553,6 +1963,10 @@
    "Kindlegem",
    "Giant's Belt"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "2526": {
@@ -1594,6 +2008,13 @@
    "Ruby Crystal",
    "Tear of the Goddess"
   ],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [
+   "tear"
+  ],
   "hasIcon": true
  },
  "2530": {
@@ -1628,6 +2049,10 @@
    "Whispering Circlet"
   ],
   "limit": "Limited to 1 Whispering Circlet.",
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3003": {
@@ -1667,6 +2092,14 @@
    "Tear of the Goddess",
    "Lost Chapter",
    "Fiendish Codex"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "aa",
+   "seraph's embrace",
+   "tear"
   ],
   "hasIcon": true
  },
@@ -1708,6 +2141,16 @@
    "Caulfield's Warhammer",
    "Long Sword"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "Muramana",
+   "tear"
+  ],
   "hasIcon": true
  },
  "3006": {
@@ -1727,6 +2170,11 @@
    "Boots",
    "Dagger",
    "Dagger"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots",
+   "zerker"
   ],
   "hasIcon": true
  },
@@ -1753,6 +2201,10 @@
   "recipe": [
    "Boots"
   ],
+  "categories": [],
+  "nicknames": [
+   "boots"
+  ],
   "hasIcon": true
  },
  "3009": {
@@ -1777,6 +2229,10 @@
   "recipe": [
    "Boots"
   ],
+  "categories": [],
+  "nicknames": [
+   "swifties"
+  ],
   "hasIcon": true
  },
  "3020": {
@@ -1794,6 +2250,11 @@
   "effects": [],
   "recipe": [
    "Boots"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots",
+   "sorcs"
   ],
   "hasIcon": true
  },
@@ -1816,6 +2277,11 @@
    "Sapphire Crystal",
    "Glowing Mote"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3026": {
@@ -1842,6 +2308,14 @@
    "Steel Sigil",
    "B. F. Sword"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "ga"
+  ],
   "hasIcon": true
  },
  "3031": {
@@ -1862,6 +2336,12 @@
    "B. F. Sword",
    "Pickaxe",
    "Cloak of Agility"
+  ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "ie"
   ],
   "hasIcon": true
  },
@@ -1897,6 +2377,13 @@
    "Scout's Slingshot",
    "Long Sword"
   ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "arrow",
+   "yuntal"
+  ],
   "hasIcon": true
  },
  "3033": {
@@ -1925,6 +2412,13 @@
    "Last Whisper",
    "Cloak of Agility"
   ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "grievous",
+   "grievous wounds"
+  ],
   "hasIcon": true
  },
  "3035": {
@@ -1943,6 +2437,14 @@
   "recipe": [
    "Long Sword",
    "Long Sword"
+  ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "lw"
   ],
   "hasIcon": true
  },
@@ -1970,6 +2472,14 @@
   "recipe": [
    "Last Whisper",
    "Noonquiver"
+  ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "lw",
+   "ldr",
+   "doms"
   ],
   "hasIcon": true
  },
@@ -2004,6 +2514,10 @@
   "recipe": [
    "Archangel's Staff"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3041": {
@@ -2028,6 +2542,13 @@
   ],
   "recipe": [
    "Dark Seal"
+  ],
+  "categories": [
+   "mage",
+   "movement"
+  ],
+  "nicknames": [
+   "book"
   ],
   "hasIcon": true
  },
@@ -2054,6 +2575,13 @@
   "recipe": [
    "Ruby Crystal",
    "Long Sword"
+  ],
+  "categories": [
+   "fighter",
+   "tank"
+  ],
+  "nicknames": [
+   "mallet"
   ],
   "hasIcon": true
  },
@@ -2083,6 +2611,13 @@
    "Zeal",
    "Dagger"
   ],
+  "categories": [
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [
+   "pd"
+  ],
   "hasIcon": true
  },
  "3047": {
@@ -2108,6 +2643,11 @@
   "recipe": [
    "Boots",
    "Cloth Armor"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots",
+   "ninja tabi"
   ],
   "hasIcon": true
  },
@@ -2144,6 +2684,13 @@
    "Cloth Armor",
    "Null-Magic Mantle"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [
+   "haroldandkumar"
+  ],
   "hasIcon": true
  },
  "3051": {
@@ -2163,6 +2710,14 @@
    "Long Sword",
    "Dagger",
    "Long Sword"
+  ],
+  "categories": [
+   "fighter",
+   "movement",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "blue arrow"
   ],
   "hasIcon": true
  },
@@ -2198,6 +2753,16 @@
    "Tunneler",
    "Ruby Crystal"
   ],
+  "categories": [
+   "fighter",
+   "attack damage"
+  ],
+  "nicknames": [
+   "juggernaut",
+   "primal",
+   "shield",
+   "sterak's cage"
+  ],
   "hasIcon": true
  },
  "3057": {
@@ -2221,6 +2786,15 @@
   ],
   "recipe": [
    "Glowing Mote"
+  ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "mage",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "Jimmy Neutron"
   ],
   "hasIcon": true
  },
@@ -2250,6 +2824,12 @@
    "Spectre's Cowl",
    "Kindlegem"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "sv"
+  ],
   "hasIcon": true
  },
  "3066": {
@@ -2267,6 +2847,16 @@
   "effects": [],
   "recipe": [
    "Ruby Crystal"
+  ],
+  "categories": [
+   "tank",
+   "movement"
+  ],
+  "nicknames": [
+   "chaps",
+   "pants",
+   "leggings",
+   "zoomin"
   ],
   "hasIcon": true
  },
@@ -2287,6 +2877,15 @@
    "Ruby Crystal",
    "Glowing Mote"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin",
+   "mage",
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3068": {
@@ -2314,6 +2913,14 @@
    "Bami's Cinder",
    "Chain Vest",
    "Ruby Crystal"
+  ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "burn",
+   "sunborn",
+   "sunfire"
   ],
   "hasIcon": true
  },
@@ -2343,6 +2950,18 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "marksman",
+   "mage"
+  ],
+  "nicknames": [
+   "archangel's staff",
+   "Seraph's embrace",
+   "Winter's approach",
+   "Fimbulwinter",
+   "Muramana",
+   "Manamune"
+  ],
   "hasIcon": true
  },
  "3071": {
@@ -2377,6 +2996,15 @@
    "Kindlegem",
    "Pickaxe"
   ],
+  "categories": [
+   "fighter",
+   "onhit effects",
+   "armor pen",
+   "movement"
+  ],
+  "nicknames": [
+   "bc"
+  ],
   "hasIcon": true
  },
  "3072": {
@@ -2403,6 +3031,13 @@
    "B. F. Sword",
    "Pickaxe",
    "Vampiric Scepter"
+  ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "bt",
+   "healsword"
   ],
   "hasIcon": true
  },
@@ -2438,6 +3073,12 @@
    "Phage",
    "Dagger"
   ],
+  "categories": [
+   "fighter",
+   "ability haste",
+   "movement"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3074": {
@@ -2473,6 +3114,12 @@
    "Vampiric Scepter",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "rav hydra"
+  ],
   "hasIcon": true
  },
  "3075": {
@@ -2500,6 +3147,12 @@
    "Chain Vest",
    "Ruby Crystal"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "grievous wounds"
+  ],
   "hasIcon": true
  },
  "3076": {
@@ -2524,6 +3177,12 @@
   "recipe": [
    "Cloth Armor",
    "Cloth Armor"
+  ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "grievous wounds"
   ],
   "hasIcon": true
  },
@@ -2557,6 +3216,12 @@
    "Long Sword",
    "Long Sword"
   ],
+  "categories": [
+   "fighter",
+   "tank",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3078": {
@@ -2592,6 +3257,17 @@
    "Phage",
    "Hearthbound Axe"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [
+   "Spellblade",
+   "triforce",
+   "tons of damage",
+   "33333"
+  ],
   "hasIcon": true
  },
  "3082": {
@@ -2617,6 +3293,10 @@
    "Cloth Armor",
    "Cloth Armor"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3083": {
@@ -2656,6 +3336,10 @@
    "Giant's Belt",
    "Crystalline Bracer"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3084": {
@@ -2689,6 +3373,15 @@
    "Crystalline Bracer",
    "Giant's Belt"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "Quest",
+   "Steal",
+   "Boy Band",
+   "BoyBand"
+  ],
   "hasIcon": true
  },
  "3085": {
@@ -2717,6 +3410,12 @@
    "Scout's Slingshot"
   ],
   "limit": "Can only be purchased on ranged champions.",
+  "categories": [
+   "marksman",
+   "onhit effects",
+   "movement"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3086": {
@@ -2737,6 +3436,11 @@
    "Cloak of Agility",
    "Dagger"
   ],
+  "categories": [
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3087": {
@@ -2778,6 +3482,11 @@
    "Pickaxe",
    "Aether Wisp"
   ],
+  "categories": [
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3089": {
@@ -2802,6 +3511,17 @@
   "recipe": [
    "Needlessly Large Rod",
    "Needlessly Large Rod"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "banksys",
+   "dc",
+   "dcap",
+   "hat",
+   "witchcap",
+   "wooglets"
   ],
   "hasIcon": true
  },
@@ -2831,6 +3551,12 @@
    "Negatron Cloak",
    "Recurve Bow"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3094": {
@@ -2863,6 +3589,16 @@
   "recipe": [
    "Zeal",
    "Scout's Slingshot"
+  ],
+  "categories": [
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [
+   "canon",
+   "gun",
+   "rapidfire",
+   "rfc"
   ],
   "hasIcon": true
  },
@@ -2898,6 +3634,14 @@
    "Cloak of Agility",
    "Scout's Slingshot"
   ],
+  "categories": [
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "energize",
+   "Windblade"
+  ],
   "hasIcon": true
  },
  "3100": {
@@ -2926,6 +3670,13 @@
    "Aether Wisp",
    "Blasting Wand"
   ],
+  "categories": [
+   "mage",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "Spellblade"
+  ],
   "hasIcon": true
  },
  "3102": {
@@ -2951,6 +3702,14 @@
   "recipe": [
    "Needlessly Large Rod",
    "Verdant Barrier"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "bv",
+   "spellshield",
+   "spell shield"
   ],
   "hasIcon": true
  },
@@ -2982,6 +3741,12 @@
    "Forbidden Idol"
   ],
   "limit": "Intervention's effects are reduced by 50% if the target was affected by another Intervention in the last 12 seconds.",
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "burn"
+  ],
   "hasIcon": true
  },
  "3108": {
@@ -3000,6 +3765,12 @@
   "recipe": [
    "Amplifying Tome",
    "Glowing Mote"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "book"
   ],
   "hasIcon": true
  },
@@ -3037,6 +3808,13 @@
    "Chain Vest",
    "Rejuvenation Bead"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [
+   "kv"
+  ],
   "hasIcon": true
  },
  "3110": {
@@ -3064,6 +3842,13 @@
    "Warden's Mail",
    "Glacial Buckler"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [
+   "fh"
+  ],
   "hasIcon": true
  },
  "3111": {
@@ -3084,6 +3869,11 @@
    "Boots",
    "Null-Magic Mantle"
   ],
+  "categories": [],
+  "nicknames": [
+   "boots",
+   "mercs"
+  ],
   "hasIcon": true
  },
  "3113": {
@@ -3101,6 +3891,13 @@
   "effects": [],
   "recipe": [
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage",
+   "movement"
+  ],
+  "nicknames": [
+   "spooky ghost"
   ],
   "hasIcon": true
  },
@@ -3120,6 +3917,10 @@
   "recipe": [
    "Faerie Charm"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3115": {
@@ -3148,6 +3949,14 @@
    "Blasting Wand",
    "Fiendish Codex"
   ],
+  "categories": [
+   "marksman",
+   "mage",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "nashors"
+  ],
   "hasIcon": true
  },
  "3116": {
@@ -3174,6 +3983,12 @@
    "Blasting Wand",
    "Giant's Belt",
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "rylais"
   ],
   "hasIcon": true
  },
@@ -3207,6 +4022,13 @@
   "recipe": [
    "Lost Chapter",
    "Blasting Wand"
+  ],
+  "categories": [
+   "mage",
+   "ability haste"
+  ],
+  "nicknames": [
+   "burn"
   ],
   "hasIcon": true
  },
@@ -3248,6 +4070,13 @@
    "Giant's Belt",
    "Kindlegem"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "Fimbulwinter",
+   "tear"
+  ],
   "hasIcon": true
  },
  "3123": {
@@ -3271,6 +4100,15 @@
   ],
   "recipe": [
    "Long Sword"
+  ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "grievous",
+   "grievous wounds"
   ],
   "hasIcon": true
  },
@@ -3306,6 +4144,12 @@
    "Recurve Bow",
    "Pickaxe"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3133": {
@@ -3326,6 +4170,12 @@
    "Glowing Mote",
    "Long Sword"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3134": {
@@ -3344,6 +4194,13 @@
   "recipe": [
    "Long Sword",
    "Long Sword"
+  ],
+  "categories": [
+   "assassin",
+   "armor pen"
+  ],
+  "nicknames": [
+   "lethality"
   ],
   "hasIcon": true
  },
@@ -3364,6 +4221,10 @@
    "Blighting Jewel",
    "Blasting Wand"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3137": {
@@ -3393,6 +4254,10 @@
    "Fiendish Codex",
    "Fiendish Codex"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3139": {
@@ -3422,6 +4287,17 @@
    "Pickaxe",
    "Vampiric Scepter"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "movement"
+  ],
+  "nicknames": [
+   "merc scim",
+   "qss",
+   "quicksilver sash",
+   "silvermere dawn"
+  ],
   "hasIcon": true
  },
  "3140": {
@@ -3446,6 +4322,16 @@
   ],
   "recipe": [
    "Null-Magic Mantle"
+  ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "qss",
+   "mercurial scimitar",
+   "silvermere dawn"
   ],
   "hasIcon": true
  },
@@ -3482,6 +4368,14 @@
    "Rectrix",
    "Long Sword"
   ],
+  "categories": [
+   "assassin",
+   "movement"
+  ],
+  "nicknames": [
+   "lethality",
+   "haste"
+  ],
   "hasIcon": true
  },
  "3143": {
@@ -3515,6 +4409,10 @@
    "Warden's Mail",
    "Giant's Belt"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3144": {
@@ -3540,6 +4438,11 @@
    "Dagger",
    "Dagger"
   ],
+  "categories": [
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3145": {
@@ -3565,6 +4468,13 @@
   "recipe": [
    "Amplifying Tome",
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "revolver",
+   "pewpew"
   ],
   "hasIcon": true
  },
@@ -3595,6 +4505,10 @@
    "Hextech Alternator",
    "Amplifying Tome"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3147": {
@@ -3622,6 +4536,12 @@
    "Ruby Crystal"
   ],
   "limit": "Limited to 1 Haunting Guise.",
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "mask"
+  ],
   "hasIcon": true
  },
  "3152": {
@@ -3650,6 +4570,14 @@
    "Hextech Alternator",
    "Kindlegem",
    "Ruby Crystal"
+  ],
+  "categories": [
+   "mage",
+   "movement"
+  ],
+  "nicknames": [
+   "protobelt",
+   "rocket belt"
   ],
   "hasIcon": true
  },
@@ -3686,6 +4614,17 @@
    "Recurve Bow",
    "Pickaxe"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "brk",
+   "bork",
+   "botrk",
+   "mist"
+  ],
   "hasIcon": true
  },
  "3155": {
@@ -3714,6 +4653,12 @@
    "Null-Magic Mantle",
    "Long Sword"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3156": {
@@ -3742,6 +4687,12 @@
    "Hexdrinker",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3157": {
@@ -3769,6 +4720,16 @@
    "Needlessly Large Rod",
    "Seeker's Armguard"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "zhg",
+   "zonyas",
+   "zhonyas",
+   "Witchcap",
+   "Wooglets"
+  ],
   "hasIcon": true
  },
  "3158": {
@@ -3795,6 +4756,8 @@
    "Boots",
    "Glowing Mote"
   ],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "3161": {
@@ -3828,6 +4791,11 @@
    "Tunneler",
    "Ruby Crystal"
   ],
+  "categories": [
+   "fighter",
+   "ability haste"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3165": {
@@ -3856,6 +4824,17 @@
    "Blasting Wand",
    "Kindlegem"
   ],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [
+   "forbidden book",
+   "grievous",
+   "grievous wounds",
+   "last shadow",
+   "nmst"
+  ],
   "hasIcon": true
  },
  "3168": {
@@ -3880,6 +4859,10 @@
   ],
   "recipe": [
    "Gluttonous Greaves"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots"
   ],
   "hasIcon": true
  },
@@ -3910,6 +4893,10 @@
   ],
   "recipe": [
    "Boots of Swiftness"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots"
   ],
   "hasIcon": true
  },
@@ -3942,6 +4929,10 @@
   "recipe": [
    "Ionian Boots of Lucidity"
   ],
+  "categories": [],
+  "nicknames": [
+   "boots"
+  ],
   "hasIcon": true
  },
  "3172": {
@@ -3960,6 +4951,10 @@
   "effects": [],
   "recipe": [
    "Berserker's Greaves"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots"
   ],
   "hasIcon": true
  },
@@ -3988,6 +4983,10 @@
   "recipe": [
    "Mercury's Treads"
   ],
+  "categories": [],
+  "nicknames": [
+   "boots"
+  ],
   "hasIcon": true
  },
  "3174": {
@@ -4014,6 +5013,10 @@
   "recipe": [
    "Plated Steelcaps"
   ],
+  "categories": [],
+  "nicknames": [
+   "boots"
+  ],
   "hasIcon": true
  },
  "3175": {
@@ -4032,6 +5035,10 @@
   "effects": [],
   "recipe": [
    "Sorcerer's Shoes"
+  ],
+  "categories": [],
+  "nicknames": [
+   "boots"
   ],
   "hasIcon": true
  },
@@ -4073,6 +5080,12 @@
    "Serrated Dirk",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
+  ],
   "hasIcon": true
  },
  "3181": {
@@ -4107,6 +5120,15 @@
    "Winged Moonplate",
    "Pickaxe"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "ahoy",
+   "hull",
+   "pirate",
+   "yarrr"
+  ],
   "hasIcon": true
  },
  "3190": {
@@ -4138,6 +5160,11 @@
    "Null-Magic Mantle"
   ],
   "limit": "Devotion's shield strength is reduced by 75% if the target was affected by another Devotion in the last 20 seconds.",
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3211": {
@@ -4158,6 +5185,13 @@
    "Ruby Crystal",
    "Null-Magic Mantle",
    "Rejuvenation Bead"
+  ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "hat",
+   "ghost"
   ],
   "hasIcon": true
  },
@@ -4187,6 +5221,14 @@
   "recipe": [
    "Kindlegem",
    "Forbidden Idol"
+  ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "crucible",
+   "michael",
+   "mikael"
   ],
   "hasIcon": true
  },
@@ -4220,6 +5262,17 @@
    "Hearthbound Axe",
    "Recurve Bow"
   ],
+  "categories": [
+   "fighter",
+   "marksman",
+   "onhit effects",
+   "armor pen",
+   "magic pen"
+  ],
+  "nicknames": [
+   "bow",
+   "sentinel"
+  ],
   "hasIcon": true
  },
  "3330": {
@@ -4241,6 +5294,12 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [
+   "yellow",
+   "totem",
+   "trinket"
+  ],
   "hasIcon": true
  },
  "3340": {
@@ -4263,6 +5322,13 @@
   ],
   "recipe": [],
   "limit": "trinket,warding",
+  "categories": [],
+  "nicknames": [
+   "yellow",
+   "sweeper",
+   "totem",
+   "trinket"
+  ],
   "hasIcon": true
  },
  "3363": {
@@ -4285,6 +5351,12 @@
   ],
   "recipe": [],
   "limit": "trinket",
+  "categories": [],
+  "nicknames": [
+   "blue",
+   "totem",
+   "trinket"
+  ],
   "hasIcon": true
  },
  "3364": {
@@ -4307,6 +5379,15 @@
   ],
   "recipe": [],
   "limit": "trinket",
+  "categories": [],
+  "nicknames": [
+   "red",
+   "lens",
+   "spinny",
+   "sweeper",
+   "totem",
+   "trinket"
+  ],
   "hasIcon": true
  },
  "3400": {
@@ -4321,6 +5402,8 @@
   "effects": [],
   "recipe": [],
   "limit": "Only granted by Death from Below.",
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "3504": {
@@ -4348,6 +5431,13 @@
   "recipe": [
    "Aether Wisp",
    "Forbidden Idol"
+  ],
+  "categories": [
+   "support",
+   "attack speed"
+  ],
+  "nicknames": [
+   "censer"
   ],
   "hasIcon": true
  },
@@ -4377,6 +5467,15 @@
    "Caulfield's Warhammer",
    "Cloak of Agility"
   ],
+  "categories": [
+   "marksman",
+   "mana and reg",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "er",
+   "Spellblade"
+  ],
   "hasIcon": true
  },
  "3513": {
@@ -4392,6 +5491,10 @@
   "effects": [],
   "recipe": [],
   "limit": "The Eye of the Herald will be removed from the inventory if not used within 240 seconds.",
+  "categories": [],
+  "nicknames": [
+   "Herald's Eye"
+  ],
   "hasIcon": true
  },
  "3599": {
@@ -4413,6 +5516,10 @@
   ],
   "recipe": [],
   "limit": "Limited to 1 Black Spear.",
+  "categories": [],
+  "nicknames": [
+   "spear"
+  ],
   "hasIcon": true
  },
  "3742": {
@@ -4447,6 +5554,16 @@
    "Ruby Crystal",
    "Chain Vest"
   ],
+  "categories": [
+   "fighter",
+   "tank"
+  ],
+  "nicknames": [
+   "dmp",
+   "dreadnought",
+   "gangplank",
+   "juggernaut"
+  ],
   "hasIcon": true
  },
  "3748": {
@@ -4480,6 +5597,15 @@
    "Tunneler",
    "Giant's Belt"
   ],
+  "categories": [
+   "fighter",
+   "tank",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "beefer",
+   "juggernaut"
+  ],
   "hasIcon": true
  },
  "3801": {
@@ -4499,6 +5625,11 @@
    "Ruby Crystal",
    "Rejuvenation Bead"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3802": {
@@ -4527,6 +5658,12 @@
    "Sapphire Crystal",
    "Glowing Mote"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "mana book"
+  ],
   "hasIcon": true
  },
  "3803": {
@@ -4554,6 +5691,12 @@
    "Ruby Crystal",
    "Sapphire Crystal"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "protector"
+  ],
   "hasIcon": true
  },
  "3814": {
@@ -4580,6 +5723,15 @@
   "recipe": [
    "Serrated Dirk",
    "Tunneler"
+  ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "eon",
+   "lethality",
+   "spellshield",
+   "spell shield"
   ],
   "hasIcon": true
  },
@@ -4611,6 +5763,13 @@
    }
   ],
   "recipe": [],
+  "categories": [
+   "support",
+   "mage"
+  ],
+  "nicknames": [
+   "Map"
+  ],
   "hasIcon": true
  },
  "3866": {
@@ -4651,6 +5810,10 @@
   "recipe": [
    "World Atlas"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3867": {
@@ -4685,6 +5848,10 @@
   "recipe": [
    "Runic Compass"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3869": {
@@ -4719,6 +5886,10 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3870": {
@@ -4752,6 +5923,13 @@
   ],
   "recipe": [
    "Bounty of Worlds"
+  ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "Plushie",
+   "plushie"
   ],
   "hasIcon": true
  },
@@ -4788,6 +5966,10 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3876": {
@@ -4824,6 +6006,10 @@
    "Bounty of Worlds"
   ],
   "limit": "A nearby ally is required to trigger Going Sledding.",
+  "categories": [
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3877": {
@@ -4858,6 +6044,12 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "Spellblade"
+  ],
   "hasIcon": true
  },
  "3901": {
@@ -4876,6 +6068,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "3902": {
@@ -4894,6 +6088,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "3903": {
@@ -4912,6 +6108,8 @@
    }
   ],
   "recipe": [],
+  "categories": [],
+  "nicknames": [],
   "hasIcon": true
  },
  "3916": {
@@ -4935,6 +6133,14 @@
   ],
   "recipe": [
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage",
+   "support"
+  ],
+  "nicknames": [
+   "grievous",
+   "grievous wounds"
   ],
   "hasIcon": true
  },
@@ -4970,6 +6176,13 @@
    "Bandleglass Mirror",
    "Amplifying Tome"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "banner of command",
+   "flag"
+  ],
   "hasIcon": true
  },
  "4401": {
@@ -4997,6 +6210,12 @@
    "Negatron Cloak",
    "Ruby Crystal",
    "Winged Moonplate"
+  ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "fon"
   ],
   "hasIcon": true
  },
@@ -5032,6 +6251,13 @@
    "Fiendish Codex",
    "Amplifying Tome"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "lock on",
+   "snipe"
+  ],
   "hasIcon": true
  },
  "4629": {
@@ -5061,6 +6287,13 @@
    "Aether Wisp",
    "Fiendish Codex"
   ],
+  "categories": [
+   "mage",
+   "movement"
+  ],
+  "nicknames": [
+   "cooldown hat"
+  ],
   "hasIcon": true
  },
  "4630": {
@@ -5078,6 +6311,13 @@
   "effects": [],
   "recipe": [
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "pen",
+   "purple"
   ],
   "hasIcon": true
  },
@@ -5105,6 +6345,12 @@
    "Amplifying Tome",
    "Null-Magic Mantle",
    "Amplifying Tome"
+  ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "necklace"
   ],
   "hasIcon": true
  },
@@ -5139,6 +6385,13 @@
    "Haunting Guise",
    "Fiendish Codex"
   ],
+  "categories": [
+   "mage",
+   "lifesteal vamp"
+  ],
+  "nicknames": [
+   "velkoz"
+  ],
   "hasIcon": true
  },
  "4642": {
@@ -5159,6 +6412,12 @@
    "Faerie Charm",
    "Amplifying Tome",
    "Glowing Mote"
+  ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "yordle"
   ],
   "hasIcon": true
  },
@@ -5186,6 +6445,10 @@
    "Hextech Alternator",
    "Needlessly Large Rod"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "4646": {
@@ -5219,6 +6482,10 @@
    "Hextech Alternator",
    "Aether Wisp"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6333": {
@@ -5253,6 +6520,12 @@
    "Caulfield's Warhammer",
    "Pickaxe"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "dd"
+  ],
   "hasIcon": true
  },
  "6609": {
@@ -5281,6 +6554,14 @@
    "Giant's Belt",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "fighter",
+   "assassin"
+  ],
+  "nicknames": [
+   "grievous",
+   "grievous wounds"
+  ],
   "hasIcon": true
  },
  "6610": {
@@ -5308,6 +6589,10 @@
    "Tunneler",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6616": {
@@ -5335,6 +6620,12 @@
   "recipe": [
    "Fiendish Codex",
    "Forbidden Idol"
+  ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "nami"
   ],
   "hasIcon": true
  },
@@ -5364,6 +6655,12 @@
    "Kindlegem",
    "Bandleglass Mirror"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "yuumi"
+  ],
   "hasIcon": true
  },
  "6620": {
@@ -5392,6 +6689,12 @@
    "Kindlegem",
    "Bandleglass Mirror"
   ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "spooky cup"
+  ],
   "hasIcon": true
  },
  "6621": {
@@ -5419,6 +6722,12 @@
    "Blasting Wand",
    "Forbidden Idol",
    "Forbidden Idol"
+  ],
+  "categories": [
+   "support"
+  ],
+  "nicknames": [
+   "dawncore"
   ],
   "hasIcon": true
  },
@@ -5455,6 +6764,14 @@
    "Phage",
    "Dagger"
   ],
+  "categories": [
+   "fighter",
+   "movement"
+  ],
+  "nicknames": [
+   "kneecapper",
+   "whipchain"
+  ],
   "hasIcon": true
  },
  "6653": {
@@ -5487,6 +6804,14 @@
    "Haunting Guise",
    "Fated Ashes"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "last shadow",
+   "ls",
+   "burn"
+  ],
   "hasIcon": true
  },
  "6655": {
@@ -5515,6 +6840,10 @@
    "Lost Chapter",
    "Hextech Alternator"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6657": {
@@ -5548,6 +6877,12 @@
    "Blasting Wand",
    "Catalyst of Aeons"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [
+   "RoA"
+  ],
   "hasIcon": true
  },
  "6660": {
@@ -5573,6 +6908,12 @@
   "recipe": [
    "Ruby Crystal",
    "Glowing Mote"
+  ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "fire"
   ],
   "hasIcon": true
  },
@@ -5601,6 +6942,18 @@
    "Sheen",
    "Ruby Crystal",
    "Chain Vest"
+  ],
+  "categories": [
+   "fighter",
+   "tank",
+   "onhit effects"
+  ],
+  "nicknames": [
+   "Spellblade",
+   "ibg",
+   "frostfire",
+   "frozen",
+   "frozen gauntlet"
   ],
   "hasIcon": true
  },
@@ -5636,6 +6989,12 @@
    "Bami's Cinder",
    "Spectre's Cowl"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "catastrophe"
+  ],
   "hasIcon": true
  },
  "6665": {
@@ -5664,6 +7023,12 @@
    "Chain Vest",
    "Negatron Cloak"
   ],
+  "categories": [
+   "tank"
+  ],
+  "nicknames": [
+   "Jak'Sho, The Protean"
+  ],
   "hasIcon": true
  },
  "6670": {
@@ -5683,6 +7048,11 @@
    "Long Sword",
    "Cloak of Agility"
   ],
+  "categories": [
+   "marksman",
+   "onhit effects"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6672": {
@@ -5711,6 +7081,12 @@
    "Hearthbound Axe",
    "Recurve Bow"
   ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "Kraken Slayer"
+  ],
   "hasIcon": true
  },
  "6673": {
@@ -5738,6 +7114,11 @@
    "Pickaxe",
    "Noonquiver"
   ],
+  "categories": [
+   "marksman",
+   "health and reg"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6675": {
@@ -5765,6 +7146,12 @@
    "Dagger",
    "Zeal",
    "Dagger"
+  ],
+  "categories": [
+   "marksman"
+  ],
+  "nicknames": [
+   "crit shojin"
   ],
   "hasIcon": true
  },
@@ -5800,6 +7187,15 @@
    "Serrated Dirk",
    "Cloak of Agility"
   ],
+  "categories": [
+   "marksman",
+   "assassin"
+  ],
+  "nicknames": [
+   "deathblade",
+   "gun",
+   "lethality"
+  ],
   "hasIcon": true
  },
  "6690": {
@@ -5818,6 +7214,11 @@
   "recipe": [
    "Long Sword"
   ],
+  "categories": [
+   "assassin",
+   "fighter"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6692": {
@@ -5846,6 +7247,12 @@
    "Pickaxe",
    "Long Sword"
   ],
+  "categories": [
+   "fighter"
+  ],
+  "nicknames": [
+   "lethality"
+  ],
   "hasIcon": true
  },
  "6694": {
@@ -5873,6 +7280,12 @@
    "Caulfield's Warhammer",
    "Last Whisper"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "slow"
+  ],
   "hasIcon": true
  },
  "6695": {
@@ -5898,6 +7311,12 @@
   "recipe": [
    "Serrated Dirk",
    "Pickaxe"
+  ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
   ],
   "hasIcon": true
  },
@@ -5926,6 +7345,10 @@
    "The Brutalizer",
    "Caulfield's Warhammer"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "6697": {
@@ -5952,6 +7375,12 @@
   "recipe": [
    "Serrated Dirk",
    "Caulfield's Warhammer"
+  ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
   ],
   "hasIcon": true
  },
@@ -5986,6 +7415,12 @@
   "recipe": [
    "Tiamat",
    "The Brutalizer"
+  ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
   ],
   "hasIcon": true
  },
@@ -6027,6 +7462,12 @@
    "Long Sword",
    "Long Sword"
   ],
+  "categories": [
+   "assassin"
+  ],
+  "nicknames": [
+   "lethality"
+  ],
   "hasIcon": true
  },
  "8010": {
@@ -6054,6 +7495,10 @@
    "Haunting Guise",
    "Fiendish Codex"
   ],
+  "categories": [
+   "mage"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "8020": {
@@ -6081,6 +7526,11 @@
    "Kindlegem",
    "Negatron Cloak"
   ],
+  "categories": [
+   "tank",
+   "support"
+  ],
+  "nicknames": [],
   "hasIcon": true
  }
 }

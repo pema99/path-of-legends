@@ -113,6 +113,9 @@ for (const [name, it] of Object.entries(itemLua)) {
     effects,
     recipe: it.recipe ?? [],
     limit: it.limit ? wikiToText(it.limit) : undefined,
+    /** Shop categories (tank, mage, marksman, …), used for search. */
+    categories: Object.keys(it.menu ?? {}),
+    nicknames: Array.isArray(it.nickname) ? it.nickname : it.nickname ? [it.nickname] : [],
     hasIcon: !!ddItems[String(it.id)],
   };
 }

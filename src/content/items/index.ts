@@ -6,7 +6,7 @@ import * as fighter from './fighter';
 import * as mage from './mage';
 import * as marksman from './marksman';
 import * as support from './support';
-import { groupsOf } from './groups';
+import { groupsOf, UNIQUE_GROUPS } from './groups';
 import * as offense from './offense';
 import type { ItemBehavior } from './types';
 
@@ -90,6 +90,42 @@ export function itemEffect(id: number): Effect {
 }
 
 export const itemCost = (id: number) => getItem(id)?.cost ?? 0;
+
+/** Words an item can be found by: name, nicknames, categories, groups, effect names. */
+const searchWords = new Map<number, string[]>();
+const normalize = (s: string) => s.toLowerCase().replace(/['’]/g, '');
+function searchWordsOf(info: ItemInfo) {
+  let t = searchWords.get(info.id);
+  if (t === undefined) {
+    const d = info.data;
+    t = [
+      d.name,
+      ...(d.nicknames ?? []),
+      ...(d.categories ?? []),
+      ...info.groups.map((g) => (g === 'boots' ? 'boots' : `${g} ${UNIQUE_GROUPS[g]?.label ?? ''}`)),
+      ...d.effects.map((e) => e.name),
+      info.isBoots ? 'boots' : '',
+      info.data.categories?.includes('onhit effects') ? 'on-hit onhit' : '',
+    ]
+      .flatMap((x) => normalize(x).split(/[^a-z0-9]+/))
+      .filter(Boolean);
+    searchWords.set(info.id, t);
+  }
+  return t;
+}
+
+/**
+ * Does the item match a search query? Every typed word must be the start of a word in the
+ * item's name, nicknames, shop categories (mage, marksman, tank…), unique groups
+ * (lifeline, spellblade…) or passive/active names. So "lif" finds Lifeline items, but
+ * "mage" doesn't match "damage". Empty query matches everything.
+ */
+export function matchesItemQuery(info: ItemInfo, query: string) {
+  const typed = normalize(query).split(/[^a-z0-9]+/).filter(Boolean);
+  if (!typed.length) return true;
+  const words = searchWordsOf(info);
+  return typed.every((q) => words.some((w) => w.startsWith(q)));
+}
 
 /** Can this champion buy the item at all (ranged-only items for melee champions)? */
 export const buyableBy = (id: number, isMelee: boolean) => !(isMelee && itemInfo.get(id)?.rangedOnly);

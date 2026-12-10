@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildableItems, buyableBy, defaultPool, recommendedPool } from '../../content/items';
+import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
 import { champions } from '../../data';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
@@ -370,7 +370,7 @@ function PoolEditor() {
   const champion = useStore((s) => s.input.champion);
   const isMelee = champions[champion]?.rangeType === 'Melee';
   const visible = buildableItems.filter(
-    (i) => i.behavior && buyableBy(i.id, isMelee) && i.data.name.toLowerCase().includes(q.toLowerCase()),
+    (i) => i.behavior && buyableBy(i.id, isMelee) && matchesItemQuery(i, q),
   );
   const conflict = groupConflict(locked);
 
@@ -389,7 +389,7 @@ function PoolEditor() {
         </button>
       </header>
       <div className="body">
-        <input type="search" placeholder="Filter…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder="Filter: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
         {conflict && <div className="bad small">⚠ Two locked items share the “{conflict}” unique group.</div>}
         <div className="item-grid" title="Click: include → lock → exclude">
           {visible.map((i) => {

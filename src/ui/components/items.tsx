@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { buildableItems, buyableBy, itemInfo, type ItemInfo } from '../../content/items';
+import { buildableItems, buyableBy, itemInfo, matchesItemQuery, type ItemInfo } from '../../content/items';
 import { useStore } from '../store';
 import { UNIQUE_GROUPS } from '../../content/items/groups';
 import { champions, icons } from '../../data';
@@ -65,7 +65,7 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
   const [q, setQ] = useState('');
   const isMelee = useStore((s) => champions[s.input.champion]?.rangeType === 'Melee');
   const list = useMemo(
-    () => buildableItems.filter((i) => i.behavior && buyableBy(i.id, isMelee) && i.data.name.toLowerCase().includes(q.toLowerCase())),
+    () => buildableItems.filter((i) => i.behavior && buyableBy(i.id, isMelee) && matchesItemQuery(i, q)),
     [q, isMelee],
   );
   return (
@@ -73,7 +73,7 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
       title="Choose item"
       onClose={onClose}
       extra={
-        <input type="search" autoFocus placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" autoFocus placeholder="Search: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
       }
     >
       <div className="item-grid lg">
