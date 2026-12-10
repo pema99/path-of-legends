@@ -47,6 +47,11 @@ export interface SimConfig {
   ignoreCastConditions?: boolean;
   /** Don't run periodic effects (immolates etc.). */
   noPeriodic?: boolean;
+  /**
+   * Champion abilities are always off cooldown (lockouts still apply). Used by the Analytical
+   * model's saturation probe to find how often item and rune effects can proc at most.
+   */
+  ignoreCooldowns?: boolean;
   opt(effectId: string, optionId: string): OptionValue;
   setting(id: string): OptionValue;
 }
@@ -715,7 +720,7 @@ export class Simulator implements SimApi {
   /** Why an action can't be performed right now (or null if it can). */
   private blocked(a: Action): 'rank' | 'cast' | 'wait' | null {
     if (a.rank <= 0) return 'rank';
-    if (this.t + 1e-9 < a.readyAt) return 'wait';
+    if (this.t + 1e-9 < a.readyAt && !(this.cfg.ignoreCooldowns && a.ability && a.isAbilityCast)) return 'wait';
     const ability = a.ability;
     if (!ability) return this.target.targetable ? null : 'wait';
     if (ability.targetsEnemy && !this.target.targetable) return 'wait';

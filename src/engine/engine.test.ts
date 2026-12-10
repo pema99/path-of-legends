@@ -113,17 +113,46 @@ describe('steady-state DPS', () => {
 });
 
 describe('expression mode', () => {
-  it('single ability: isolated damage per cast / effective cooldown', () => {
+  it('single ability: cast once per effective cooldown', () => {
     const input = defaultInput();
     input.items = [3047, 6653];
     input.scenario.priority = ['Q'];
-    const dps = evaluate(input, { dps: true, mode: 'expr' }).dps!.dps;
-    input.scenario.combo = ['Q'];
-    const perCast = evaluate(input, { combo: true, mode: 'expr' }).combo!.total;
-    const haste = evaluate(input, {}).sheet.total.abilityHaste;
+    const ev = evaluate(input, { dps: true, mode: 'expr' });
+    const haste = ev.sheet.total.abilityHaste + ev.sheet.total.basicAbilityHaste;
     const cd = (kits.TahmKench.abilities.Q.cooldown(input.ranks.Q) * 100) / (100 + haste);
-    expect(dps).toBeCloseTo(perCast / cd, 6);
+    expect(ev.dps!.breakdown.find((r) => r.source === 'Q · Tongue Lash')!.count).toBeCloseTo(1 / cd, 6);
   });
+
+  it('combo: the combo in order, ignoring only cast conditions', () => {
+    const input = defaultInput();
+    input.items = [3047, 2510, 6653];
+    input.scenario.combo = ['W', 'AA', 'Q', 'AA', 'Q', 'AA'];
+    const sim = evaluate(input, { combo: true }).combo!.total;
+    expect(evaluate(input, { combo: true, mode: 'expr' }).combo!.total).toBeCloseTo(sim, 6);
+  });
+
+  // Effects that depend on several actions, internal cooldowns and target health: the
+  // analytical DPS an item adds stays within 15% of what the simulation says it adds.
+  const marginal = (item: number, mode: 'sim' | 'expr') => {
+    const input = defaultInput();
+    input.runes = { ...input.runes, keystone: 0, primary: [], secondary: [] };
+    input.items = [3047, 3084];
+    const base = evaluate(input, { dps: true, mode }).dps!.dps;
+    input.items = [3047, 3084, item];
+    return evaluate(input, { dps: true, mode }).dps!.dps - base;
+  };
+  for (const [id, name] of [
+    [2510, 'Dusk and Dawn (Spellblade)'],
+    [3078, 'Trinity Force (Spellblade)'],
+    [3100, 'Lich Bane (Spellblade)'],
+    [3153, 'Blade of the Ruined King (current health)'],
+    [6653, "Liandry's Torment (burn refresh)"],
+    [3068, 'Sunfire Aegis (periodic)'],
+  ] as const)
+    it(`item value close to the simulation: ${name}`, () => {
+      const sim = marginal(id, 'sim');
+      expect(Math.abs(marginal(id, 'expr') - sim) / sim).toBeLessThan(0.15);
+    });
 
   it('works for abilities the simulation can never cast alone', () => {
     const input = defaultInput();

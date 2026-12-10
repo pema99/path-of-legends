@@ -181,7 +181,7 @@ export function makeEvaluator(input: CalcInput) {
     const expr = want.mode === 'expr';
     if (want.combo)
       out.combo = expr
-        ? expressionCombo(simConfig(), input.scenario.combo)
+        ? expressionCombo(simConfig(), input.scenario.combo, { dotTail: !!setting('dotTail') })
         : new Simulator(simConfig()).runCombo(input.scenario.combo, { dotTail: !!setting('dotTail') });
     if (want.dps)
       out.dps = expr

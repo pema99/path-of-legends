@@ -181,24 +181,31 @@ divides any metric by build cost (× 1000).
 
 - *Simulated* runs the combo or rotation through the combat simulator, so every
   interaction is modeled.
-- *Analytical* (`model/expression.ts`) sums each action in isolation:
-  - DPS = Σ abilities (one isolated cast's damage ÷ effective cooldown) + damage per
-    auto × attacks per second + Σ periodic items (tick damage ÷ interval).
-  - Combo = Σ the isolated damage of each action.
+- *Analytical* (`model/expression.ts`):
+  - **Combo** runs the combo in order through the simulator, ignoring only cast conditions
+    (Devour without stacks still counts). A short fixed sequence is cheap to simulate, so
+    every interaction is kept: Spellblade, Electrocute, passive stacks, item cooldowns.
+  - **DPS** is a closed-form rate model, computed from short isolated simulations
+    mid-combat (in-combat ramps maxed), against the DPS target-health setting:
+    - each ability / item active: one cast's damage ÷ effective cooldown;
+    - autos: steady-state damage per auto (stacking effects fully ramped) × attack rate,
+      minus autos lost to cast time (a cast only costs the time past when the next attack
+      would have been ready, averaged over where in the attack cycle it starts);
+    - an auto right after each ability (Spellblade, empowered attacks): the extra damage
+      of [cast, auto] over the two alone, at the ability's cast rate, with each auto
+      following at most one cast;
+    - periodic items: tick damage ÷ interval;
+    - then every item and rune effect's proc rate is capped at its maximum, measured by a
+      *saturation probe*: the rotation back to back with ability cooldowns ignored, so
+      only the effects' own internal cooldowns limit them.
 
-  "Isolated" means:
-  - The cast happens mid-combat, so in-combat ramps (Liandry's, Riftmaker) are maxed.
-  - Cast conditions are ignored, so Devour works alone.
-  - There is no cross-action interaction: no passive stacks gating R, no spellblade
-    after casts, no autos lost to lockouts.
-
-  An action's *own* triggered effects (Liandry's burn from Q, on-hit items) are included.
-  Per-action damage still comes from the simulator, so no effect needs a second
-  hand-written formula. The cost is about 0.04 ms per evaluation, versus about 0.23 ms
-  for a steady-state simulation.
-  Analytical mode works for any rotation, including single abilities the simulation
-  can never cast alone. It is systematically optimistic for DPS (by 10–20% in tests),
-  mainly because cast time doesn't cost autos.
+  No effect needs a second hand-written formula; every number comes from the simulator.
+  Cost: about 0.17 ms per DPS evaluation, versus about 0.35 ms for a steady-state
+  simulation. Across all items and runes on a reference Tahm Kench build, the DPS each
+  one adds is within 15% of the simulation for all but ~25, which are effects that need
+  several *different* actions to interact (Navori's cooldown refunds from autos,
+  Bandlepipes from crowd control, Conqueror from mixed stacks, Press the Attack) or
+  small absolute differences (ability haste).
 
 **eHP**: with incoming split `p/m/t` and effective resists after enemy penetration,
 `raw damage to kill = (HP + shields) / (p·mulA·(1−DRphys) + m·mulM·(1−DRmag) + t·(1−DRtrue))`.
@@ -468,8 +475,9 @@ as settings.
     one target, and it starts charged.
 48. **Imperial Mandate**: re-immobilizing refreshes Vulnerable to 4 s (the wiki's
     "extend" is ambiguous).
-49. **Analytical mode** gives each isolated cast a fresh proc (Luden's, Hatefog,
-    Heartsteel), so it is optimistic for proc items.
+49. **Analytical mode** (DPS) caps item and rune procs at the rate a back-to-back probe of
+    the rotation reaches, and models one interaction pattern, an auto right after a cast.
+    Interactions that need several different actions (see §5) are approximate.
 50. **% penetration from several sources** is summed, but the game combines it
     multiplicatively. This only matters for combinations like Void Staff + Spellslinger's
     Shoes. Terminus already combines multiplicatively.

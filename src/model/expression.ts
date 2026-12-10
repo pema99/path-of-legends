@@ -1,20 +1,29 @@
 /**
- * "Expression" evaluation: damage metrics as closed-form sums of each action in
- * isolation, instead of simulating the rotation.
+ * "Analytical" evaluation (internally: expression mode).
  *
- *   DPS   = Σ abilities (damage of one isolated cast / effective cooldown)
- *         + damage per auto attack × attacks per second   (if AA is in the rotation)
- *         + Σ periodic items (damage per tick / interval)
- *   Combo = Σ actions (damage of that action in isolation)
+ * Combo: the combo is simulated in order, but cast conditions are ignored (Devour without
+ * stacks still counts). Simulating a short fixed sequence is cheap, and it keeps every
+ * interaction between actions (Spellblade, Electrocute, passive stacks, item cooldowns).
  *
- * "Isolated" means: the champion is mid-combat (in-combat ramps such as Liandry's are
- * maxed), cast conditions are ignored (Devour without stacks), and effects that one
- * action triggers on another (passive stacks, spellblade after a cast, lockouts that
- * cost auto attacks) are not modeled. Each action's own triggered effects (Liandry's
- * burn from Q, on-hit items on autos) are included.
+ * DPS: a closed-form rate model instead of simulating the rotation for minutes:
  *
- * Per-action damage still comes from the simulator, so every item/rune behavior is
- * respected without a second hand-written formula per effect.
+ *   DPS = Σ abilities and item actives (damage of one isolated cast / effective cooldown)
+ *       + damage per auto attack × attacks per second, minus autos lost to casting
+ *       + Σ abilities (extra damage of an auto right after that cast: Spellblade,
+ *                      empowered attacks) × that ability's cast rate, capped by the auto rate
+ *       + Σ periodic items (damage per tick / interval)
+ *
+ * then each item and rune effect's proc rate is capped by the most it can proc at all
+ * (its internal cooldown): measured by a "saturation probe" that runs the rotation
+ * back to back with ability cooldowns ignored, so effects proc as often as they ever can.
+ *
+ * "Isolated" means mid-combat (in-combat ramps such as Liandry's are maxed) with cast
+ * conditions ignored. What it still can't see: effects that need several different actions
+ * in a row (Electrocute's three hits, Conqueror stacks from mixed sources, Tahm Kench's
+ * passive stacks enabling Devour), which the simulation handles.
+ *
+ * Per-action damage comes from the simulator, so every item/rune behavior is respected
+ * without a second hand-written formula per effect.
  */
 import { Simulator, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
 import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../engine/types';
@@ -22,28 +31,39 @@ import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from
 /** Mid-combat start time: well past every in-combat ramp. */
 const MID_COMBAT = 30;
 /** Autos are averaged over this long, so procs with internal cooldowns count at their real rate. */
-const AUTO_WINDOW = 30;
+const AUTO_WINDOW = 15;
+/** Length of the saturation probe (seconds of back-to-back actions). */
+const PROBE_WINDOW = 20;
 
-interface Term {
-  /** Damage per occurrence, by breakdown source. */
-  rows: BreakdownRow[];
-  total: number;
+type Rows = BreakdownRow[];
+
+/** A DPS-term simulator: mid-combat, with the DPS target-health setting (respawn / frozen). */
+function dpsSim(cfg: SimConfig, extra: Partial<SimConfig> = {}) {
+  const sim = new Simulator({ ...cfg, startTime: MID_COMBAT, noPeriodic: true, ...extra });
+  sim.target.healthMode = cfg.setting('dpsTargetHealth') === 'frozen' ? 'frozen' : 'respawn';
+  return sim;
 }
 
 function isolated(cfg: SimConfig, actions: ActionId[]): { result: SimResult; sim: Simulator } {
-  const sim = new Simulator({ ...cfg, startTime: MID_COMBAT, ignoreCastConditions: true, noPeriodic: true });
+  const sim = dpsSim(cfg, { ignoreCastConditions: true });
   return { result: sim.runCombo(actions, { dotTail: true }), sim };
 }
 
 /** Isolated cast of one ability or item active: damage and effective cooldown (after haste and refunds). */
 function abilityTerm(cfg: SimConfig, action: AbilitySlot | ItemActionId) {
   const { result, sim } = isolated(cfg, [action]);
-  return { rows: result.breakdown, total: result.total, cooldown: sim.effectiveCooldown(action) };
+  return { rows: result.breakdown, cooldown: sim.effectiveCooldown(action) };
 }
 
 /** Can this action be used at all with this build (learned ability / item in the build)? */
 const usable = (cfg: SimConfig, a: AbilitySlot | ItemActionId) =>
   isItemAction(a) ? cfg.effects.some((e) => e.id === a && e.active) : cfg.ranks[a] > 0;
+
+/** How long the action locks the champion out of attacking. */
+function lockoutOf(cfg: SimConfig, a: AbilitySlot | ItemActionId) {
+  if (isItemAction(a)) return cfg.effects.find((e) => e.id === a)?.active?.lockout ?? 0;
+  return cfg.kit.abilities[a].lockout(cfg.ranks[a], cfg.sheet);
+}
 
 /** The rotation plus, if the global setting says so, every item active (used on cooldown). */
 function withAutoActives(cfg: SimConfig, priority: ActionId[]): ActionId[] {
@@ -52,34 +72,76 @@ function withAutoActives(cfg: SimConfig, priority: ActionId[]): ActionId[] {
   return [...actives, ...priority];
 }
 
-/** Average damage of one auto attack, and attacks per second. */
+/**
+ * Average damage of one auto attack, and attacks per second, at steady state: 2n autos minus
+ * the first n, so stacking effects (Lethal Tempo, Terminus, Conqueror) count fully ramped.
+ */
 function autoTerm(cfg: SimConfig) {
   const probe = new Simulator({ ...cfg, startTime: MID_COMBAT, noPeriodic: true });
   const n = Math.max(2, Math.round(AUTO_WINDOW * probe.attacksPerSecond()));
-  const { result } = isolated(cfg, new Array<ActionId>(n).fill('AA'));
+  const warm = isolated(cfg, new Array<ActionId>(n).fill('AA')).result;
+  const full = isolated(cfg, new Array<ActionId>(2 * n).fill('AA')).result;
   // Measure the attack rate from the run itself, so attack-speed buffs the autos trigger
   // (Guinsoo's, Yun Tal's Flurry, Bandlepipes) are included.
-  const starts = result.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
+  const starts = full.timeline.filter((x) => x.action === 'AA').map((x) => x.t).slice(n - 1);
   const aps = starts.length >= 2 ? (starts.length - 1) / (starts[starts.length - 1] - starts[0]) : probe.attacksPerSecond();
-  return { rows: result.breakdown.map((r) => ({ ...r, total: r.total / n, raw: r.raw / n, count: r.count / n })), total: result.total / n, aps };
+  const rows = minus(full.breakdown, warm.breakdown).map((r) => ({ ...r, total: r.total / n, raw: r.raw / n, count: r.count / n }));
+  return { rows, aps };
+}
+
+/** Per-source difference a − b − c (an interaction's extra damage). */
+function minus(a: Rows, ...others: Rows[]): Rows {
+  const map = new Map<string, BreakdownRow>(a.map((r) => [r.source, { ...r }]));
+  for (const rows of others)
+    for (const r of rows) {
+      const m = map.get(r.source) ?? { ...r, total: 0, raw: 0, count: 0 };
+      m.total -= r.total;
+      m.raw -= r.raw;
+      m.count -= r.count;
+      map.set(r.source, m);
+    }
+  return [...map.values()];
 }
 
 /** Each periodic effect fired once (per-tick damage) with its interval. */
-function periodicTerms(cfg: SimConfig): (Term & { interval: number })[] {
-  const out: (Term & { interval: number })[] = [];
+function periodicTerms(cfg: SimConfig): { rows: Rows; interval: number }[] {
+  const out: { rows: Rows; interval: number }[] = [];
   for (const e of cfg.effects) {
     const p = e.hooks?.periodic;
     if (!p) continue;
-    const sim = new Simulator({ ...cfg, startTime: MID_COMBAT, noPeriodic: true });
+    const sim = dpsSim(cfg);
     p.fn(sim);
-    const result = sim.runCombo([], { dotTail: true });
-    out.push({ rows: result.breakdown, total: result.total, interval: p.interval });
+    out.push({ rows: sim.runCombo([], { dotTail: true }).breakdown, interval: p.interval });
   }
   return out;
 }
 
+/**
+ * Most procs per second each item/rune effect can reach: the rotation's abilities cast back
+ * to back with cooldowns ignored (each followed by an auto if autos are in the rotation), so
+ * only the effects' own internal cooldowns limit them.
+ */
+function saturation(cfg: SimConfig, abilities: AbilitySlot[], autos: boolean): Map<string, number> {
+  const round: ActionId[] = abilities.flatMap((a) => (autos ? [a, 'AA' as const] : [a]));
+  if (autos && !round.length) round.push('AA');
+  const caps = new Map<string, number>();
+  if (!round.length) return caps;
+  const sim = dpsSim(cfg, { ignoreCastConditions: true, ignoreCooldowns: true });
+  // Rough round length to size the probe; the measured duration is used for the rates.
+  const roundTime =
+    abilities.reduce((s, a) => s + Math.max(0.25, lockoutOf(cfg, a)), 0) + (autos ? Math.max(1, abilities.length) / sim.attacksPerSecond() : 0);
+  const rounds = Math.min(60, Math.max(4, Math.ceil(PROBE_WINDOW / Math.max(0.1, roundTime))));
+  const result = sim.runCombo(new Array(rounds).fill(round).flat(), { dotTail: false });
+  const duration = result.duration - MID_COMBAT;
+  if (duration <= 0) return caps;
+  for (const r of result.breakdown)
+    if (r.effectId.startsWith('item:') || r.effectId.startsWith('rune:'))
+      caps.set(r.effectId, (caps.get(r.effectId) ?? 0) + r.count / duration);
+  return caps;
+}
+
 /** Merge per-source rows, each scaled by a factor (e.g. occurrences per second). */
-function merge(parts: { rows: BreakdownRow[]; scale: number }[]): BreakdownRow[] {
+function merge(parts: { rows: Rows; scale: number }[]): Rows {
   const map = new Map<string, BreakdownRow>();
   for (const { rows, scale } of parts)
     for (const r of rows) {
@@ -89,37 +151,73 @@ function merge(parts: { rows: BreakdownRow[]; scale: number }[]): BreakdownRow[]
       m.count += r.count * scale;
       map.set(r.source, m);
     }
-  return [...map.values()].sort((a, b) => b.total - a.total);
+  return [...map.values()];
 }
 
 export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
-  const parts: { rows: BreakdownRow[]; scale: number }[] = [];
-  const notes: string[] = [];
-  for (const a of withAutoActives(cfg, priority)) {
-    if (a === 'AA') {
-      const t = autoTerm(cfg);
-      parts.push({ rows: t.rows, scale: t.aps });
-    } else if (usable(cfg, a)) {
-      const t = abilityTerm(cfg, a);
-      if (t.cooldown > 0) parts.push({ rows: t.rows, scale: 1 / t.cooldown });
+  const parts: { rows: Rows; scale: number }[] = [];
+  const actions = withAutoActives(cfg, priority).filter((a) => a === 'AA' || usable(cfg, a));
+  const hasAutos = actions.includes('AA');
+  const casts = actions.filter((a): a is AbilitySlot | ItemActionId => a !== 'AA');
+
+  // Abilities and actives at their cooldown rate.
+  const rates = new Map<string, number>();
+  const alone = new Map<string, Rows>();
+  for (const a of casts) {
+    const t = abilityTerm(cfg, a);
+    if (!(t.cooldown > 0)) continue;
+    rates.set(a, 1 / t.cooldown);
+    alone.set(a, t.rows);
+    parts.push({ rows: t.rows, scale: 1 / t.cooldown });
+  }
+  const abilities = casts.filter((a): a is AbilitySlot => !isItemAction(a) && rates.has(a));
+
+  if (hasAutos) {
+    const auto = autoTerm(cfg);
+    // Time casting costs autos only past the point the next attack would have been ready:
+    // a cast starting u seconds into an attack cycle of period P (after the windup w) delays
+    // the next attack by max(0, u + L − P). Averaged over u uniform in [w, P].
+    const period = 1 / auto.aps;
+    const span = Math.max(1e-6, period * (1 - cfg.windupFraction));
+    const lost = (L: number) => (L >= span ? L - span / 2 : (L * L) / (2 * span));
+    let busy = 0;
+    for (const a of casts) if (rates.has(a)) busy += lost(lockoutOf(cfg, a)) * rates.get(a)!;
+    const autoRate = auto.aps * Math.max(0, 1 - busy);
+    parts.push({ rows: auto.rows, scale: autoRate });
+    // An auto right after an ability cast (Spellblade, empowered attacks): extra damage of
+    // [cast, auto] over the two alone. Each auto follows at most one cast.
+    const castRate = abilities.reduce((s, a) => s + rates.get(a)!, 0);
+    const share = castRate > autoRate && castRate > 0 ? autoRate / castRate : 1;
+    const single = isolated(cfg, ['AA']).result.breakdown;
+    for (const a of abilities) {
+      const extra = minus(isolated(cfg, [a, 'AA']).result.breakdown, alone.get(a)!, single);
+      parts.push({ rows: extra, scale: rates.get(a)! * share });
     }
   }
   for (const p of periodicTerms(cfg)) parts.push({ rows: p.rows, scale: 1 / p.interval });
-  const breakdown = merge(parts);
+
+  // Cap each item/rune effect at the most it can proc (its internal cooldown).
+  const rows = merge(parts);
+  const caps = saturation(cfg, abilities, hasAutos);
+  const procRate = new Map<string, number>();
+  for (const r of rows) if (caps.has(r.effectId)) procRate.set(r.effectId, (procRate.get(r.effectId) ?? 0) + r.count);
+  for (const r of rows) {
+    const cap = caps.get(r.effectId);
+    const rate = procRate.get(r.effectId) ?? 0;
+    if (cap !== undefined && rate > cap) {
+      const k = cap / rate;
+      r.total *= k;
+      r.raw *= k;
+      r.count *= k;
+    }
+  }
+  const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => b.total - a.total);
   const dps = breakdown.reduce((s, r) => s + r.total, 0);
   // Expressed per second: duration 1 so totals read as DPS.
-  return { total: dps, duration: 1, dps, breakdown, timeline: [], notes };
+  return { total: dps, duration: 1, dps, breakdown, timeline: [], notes: [] };
 }
 
-export function expressionCombo(cfg: SimConfig, combo: ActionId[]): SimResult {
-  const counts = new Map<ActionId, number>();
-  for (const a of combo) counts.set(a, (counts.get(a) ?? 0) + 1);
-  const parts: { rows: BreakdownRow[]; scale: number }[] = [];
-  for (const [a, n] of counts) {
-    if (a === 'AA') parts.push({ rows: autoTerm(cfg).rows, scale: n });
-    else if (usable(cfg, a)) parts.push({ rows: abilityTerm(cfg, a).rows, scale: n });
-  }
-  const breakdown = merge(parts);
-  const total = breakdown.reduce((s, r) => s + r.total, 0);
-  return { total, duration: NaN, dps: NaN, breakdown, timeline: [], notes: [] };
+/** The combo in order, ignoring cast conditions (see the header). */
+export function expressionCombo(cfg: SimConfig, combo: ActionId[], opts: { dotTail: boolean }): SimResult {
+  return new Simulator({ ...cfg, ignoreCastConditions: true }).runCombo(combo, opts);
 }
