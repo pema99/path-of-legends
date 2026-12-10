@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { buildableItems, buyableBy, itemInfo, matchesItemQuery, type ItemInfo } from '../../content/items';
+import { buildableItems, buyableBy, itemInfo, matchesItemQuery, recommendedPool, type ItemInfo } from '../../content/items';
 import { useStore } from '../store';
 import { UNIQUE_GROUPS } from '../../content/items/groups';
 import { champions, icons } from '../../data';
@@ -63,17 +63,32 @@ export function ItemIcon({ id, size = 36, className, badge, lock, onClick }: { i
 
 export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) => void; onClose: () => void; exclude: number[] }) {
   const [q, setQ] = useState('');
-  const isMelee = useStore((s) => champions[s.input.champion]?.rangeType === 'Melee');
+  const [onlyRecommended, setOnlyRecommended] = useState(false);
+  const champion = useStore((s) => s.input.champion);
+  const isMelee = champions[champion]?.rangeType === 'Melee';
+  const recommended = useMemo(() => new Set(recommendedPool(champion, isMelee)), [champion, isMelee]);
   const list = useMemo(
-    () => buildableItems.filter((i) => i.behavior && buyableBy(i.id, isMelee) && matchesItemQuery(i, q)),
-    [q, isMelee],
+    () =>
+      buildableItems.filter(
+        (i) => i.behavior && buyableBy(i.id, isMelee) && (!onlyRecommended || recommended.has(i.id)) && matchesItemQuery(i, q),
+      ),
+    [q, isMelee, onlyRecommended, recommended],
   );
   return (
     <Modal
       title="Choose item"
       onClose={onClose}
       extra={
-        <input type="search" autoFocus placeholder="Search: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <>
+          <button
+            className={`btn ${onlyRecommended ? "on" : ""}`}
+            title="Only items players build on this champion"
+            onClick={() => setOnlyRecommended(!onlyRecommended)}
+          >
+            Recommended
+          </button>
+          <input type="search" autoFocus placeholder="Search: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </>
       }
     >
       <div className="item-grid lg">

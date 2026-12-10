@@ -300,3 +300,4 @@ table.t tr.sel td { background: #c8aa6e14; }
 .effect-head { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--gold-2); padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px solid var(--line); }
 table.t.fixed { table-layout: fixed; }
 table.t.fixed td { overflow: hidden; }
+.btn.on { background: var(--panel-3); color: var(--gold-2); border-color: var(--gold); }
