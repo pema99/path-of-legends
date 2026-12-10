@@ -451,6 +451,26 @@ as settings.
 50. **% penetration from several sources** is summed, but the game combines it
     multiplicatively. This only matters for combinations like Void Staff + Spellslinger's
     Shoes. Terminus already combines multiplicatively.
+51. **Dark Harvest** checks the target's health *after* the triggering hit, using simulated
+    health (see #13). Souls are an option (default 10).
+52. **Guardian** and **Bone Plating** each count once in eHP (toggles, default on). Bone
+    Plating assumes each of its 3 hits deals at least its reduction.
+53. **Sudden Impact** has no dash signal. A setting decides between: a dash opens the
+    fight (default), on cooldown, or never. **Shield Bash** assumes you're shielded at
+    fight start, with no recurring shield (options).
+54. **First Strike** applies only from fight start, so it is effectively combo-only;
+    Analytical mode starts mid-combat. Its 7% bonus is amplified again by damage amps.
+55. **Glacial Augment**: the target stays in the zone. Its slow is visible to Cheap Shot
+    and slow-triggered items.
+56. **Lethal Tempo**: the attack that reaches 6 stacks fires the bolt. Its attack speed
+    drops all at once rather than one stack per 0.3 s.
+57. **Electrocute**: DoT ticks and crowd control alone don't add stacks; one cast = one stack.
+58. **Revitalize's** low-health bonus uses "My current health" and is added as heal and
+    shield power.
+59. **Hail of Blades'** attack speed applies from the attack after the trigger: the attack
+    timer is fixed when each attack starts (engine limitation).
+60. Rune settings default off where they need a situation the fight can't infer:
+    Waterwalking (in river), Triple Tonic (Elixir of Force), and Unflinching's resists in eHP.
 
 ## 9. Known gaps (later stages)
 
