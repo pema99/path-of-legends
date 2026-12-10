@@ -167,8 +167,8 @@ export interface SimApi {
   opt<T extends OptionValue>(effectId: string, optionId: string): T;
   /** Global assumption/setting value. */
   setting<T extends OptionValue>(id: string): T;
-  /** Per-effect mutable state for this simulation run. */
-  state<T extends object>(effectId: string, init: () => T): T;
+  /** Per-effect mutable state for this simulation run (created on first use). See `simState`. */
+  state<T extends object>(key: SimStateKey<T>): T;
   /** Note something for the result log (e.g. "R skipped: no stacks"). */
   note(msg: string): void;
   /** Time since combat with the target began (for in-combat ramps). */
@@ -180,6 +180,31 @@ export interface SimApi {
   /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;
 }
+
+/**
+ * Handle to a piece of per-simulation state (cooldowns, stacks, ...). Declare it once at
+ * module level with `simState` and read it with `sim.state(key)`; each simulation run
+ * gets a fresh value from `init` the first time it is read.
+ */
+export interface SimStateKey<T extends object> {
+  /** Index into the simulator's state table (assigned by `simState`). */
+  readonly slot: number;
+  readonly init: (sim: SimApi) => T;
+}
+
+let stateSlots = 0;
+
+/**
+ * Declare per-simulation state for an effect:
+ *
+ *   const graspState = simState((sim) => ({ readyAt: sim.opt(GRASP, 'charged') ? 0 : 4 }));
+ *   ...
+ *   const st = sim.state(graspState);
+ */
+export const simState = <T extends object>(init: (sim: SimApi) => T): SimStateKey<T> => ({ slot: stateSlots++, init });
+
+/** Number of state keys declared so far (sizes the simulator's state table). */
+export const simStateCount = () => stateSlots;
 
 export type CCKind = "slow" | "stun" | "knockup" | "suppress";
 export const isImmobilize = (k: CCKind) => k !== "slow";
@@ -252,8 +277,8 @@ export interface DefenseContribution {
   mr?: number;
   /** Grey-health style multiplier on the health pool: pool *= (1 + x). */
   healthPoolMultiplier?: number;
-  /** Labelled lines for the UI breakdown. */
-  lines?: string[];
+  /** Labelled lines for the UI breakdown. Lazy: only built for display, never in the optimizer. */
+  describe?: () => string[];
 }
 
 // ------------------------------------------------------------------ effects

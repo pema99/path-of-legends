@@ -1,5 +1,8 @@
 import { itemInfo } from '../content/items';
-import { evaluate } from './evaluate';
+import { getItem } from '../data';
+import { statsToBlock } from '../engine/stats';
+import type { StatKey } from '../engine/types';
+import { makeEvaluator, type EvalMode } from './evaluate';
 import { ALL_METRICS_WANT, METRIC_LIST, METRICS, metricValue, type MetricId } from './metrics';
 import type { CalcInput } from './types';
 
@@ -11,6 +14,10 @@ export interface OptimizeRequest {
   metric: MetricId;
   perGold: boolean;
   topK: number;
+  /** Simulate (default) or evaluate damage metrics as isolated-action expressions. */
+  mode?: EvalMode;
+  /** Dominance pruning (default on). Off is only useful for verification. */
+  pruning?: boolean;
 }
 
 export interface BuildResult {
@@ -24,11 +31,15 @@ export interface OptimizeResponse {
   results: BuildResult[];
   evaluated: number;
   method: 'exhaustive' | 'beam';
+  /** Candidates removed up front because enough other items dominate them. */
+  pruned?: number;
   error?: string;
 }
 
 export const EXHAUSTIVE_LIMIT = 250_000;
 const BEAM_WIDTH = 120;
+/** Jack of All Trades rewards stat *variety*, which breaks stat-vector dominance. */
+const JACK_OF_ALL_TRADES = 'rune:8316';
 
 function choose(n: number, k: number) {
   if (k < 0 || k > n) return 0;
@@ -50,7 +61,7 @@ export function groupConflict(ids: number[]): string | null {
   return null;
 }
 
-/** Small bounded min-heap keyed by value. */
+/** Small bounded list of the best builds, sorted descending. */
 class TopK {
   items: { value: number; ids: number[] }[] = [];
   constructor(private k: number) {}
@@ -66,16 +77,120 @@ class TopK {
   }
 }
 
-/** Pool items that can still join the locked items (not locked, no group clash with a locked item). */
-function candidatesFor(pool: number[], locked: number[]) {
-  const lockedGroups = new Set(locked.flatMap(groupsFor));
-  return [...new Set(pool)].filter((id) => !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)));
+// ------------------------------------------------------------ dominance
+
+interface Profile {
+  id: number;
+  /** Relevant stats the item always provides (wiki stats + constant stat modifiers). */
+  vec: number[];
+  /** True when nothing about the item affects the metric beyond `vec`. */
+  linear: boolean;
+  groups: string[];
+  cost: number;
 }
 
-/** Upper bound on builds to evaluate (ignores group clashes among candidates). */
-export function countSearchSpace(req: Pick<OptimizeRequest, 'pool' | 'locked' | 'slots'>) {
+/**
+ * Item A dominates item B for a metric when swapping B → A can never lower it:
+ *  - B is "linear": its only effect on the metric is its stat vector,
+ *  - A has ≥ every relevant stat (= for the metric's exact stats),
+ *  - A fits wherever B fits (A's unique groups ⊆ B's),
+ *  - per-gold: A costs no more.
+ * A may have extra behavior; modeled behaviors never reduce a metric.
+ * Fully-equal linear items are ordered by id so exactly one dominates the other.
+ */
+function dominates(a: Profile, b: Profile, exact: boolean[], perGold: boolean): boolean {
+  if (a.id === b.id || !b.linear) return false;
+  if (!a.groups.every((g) => b.groups.includes(g))) return false;
+  if (perGold && a.cost > b.cost) return false;
+  let allEqual = true;
+  for (let i = 0; i < a.vec.length; i++) {
+    const d = a.vec[i] - b.vec[i];
+    if (exact[i] ? Math.abs(d) > 1e-9 : d < -1e-9) return false;
+    if (Math.abs(d) > 1e-9) allEqual = false;
+  }
+  if (allEqual && a.linear && a.groups.length === b.groups.length && a.cost === b.cost) return a.id < b.id;
+  return true;
+}
+
+export interface SearchPlan {
+  locked: number[];
+  /** Candidates in search order (dominators before the items they dominate). */
+  candidates: number[];
+  /** For each candidate index, indices of earlier candidates that dominate it. */
+  dominators: number[][];
+  /** Free slots to fill. */
+  k: number;
+  /** Upper bound on builds to evaluate. */
+  total: number;
+  pruned: number;
+  error?: string;
+}
+
+/** Work out the candidate set, apply dominance pruning, and size the search. */
+export function planSearch(req: Omit<OptimizeRequest, 'topK'>): SearchPlan {
   const locked = [...new Set(req.locked)];
-  return choose(candidatesFor(req.pool, locked).length, Math.max(0, req.slots - locked.length));
+  const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0 };
+  const conflict = groupConflict(locked);
+  if (conflict) return { ...empty, error: `Locked items conflict (${conflict}).` };
+  const k = req.slots - locked.length;
+  if (k < 0) return { ...empty, error: 'More locked items than slots.' };
+
+  const lockedGroups = new Set(locked.flatMap(groupsFor));
+  let ids = [...new Set(req.pool)].filter((id) => !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)));
+
+  const metric = METRICS[req.metric];
+  const evaluator = makeEvaluator(req.input);
+  const usePruning = req.pruning !== false && !evaluator.runeIds.includes(JACK_OF_ALL_TRADES);
+  const relevant: StatKey[] = metric.relevantStats;
+  const exact = relevant.map((s) => metric.exactStats.includes(s));
+  const relevantSet = new Set<StatKey>(relevant);
+
+  const profile = (id: number): Profile => {
+    const info = itemInfo.get(id);
+    const block = statsToBlock(getItem(id)?.stats ?? {});
+    const b = info?.behavior;
+    let linear = metric.kind === 'damage' ? !b?.hooks : !b?.defense;
+    for (const m of evaluator.itemModifiers(id)) {
+      if (!relevantSet.has(m.stat)) continue;
+      const constantAdd = m.op === 'add' && typeof m.value === 'number' && (m.stage ?? 1) <= 1;
+      if (constantAdd) block[m.stat] = (block[m.stat] ?? 0) + (m.value as number);
+      else linear = false;
+    }
+    return { id, vec: relevant.map((s) => block[s] ?? 0), linear, groups: groupsFor(id), cost: getItem(id)?.cost ?? 0 };
+  };
+
+  let profiles = ids.map(profile);
+  let pruned = 0;
+  if (usePruning && k > 0) {
+    // Item-level: B is never needed if at least k candidates dominate it, because a build
+    // holding B has k-1 other free slots, so one dominator is always missing and can be
+    // swapped in. (Dominators that clash with each other share a group with B, so none
+    // of them can be in B's build.)
+    const keep = profiles.filter(
+      (b) => profiles.filter((a) => dominates(a, b, exact, req.perGold)).length < k,
+    );
+    pruned = profiles.length - keep.length;
+    profiles = keep;
+  }
+  // Order so dominators come first: componentwise ≥ implies a larger (or equal) sum.
+  profiles.sort(
+    (a, b) =>
+      b.vec.reduce((s, v) => s + v, 0) - a.vec.reduce((s, v) => s + v, 0) ||
+      Number(a.linear) - Number(b.linear) ||
+      a.groups.length - b.groups.length ||
+      a.cost - b.cost ||
+      a.id - b.id,
+  );
+  ids = profiles.map((p) => p.id);
+  const dominators = profiles.map((b, j) =>
+    usePruning ? profiles.slice(0, j).flatMap((a, i) => (dominates(a, b, exact, req.perGold) ? [i] : [])) : [],
+  );
+  return { locked, candidates: ids, dominators, k, total: choose(ids.length, k), pruned };
+}
+
+export function countSearchSpace(req: Omit<OptimizeRequest, 'topK'>) {
+  const plan = planSearch(req);
+  return { total: plan.total, pruned: plan.pruned };
 }
 
 /** Split an exhaustive search across workers: shard i scores every count-th combination. */
@@ -89,45 +204,49 @@ export function optimize(
   onProgress?: (done: number, total: number) => void,
   shard: Shard = { index: 0, count: 1 },
 ): OptimizeResponse {
-  const locked = [...new Set(req.locked)];
-  const conflict = groupConflict(locked);
-  if (conflict) return { results: [], evaluated: 0, method: 'exhaustive', error: `Locked items conflict (${conflict}).` };
-  const k = req.slots - locked.length;
-  if (k < 0) return { results: [], evaluated: 0, method: 'exhaustive', error: 'More locked items than slots.' };
+  const plan = planSearch(req);
+  if (plan.error) return { results: [], evaluated: 0, method: 'exhaustive', error: plan.error };
+  const { locked, candidates, dominators, k, total } = plan;
 
-  const candidates = candidatesFor(req.pool, locked);
-  const want = METRICS[req.metric].want;
+  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const evalItems = makeEvaluator(req.input);
   let evaluated = 0;
   const score = (ids: number[]) => {
     evaluated++;
-    return metricValue(evaluate({ ...req.input, items: ids }, want), req.metric, req.perGold);
+    return metricValue(evalItems(ids, want), req.metric, req.perGold);
   };
 
   const top = new TopK(req.topK);
-  const total = choose(candidates.length, k);
   let method: OptimizeResponse['method'] = 'exhaustive';
 
   if (total <= EXHAUSTIVE_LIMIT) {
     const chosen: number[] = [];
-    const usedGroups = new Map<string, number>();
-    const progressEvery = Math.max(1, Math.floor(total / shard.count / 100));
+    const isChosen = new Array(candidates.length).fill(false);
+    const usedGroups = new Set<string>();
+    const shardTotal = Math.ceil(total / shard.count);
+    const progressEvery = Math.max(1, Math.floor(shardTotal / 100));
     let counter = 0;
     const rec = (start: number) => {
       if (chosen.length === k) {
         if (counter++ % shard.count !== shard.index) return;
         const ids = [...locked, ...chosen];
         top.push(score(ids), ids);
-        if (onProgress && evaluated % progressEvery === 0) onProgress(evaluated, Math.ceil(total / shard.count));
+        if (onProgress && evaluated % progressEvery === 0) onProgress(evaluated, shardTotal);
         return;
       }
       const remaining = k - chosen.length;
       for (let i = start; i <= candidates.length - remaining; i++) {
+        // Skipped a dominator of this item? Then any completion is matched by the
+        // build that uses the dominator instead, which the search also visits.
+        if (dominators[i].some((d) => !isChosen[d])) continue;
         const id = candidates[i];
         const gs = groupsFor(id);
-        if (gs.some((g) => usedGroups.get(g))) continue;
-        for (const g of gs) usedGroups.set(g, 1);
+        if (gs.some((g) => usedGroups.has(g))) continue;
+        for (const g of gs) usedGroups.add(g);
         chosen.push(id);
+        isChosen[i] = true;
         rec(i + 1);
+        isChosen[i] = false;
         chosen.pop();
         for (const g of gs) usedGroups.delete(g);
       }
@@ -135,7 +254,9 @@ export function optimize(
     rec(0);
   } else {
     // Beam search: grow builds one item at a time, keeping the best partial builds.
+    // Not sharded: only shard 0 runs it.
     method = 'beam';
+    if (shard.index !== 0) return { results: [], evaluated: 0, method, pruned: plan.pruned };
     let beam: number[][] = [[]];
     for (let step = 0; step < k; step++) {
       const seen = new Set<string>();
@@ -158,9 +279,9 @@ export function optimize(
   }
 
   const results: BuildResult[] = top.items.map(({ value, ids }) => {
-    const e = evaluate({ ...req.input, items: ids }, ALL_METRICS_WANT);
+    const e = evalItems(ids, { ...ALL_METRICS_WANT, mode: req.mode });
     const metrics = Object.fromEntries(METRIC_LIST.map((m) => [m.id, m.get(e)])) as Record<MetricId, number>;
     return { items: ids, cost: e.cost, value, metrics };
   });
-  return { results, evaluated, method };
+  return { results, evaluated, method, pruned: plan.pruned };
 }

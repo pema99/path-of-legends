@@ -3,7 +3,7 @@
  * CommunityDragon tahmkench.bin.json.
  */
 import { kitIcons } from '../../data';
-import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 
 const ID = 'kit:TahmKench';
@@ -45,7 +45,8 @@ const passiveParts = (sheet: StatSheet) => {
   };
 };
 
-const devourWindow = (sim: SimApi) => sim.state(ID, () => ({ devourUntil: -1 }));
+/** After an empowered Tongue Lash, Devour can be cast without stacks until this time. */
+const devourWindow = simState(() => ({ devourUntil: -1 }));
 
 const effect: Effect = {
   id: ID,
@@ -94,11 +95,9 @@ const effect: Effect = {
     },
   ],
   notes: [
-    'An Acquired Taste stacks expire all at once after 5 s (in game they decay one by one every 0.67 s).',
-    'Tongue Lash travel time is ignored (target assumed in melee range); damage lands at the end of the 0.25 s cast.',
-    'Tongue Lash checks for 3 stacks before applying its own stack.',
-    'Mana costs are ignored.',
-    'Heals (Q, E, Grasp) are not part of any metric yet.',
+    'Passive stacks expire all at once after 5 s (in game: one at a time).',
+    'Tongue Lash hits at the end of its cast (no travel time).',
+    'Tongue Lash checks for 3 stacks before adding its own.',
   ],
   hooks: {
     onAttack(sim, hit) {
@@ -121,7 +120,7 @@ const effect: Effect = {
     const mult = mode === 'continuous' ? 1 / (1 - r) - 1 : r;
     return {
       healthPoolMultiplier: mult,
-      lines: [`Thick Skin: ${fmt(r * 100)}% grey health → +${fmt(mult * 100)}% health pool`],
+      describe: () => [`Thick Skin: ${fmt(r * 100)}% grey health → +${fmt(mult * 100)}% health pool`],
     };
   },
 };
@@ -176,7 +175,7 @@ export const tahmKench: ChampionKit = {
           if (empowered) {
             sim.target.clearStacks(AAT);
             sim.applyCC('stun', 1.5);
-            devourWindow(sim).devourUntil = sim.t + 0.5;
+            sim.state(devourWindow).devourUntil = sim.t + 0.5;
           } else {
             sim.target.addStacks(AAT, 1, AAT_MAX, AAT_DURATION);
           }
@@ -241,11 +240,11 @@ export const tahmKench: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
       canCast(sim) {
-        return sim.target.getStacks(AAT) >= AAT_MAX || devourWindow(sim).devourUntil >= sim.t;
+        return sim.target.getStacks(AAT) >= AAT_MAX || sim.state(devourWindow).devourUntil >= sim.t;
       },
       cast(sim, rank) {
         sim.target.clearStacks(AAT);
-        devourWindow(sim).devourUntil = -1;
+        sim.state(devourWindow).devourUntil = -1;
         const inBelly = Number(sim.opt<string>(ID, 'regurgitate'));
         sim.schedule(0.25, () => {
           sim.applyCC('suppress', inBelly);

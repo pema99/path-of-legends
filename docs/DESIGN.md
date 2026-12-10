@@ -11,15 +11,14 @@ The user specifies:
 - **My champion**: level and ability ranks.
 - **Enemy champion**: level, plus extra armor/MR/HP standing in for enemy items.
 - **Runes**: primary and secondary tree plus stat shards.
-- **Scenario**: which abilities are used, as a combo or as sustained fighting.
+- **Scenario**: which abilities are used, as a combo or as a DPS rotation.
 
 The app then:
 
 1. Computes a full **stat sheet** and a **damage breakdown** for the current build.
 2. **Ranks item builds** by a selected metric:
    - Combo damage (one execution of a sequence such as `AA Q AA W R`)
-   - Sustained DPS over a fight window, using a priority list
-   - Sustained damage over the window
+   - DPS in the limit (long-run average), using a priority list
    - Effective HP with a configurable physical/magic/true split
    - Any of the above per 1000 gold
 3. Shows the **best build at each champion level** (1–18) for the selected metric.
@@ -32,7 +31,7 @@ and mana as a constraint. These are listed in §9.
 
 | Stage | Scope |
 |------|-------|
-| **1 (this version)** | Tahm Kench kit. ~35 items with modeled passives, plus stats-only data for all SR items. ~20 modeled runes plus shards. Combo and sustained sim. eHP. Optimizer with locks, pool and unique groups. Level sweep. Assumptions panel. |
+| **1 (this version)** | Tahm Kench kit. ~35 items with modeled passives, plus stats-only data for all SR items. ~20 modeled runes plus shards. Combo and steady-state DPS sim. eHP. Optimizer with locks, pool and unique groups. Level sweep. Settings for every assumption. |
 | 2 | More champion kits; enemy kits (enemy damage profile for eHP); remaining item passives. |
 | 3 | Rune optimization (same optimizer over rune pages; see §7.4). |
 | 4 | Gold-budget and build-order optimization; enemy item presets; patch diffing. |
@@ -94,8 +93,9 @@ interface Effect {
 ```
 
 Item stats from the wiki are added automatically. An item module only implements
-what its passive does. Items without a module are **stats-only**. They are flagged
-"passive not modeled" in the UI and excluded from the optimizer pool by default.
+what its passive does. Only items with a module (a modeled passive, or a passive that
+is irrelevant to every metric) are offered in the UI. Items without one exist in the
+data but are hidden until a module is written.
 
 ### 4.2 Stat resolution (PoB-style modifier stages)
 
@@ -149,8 +149,19 @@ Two modes share the same engine:
 
 - **Combo**: run an explicit action list in order. An action waits for its cooldown
   if needed. DoTs may finish after the last action (an assumption setting).
-- **Sustained**: over a window of `T` seconds, repeatedly cast the first ready ability
-  from the priority list. Auto-attack when nothing is ready, if AA is selected.
+- **Steady state (DPS in the limit)**: repeatedly cast the first ready ability from the
+  priority list, auto-attacking when nothing is ready (if AA is selected). DPS is the
+  long-run average:
+  - After a 5 s warm-up, so openers don't count, damage is averaged over a window with
+    a Hann (sin²) taper. With a hard-edged window, the error from cooldowns caught
+    mid-cycle shrinks only linearly with window length; with the taper it shrinks
+    roughly with the square.
+  - The window must outlast the slow "beat" between the attack timer and ability
+    cooldowns. Autos fill the gaps between casts, so the auto-attack rate drifts over
+    roughly 200 s. The window is therefore at least 240 s, and at least 4 cycles of
+    the longest cooldown, capped at 600 s.
+  - Checked against 3000 s runs (test): within about 1%, usually under 0.2%.
+  - The cost is about 0.23 ms per evaluation in Node, versus about 0.015 ms for a combo.
 
 Champion kits implement `AbilityDef.cast(sim, rank)`. The ability emits damage,
 applies stacks and schedules follow-ups through the sim API. Items react via hooks,
@@ -159,8 +170,31 @@ so Liandry's never needs to know about Tahm Kench.
 ### 4.5 Metrics
 
 A registry of `{ id, label, evaluate(result) → number, format }`. Current metrics are
-combo damage, sustained DPS, sustained damage, and eHP. **Per gold** is a toggle that
+combo damage, DPS (long-run), and eHP. **Per gold** is a toggle that
 divides any metric by build cost (× 1000).
+
+**Damage model: Simulated or Analytical** (global toggle; it applies to Simulate and Optimize).
+
+- *Simulated* runs the combo or rotation through the combat simulator, so every
+  interaction is modeled.
+- *Analytical* (`model/expression.ts`) sums each action in isolation:
+  - DPS = Σ abilities (one isolated cast's damage ÷ effective cooldown) + damage per
+    auto × attacks per second + Σ periodic items (tick damage ÷ interval).
+  - Combo = Σ the isolated damage of each action.
+
+  "Isolated" means:
+  - The cast happens mid-combat, so in-combat ramps (Liandry's, Riftmaker) are maxed.
+  - Cast conditions are ignored, so Devour works alone.
+  - There is no cross-action interaction: no passive stacks gating R, no spellblade
+    after casts, no autos lost to lockouts.
+
+  An action's *own* triggered effects (Liandry's burn from Q, on-hit items) are included.
+  Per-action damage still comes from the simulator, so no effect needs a second
+  hand-written formula. The cost is about 0.04 ms per evaluation, versus about 0.23 ms
+  for a steady-state simulation.
+  Analytical mode works for any rotation, including single abilities the simulation
+  can never cast alone. It is systematically optimistic for DPS (by 10–20% in tests),
+  mainly because cast time doesn't cost autos.
 
 **eHP**: with incoming split `p/m/t` and effective resists after enemy penetration,
 `raw damage to kill = (HP + shields) / (p·mulA·(1−DRphys) + m·mulM·(1−DRmag) + t·(1−DRtrue))`.
@@ -176,23 +210,44 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
   Support, Lifeline…), which are maintained in `content/items/groups.ts`.
 - **Exhaustive search** when the combination count is at most 250k; otherwise a
   **beam search**, adding one item per step and keeping the best partial builds.
+- **Dominance pruning** (exact). Item A dominates item B for a metric when swapping
+  B → A can never lower the result:
+  - B is *linear*: its only effect on the metric is a fixed stat vector.
+  - A has at least as much of every stat the metric reads.
+  - A fits wherever B fits (A's unique groups ⊆ B's).
+  - For per-gold ranking, A costs no more.
+
+  Each metric declares the stats it reads (`relevantStats`) and the ones that must be
+  *equal* rather than greater (`exactStats`). For combo damage that is ability haste
+  and attack speed, since a faster combo gives immolate ticks less time.
+  Pruning works at two levels. An item with ≥ k dominators (k = free slots) is dropped
+  up front. Inside the search, candidates are ordered so dominators come first, and a
+  branch that adds B after skipping one of its dominators is cut.
+  The best build is unchanged; a test checks this against brute force. The top-K list
+  ranks the non-dominated builds. Pruning is disabled when Jack of All Trades is
+  selected, because that rune rewards stat *variety*.
+  This relies on one assumption: modeled behaviors never lower a metric.
+- **Precomputed evaluator** (`makeEvaluator`). The base sheet, target, options and
+  kit/shard modifiers are computed once per search. Item modifiers are cached per item.
+  Sim hooks are indexed by type. Display strings (eHP breakdown lines) are built lazily.
 - A top-K heap holds the results. Every result carries all metrics, so the table can
   show secondary columns.
-- Runs in a **Web Worker** with progress reporting, so the UI never blocks.
+- Runs in a **Web Worker pool** with progress reporting. Exhaustive searches are sharded
+  across workers, so the UI never blocks.
 - **Level sweep**: rerun for levels 1–18. Ability ranks come from a configurable skill
   order (R at 6/11/16, otherwise max order such as Q > W > E).
 
 ### 4.7 Assumptions and simplifications (first-class)
 
-Two kinds of modeling uncertainty, both surfaced in the UI:
+Two kinds of modeling uncertainty:
 
 - **Assumptions** are choices with more than one defensible answer. They are exposed
   as **settings**, each with an id, label, default, and the effects that use it.
   Examples: "Bloodletter's: pre-applied at max stacks vs. simulated" and
   "Regurgitate at 1 s vs. 3 s".
 - **Simplifications** are known deviations from the game that aren't worth a setting
-  yet. They are static `notes` on the effect, shown as ⓘ on the item card and
-  collected in the Assumptions tab.
+  yet. They are static `notes` on the effect and document the code. The UI shows only
+  the champion's notes, in a collapsed section in Settings, to keep it uncluttered.
 
 ## 5. Content in Stage 1
 
@@ -227,26 +282,54 @@ Cosmic Insight, and all stat shards.
 
 ## 6. UI
 
-A PoB-like layout with a dark theme and game iconography.
+A PoB-like layout with a dark theme and game iconography. Principle: show only controls
+and results. No explanatory prose, no "not modeled" markers, and no config for metrics
+that aren't on screen.
 
-- **Left sidebar: setup.** My champion (level, ability ranks with icons), enemy
-  (searchable icon picker, level, bonus resists/HP), rune page editor (tree selector
-  with icons; unmodeled runes dimmed), global context (game minute, my HP%).
-- **Main tabs:**
-  - **Build**: six item slots (click to pick), the stat sheet, and a damage breakdown
-    by source and ability for the current scenario.
-  - **Optimizer**: metric, per-gold toggle, slot count, item pool with lock and
-    include toggles, and results with all metrics. Click a result to load it into Build.
-  - **By level**: the best build per level, with a chart of the metric value against level.
-  - **Assumptions**: every assumption setting, plus simplification notes from active effects.
-- **Scenario panel** (shared by Build and Optimizer): combo sequence editor (click
-  ability icons to append) and sustained priority/duration; eHP damage split.
+- **Top bar:** the Simulated / Analytical damage-model toggle and the three views.
+- **Layout:** two-column views (a main column for results, and a side column for config
+  and stats or the item pool) that collapse to one column below 1300 px. Base font
+  14 px. Item grids use fixed-size cells with no captions; the hover tooltip shows
+  the item's details.
+- **Left sidebar: setup.** My champion (level, ability ranks), enemy (icon picker, level,
+  bonus armor/MR/HP, starting HP %), and the rune page.
+- **Simulate**: item slots plus the settings of the items in the build. Three metric
+  tiles; clicking one selects it, and below it shows that metric's config (combo
+  sequence / DPS rotation priority / incoming damage split) and its detail (damage
+  breakdown or eHP breakdown). The stat sheet sits alongside.
+- **Optimize**: mode, metric, total or per gold, item count. There are three modes:
+  - *Best overall*: the top builds.
+  - *By level*: the best build at each champion level.
+  - *By item count*: the best build at each item count. Each count is an independent
+    search, so builds need not be nested.
+
+  The view **re-runs automatically** (300 ms debounce) whenever an input changes. A change
+  mid-run cancels the run, and results are keyed by the settings they came from, so a
+  stale run never overwrites a newer one. Previous results stay visible, dimmed, while
+  re-running.
+  The side column holds the selected metric's config and the item pool (click cycles
+  include → lock → exclude). The selected metric is shared with Simulate. Result tables
+  use a fixed column set and widths, so toggles don't reflow them.
+- **Settings**: global settings, champion options (modeling notes on hover of an ⓘ), and
+  item/rune options as one card each. Only effects that have options appear.
 
 ## 7. Extensibility notes
 
 ### 7.1 Adding an item
 Create `content/items/<name>.ts` exporting an `ItemBehavior` keyed by item id, and
 register it in `content/items/index.ts`. Stats and cost come from data.
+
+Per-fight state (cooldowns, stacks, armed flags) uses typed state keys, declared once at
+module level with their initial value:
+
+```ts
+const procState = simState((sim) => ({ readyAt: sim.opt<boolean>(ID, 'charged') ? 0 : 3 }));
+// in a hook:
+const st = sim.state(procState); // fresh per simulation, array slot lookup (no strings)
+```
+
+Keep per-hit hook code allocation-free where practical. Hooks run for every damage
+instance in long DPS simulations.
 
 ### 7.2 Adding a champion kit
 Create `content/champions/<key>.ts` implementing `ChampionKit`, add the key to
@@ -277,7 +360,7 @@ as settings.
 4. **Abyssal Dive refund**: assume it hits a champion (default on).
 5. **Grasp** charged at fight start (default on).
 6. **DoT tail in combo**: count the remainder of burns after the last action (default on).
-7. **Sustained window cut-off**: damage scheduled after `T` is dropped (fixed).
+7. **DPS is the long-run average**: start-of-fight effects (pre-charged Heartsteel or Grasp, Dead Man's Plate momentum, Conqueror starting stacks) only affect combo damage (fixed).
 8. **Thick Skin in eHP**: off / one grey-health→shield conversion (default) /
    continuous. Plus the 2+ nearby champions toggle.
 9. **Plated Steelcaps** in eHP: share of physical damage that comes from basic attacks (default 50%).
@@ -287,11 +370,23 @@ as settings.
 13. **Target starting HP %** (default 100%). This drives Coup de Grace and Cut Down. Damage is not clamped at 0, so overkill counts and builds stay comparable.
 14. **Immolate/aura range**: the target is always in range (fixed). Ticks pause while the target is untargetable (Devour).
 15. **Q vs. passive stack order**: Q checks for 3 stacks *before* applying its own stack (fixed).
-16. **Unending Despair**: first drain at 4 s (fixed).
+16. **Unending Despair**: first drain at 4 s into combat; this only matters for combos (fixed).
 17. **Titanic Hydra active**: used on cooldown on the next auto (fixed).
 18. **Level sweep**: item count stays fixed across levels rather than following an expected gold curve (fixed for now; a candidate for gold-budget mode).
 19. Mana is not a constraint (fixed).
 20. Auto-attack resets and animation cancelling are perfect: abilities can be cast during the attack timer after windup (fixed).
+21. **Item actives** (Gunblade, Rocketbelt, Hydra actives, Stridebreaker…). In combos they are
+    explicit actions the user adds, like AA/Q/W/R. In the DPS rotation, a global setting
+    decides between used automatically on cooldown and ignored.
+22. **Energized** (Statikk Shiv, Rapid Firecannon, Voltaic Cyclosword) is charged at fight
+    start. A global setting, *standing still* (default) or *moving*, decides whether movement
+    also builds charge or only attacks do.
+23. **Low-health shields** (Immortal Shieldbow, Sterak's Gage, Maw of Malmortius,
+    Bloodthirster's overheal) count toward eHP, each with an on/off setting. **Guardian
+    Angel's revive does not** count: it's a second life, not extra health in one fight.
+24. Effects that need kills, takedowns or structures (Axiom Arc refunds, Collector's
+    execute gold, Hullbreaker, Bastionbreaker) are ignored in a single-target fight (fixed).
+25. Ranged-only items (Runaan's Hurricane) are hidden for melee champions (fixed).
 
 ## 9. Known gaps (later stages)
 

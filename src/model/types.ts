@@ -25,9 +25,8 @@ export interface EnemyConfig {
 
 export interface Scenario {
   combo: ActionId[];
+  /** DPS rotation: cast the first ready action, in this order. */
   priority: ActionId[];
-  /** Sustained fight window in seconds. */
-  duration: number;
   ehp: EhpSettings;
 }
 

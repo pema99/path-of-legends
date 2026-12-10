@@ -2,16 +2,15 @@
  * Items whose passives deal or amplify damage.
  * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
  */
-import { bonus, type SimApi, type SimHooks } from '../../engine/types';
+import { bonus, simState, type SimApi, type SimHooks } from '../../engine/types';
 import type { ItemBehavior } from './types';
 
 const eid = (id: number) => `item:${id}`;
 
-/** Simple per-effect cooldown/ready tracking. */
-const timer = (sim: SimApi, id: string, initial = 0) => sim.state(id, () => ({ readyAt: initial }));
 
 // "Colossal Consumption: ... deal 70 (+6% maximum health) bonus physical damage on-hit
 //  and grant permanent bonus health equal to 10% of that amount (30 s cooldown per target)."
+const heartsteelState = simState((sim) => ({ readyAt: sim.opt<boolean>(eid(3084), 'charged') ? 0 : 3 }));
 export const heartsteel: ItemBehavior = {
   id: 3084,
   options: [
@@ -37,11 +36,8 @@ export const heartsteel: ItemBehavior = {
   notes: ['Health gained from a proc during the fight is not added until the next fight.'],
   modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stackHp'), kind: 'item' }],
   hooks: {
-    init(sim) {
-      timer(sim, eid(3084)).readyAt = sim.opt<boolean>(eid(3084), 'charged') ? 0 : 3;
-    },
     onAttack(sim, hit) {
-      const st = timer(sim, eid(3084));
+      const st = sim.state(heartsteelState);
       if (sim.t < st.readyAt) return;
       st.readyAt = sim.t + 30;
       hit.addOnHit({
@@ -56,28 +52,32 @@ export const heartsteel: ItemBehavior = {
 };
 
 // Immolate (shared by Sunfire Aegis and Hollow Radiance).
-const immolate = (id: number, base: number, ratio: number): ItemBehavior => ({
-  id,
-  notes: [
-    'Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.',
-    'Ticks are skipped while the target is untargetable (e.g. Devoured).',
-  ],
-  hooks: {
-    periodic: {
-      interval: 1,
-      fn(sim) {
-        if (!sim.target.targetable) return;
-        sim.deal({
-          source: id === 3068 ? 'Sunfire Aegis' : 'Hollow Radiance',
-          effectId: eid(id),
-          type: 'magic',
-          raw: base + ratio * bonus(sim.sheet, 'health'),
-          tags: ['item', 'aoe', 'dot'],
-        });
+const immolate = (id: number, base: number, ratio: number): ItemBehavior => {
+  const source = id === 3068 ? 'Sunfire Aegis' : 'Hollow Radiance';
+  const effectId = eid(id);
+  return {
+    id,
+    notes: [
+      'Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.',
+      'Ticks are skipped while the target is untargetable (e.g. Devoured).',
+    ],
+    hooks: {
+      periodic: {
+        interval: 1,
+        fn(sim) {
+          if (!sim.target.targetable) return;
+          sim.deal({
+            source,
+            effectId,
+            type: 'magic',
+            raw: base + ratio * bonus(sim.sheet, 'health'),
+            tags: ['item', 'aoe', 'dot'],
+          });
+        },
       },
     },
-  },
-});
+  };
+};
 
 // "Deal 20 (+1.5% bonus health) magic damage every second"
 export const sunfireAegis = immolate(3068, 20, 0.015);
@@ -113,6 +113,7 @@ export const unendingDespair: ItemBehavior = {
 
 // "Dealing magic damage to an enemy champion with a champion ability applies a stack of Vile Decay
 //  for 6 s, stacking up to 4 times. Each stack inflicts 7.5% magic resistance reduction."
+const bloodletterState = simState((sim) => ({ preApplied: sim.opt<string>(eid(8010), 'mode') === 'pre' }));
 export const bloodlettersCurse: ItemBehavior = {
   id: 8010,
   options: [
@@ -131,7 +132,7 @@ export const bloodlettersCurse: ItemBehavior = {
   hooks: {
     resistReduction(sim, type) {
       if (type !== 'magic') return undefined;
-      const stacks = sim.opt<string>(eid(8010), 'mode') === 'pre' ? 4 : sim.target.getStacks('vileDecay');
+      const stacks = sim.state(bloodletterState).preApplied ? 4 : sim.target.getStacks('vileDecay');
       return { pct: 0.075 * stacks };
     },
     onDamage(sim, d) {
@@ -152,6 +153,8 @@ export const mejais: ItemBehavior = {
 
 // Torment: ability damage burns for 1% max health magic damage every 0.5 s over 3 s.
 // Suffering: +2% damage per second in combat with champions, up to 6%.
+const LIANDRYS = eid(6653);
+const liandryState = simState(() => ({ until: -1, ticking: false }));
 export const liandrys: ItemBehavior = {
   id: 6653,
   notes: ['Burn refreshes on re-application (no stacking), matching in-game behavior.'],
@@ -159,14 +162,14 @@ export const liandrys: ItemBehavior = {
     amp: (sim) => 0.02 * Math.min(3, Math.floor(sim.combatTime)),
     onDamage(sim, d) {
       if (!d.tags.includes('ability') || d.tags.includes('dot')) return;
-      const st = sim.state(eid(6653), () => ({ until: -1, ticking: false }));
+      const st = sim.state(liandryState);
       st.until = sim.t + 3;
       if (st.ticking) return;
       st.ticking = true;
       const tick = () => {
         sim.deal({
           source: "Liandry's Torment",
-          effectId: eid(6653),
+          effectId: LIANDRYS,
           type: 'magic',
           raw: 0.01 * sim.target.maxHp,
           tags: ['item', 'dot'],
@@ -206,18 +209,20 @@ export const abyssalMask: ItemBehavior = {
 };
 
 // Cleave: 1% (melee) max health bonus physical on-hit; active empowers to 4% (10 s cooldown).
+const TITANIC = eid(3748);
+const titanicState = simState(() => ({ readyAt: 0 }));
 export const titanicHydra: ItemBehavior = {
   id: 3748,
   notes: ['Titanic Crescent (active) is used on cooldown. Cleave splash to other enemies is ignored.'],
   hooks: {
     onAttack(sim, hit) {
-      const st = timer(sim, eid(3748));
+      const st = sim.state(titanicState);
       const empowered = sim.t >= st.readyAt;
       if (empowered) st.readyAt = sim.t + 10;
       const pct = (empowered ? 0.04 : 0.01) * (sim.isMelee ? 1 : 0.5);
       hit.addOnHit({
         source: empowered ? 'Titanic Hydra (Crescent)' : 'Titanic Hydra',
-        effectId: eid(3748),
+        effectId: TITANIC,
         type: 'physical',
         raw: pct * sim.sheet.total.health,
         tags: ['onHit', 'item'],
@@ -227,13 +232,14 @@ export const titanicHydra: ItemBehavior = {
 };
 
 // "Basic attacks deal 15 (+15% AP) bonus magic damage on-hit."
+const NASHORS = eid(3115);
 export const nashors: ItemBehavior = {
   id: 3115,
   hooks: {
     onAttack(sim, hit) {
       hit.addOnHit({
         source: "Nashor's Tooth",
-        effectId: eid(3115),
+        effectId: NASHORS,
         type: 'magic',
         raw: 15 + 0.15 * sim.sheet.total.ap,
         tags: ['onHit', 'item'],
@@ -249,19 +255,21 @@ function spellblade(
   baseAdRatio: number,
   onProc?: (sim: SimApi) => void,
 ): Pick<SimHooks, 'onCast' | 'onAttack'> {
+  const effectId = eid(id);
+  const state = simState(() => ({ armedUntil: -1, readyAt: 0 }));
   return {
     onCast(sim) {
-      const st = sim.state(eid(id), () => ({ armedUntil: -1, readyAt: 0 }));
+      const st = sim.state(state);
       if (sim.t >= st.readyAt) st.armedUntil = sim.t + 10;
     },
     onAttack(sim, hit) {
-      const st = sim.state(eid(id), () => ({ armedUntil: -1, readyAt: 0 }));
+      const st = sim.state(state);
       if (sim.t > st.armedUntil) return;
       st.armedUntil = -1;
       st.readyAt = sim.t + 1.5;
       hit.addOnHit({
         source: name,
-        effectId: eid(id),
+        effectId,
         type: 'physical',
         raw: baseAdRatio * sim.sheet.base.ad,
         tags: ['onHit', 'item', 'proc'],

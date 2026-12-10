@@ -119,7 +119,6 @@ export function OptionControl({ def, value, onChange }: { def: OptionDef; value:
   const label = (
     <span title={def.help} style={{ cursor: def.help ? 'help' : undefined }}>
       {def.label}
-      {def.help && <span className="dim"> ⓘ</span>}
     </span>
   );
   if (def.type === 'boolean')

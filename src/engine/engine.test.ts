@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { kits } from '../content/champions';
 import { passiveDamage } from '../content/champions/tahmKench';
 import { champions } from '../data';
 import { defaultInput } from '../model/defaults';
@@ -93,6 +94,46 @@ describe('Tahm Kench', () => {
   });
 });
 
+describe('steady-state DPS', () => {
+  const builds = [
+    [3047, 3084, 3068],
+    [3047, 6653, 8010, 4633, 3089, 3115],
+    [3047, 3748, 6662, 3084, 3068, 2502],
+    [],
+  ];
+  for (const items of builds)
+    it(`matches a very long fight (${items.join(',') || 'no items'})`, () => {
+      const input = defaultInput();
+      input.items = items;
+      const fast = evaluate(input, { dps: true }).dps!.dps;
+      // Brute force: the same rotation measured over ~3000 s.
+      const slow = evaluate(input, { dps: { minWindow: 3000, maxHorizon: 4000 } }).dps!.dps;
+      expect(Math.abs(fast - slow) / slow).toBeLessThan(0.01);
+    });
+});
+
+describe('expression mode', () => {
+  it('single ability: isolated damage per cast / effective cooldown', () => {
+    const input = defaultInput();
+    input.items = [3047, 6653];
+    input.scenario.priority = ['Q'];
+    const dps = evaluate(input, { dps: true, mode: 'expr' }).dps!.dps;
+    input.scenario.combo = ['Q'];
+    const perCast = evaluate(input, { combo: true, mode: 'expr' }).combo!.total;
+    const haste = evaluate(input, {}).sheet.total.abilityHaste;
+    const cd = (kits.TahmKench.abilities.Q.cooldown(input.ranks.Q) * 100) / (100 + haste);
+    expect(dps).toBeCloseTo(perCast / cd, 6);
+  });
+
+  it('works for abilities the simulation can never cast alone', () => {
+    const input = defaultInput();
+    input.items = []; // no periodic items: only R can deal damage
+    input.scenario.priority = ['R'];
+    expect(evaluate(input, { dps: true }).dps!.dps).toBe(0); // no stacks without autos/Q
+    expect(evaluate(input, { dps: true, mode: 'expr' }).dps!.dps).toBeGreaterThan(0);
+  });
+});
+
 describe('eHP', () => {
   it('ignores a magic shield against pure physical damage', () => {
     const s = baseSheet(tahm.stats, 1, 'ap');
@@ -111,6 +152,19 @@ describe('eHP', () => {
     expect(withShield.ehpMagic).toBeGreaterThan(computeEhp(s, [], settings).ehpMagic + 299);
     expect(without).toBeCloseTo(640 * (1 + s.total.armor / 100));
   });
+});
+
+describe('optimizer pruning', () => {
+  const pool = [3068, 6664, 3084, 3083, 3075, 3143, 3065, 3089, 6653, 3041, 2504, 6665, 3869, 3115];
+  for (const metric of ['combo', 'dps', 'ehp'] as const)
+    for (const perGold of [false, true])
+      it(`finds the same best build with and without pruning (${metric}${perGold ? ', per gold' : ''})`, () => {
+        const req = { input: defaultInput(), pool, locked: [3047], slots: 4, metric, perGold, topK: 3 };
+        const off = optimize({ ...req, pruning: false });
+        const on = optimize(req);
+        expect(on.results[0].value).toBeCloseTo(off.results[0].value, 6);
+        expect(on.evaluated).toBeLessThanOrEqual(off.evaluated);
+      });
 });
 
 describe('optimizer', () => {

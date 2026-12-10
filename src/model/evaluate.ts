@@ -3,7 +3,7 @@ import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
 import { champions, getItem } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
-import { Simulator, type SimResult } from '../engine/sim';
+import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
 import { baseSheet, resolveSheet, statAtLevel, statsToBlock } from '../engine/stats';
 import type {
   ChampionKit,
@@ -15,6 +15,7 @@ import type {
   StatSheet,
   TargetProfile,
 } from '../engine/types';
+import { expressionCombo, expressionDps } from './expression';
 import { settingDefault } from './settings';
 import type { CalcInput, RunePage } from './types';
 
@@ -25,15 +26,24 @@ export interface Evaluation {
   target: TargetProfile;
   cost: number;
   combo?: SimResult;
-  sustained?: SimResult;
+  /** Long-run DPS of the priority rotation. */
+  dps?: SimResult;
   ehp?: EhpResult;
 }
 
 export interface Want {
   combo?: boolean;
-  sustained?: boolean;
+  /** true, or steady-state window options (for verification). */
+  dps?: boolean | { warmup?: number; minWindow?: number; maxHorizon?: number };
   ehp?: boolean;
+  /**
+   * How damage metrics are computed: simulate the rotation/combo (default), or sum each
+   * action in isolation (see expression.ts). eHP is always a closed-form expression.
+   */
+  mode?: EvalMode;
 }
+
+export type EvalMode = 'sim' | 'expr';
 
 export const runeIds = (page: RunePage) => [page.keystone, ...page.primary, ...page.secondary].filter(Boolean);
 
@@ -54,14 +64,6 @@ export function targetProfile(input: CalcInput): TargetProfile {
   };
 }
 
-export function collectEffects(input: CalcInput, kit: ChampionKit): Effect[] {
-  return [
-    kit.effect,
-    ...input.items.map(itemEffect),
-    ...runeIds(input.runes).map(runeEffect),
-    ...input.runes.shards.map((s) => SHARDS[s]?.effect).filter((e): e is Effect => !!e),
-  ];
-}
 
 export function optionValue(input: CalcInput, effect: Effect, optionId: string): OptionValue {
   const v = input.options[effect.id]?.[optionId];
@@ -78,80 +80,136 @@ const statKeysOf = (id: number) => {
   return keys;
 };
 
-export function evaluate(input: CalcInput, want: Want): Evaluation {
+/**
+ * Precomputes everything that doesn't depend on the item set, so the optimizer
+ * can evaluate many builds for the same input cheaply.
+ */
+export function makeEvaluator(input: CalcInput) {
   const champ = champions[input.champion];
   const kit = kits[input.champion];
   if (!champ || !kit) throw new Error(`No kit for ${input.champion}`);
   const isMelee = champ.rangeType === 'Melee';
-  const effects = collectEffects(input, kit);
-  const byId = new Map(effects.map((e) => [e.id, e]));
+  const start = baseSheet(champ.stats, input.level, champ.adaptiveType === 'Physical' ? 'ad' : 'ap');
+  const target = targetProfile(input);
+  const windupFraction =
+    champ.stats.attackCastTime && champ.stats.attackTotalTime ? champ.stats.attackCastTime / champ.stats.attackTotalTime : 0.25;
 
-  const itemStatKeys = new Set<string>();
-  for (const id of input.items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
+  // Settings and per-effect options, resolved once.
+  const settings = new Map<string, OptionValue>();
+  const setting = <T extends OptionValue>(id: string) => {
+    if (!settings.has(id)) settings.set(id, settingValue(input, id));
+    return settings.get(id) as T;
+  };
+  const optionCache = new Map<string, Map<string, OptionValue>>();
+  const optOf = (e: Effect) => {
+    let m = optionCache.get(e.id);
+    if (!m) {
+      m = new Map();
+      for (const o of e.options ?? []) m.set(o.id, input.options[e.id]?.[o.id] ?? o.default);
+      optionCache.set(e.id, m);
+    }
+    return m;
+  };
+  const byId = new Map<string, Effect>();
+  const opt = (effectId: string, optionId: string) => {
+    const e = byId.get(effectId);
+    return e ? (optOf(e).get(optionId) ?? 0) : 0;
+  };
 
-  const setting = <T extends OptionValue>(id: string) => settingValue(input, id) as T;
-  const ctxFor = (e: Effect): EffectContext => ({
+  const ctxFor = (e: Effect, items: number[], itemStatKeys: Set<string>): EffectContext => ({
     level: input.level,
     isMelee,
     gameMinute: setting<number>('gameMinute'),
     selfHealthPct: setting<number>('selfHealthPct'),
-    itemIds: input.items,
+    itemIds: items,
     itemStatKeys,
-    opt: <T extends OptionValue>(id: string) => optionValue(input, e, id) as T,
+    opt: <T extends OptionValue>(id: string) => (optOf(e).get(id) ?? 0) as T,
     setting,
   });
 
-  const start = baseSheet(champ.stats, input.level, champ.adaptiveType === 'Physical' ? 'ad' : 'ap');
-  const mods: Modifier[] = [];
-  for (const e of effects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e)));
-  const sheet = resolveSheet(start, mods);
-  const target = targetProfile(input);
-  const cost = input.items.reduce((s, id) => s + itemCost(id), 0);
+  const shardEffects = input.runes.shards.map((sh) => SHARDS[sh]?.effect).filter((e): e is Effect => !!e);
+  const runeEffects = runeIds(input.runes).map(runeEffect);
+  for (const e of [kit.effect, ...runeEffects, ...shardEffects]) byId.set(e.id, e);
 
-  const out: Evaluation = { sheet, kit, effects, target, cost };
-
-  const simConfig = () => ({
-    startSheet: start,
-    staticMods: mods,
-    sheet,
-    kit,
-    ranks: input.ranks,
-    effects,
-    target,
-    isMelee,
-    windupFraction:
-      champ.stats.attackCastTime && champ.stats.attackTotalTime
-        ? champ.stats.attackCastTime / champ.stats.attackTotalTime
-        : 0.25,
-    opt: (effectId: string, optionId: string) => {
-      const e = byId.get(effectId);
-      return e ? optionValue(input, e, optionId) : 0;
-    },
-    setting: (id: string) => settingValue(input, id),
-  });
-
-  if (want.combo) {
-    out.combo = new Simulator(simConfig()).runCombo(input.scenario.combo, {
-      dotTail: !!settingValue(input, 'dotTail'),
-    });
-  }
-  if (want.sustained) {
-    out.sustained = new Simulator(simConfig()).runSustained(input.scenario.priority, input.scenario.duration);
-  }
-  if (want.ehp) {
-    const contributions: DefenseContribution[] = [];
-    for (const e of effects) {
-      if (!e.defense) continue;
-      const c = e.defense({
-        sheet,
-        isMelee,
-        opt: <T extends OptionValue>(id: string) => optionValue(input, e, id) as T,
-        setting,
-        rank: (slot) => input.ranks[slot as keyof typeof input.ranks] ?? 0,
-      });
-      if (c) contributions.push(c);
+  // Modifiers that never depend on the item set.
+  const noItems = new Set<string>();
+  const fixedMods: Modifier[] = [];
+  for (const e of [kit.effect, ...shardEffects]) if (e.modifiers) fixedMods.push(...e.modifiers(ctxFor(e, [], noItems)));
+  // Item modifiers depend only on the item's own options and level: cache per item.
+  const itemModCache = new Map<number, Modifier[]>();
+  const itemMods = (id: number) => {
+    let m = itemModCache.get(id);
+    if (!m) {
+      const e = itemEffect(id);
+      m = e.modifiers ? e.modifiers(ctxFor(e, [], noItems)) : [];
+      itemModCache.set(id, m);
     }
-    out.ehp = computeEhp(sheet, contributions, input.scenario.ehp);
+    return m;
+  };
+
+  function evaluateItems(items: number[], want: Want): Evaluation {
+    const itemEffects = items.map(itemEffect);
+    for (const e of itemEffects) byId.set(e.id, e);
+    const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects];
+
+    const itemStatKeys = new Set<string>();
+    for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
+
+    const mods: Modifier[] = [...fixedMods];
+    for (const id of items) mods.push(...itemMods(id));
+    // Rune modifiers may depend on the items (Jack of All Trades), so they're per build.
+    for (const e of runeEffects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e, items, itemStatKeys)));
+    const sheet = resolveSheet(start, mods);
+    let cost = 0;
+    for (const id of items) cost += itemCost(id);
+    const out: Evaluation = { sheet, kit, effects, target, cost };
+
+    const simConfig = (): SimConfig => ({
+      startSheet: start,
+      staticMods: mods,
+      sheet,
+      kit,
+      ranks: input.ranks,
+      effects,
+      target,
+      isMelee,
+      windupFraction,
+      opt,
+      setting: (id: string) => setting(id),
+    });
+
+    const expr = want.mode === 'expr';
+    if (want.combo)
+      out.combo = expr
+        ? expressionCombo(simConfig(), input.scenario.combo)
+        : new Simulator(simConfig()).runCombo(input.scenario.combo, { dotTail: !!setting('dotTail') });
+    if (want.dps)
+      out.dps = expr
+        ? expressionDps(simConfig(), input.scenario.priority)
+        : new Simulator(simConfig()).runSteadyState(input.scenario.priority, want.dps === true ? {} : want.dps);
+    if (want.ehp) {
+      const contributions: DefenseContribution[] = [];
+      for (const e of effects) {
+        if (!e.defense) continue;
+        const c = e.defense({
+          sheet,
+          isMelee,
+          opt: <T extends OptionValue>(id: string) => (optOf(e).get(id) ?? 0) as T,
+          setting,
+          rank: (slot) => input.ranks[slot as keyof typeof input.ranks] ?? 0,
+        });
+        if (c) contributions.push(c);
+      }
+      out.ehp = computeEhp(sheet, contributions, input.scenario.ehp);
+    }
+    return out;
   }
-  return out;
+
+  return Object.assign(evaluateItems, {
+    /** Behavior modifiers for an item under this input's options (cached). */
+    itemModifiers: itemMods,
+    runeIds: runeEffects.map((e) => e.id),
+  });
 }
+
+export const evaluate = (input: CalcInput, want: Want): Evaluation => makeEvaluator(input)(input.items, want);

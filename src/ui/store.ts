@@ -5,13 +5,15 @@ import { defaultPool } from '../content/items';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
 import { defaultInput } from '../model/defaults';
+import type { EvalMode } from '../model/evaluate';
 import type { MetricId } from '../model/metrics';
 import type { OptimizeResponse } from '../model/optimizer';
 import { autoRanks } from '../model/ranks';
 import type { CalcInput, EnemyConfig, RunePage, Scenario } from '../model/types';
-import type { LevelResult } from '../model/workerPool';
+import type { CountResult, LevelResult } from '../model/workerPool';
 
-export type Tab = 'build' | 'optimizer' | 'levels' | 'settings';
+export type Tab = 'simulate' | 'optimize' | 'settings';
+export type OptimizeMode = 'builds' | 'levels' | 'order';
 
 export interface OptimizerConfig {
   pool: number[];
@@ -20,6 +22,8 @@ export interface OptimizerConfig {
   metric: MetricId;
   perGold: boolean;
   topK: number;
+  /** Simulate, or evaluate damage as isolated-action expressions (faster). */
+  mode: EvalMode;
 }
 
 interface State {
@@ -29,13 +33,17 @@ interface State {
   optimizer: OptimizerConfig;
   sweep: { enemyFollows: boolean; from: number; to: number };
   tab: Tab;
+  optimizeMode: OptimizeMode;
 
   // transient (not persisted)
-  optResult: (OptimizeResponse & { config: OptimizerConfig; ms: number }) | null;
-  sweepResult: { levels: LevelResult[]; metric: MetricId; perGold: boolean } | null;
-  running: null | { kind: 'optimize' | 'sweep'; progress: number };
+  /** `key` identifies the settings a result was computed from (stale if it differs). */
+  optResult: (OptimizeResponse & { config: OptimizerConfig; ms: number; key: string }) | null;
+  sweepResult: { levels: LevelResult[]; metric: MetricId; perGold: boolean; key: string } | null;
+  orderResult: { counts: CountResult[]; metric: MetricId; perGold: boolean; key: string } | null;
+  running: null | { kind: 'optimize' | 'sweep' | 'order'; progress: number };
 
   setTab(tab: Tab): void;
+  setOptimizeMode(mode: OptimizeMode): void;
   setInput(patch: Partial<CalcInput>): void;
   setLevel(level: number): void;
   setRank(slot: AbilitySlot, rank: number): void;
@@ -50,7 +58,7 @@ interface State {
   setSetting(id: string, value: OptionValue): void;
   setOptimizer(patch: Partial<OptimizerConfig>): void;
   setSweep(patch: Partial<State['sweep']>): void;
-  set(patch: Partial<Pick<State, 'optResult' | 'sweepResult' | 'running'>>): void;
+  set(patch: Partial<Pick<State, 'optResult' | 'sweepResult' | 'orderResult' | 'running'>>): void;
   reset(): void;
 }
 
@@ -61,6 +69,7 @@ const initialOptimizer = (): OptimizerConfig => ({
   metric: 'combo',
   perGold: false,
   topK: 25,
+  mode: 'sim',
 });
 
 export const useStore = create<State>()(
@@ -71,12 +80,15 @@ export const useStore = create<State>()(
       autoRanks: true,
       optimizer: initialOptimizer(),
       sweep: { enemyFollows: true, from: 1, to: 18 },
-      tab: 'build',
+      tab: 'simulate',
+      optimizeMode: 'builds',
       optResult: null,
       sweepResult: null,
+      orderResult: null,
       running: null,
 
       setTab: (tab) => set({ tab }),
+      setOptimizeMode: (optimizeMode) => set({ optimizeMode }),
       setInput: (patch) => set({ input: { ...get().input, ...patch } }),
       setLevel: (level) => {
         const { input, autoRanks: auto, maxOrder } = get();
@@ -129,11 +141,23 @@ export const useStore = create<State>()(
           optimizer: initialOptimizer(),
           optResult: null,
           sweepResult: null,
+          orderResult: null,
         }),
     }),
     {
       name: 'path-of-legends',
-      version: 1,
+      version: 4,
+      migrate: (persisted, version) => {
+        const s = persisted as Partial<State>;
+        if (version < 2) {
+          const old = (persisted as { tab?: string }).tab;
+          s.tab = old === 'settings' ? 'settings' : old === 'optimizer' || old === 'levels' ? 'optimize' : 'simulate';
+          if (s.optimizer && !(['combo', 'dps', 'ehp'] as string[]).includes(s.optimizer.metric)) s.optimizer.metric = 'combo';
+        }
+        if (version < 4 && s.optimizer) s.optimizer.mode ??= 'sim';
+        if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
+        return s as State;
+      },
       partialize: (s) => ({
         input: s.input,
         maxOrder: s.maxOrder,
@@ -141,6 +165,7 @@ export const useStore = create<State>()(
         optimizer: s.optimizer,
         sweep: s.sweep,
         tab: s.tab,
+        optimizeMode: s.optimizeMode,
       }),
     },
   ),
