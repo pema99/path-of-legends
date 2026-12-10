@@ -188,7 +188,8 @@ label.field > span { color: var(--ink-2); }
   display: none; cursor: pointer; z-index: 1;
 }
 .slot:hover .x { display: block; }
-.build-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.build-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.build-row > .slots { flex: none; }
 .build-row .item-options { flex: 1; min-width: 320px; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap); }
