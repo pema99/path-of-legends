@@ -194,12 +194,26 @@ export const liandrys: ItemBehavior = {
 
 // Void Corruption: +2% damage per second in combat with champions, up to 8%.
 // Void Infusion: gain ability power equal to 2% bonus health.
+const RIFTMAKER = eid(4633);
 export const riftmaker: ItemBehavior = {
   id: 4633,
+  options: [
+    {
+      id: 'startStacks',
+      label: 'Void Corruption stacks at fight start',
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 4,
+      step: 1,
+      affects: ['damage'],
+      help: 'Stacks already built before the combo (e.g. from trading); one more each second in combat.',
+    },
+  ],
   notes: ['Omnivamp at max stacks is not part of any metric yet.'],
   modifiers: () => [{ stat: 'ap', op: 'add', stage: 3, kind: 'item', value: (s) => 0.02 * bonus(s, 'health') }],
   hooks: {
-    amp: (sim) => 0.02 * Math.min(4, Math.floor(sim.combatTime)),
+    amp: (sim) => 0.02 * Math.min(4, sim.opt<number>(RIFTMAKER, 'startStacks') + Math.floor(sim.combatTime)),
   },
 };
 

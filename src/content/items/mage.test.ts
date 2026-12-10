@@ -187,3 +187,19 @@ describe('mage actives', () => {
     expect(q2 - q1).toBeCloseTo((ev.kit.abilities.Q.cooldown(i.ranks.Q) * 100) / (120 + ev.sheet.total.abilityHaste));
   });
 });
+
+describe('Riftmaker stacks', () => {
+  it('starts from the configured stacks and keeps building to 4', async () => {
+    const { defaultInput } = await import('../../model/defaults');
+    const { evaluate } = await import('../../model/evaluate');
+    const input = defaultInput();
+    input.items = [4633];
+    input.scenario.combo = ['Q'];
+    const q = (stacks: number) => {
+      input.options['item:4633'] = { startStacks: stacks };
+      return evaluate(input, { combo: true }).combo!.breakdown.find((r) => r.source === 'Q · Tongue Lash')!.total;
+    };
+    expect(q(4) / q(0)).toBeCloseTo(1.08, 6);
+    expect(q(2) / q(0)).toBeCloseTo(1.04, 6);
+  });
+});
