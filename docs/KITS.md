@@ -1,7 +1,8 @@
 # Writing a champion kit
 
 A kit is one TypeScript module per champion, `src/content/champions/<camelKey>.ts`, exporting a
-`ChampionKit` (see `src/engine/types.ts`) and registered in `src/content/champions/index.ts`.
+`ChampionKit` (see `src/engine/types.ts`). Any such export in that folder is registered
+automatically (`index.ts` globs the folder); there is no list to edit.
 `tahmKench.ts` is the reference example. The engine never names champions; everything about a
 champion lives in its kit.
 
