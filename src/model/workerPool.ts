@@ -74,7 +74,7 @@ const mergeTop = (lists: BuildResult[][], k: number) =>
 
 /** Run one optimization, sharding exhaustive searches across all workers. */
 export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
-  const exhaustive = countSearchSpace(req) <= EXHAUSTIVE_LIMIT;
+  const exhaustive = countSearchSpace(req).total <= EXHAUSTIVE_LIMIT;
   const shards = exhaustive ? pool.size : 1;
   const done = new Array(shards).fill(0);
   const totals = new Array(shards).fill(1);
@@ -133,6 +133,37 @@ export async function levelSweep(
       progress.set(level, 1);
       report();
       return { level, ranks, response };
+    }),
+  );
+}
+
+export interface CountResult {
+  count: number;
+  response: OptimizeResponse;
+}
+
+/**
+ * Best build at each item count (independent searches: the best 3-item build need not
+ * contain the best 2-item build). Counts below the number of locked items are skipped.
+ */
+export async function itemCountSweep(req: OptimizeRequest, onProgress?: Progress): Promise<CountResult[]> {
+  const from = Math.max(1, new Set(req.locked).size);
+  const counts = Array.from({ length: Math.max(0, req.slots - from + 1) }, (_, i) => from + i);
+  const progress = new Map<number, number>();
+  // Weight progress by search size so bigger counts dominate the bar.
+  const weights = new Map(counts.map((c) => [c, Math.max(1, countSearchSpace({ ...req, slots: c }).total)]));
+  const totalWeight = [...weights.values()].reduce((a, b) => a + b, 0) || 1;
+  const report = () =>
+    onProgress?.([...progress].reduce((s, [c, p]) => s + p * weights.get(c)!, 0) / totalWeight);
+  return Promise.all(
+    counts.map(async (count) => {
+      const response = await pool.run({ ...req, slots: count }, { index: 0, count: 1 }, (d, t) => {
+        progress.set(count, d / t);
+        report();
+      });
+      progress.set(count, 1);
+      report();
+      return { count, response };
     }),
   );
 }

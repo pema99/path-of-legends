@@ -1,16 +1,10 @@
 import { useMemo, useState } from 'react';
-import { buildableItems, itemInfo, type ItemInfo, type ModelStatus } from '../../content/items';
+import { buildableItems, itemInfo, type ItemInfo } from '../../content/items';
 import { UNIQUE_GROUPS } from '../../content/items/groups';
 import { icons } from '../../data';
 import { STAT_LABELS, statsToBlock } from '../../engine/stats';
 import type { StatKey } from '../../engine/types';
 import { Gold, Icon, Modal, Tip } from './common';
-
-export const STATUS_LABEL: Record<ModelStatus, string> = {
-  modeled: 'Passive modeled',
-  stats: 'Fully modeled by stats',
-  unmodeled: 'Passive NOT modeled (stats only)',
-};
 
 const PCT_STATS = new Set<StatKey>(['attackSpeed', 'critChance', 'critDamage', 'armorPenPct', 'magicPenPct', 'moveSpeedPct', 'lifeSteal', 'omnivamp', 'tenacity', 'healShieldPower', 'healthRegen', 'manaRegen']);
 
@@ -24,7 +18,7 @@ export function ItemTooltip({ info }: { info: ItemInfo }) {
         <div>
           <div className="tip-title">{d.name}</div>
           <div className="tip-sub">
-            <Gold amount={d.cost} /> · <span className={`status-dot ${info.status}`} /> {STATUS_LABEL[info.status]}
+            <Gold amount={d.cost} />
           </div>
         </div>
       </div>
@@ -53,11 +47,6 @@ export function ItemTooltip({ info }: { info: ItemInfo }) {
           Unique group: {info.groups.map((g) => (g === 'boots' ? 'Boots' : UNIQUE_GROUPS[g]?.label ?? g)).join(', ')}
         </div>
       )}
-      {info.behavior?.notes?.map((n) => (
-        <div key={n} className="tip-note">
-          ⚠ {n}
-        </div>
-      ))}
     </div>
   );
 }
@@ -73,41 +62,25 @@ export function ItemIcon({ id, size = 36, className, badge, lock, onClick }: { i
 
 export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) => void; onClose: () => void; exclude: number[] }) {
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<'all' | 'modeled'>('modeled');
-  const list = useMemo(
-    () =>
-      buildableItems.filter(
-        (i) => (filter === 'all' || i.status !== 'unmodeled') && i.data.name.toLowerCase().includes(q.toLowerCase()),
-      ),
-    [q, filter],
-  );
+  const list = useMemo(() => buildableItems.filter((i) => i.behavior && i.data.name.toLowerCase().includes(q.toLowerCase())), [q]);
   return (
     <Modal
       title="Choose item"
       onClose={onClose}
       extra={
-        <>
-          <input type="search" autoFocus placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select value={filter} onChange={(e) => setFilter(e.target.value as 'all' | 'modeled')}>
-            <option value="modeled">Modeled items</option>
-            <option value="all">All items</option>
-          </select>
-        </>
+        <input type="search" autoFocus placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
       }
     >
-      <div className="pick-grid">
+      <div className="item-grid lg">
         {list.map((i) => (
           <Tip key={i.id} tip={() => <ItemTooltip info={i} />}>
-            <div
-              className="pick-cell"
-              style={exclude.includes(i.id) ? { opacity: 0.3, pointerEvents: 'none' } : undefined}
-              onClick={() => onPick(i.id)}
-            >
-              <Icon src={icons.item(i.id)} size={44} className={i.status === 'unmodeled' ? '' : 'gold'} />
-              <span>
-                <span className={`status-dot ${i.status}`} /> {i.data.name}
-              </span>
-            </div>
+            <Icon
+              src={icons.item(i.id)}
+              size={56}
+              className={exclude.includes(i.id) ? 'off' : 'pickable'}
+              onClick={exclude.includes(i.id) ? undefined : () => onPick(i.id)}
+              alt={i.data.name}
+            />
           </Tip>
         ))}
       </div>

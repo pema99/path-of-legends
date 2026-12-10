@@ -28,7 +28,8 @@ export interface EhpResult {
   takenPhysical: number; // fraction of raw physical damage taken
   takenMagic: number;
   takenTrue: number;
-  lines: string[];
+  /** Breakdown lines for display (built lazily). */
+  describe: () => string[];
 }
 
 /**
@@ -69,7 +70,6 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
   let extraArmor = 0;
   let extraMr = 0;
   const keep = { physical: 1, magic: 1, true: 1, all: 1 };
-  const lines: string[] = [];
   for (const c of contributions) {
     shield += c.shield ?? 0;
     magicShield += c.magicShield ?? 0;
@@ -78,7 +78,6 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
     extraMr += c.mr ?? 0;
     if (c.healthPoolMultiplier) poolMult *= 1 + c.healthPoolMultiplier;
     for (const [type, r] of Object.entries(c.reduction ?? {})) keep[type as keyof typeof keep] *= 1 - r;
-    lines.push(...(c.lines ?? []));
   }
 
   const effArmor = effectiveResist(sheet.total.armor + extraArmor, {
@@ -117,6 +116,6 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
     takenPhysical: k.p,
     takenMagic: k.m,
     takenTrue: k.t,
-    lines,
+    describe: () => contributions.flatMap((c) => c.describe?.() ?? []),
   };
 }

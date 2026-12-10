@@ -2,31 +2,29 @@ import { useMemo } from 'react';
 import { icons, meta } from '../data';
 import { evaluate } from '../model/evaluate';
 import { ALL_METRICS_WANT } from '../model/metrics';
-import { BuildTab } from './components/BuildTab';
-import { TooltipProvider } from './components/common';
-import { LevelsTab } from './components/LevelsTab';
-import { OptimizerTab } from './components/OptimizerTab';
-import { ScenarioPanel } from './components/Scenario';
-import { SettingsTab } from './components/SettingsTab';
-import { ChampionPanel, ContextPanel, EnemyPanel, RunePanel } from './components/Sidebar';
+import { Seg, TooltipProvider } from './components/common';
+import { OptimizeView } from './components/OptimizeView';
+import { SettingsView } from './components/SettingsView';
+import { ChampionPanel, EnemyPanel, RunePanel } from './components/Sidebar';
+import { SimulateView } from './components/SimulateView';
 import { useStore, type Tab } from './store';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'build', label: 'Build' },
-  { id: 'optimizer', label: 'Optimizer' },
-  { id: 'levels', label: 'By level' },
-  { id: 'settings', label: 'Settings & assumptions' },
+  { id: 'simulate', label: 'Simulate' },
+  { id: 'optimize', label: 'Optimize' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 export function App() {
-  const { input, tab, setTab } = useStore();
+  const { input, tab, setTab, setOptimizer } = useStore();
+  const mode = useStore((s) => s.optimizer.mode);
   const ev = useMemo(() => {
     try {
-      return { ok: evaluate(input, ALL_METRICS_WANT) } as const;
+      return { ok: evaluate(input, { ...ALL_METRICS_WANT, mode }) } as const;
     } catch (err) {
       return { error: String(err) } as const;
     }
-  }, [input]);
+  }, [input, mode]);
 
   return (
     <TooltipProvider>
@@ -36,12 +34,21 @@ export function App() {
             <img src={icons.champion('TahmKench')} alt="" />
             <div>
               <h1>Path of Legends</h1>
-              <small>
-                Patch data {meta.ddragonVersion} · League Wiki snapshot {meta.syncedAt}
-              </small>
+              <small>Patch {meta.ddragonVersion.split('.').slice(0, 2).join('.')}</small>
             </div>
           </div>
           <div className="spacer" />
+          <div className="row">
+            <span className="muted small">Damage</span>
+            <Seg
+              value={mode}
+              onChange={(m) => setOptimizer({ mode: m })}
+              options={[
+                { value: 'sim', label: 'Simulated' },
+                { value: 'expr', label: 'Analytical' },
+              ]}
+            />
+          </div>
           <nav className="tabs" style={{ borderBottom: 'none' }}>
             {TABS.map((t) => (
               <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
@@ -65,14 +72,11 @@ export function App() {
               <ChampionPanel ev={ev.ok} />
               <EnemyPanel ev={ev.ok} />
               <RunePanel />
-              <ContextPanel />
             </aside>
             <main className="content">
-              {tab !== 'settings' && <ScenarioPanel combo={ev.ok.combo} />}
-              {tab === 'build' && <BuildTab ev={ev.ok} />}
-              {tab === 'optimizer' && <OptimizerTab />}
-              {tab === 'levels' && <LevelsTab />}
-              {tab === 'settings' && <SettingsTab />}
+              {tab === 'simulate' && <SimulateView ev={ev.ok} />}
+              {tab === 'optimize' && <OptimizeView />}
+              {tab === 'settings' && <SettingsView />}
             </main>
           </div>
         )}

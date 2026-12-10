@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
 import { kits } from '../../content/champions';
-import { isRuneModeled, runeEffect, SHARD_ROWS, SHARDS } from '../../content/runes';
+import { SHARD_ROWS, SHARDS } from '../../content/runes';
 import { championList, champions, icons, runeTrees, runesById } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
-import { optionValue, settingValue } from '../../model/evaluate';
 import { maxBasicRank, maxUltRank, rankIssues } from '../../model/ranks';
-import { GLOBAL_SETTINGS } from '../../model/settings';
 import { useStore } from '../store';
-import { Icon, Modal, NumberInput, OptionControl, Tip } from './common';
+import { Icon, Modal, NumberInput, Tip } from './common';
 
 const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d });
 
@@ -26,18 +24,16 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
       <header>My champion</header>
       <div className="body">
         <div className="row">
-          <Icon src={icons.champion(input.champion)} size={48} className="gold" />
-          <div className="grow">
-            <div style={{ fontWeight: 600, fontSize: 15 }}>{champ.name}</div>
-            <div className="dim small">{champ.title}</div>
-            <div className="dim small">More champions coming in later stages.</div>
+          <Icon src={icons.champion(input.champion)} size={56} className="gold" />
+          <div className="grow" style={{ fontWeight: 600, fontSize: 15 }}>
+            {champ.name}
           </div>
         </div>
         <LevelSlider value={input.level} onChange={setLevel} />
 
         <div className="abil">
           <Tip tip={<AbilityTip name={kit.passive.name} lines={kit.passive.describe?.(ev.sheet, input.level) ?? []} />}>
-            <Icon src={icons.kit(kit.passive.icon)} size={32} />
+            <Icon src={icons.kit(kit.passive.icon)} size={40} />
           </Tip>
           <div>
             <div>{kit.passive.name}</div>
@@ -63,7 +59,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
                   />
                 }
               >
-                <Icon src={icons.kit(ab.icon)} size={32} className={rank > 0 ? '' : 'off'} badge={slot} />
+                <Icon src={icons.kit(ab.icon)} size={40} className={rank > 0 ? '' : 'off'} badge={slot} />
               </Tip>
               <div>
                 <div>{ab.name}</div>
@@ -160,7 +156,7 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
       <header>Enemy</header>
       <div className="body">
         <div className="row">
-          <Icon src={icons.champion(e.champion)} size={48} className="clickable" onClick={() => setPicking(true)} />
+          <Icon src={icons.champion(e.champion)} size={56} className="clickable" onClick={() => setPicking(true)} />
           <div className="grow">
             <div style={{ fontWeight: 600, fontSize: 15 }}>{c.name}</div>
             <div className="dim small">
@@ -172,8 +168,7 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
           </button>
         </div>
         <LevelSlider value={e.level} onChange={(level) => setEnemy({ level })} />
-        <div className="dim small">Enemy items as raw stats:</div>
-        <div className="grid3" style={{ gap: 6 }}>
+        <div className="grid4">
           <label className="col small">
             <span className="muted">+Armor</span>
             <NumberInput value={e.bonusArmor} min={0} max={1000} onChange={(bonusArmor) => setEnemy({ bonusArmor })} />
@@ -186,11 +181,11 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
             <span className="muted">+Health</span>
             <NumberInput value={e.bonusHealth} min={0} max={10000} step={50} onChange={(bonusHealth) => setEnemy({ bonusHealth })} />
           </label>
+          <label className="col small">
+            <span className="muted">HP %</span>
+            <NumberInput value={e.startHealthPct} min={1} max={100} onChange={(startHealthPct) => setEnemy({ startHealthPct })} />
+          </label>
         </div>
-        <label className="field">
-          <span title="Affects Coup de Grace / Cut Down. Damage is not clamped at 0.">Starting health % ⓘ</span>
-          <NumberInput value={e.startHealthPct} min={1} max={100} onChange={(startHealthPct) => setEnemy({ startHealthPct })} />
-        </label>
       </div>
       {picking && <ChampionPicker onClose={() => setPicking(false)} onPick={(champion) => (setEnemy({ champion }), setPicking(false))} />}
     </section>
@@ -222,7 +217,7 @@ function ChampionPicker({ onPick, onClose }: { onPick: (key: string) => void; on
             }
           >
             <div className="pick-cell" onClick={() => onPick(c.key)}>
-              <Icon src={icons.champion(c.key)} size={44} />
+              <Icon src={icons.champion(c.key)} size={56} />
               <span>{c.name}</span>
             </div>
           </Tip>
@@ -235,7 +230,7 @@ function ChampionPicker({ onPick, onClose }: { onPick: (key: string) => void; on
 // -------------------------------------------------------------------- runes
 
 export function RunePanel() {
-  const { input, setRunes, setOption } = useStore();
+  const { input, setRunes } = useStore();
   const page = input.runes;
   const primary = runeTrees.find((t) => t.id === page.primaryTree)!;
   const secondary = runeTrees.find((t) => t.id === page.secondaryTree);
@@ -265,9 +260,8 @@ export function RunePanel() {
     setRunes({ secondary: next });
   };
 
-  const runeBtn = (id: number, on: boolean, onClick: () => void, size = 30) => {
+  const runeBtn = (id: number, on: boolean, onClick: () => void, size = 40) => {
     const r = runesById[id];
-    const modeled = isRuneModeled(id);
     return (
       <Tip
         key={id}
@@ -275,98 +269,84 @@ export function RunePanel() {
           <div>
             <div className="tip-title">{r.name}</div>
             <div className="tip-section">{r.shortDesc}</div>
-            {!modeled && <div className="tip-note">⚠ Not modeled: no effect on any metric yet.</div>}
-            {runeEffect(id).notes?.map((n) => (
-              <div className="tip-note" key={n}>
-                ⚠ {n}
-              </div>
-            ))}
           </div>
         }
       >
         <button className={`rune ${on ? 'on' : ''}`} onClick={onClick}>
           <img src={icons.rune(r.icon)} width={size} height={size} alt={r.name} />
-          {!modeled && <span className="nm">●</span>}
         </button>
       </Tip>
     );
   };
 
-  const selected = [page.keystone, ...page.primary, ...page.secondary];
-  const withOptions = selected.map(runeEffect).filter((e) => e.options?.length);
 
   return (
     <section className="card">
-      <header>
-        Runes<span className="spacer" />
-        <span className="small dim" style={{ textTransform: 'none', letterSpacing: 0 }}>
-          <span className="warn">●</span> not modeled
-        </span>
-      </header>
+      <header>Runes</header>
       <div className="body">
-        <TreePicker value={page.primaryTree} onChange={choosePrimary} />
-        <div className="rune-row" style={{ gap: 10 }}>
-          {primary.slots[0].map((r) => runeBtn(r.id, page.keystone === r.id, () => setRunes({ keystone: r.id }), 40))}
+        {/* Each section: tree selector as a vertical column on the left, its runes on the right. */}
+        <div className="rune-section">
+          <TreePicker value={page.primaryTree} onChange={choosePrimary} />
+          <div className="rune-rows">
+            <div className="rune-row">
+              {primary.slots[0].map((r) => runeBtn(r.id, page.keystone === r.id, () => setRunes({ keystone: r.id }), 54))}
+            </div>
+            {primary.slots.slice(1).map((row, i) => (
+              <div className="rune-row" key={i}>
+                {row.map((r) =>
+                  runeBtn(r.id, page.primary[i] === r.id, () => {
+                    const p = [...page.primary];
+                    p[i] = r.id;
+                    setRunes({ primary: p });
+                  }),
+                )}
+              </div>
+            ))}
+          </div>
         </div>
-        {primary.slots.slice(1).map((row, i) => (
-          <div className="rune-row" key={i}>
-            {row.map((r) =>
-              runeBtn(r.id, page.primary[i] === r.id, () => {
-                const p = [...page.primary];
-                p[i] = r.id;
-                setRunes({ primary: p });
-              }),
-            )}
+        <div className="rune-divider" />
+        <div className="rune-section">
+          <TreePicker
+            value={page.secondaryTree}
+            disabled={page.primaryTree}
+            onChange={(id) => setRunes({ secondaryTree: id, secondary: [] })}
+          />
+          <div className="rune-rows">
+            {secondary?.slots.slice(1).map((row, i) => (
+              <div className="rune-row" key={i}>
+                {row.map((r) => runeBtn(r.id, page.secondary.includes(r.id), () => chooseSecondaryRune(r.id), 38))}
+              </div>
+            ))}
           </div>
-        ))}
-        <div style={{ borderTop: '1px solid var(--line)', margin: '4px 0' }} />
-        <TreePicker
-          value={page.secondaryTree}
-          disabled={page.primaryTree}
-          onChange={(id) => setRunes({ secondaryTree: id, secondary: [] })}
-        />
-        {secondary?.slots.slice(1).map((row, i) => (
-          <div className="rune-row" key={i}>
-            {row.map((r) => runeBtn(r.id, page.secondary.includes(r.id), () => chooseSecondaryRune(r.id), 26))}
+        </div>
+        <div className="rune-divider" />
+        <div className="rune-section">
+          <span />
+          <div className="rune-rows">
+            {SHARD_ROWS.map((row, i) => (
+              <div className="rune-row" key={i}>
+                {row.map((sid) => {
+                  const s = SHARDS[sid];
+                  const on = page.shards[i] === sid;
+                  return (
+                    <Tip key={sid} tip={<div className="tip-title">{s.describe(input.level)}</div>}>
+                      <button
+                        className={`rune ${on ? 'on' : ''}`}
+                        onClick={() => {
+                          const shards = [...page.shards];
+                          shards[i] = sid;
+                          setRunes({ shards });
+                        }}
+                      >
+                        <img src={s.icon} width={30} height={30} alt={s.name} />
+                      </button>
+                    </Tip>
+                  );
+                })}
+              </div>
+            ))}
           </div>
-        ))}
-        <div style={{ borderTop: '1px solid var(--line)', margin: '4px 0' }} />
-        {SHARD_ROWS.map((row, i) => (
-          <div className="rune-row" key={i}>
-            {row.map((sid) => {
-              const s = SHARDS[sid];
-              const on = page.shards[i] === sid;
-              return (
-                <Tip key={sid} tip={<div className="tip-title">{s.describe(input.level)}</div>}>
-                  <button
-                    className={`rune ${on ? 'on' : ''}`}
-                    onClick={() => {
-                      const shards = [...page.shards];
-                      shards[i] = sid;
-                      setRunes({ shards });
-                    }}
-                  >
-                    <img src={s.icon} width={22} height={22} alt={s.name} />
-                  </button>
-                </Tip>
-              );
-            })}
-          </div>
-        ))}
-        {withOptions.length > 0 && (
-          <div className="col" style={{ borderTop: '1px solid var(--line)', paddingTop: 8 }}>
-            {withOptions.map((e) =>
-              e.options!.map((o) => (
-                <OptionControl
-                  key={e.id + o.id}
-                  def={{ ...o, label: `${e.name}: ${o.label}` }}
-                  value={optionValue(input, e, o.id)}
-                  onChange={(v) => setOption(e.id, o.id, v)}
-                />
-              )),
-            )}
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );
@@ -374,11 +354,11 @@ export function RunePanel() {
 
 function TreePicker({ value, onChange, disabled }: { value: number; onChange: (id: number) => void; disabled?: number }) {
   return (
-    <div className="trees">
+    <div className="trees vertical">
       {runeTrees.map((t) => (
         <Tip key={t.id} tip={<div className="tip-title">{t.name}</div>}>
           <button className={`tree-btn ${value === t.id ? 'on' : ''}`} disabled={t.id === disabled} onClick={() => onChange(t.id)}>
-            <img src={icons.rune(t.icon)} width={24} height={24} alt={t.name} />
+            <img src={icons.rune(t.icon)} width={28} height={28} alt={t.name} />
           </button>
         </Tip>
       ))}
@@ -386,18 +366,3 @@ function TreePicker({ value, onChange, disabled }: { value: number; onChange: (i
   );
 }
 
-// ------------------------------------------------------------------ context
-
-export function ContextPanel() {
-  const { input, setSetting } = useStore();
-  return (
-    <section className="card">
-      <header>Game context</header>
-      <div className="body">
-        {GLOBAL_SETTINGS.filter((s) => s.id !== 'dotTail').map((s) => (
-          <OptionControl key={s.id} def={s} value={settingValue(input, s.id)} onChange={(v) => setSetting(s.id, v)} />
-        ))}
-      </div>
-    </section>
-  );
-}

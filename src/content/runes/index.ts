@@ -3,7 +3,7 @@
  * Rune ids match Data Dragon's runesReforged.json.
  */
 import { icons, runesById } from '../../data';
-import { bonus, isImmobilize, type Effect, type DamageInstance, type SimApi } from '../../engine/types';
+import { bonus, isImmobilize, simState, type Effect, type DamageInstance, type SimApi } from '../../engine/types';
 import { byLevel, fmt } from '../util';
 
 type RuneBehavior = Omit<Effect, 'id' | 'name' | 'kind' | 'icon'>;
@@ -12,6 +12,14 @@ const rid = (id: number) => `rune:${id}`;
 
 /** Adaptive damage type for runes like PTA: physical if adaptive resolved to AD. */
 const adaptiveType = (sim: SimApi): DamageInstance['type'] => (sim.sheet.adaptiveAs === 'ad' ? 'physical' : 'magic');
+
+// Per-simulation state of runes with cooldowns or stacks.
+const graspState = simState((sim) => ({ readyAt: sim.opt<boolean>(rid(8437), 'charged') ? 0 : 4 }));
+const aftershockState = simState(() => ({ readyAt: 0 }));
+const conquerorState = simState(() => ({ stacks: 0, until: -1, lastCast: {} as Record<string, number> }));
+const ptaState = simState(() => ({ hits: 0, lastHit: -99, readyAt: 0, exposed: false }));
+const cometState = simState(() => ({ readyAt: 0 }));
+const scorchState = simState(() => ({ readyAt: 0 }));
 
 const behaviors: Record<number, RuneBehavior> = {
   // ------------------------------------------------------------ Resolve
@@ -24,11 +32,8 @@ const behaviors: Record<number, RuneBehavior> = {
     notes: ['Re-charges after 4 s of continuous combat. The heal is not part of any metric yet.'],
     modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stacks') * (ctx.isMelee ? 5 : 2), kind: 'rune' }],
     hooks: {
-      init(sim) {
-        sim.state(rid(8437), () => ({ readyAt: sim.opt<boolean>(rid(8437), 'charged') ? 0 : 4 }));
-      },
       onAttack(sim, hit) {
-        const st = sim.state(rid(8437), () => ({ readyAt: 0 }));
+        const st = sim.state(graspState);
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + 4;
         hit.addOnHit({
@@ -48,7 +53,7 @@ const behaviors: Record<number, RuneBehavior> = {
     hooks: {
       onCC(sim, kind) {
         if (!isImmobilize(kind)) return;
-        const st = sim.state(rid(8439), () => ({ readyAt: 0 }));
+        const st = sim.state(aftershockState);
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + 20;
         sim.schedule(2.5, () =>
@@ -67,7 +72,7 @@ const behaviors: Record<number, RuneBehavior> = {
       const cap = byLevel(80, 150, ctx.sheet.level);
       const armor = Math.min(cap, 45 + 0.75 * bonus(ctx.sheet, 'armor'));
       const mr = Math.min(cap, 45 + 0.75 * bonus(ctx.sheet, 'mr'));
-      return { armor, mr, lines: [`Aftershock: +${fmt(armor)} armor, +${fmt(mr)} MR`] };
+      return { armor, mr, describe: () => [`Aftershock: +${fmt(armor)} armor, +${fmt(mr)} MR`] };
     },
   },
   // Conditioning: after 12 minutes, +8 armor and MR, and total armor/MR increased by 3%.
@@ -102,12 +107,12 @@ const behaviors: Record<number, RuneBehavior> = {
     notes: ['Ability damage grants 2 stacks once per ability cast. The heal at max stacks is not modeled.'],
     hooks: {
       init(sim) {
-        const st = sim.state(rid(8010), () => ({ stacks: 0, until: -1, lastCast: {} as Record<string, number> }));
+        const st = sim.state(conquerorState);
         st.stacks = sim.opt<number>(rid(8010), 'startStacks');
         if (st.stacks > 0) applyConqueror(sim, st);
       },
       onDamage(sim, d) {
-        const st = sim.state(rid(8010), () => ({ stacks: 0, until: -1, lastCast: {} as Record<string, number> }));
+        const st = sim.state(conquerorState);
         let gain = 0;
         if (d.tags.includes('basic')) gain = sim.isMelee ? 2 : 1;
         else if (d.tags.includes('ability') && d.slot) {
@@ -126,7 +131,7 @@ const behaviors: Record<number, RuneBehavior> = {
   8005: {
     hooks: {
       onAttack(sim, hit) {
-        const st = sim.state(rid(8005), () => ({ hits: 0, lastHit: -99, readyAt: 0, exposed: false }));
+        const st = sim.state(ptaState);
         if (sim.t < st.readyAt) return;
         if (sim.t - st.lastHit > 4) st.hits = 0;
         st.lastHit = sim.t;
@@ -142,7 +147,7 @@ const behaviors: Record<number, RuneBehavior> = {
         });
         sim.schedule(0, () => (st.exposed = true));
       },
-      amp: (sim) => (sim.state(rid(8005), () => ({ hits: 0, lastHit: -99, readyAt: 0, exposed: false })).exposed ? 0.08 : 0),
+      amp: (sim) => (sim.state(ptaState).exposed ? 0.08 : 0),
     },
   },
   9104: {
@@ -181,7 +186,7 @@ const behaviors: Record<number, RuneBehavior> = {
     hooks: {
       onDamage(sim, d) {
         if (!d.tags.includes('ability')) return;
-        const st = sim.state(rid(8229), () => ({ readyAt: 0 }));
+        const st = sim.state(cometState);
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + byLevel(20, 8, sim.level);
         sim.schedule(0.8, () => {
@@ -205,7 +210,7 @@ const behaviors: Record<number, RuneBehavior> = {
     hooks: {
       onDamage(sim, d) {
         if (!d.tags.includes('ability')) return;
-        const st = sim.state(rid(8237), () => ({ readyAt: 0 }));
+        const st = sim.state(scorchState);
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + 10;
         sim.schedule(1, () =>

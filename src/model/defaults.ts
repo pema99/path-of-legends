@@ -24,7 +24,6 @@ export function defaultInput(): CalcInput {
     scenario: {
       combo: [...kit.defaultCombo],
       priority: [...kit.defaultPriority],
-      duration: 10,
       ehp: {
         physicalPct: 50,
         magicPct: 50,

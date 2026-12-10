@@ -1,0 +1,318 @@
+import { useState } from 'react';
+import { kits } from '../../content/champions';
+import { itemEffect } from '../../content/items';
+import { icons, runesById } from '../../data';
+import type { BreakdownRow, SimResult } from '../../engine/sim';
+import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
+import { optionValue, type Evaluation } from '../../model/evaluate';
+import { METRIC_LIST } from '../../model/metrics';
+import { useStore } from '../store';
+import { Gold, Icon, OptionControl } from './common';
+import { ItemIcon, ItemPicker } from './items';
+import { MetricConfig } from './MetricConfig';
+
+const fmt = (n: number, d = 0) =>
+  Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '∞';
+
+export function SimulateView({ ev }: { ev: Evaluation }) {
+  const { input, setItems, optimizer, setOptimizer } = useStore();
+  const metric = optimizer.metric;
+
+  return (
+    <>
+      <section className="card">
+        <header>
+          Items<span className="spacer" />
+          <span className="meta">
+            <Gold amount={ev.cost} />
+          </span>
+        </header>
+        <div className="body">
+          <div className="build-row">
+            <ItemSlots items={input.items} onChange={setItems} />
+            <div className="item-options">
+              <ItemOptions />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="tiles">
+        {METRIC_LIST.map((m) => {
+          const v = m.get(ev);
+          return (
+            <button key={m.id} className={`tile ${metric === m.id ? 'active' : ''}`} onClick={() => setOptimizer({ metric: m.id })}>
+              <div className="label">{m.label}</div>
+              <div className="value num">{fmt(v, m.digits)}</div>
+              <div className="sub num">{ev.cost > 0 ? `${fmt((v / ev.cost) * 1000, 1)} / 1000 g` : ' '}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="layout sim">
+        <div className="stack">
+          <MetricConfig metric={metric} combo={ev.combo} />
+          {metric === 'ehp' ? <EhpCard ev={ev} /> : <Breakdown sim={metric === 'combo' ? ev.combo! : ev.dps!} perSecond={metric === 'dps'} />}
+        </div>
+        <div className="stack">
+          <StatSheetCard ev={ev} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function ItemSlots({ items, onChange }: { items: number[]; onChange: (items: number[]) => void }) {
+  const [picking, setPicking] = useState<number | null>(null);
+  return (
+    <div className="slots">
+      {Array.from({ length: 6 }, (_, i) => {
+        const id = items[i];
+        return id ? (
+          <div key={i} className="slot filled" onClick={() => setPicking(i)}>
+            <ItemIcon id={id} size={52} />
+            <span
+              className="x"
+              onClick={(e) => {
+                e.stopPropagation();
+                onChange(items.filter((_, j) => j !== i));
+              }}
+            >
+              ✕
+            </span>
+          </div>
+        ) : (
+          <div key={i} className="slot" onClick={() => setPicking(items.length)}>
+            +
+          </div>
+        );
+      })}
+      {picking != null && (
+        <ItemPicker
+          exclude={items.filter((_, j) => j !== picking)}
+          onClose={() => setPicking(null)}
+          onPick={(id) => {
+            const next = [...items];
+            next[picking] = id;
+            onChange(next.filter(Boolean));
+            setPicking(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Settings for the items in the current build (only items that have any). */
+function ItemOptions() {
+  const { input, setOption } = useStore();
+  const effects = input.items.map(itemEffect).filter((e) => e.options?.length);
+  if (!effects.length) return null;
+  return (
+    <div className="grid2" style={{ gap: '4px 24px' }}>
+      {effects.flatMap((e) =>
+        e.options!.map((o) => (
+          <div key={e.id + o.id} className="row">
+            <ItemIcon id={Number(e.id.split(':')[1])} size={26} />
+            <div className="grow">
+              <OptionControl def={o} value={optionValue(input, e, o.id)} onChange={(v) => setOption(e.id, o.id, v)} />
+            </div>
+          </div>
+        )),
+      )}
+    </div>
+  );
+}
+
+function effectIcon(row: BreakdownRow): string | null {
+  const [kind, id] = row.effectId.split(':');
+  const kit = kits.TahmKench;
+  if (kind === 'item') return icons.item(Number(id));
+  if (kind === 'rune') return icons.rune(runesById[Number(id)]?.icon ?? '');
+  if (kind === 'kit') {
+    if (row.slot && row.slot !== 'P') return icons.kit(kit.abilities[row.slot as AbilitySlot].icon);
+    return icons.kit(kit.passive.icon);
+  }
+  return null;
+}
+
+function Breakdown({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) {
+  // DPS view: per-source damage per second and hits per second over the measurement window.
+  const scale = perSecond ? 1 / sim.duration : 1;
+  const max = Math.max(1, ...sim.breakdown.map((r) => r.total));
+  return (
+    <section className="card">
+      <header>
+        {perSecond ? 'Damage per second' : 'Damage'}<span className="spacer" />
+        <span className="num meta">
+          {perSecond ? `${fmt(sim.dps, 1)} DPS` : Number.isFinite(sim.duration) ? `${fmt(sim.total)} in ${fmt(sim.duration, 2)}s` : fmt(sim.total)}
+        </span>
+      </header>
+      <div className="body">
+        <table className="t fixed">
+          <colgroup>
+            <col />
+            <col style={{ width: 76 }} />
+            <col style={{ width: 90 }} />
+            <col style={{ width: 60 }} />
+            <col style={{ width: 110 }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th className="r">{perSecond ? 'Hits/s' : 'Hits'}</th>
+              <th className="r">{perSecond ? 'DPS' : 'Damage'}</th>
+              <th className="r">%</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {sim.breakdown.map((r) => {
+              const src = effectIcon(r);
+              return (
+                <tr key={r.source}>
+                  <td>
+                    <span className="row">
+                      {src ? (
+                        <Icon src={src} size={26} round={r.effectId.startsWith('rune')} />
+                      ) : (
+                        <span className="icon" style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', fontSize: 11, color: 'var(--phys)' }}>
+                          AA
+                        </span>
+                      )}
+                      <span className={`dmg-${r.type}`}>{r.source}</span>
+                    </span>
+                  </td>
+                  <td className="r num dim">{perSecond ? fmt(r.count * scale, 2) : r.count}</td>
+                  <td className="r num">{fmt(r.total * scale, perSecond ? 1 : 0)}</td>
+                  <td className="r num dim">{fmt((r.total / sim.total) * 100, 1)}</td>
+                  <td style={{ width: 90 }}>
+                    <div className="share">
+                      <div className={r.type} style={{ width: `${(r.total / max) * 100}%` }} />
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {sim.notes.map((n) => (
+          <div key={n} className="warn small">
+            ⚠ {n}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const SHEET_ROWS: { key: StatKey; label: string; digits?: number }[] = [
+  { key: 'health', label: 'Health' },
+  { key: 'ap', label: 'Ability Power', digits: 1 },
+  { key: 'ad', label: 'Attack Damage', digits: 1 },
+  { key: 'armor', label: 'Armor', digits: 1 },
+  { key: 'mr', label: 'Magic Resist', digits: 1 },
+  { key: 'abilityHaste', label: 'Ability Haste' },
+  { key: 'attackSpeed', label: 'Bonus Attack Speed %', digits: 1 },
+  { key: 'magicPenFlat', label: 'Magic Pen' },
+  { key: 'magicPenPct', label: 'Magic Pen %' },
+  { key: 'lethality', label: 'Lethality' },
+  { key: 'tenacity', label: 'Tenacity %' },
+  { key: 'moveSpeed', label: 'Move Speed (flat)' },
+];
+
+function StatSheetCard({ ev }: { ev: Evaluation }) {
+  const s = ev.sheet;
+  return (
+    <section className="card">
+      <header>Stats</header>
+      <div className="body">
+        <table className="t fixed">
+          <colgroup>
+            <col />
+            <col style={{ width: 84 }} />
+            <col style={{ width: 84 }} />
+            <col style={{ width: 84 }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Stat</th>
+              <th className="r">Base</th>
+              <th className="r">Bonus</th>
+              <th className="r">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SHEET_ROWS.filter((r) => s.total[r.key] !== 0 || ['health', 'ap', 'ad', 'armor', 'mr'].includes(r.key)).map((r) => (
+              <tr key={r.key}>
+                <td className="muted">{r.label}</td>
+                <td className="r num dim">{fmt(s.base[r.key], r.digits)}</td>
+                <td className="r num" style={{ color: 'var(--teal)' }}>
+                  {bonus(s, r.key) ? `+${fmt(bonus(s, r.key), r.digits)}` : ''}
+                </td>
+                <td className="r num">{fmt(s.total[r.key], r.digits)}</td>
+              </tr>
+            ))}
+            <tr>
+              <td className="muted">Attacks / second</td>
+              <td />
+              <td />
+              <td className="r num">{fmt(attacksPerSecond(s), 3)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function EhpCard({ ev }: { ev: Evaluation }) {
+  const e = ev.ehp;
+  if (!e) return null;
+  return (
+    <section className="card">
+      <header>Effective HP</header>
+      <div className="body">
+        <table className="t">
+          <tbody>
+            <tr>
+              <td className="muted">Health pool</td>
+              <td className="r num">
+                {fmt(e.health)}
+                {e.poolMultiplier !== 1 && <span className="dim"> × {fmt(e.poolMultiplier, 3)}</span>}
+                {e.shield > 0 && <span className="dim"> + {fmt(e.shield)}</span>}
+              </td>
+            </tr>
+            {e.magicShield > 0 && (
+              <tr>
+                <td className="muted">Magic shield</td>
+                <td className="r num">{fmt(e.magicShield)}</td>
+              </tr>
+            )}
+            <tr>
+              <td className="muted">Armor</td>
+              <td className="r num">
+                {fmt(e.armor, 1)} → {fmt(e.effArmor, 1)} <span className="dim">(takes {fmt(e.takenPhysical * 100, 1)}%)</span>
+              </td>
+            </tr>
+            <tr>
+              <td className="muted">Magic resist</td>
+              <td className="r num">
+                {fmt(e.mr, 1)} → {fmt(e.effMr, 1)} <span className="dim">(takes {fmt(e.takenMagic * 100, 1)}%)</span>
+              </td>
+            </tr>
+            <tr>
+              <td className="dmg-physical">vs physical</td>
+              <td className="r num">{fmt(e.ehpPhysical)}</td>
+            </tr>
+            <tr>
+              <td className="dmg-magic">vs magic</td>
+              <td className="r num">{fmt(e.ehpMagic)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

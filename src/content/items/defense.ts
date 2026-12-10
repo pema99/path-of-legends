@@ -24,7 +24,7 @@ export const kaenicRookern: ItemBehavior = {
   defense(ctx) {
     if (!ctx.opt<boolean>('shieldUp')) return undefined;
     const s = 0.15 * ctx.sheet.total.health;
-    return { magicShield: s, lines: [`Kaenic Rookern: ${fmt(s)} magic shield`] };
+    return { magicShield: s, describe: () => [`Kaenic Rookern: ${fmt(s)} magic shield`] };
   },
 };
 
@@ -68,7 +68,7 @@ export const platedSteelcaps: ItemBehavior = {
   ],
   defense(ctx) {
     const r = 0.1 * (ctx.opt<number>('basicShare') / 100);
-    return { reduction: { physical: r }, lines: [`Plated Steelcaps: −${fmt(r * 100, 1)}% physical damage`] };
+    return { reduction: { physical: r }, describe: () => [`Plated Steelcaps: −${fmt(r * 100, 1)}% physical damage`] };
   },
 };
 
@@ -80,7 +80,7 @@ export const celestialOpposition: ItemBehavior = {
   defense(ctx) {
     if (!ctx.opt<boolean>('blessed')) return undefined;
     const r = ctx.isMelee ? 0.35 : 0.25;
-    return { reduction: { all: r }, lines: [`Celestial Opposition: −${r * 100}% champion damage`] };
+    return { reduction: { all: r }, describe: () => [`Celestial Opposition: −${r * 100}% champion damage`] };
   },
 };
 
@@ -92,7 +92,7 @@ export const protoplasmHarness: ItemBehavior = {
   defense(ctx) {
     if (!ctx.opt<boolean>('lifeline')) return undefined;
     const hp = byLevel(100, 300, ctx.sheet.level);
-    return { shield: hp, lines: [`Protoplasm Harness: +${fmt(hp)} temporary health`] };
+    return { shield: hp, describe: () => [`Protoplasm Harness: +${fmt(hp)} temporary health`] };
   },
 };
 

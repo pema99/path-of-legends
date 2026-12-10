@@ -17,12 +17,16 @@ export interface PenProfile {
  * flat reduction → % reduction → % penetration → flat penetration.
  * Reductions can take resists negative; penetration cannot.
  */
-export function effectiveResist(total: number, p: PenProfile): number {
-  let r = total - p.flatReduction;
+export const effectiveResist = (total: number, p: PenProfile): number =>
+  effectiveResistOf(total, p.flatReduction, p.pctReduction, p.pctPen, p.flatPen);
+
+/** `effectiveResist` with positional arguments (no allocation; used per hit by the simulator). */
+export function effectiveResistOf(total: number, flatReduction: number, pctReduction: number, pctPen: number, flatPen: number) {
+  let r = total - flatReduction;
   if (r <= 0) return r;
-  r *= 1 - Math.min(1, p.pctReduction);
-  r *= 1 - Math.min(1, p.pctPen);
-  r = Math.max(0, r - p.flatPen);
+  r *= 1 - Math.min(1, pctReduction);
+  r *= 1 - Math.min(1, pctPen);
+  r = Math.max(0, r - flatPen);
   return r;
 }
 
