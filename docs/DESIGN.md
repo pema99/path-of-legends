@@ -385,7 +385,9 @@ as settings.
     Bloodthirster's overheal) count toward eHP, each with an on/off setting. **Guardian
     Angel's revive does not** count: it's a second life, not extra health in one fight.
 24. Effects that need kills, takedowns or structures (Axiom Arc refunds, Collector's
-    execute gold, Hullbreaker, Bastionbreaker) are ignored in a single-target fight (fixed).
+    execute gold, Hullbreaker's and Bastionbreaker's structure damage) are ignored in a
+    single-target fight (fixed). Their champion-damaging parts (Hullbreaker's Skipper,
+    Bastionbreaker's Shaped Charge) are modeled.
 25. Ranged-only items (Runaan's Hurricane) are hidden for melee champions (fixed).
 26. **Ally-dependent effects** (Ardent Censer's Sanctify, Solstice Sleigh's Going Sledding)
     are options that default to *off*, since the fight has no allies.
@@ -396,6 +398,21 @@ as settings.
     after use (fixed).
 29. **Locket of the Iron Solari's** self-shield is ignored for now; it could become an eHP
     option like Celestial Opposition's Blessed.
+30. **Black Cleaver** Carve stacks are simulated from 0 by default; Bloodletter's defaults
+    to pre-applied. In Analytical mode, isolated physical abilities therefore get few
+    stacks.
+31. **Death's Dance** in eHP: damage is assumed to arrive evenly over a configurable time
+    to die (default 3 s). The share of damage still pending as a bleed when you die is
+    avoided: 20% at 3 s for melee, 30% for pure burst.
+32. **Eclipse** shield counts once in eHP (toggle, default on), although it is a combat
+    shield rather than a low-health one.
+33. **"Cast instance"** (Black Cleaver, Eclipse stacking) is approximated as all damage
+    landing at the same simulation time.
+34. **Sundered Sky's** guaranteed crit never lowers damage relative to the expected-crit
+    auto (fixed).
+35. **Hydra actives'** cast time (the attack windup) is ignored (fixed).
+36. Item procs triggered *by* a hit (Eclipse, Voltaic Galvanize) land just after that
+    hit, not just before (fixed).
 
 ## 9. Known gaps (later stages)
 
