@@ -2,12 +2,16 @@ import { getItem, items as itemData, type ItemData } from '../../data';
 import { statsToBlock } from '../../engine/stats';
 import type { Effect, Modifier, StatKey } from '../../engine/types';
 import * as defense from './defense';
+import * as fighter from './fighter';
+import * as mage from './mage';
+import * as marksman from './marksman';
+import * as support from './support';
 import { groupsOf } from './groups';
 import * as offense from './offense';
 import type { ItemBehavior } from './types';
 
 const behaviors = new Map<number, ItemBehavior>();
-for (const mod of [offense, defense]) {
+for (const mod of [offense, defense, marksman, fighter, mage, support]) {
   for (const v of Object.values(mod)) {
     const list = Array.isArray(v) ? v : [v];
     for (const b of list as ItemBehavior[]) if (b && typeof b.id === 'number') behaviors.set(b.id, b);
