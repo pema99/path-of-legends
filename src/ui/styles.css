@@ -272,6 +272,7 @@ table.t tr.sel td { background: #c8aa6e14; }
 .valbar { position: relative; min-width: 130px; }
 .valbar .bar { position: absolute; inset: 3px 0; background: #c98f1e2e; border-radius: 4px; }
 .valbar .v { position: relative; padding: 0 8px; font-weight: 600; }
+.valbar .vs { position: relative; font-size: 12px; color: var(--ink-3); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .controls .group { display: flex; align-items: center; gap: 8px; }
 

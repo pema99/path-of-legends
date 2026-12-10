@@ -168,6 +168,15 @@ function BuildResults() {
   );
 }
 
+/** Context columns per ranked metric: the other base metrics, or a product's two factors. */
+const CONTEXT_METRICS: Record<MetricId, MetricId[]> = {
+  combo: ['dps', 'ehp'],
+  dps: ['combo', 'ehp'],
+  ehp: ['combo', 'dps'],
+  dpsEhp: ['dps', 'ehp'],
+  comboEhp: ['combo', 'ehp'],
+};
+
 function ResultsTable({
   results,
   metric,
@@ -187,6 +196,7 @@ function ResultsTable({
 }) {
   const best = results[0]?.value ?? 1;
   const same = (a: number[]) => a.length === current.length && a.every((x) => current.includes(x));
+  const context = CONTEXT_METRICS[metric].map((id) => METRICS[id]);
   return (
     <section className="card">
       <header>
@@ -197,27 +207,25 @@ function ResultsTable({
         {error && <div className="bad">⚠ {error}</div>}
         {!error && results.length === 0 && <div className="empty">No valid builds.</div>}
         {results.length > 0 && (
-          // Fixed layout and a fixed column set, so switching metric / per gold doesn't reflow the table.
+          // Fixed layout and column widths, so switching metric / per gold doesn't reflow the table.
           <table className="t fixed">
             <colgroup>
-              <col style={{ width: 40 }} />
+              <col style={{ width: 36 }} />
               <col />
-              <col style={{ width: 150 }} />
-              <col style={{ width: 84 }} />
-              <col style={{ width: 96 }} />
-              {METRIC_LIST.map((m) => (
-                <col key={m.id} style={{ width: m.id === 'dpsEhp' || m.id === 'comboEhp' ? 120 : 84 }} />
+              <col style={{ width: 190 }} />
+              <col style={{ width: 92 }} />
+              {context.map((m) => (
+                <col key={m.id} style={{ width: 84 }} />
               ))}
-              <col style={{ width: 72 }} />
+              <col style={{ width: 66 }} />
             </colgroup>
             <thead>
               <tr>
                 <th>#</th>
                 <th>Build</th>
                 <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
-                <th className="r">vs best</th>
                 <th className="r">Cost</th>
-                {METRIC_LIST.map((m) => (
+                {context.map((m) => (
                   <th key={m.id} className="r">
                     {m.short}
                   </th>
@@ -239,13 +247,13 @@ function ResultsTable({
                   <td className="valbar">
                     <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
                     <span className="v num">{fmt(r.value, perGold ? 2 : METRICS[metric].digits)}</span>
+                    {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
                   </td>
-                  <td className="r num dim">{i === 0 ? '' : `${fmt(((r.value - best) / best) * 100, 1)}%`}</td>
                   <td className="r">
                     <Gold amount={r.cost} />
                   </td>
-                  {METRIC_LIST.map((m) => (
-                    <td key={m.id} className={`r num ${m.id === metric ? '' : 'muted'}`}>
+                  {context.map((m) => (
+                    <td key={m.id} className="r num muted">
                       {fmt(r.metrics[m.id], m.digits)}
                     </td>
                   ))}
