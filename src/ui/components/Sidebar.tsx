@@ -32,8 +32,9 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           </Tip>
           <div className="grow champ-head">
             <div style={{ fontWeight: 600, fontSize: 15 }}>{champ.name}</div>
-            <RuneSummary />
+            <LevelSlider value={input.level} onChange={setLevel} compact />
           </div>
+          <RuneSummary />
         </div>
         {picking && (
           <ChampionPicker
@@ -43,7 +44,6 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
             onPick={(key) => (setChampion(key), setPicking(false))}
           />
         )}
-        <LevelSlider value={input.level} onChange={setLevel} />
 
         <div className="abil">
           <Tip tip={<AbilityTip name={kit.passive.name} lines={kit.passive.describe?.(ev.sheet, input.level) ?? []} />}>
@@ -147,11 +147,11 @@ function AbilityTip({ name, lines }: { name: string; lines: string[] }) {
   );
 }
 
-function LevelSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function LevelSlider({ value, onChange, compact }: { value: number; onChange: (v: number) => void; compact?: boolean }) {
   return (
     <label className="row">
-      <span className="muted" style={{ width: 40 }}>
-        Level
+      <span className="muted" style={{ width: compact ? 22 : 40 }}>
+        {compact ? 'Lv' : 'Level'}
       </span>
       <input type="range" min={1} max={18} value={value} className="grow" onChange={(e) => onChange(Number(e.target.value))} />
       <b className="num" style={{ width: 22, textAlign: 'right', color: 'var(--gold-2)' }}>
@@ -268,16 +268,22 @@ function RuneSummary() {
   const secondary = runeTrees.find((t) => t.id === page.secondaryTree);
   return (
     <>
-      <button
-        className="rune-summary"
-        onClick={() => setOpen(true)}
-        title={`Edit runes: ${keystone?.name ?? 'no keystone'} · ${primary?.name ?? ''} + ${secondary?.name ?? ''}`}
+      <Tip
+        tip={
+          <div>
+            <div className="tip-title">{keystone?.name ?? 'No keystone'}</div>
+            <div className="tip-sub">
+              {primary?.name} + {secondary?.name}
+            </div>
+            <div className="tip-section dim">Click to edit runes</div>
+          </div>
+        }
       >
-        {keystone ? <img src={icons.rune(keystone.icon)} width={26} height={26} alt="" /> : <span className="rune-empty" />}
-        <span className="name grow">{keystone?.name ?? 'No keystone'}</span>
-        {primary && <img className="tree" src={icons.rune(primary.icon)} width={16} height={16} alt={primary.name} />}
-        {secondary && <img className="tree" src={icons.rune(secondary.icon)} width={16} height={16} alt={secondary.name} />}
-      </button>
+        <button className="rune-button" onClick={() => setOpen(true)} aria-label="Edit runes">
+          {keystone ? <img src={icons.rune(keystone.icon)} width={46} height={46} alt="" /> : null}
+          {secondary && <img className="badge" src={icons.rune(secondary.icon)} width={18} height={18} alt="" />}
+        </button>
+      </Tip>
       {open && <RuneModal onClose={() => setOpen(false)} />}
     </>
   );
