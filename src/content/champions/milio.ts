@@ -1,0 +1,224 @@
+/**
+ * Milio — numbers from CommunityDragon game data (reference/kits/Milio.json, 16.24),
+ * mechanics from the League Wiki. Only what touches Milio himself is modelled: ally effects
+ * are out of scope.
+ */
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { byLevel, fmt, rankValue } from '../util';
+import { dot, hit, kitIcon } from './shared';
+
+const ID = 'kit:Milio';
+
+// Fired Up!
+const P_DURATION = 4;
+const P_BURN_TICKS = 6;
+const P_BURN_INTERVAL = 0.25;
+const P_BURN_AP = 0.2;
+
+// Ultra Mega Fire Kick
+const Q_CD = 10;
+const Q_CAST = 0.25;
+const Q_TRAVEL = 0.4; // ~500 units at 1200 speed to the first enemy
+const Q_FALL = 0.8; // FallTime: the ball drops on the enemy
+const Q_BASE = [80, 140, 200, 260, 320];
+const Q_AP = 1.2;
+
+// Cozy Campfire
+const W_CD = [29, 27, 25, 23, 21];
+const W_CAST = 0.25;
+const W_REENCHANT = 3; // grants Fired Up on summon and at most every 3 s
+const W_DURATION = 6;
+
+// Warm Hugs
+const E_CD = 0.5; // between casts; charges recharge separately
+const E_CHARGES = 2;
+const E_RECHARGE = [17, 16, 15, 14, 13];
+const E_SHIELD = [45, 75, 105, 135, 165];
+const E_SHIELD_AP = 0.45;
+
+// Breath of Life
+const R_CD = [160, 145, 130];
+
+/** Fired Up! burst: 7% / 11% / 15% of AD (levels 1 / 6 / 9). */
+export const burstRatio = (level: number) => (level >= 9 ? 0.15 : level >= 6 ? 0.11 : 0.07);
+const burst = (sheet: StatSheet) => burstRatio(sheet.level) * sheet.total.ad;
+/** Fired Up! burn: 10–50 (by level) (+20% AP) over 1.5 s. */
+export const burnTotal = (sheet: StatSheet) => byLevel(10, 50, sheet.level) + P_BURN_AP * sheet.total.ap;
+
+const qDamage = (rank: number, sheet: StatSheet) => rankValue(Q_BASE, rank) + Q_AP * sheet.total.ap;
+const eShield = (rank: number, sheet: StatSheet) => rankValue(E_SHIELD, rank) + E_SHIELD_AP * sheet.total.ap;
+
+const st = simState(() => ({ enchantedUntil: -1, charges: E_CHARGES, nextChargeAt: Infinity }));
+
+function enchant(sim: SimApi) {
+  sim.state(st).enchantedUntil = sim.t + P_DURATION;
+}
+
+/** Milio's next attack or ability hit while enchanted: burst plus a burn. */
+function fireUp(sim: SimApi) {
+  const s = sim.state(st);
+  if (s.enchantedUntil < sim.t) return;
+  s.enchantedUntil = -1;
+  sim.deal(hit(ID, 'P', 'P · Fired Up!', 'magic', burst(sim.sheet), ['proc']));
+  dot(
+    sim,
+    { source: 'P · Fired Up! burn', effectId: ID, type: 'magic', raw: burnTotal(sim.sheet) / P_BURN_TICKS, slot: 'P', tags: ['proc', 'dot'] },
+    P_BURN_TICKS,
+    P_BURN_INTERVAL,
+  );
+}
+
+/** Warm Hugs charges: recharge time shortened by basic ability haste. */
+function rechargeTime(sim: SimApi, rank: number) {
+  const t = sim.sheet.total;
+  return (rankValue(E_RECHARGE, rank) * 100) / (100 + t.abilityHaste + t.basicAbilityHaste);
+}
+function updateCharges(sim: SimApi, rank: number) {
+  const s = sim.state(st);
+  while (s.charges < E_CHARGES && sim.t + 1e-9 >= s.nextChargeAt) {
+    s.charges++;
+    s.nextChargeAt = s.charges < E_CHARGES ? s.nextChargeAt + rechargeTime(sim, rank) : Infinity;
+  }
+}
+
+const effect: Effect = {
+  id: ID,
+  name: 'Milio',
+  kind: 'kit',
+  options: [
+    {
+      id: 'eSelf',
+      label: 'Warm Hugs cast on Milio himself',
+      type: 'boolean',
+      default: false,
+      affects: ['damage', 'ehp'],
+      help: 'Self-cast: Milio gets the shield and Fired Up! (usually it goes to an ally).',
+    },
+    {
+      id: 'wInZone',
+      label: 'Milio stands in his Cozy Campfire',
+      type: 'boolean',
+      default: true,
+      affects: ['damage'],
+      help: 'The campfire enchants Milio with Fired Up! on summon and again 3 s later.',
+    },
+  ],
+  notes: ['Ultra Mega Fire Kick lands 1.45 s after the cast (kick, ~500 units of travel, 0.8 s fall).'],
+  hooks: {
+    onAttack(sim, h) {
+      if (h.basic) fireUp(sim);
+    },
+  },
+  defense(ctx) {
+    const rank = ctx.rank('E');
+    if (!ctx.opt<boolean>('eSelf') || rank <= 0) return undefined;
+    const shield = eShield(rank, ctx.sheet);
+    return { shield, describe: () => [`Warm Hugs shield (self): ${fmt(shield)}`] };
+  },
+};
+
+export const milio: ChampionKit = {
+  key: 'Milio',
+  effect,
+  passive: {
+    name: 'Fired Up!',
+    icon: kitIcon('Milio', 'P'),
+    describe(sheet) {
+      return [
+        `Enchanted for 4 s by his own Warm Hugs / Cozy Campfire: next attack or ability hit deals ${fmt(burst(sheet))} magic (${fmt(burstRatio(sheet.level) * 100)}% AD)`,
+        `plus a ${fmt(burnTotal(sheet))} magic burn over 1.5 s.`,
+      ];
+    },
+  },
+  defaultMaxOrder: ['E', 'W', 'Q'],
+  defaultCombo: ['W', 'AA', 'Q', 'AA'],
+  defaultPriority: ['Q', 'W', 'E', 'AA'],
+  abilities: {
+    // "Kick a ball that knocks back the first enemy hit; it then falls on them, dealing 80–320
+    // (+120% AP) magic damage in an area and slowing."
+    Q: {
+      slot: 'Q',
+      name: 'Ultra Mega Fire Kick',
+      icon: kitIcon('Milio', 'Q'),
+      maxRank: 5,
+      targetsEnemy: true,
+      cooldown: () => Q_CD,
+      lockout: () => Q_CAST,
+      cast(sim, rank) {
+        sim.schedule(Q_CAST + Q_TRAVEL, () => {
+          if (sim.target.targetable) sim.applyCC('knockup', 0.25); // knockback
+        });
+        sim.schedule(Q_CAST + Q_TRAVEL + Q_FALL, () => {
+          if (!sim.target.targetable) return;
+          sim.deal(hit(ID, 'Q', 'Q · Ultra Mega Fire Kick', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
+          sim.applyCC('slow', 1.5);
+          fireUp(sim);
+        });
+      },
+      describe(rank, sheet) {
+        return [`Magic damage: ${fmt(qDamage(rank, sheet))}`];
+      },
+    },
+    // "A campfire follows the nearest ally for 6 s: bonus attack range and healing. Grants
+    // Fired Up! on summon and at most once every 3 s."
+    W: {
+      slot: 'W',
+      name: 'Cozy Campfire',
+      icon: kitIcon('Milio', 'W'),
+      maxRank: 5,
+      targetsEnemy: false,
+      cooldown: (rank) => rankValue(W_CD, rank),
+      lockout: () => W_CAST,
+      cast(sim) {
+        if (!sim.opt<boolean>(ID, 'wInZone')) return;
+        for (let t = 0; t < W_DURATION; t += W_REENCHANT) sim.schedule(W_CAST + t, () => enchant(sim));
+      },
+      describe() {
+        return ['Enchants Milio with Fired Up! on summon and every 3 s while he stays in it.'];
+      },
+    },
+    // "Shields an ally (or Milio) for 45–165 (+45% AP) and speeds them up. 2 charges (17–13 s)."
+    E: {
+      slot: 'E',
+      name: 'Warm Hugs',
+      icon: kitIcon('Milio', 'E'),
+      maxRank: 5,
+      targetsEnemy: false,
+      cooldown: () => E_CD,
+      lockout: () => 0,
+      canCast(sim, rank) {
+        if (!sim.opt<boolean>(ID, 'eSelf')) return false;
+        updateCharges(sim, rank);
+        return sim.state(st).charges > 0;
+      },
+      cast(sim, rank) {
+        if (!sim.opt<boolean>(ID, 'eSelf')) return;
+        updateCharges(sim, rank);
+        const s = sim.state(st);
+        if (s.charges >= E_CHARGES) s.nextChargeAt = sim.t + rechargeTime(sim, rank);
+        s.charges = Math.max(0, s.charges - 1);
+        enchant(sim);
+        // Out of charges: the slot is unavailable until the next one is back.
+        if (s.charges === 0) sim.setCooldownRemaining('E', Math.max(sim.cooldownRemaining('E'), s.nextChargeAt - sim.t));
+      },
+      describe(rank, sheet) {
+        return [`Shield: ${fmt(eShield(rank, sheet))}; 2 charges, ${rankValue(E_RECHARGE, rank)} s recharge`];
+      },
+    },
+    // "Heals and cleanses nearby allies." No damage.
+    R: {
+      slot: 'R',
+      name: 'Breath of Life',
+      icon: kitIcon('Milio', 'R'),
+      maxRank: 3,
+      targetsEnemy: false,
+      cooldown: (rank) => rankValue(R_CD, rank),
+      lockout: () => 0,
+      canCast: () => false,
+      cast() {},
+      describe() {
+        return ['Heals and cleanses allies (healing is not part of any metric).'];
+      },
+    },
+  },
+};

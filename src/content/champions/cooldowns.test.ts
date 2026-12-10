@@ -23,6 +23,7 @@ const EXCEPTIONS: Record<string, string> = {
   'Heimerdinger.Q': 'charges: turret kits',
   'Ivern.W': 'charges: brush recharge',
   'Shyvana.R': 'Fury-gated: the kit reports the time to refill Fury',
+  'Nilah.E': 'charges: Slipstream recharge time (Data Dragon 0.5 s is between charges)',
   'Sylas.R': 'per-enemy steal lockout',
   'TahmKench.R': 'game data cooldown (Data Dragon has 0)',
   'Veigar.W': 'cooldown shrinks with stacks (the kit models it)',
