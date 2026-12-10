@@ -34,6 +34,18 @@ export const GLOBAL_SETTINGS: OptionDef[] = [
     help: "Liandry's burns, Scorch etc. that are still ticking when the last action resolves.",
   },
   {
+    id: 'dpsTargetHealth',
+    label: 'Enemy health in DPS',
+    type: 'select',
+    default: 'respawn',
+    choices: [
+      { value: 'respawn', label: 'Respawn at full when killed' },
+      { value: 'frozen', label: 'Frozen at starting HP %' },
+    ],
+    affects: ['damage'],
+    help: 'Drives health-dependent effects (Coup de Grace, Kraken, BotRK…) in long-run DPS. Combos always deplete health.',
+  },
+  {
     id: 'itemActives',
     label: 'Item actives in the DPS rotation',
     type: 'select',

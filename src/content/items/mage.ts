@@ -378,17 +378,25 @@ export const blackfireTorch: ItemBehavior = {
 // Horizon Focus — "Hypershot: Dealing ability damage to a champion with a champion ability at 600 or more units
 // away from the cast position marks them for 6 seconds, revealing them and increasing your damage dealt to them
 // by 10%." Wiki notes: the triggering ability also benefits.
-const horizonState = simState((sim) => ({ on: sim.opt<boolean>(eid(4628), 'distant'), until: -1 }));
+const horizonState = simState((sim) => {
+  const mode = sim.opt<string>(eid(4628), 'hypershot');
+  return { on: mode === 'always' || (mode === 'ranged' && !sim.isMelee), until: -1 };
+});
 export const horizonFocus: ItemBehavior = {
   id: 4628,
   options: [
     {
-      id: 'distant',
+      id: 'hypershot',
       label: 'Abilities hit from 600+ units (Hypershot)',
-      type: 'boolean',
-      default: true,
+      type: 'select',
+      default: 'ranged',
+      choices: [
+        { value: 'ranged', label: 'Always, for ranged champions' },
+        { value: 'always', label: 'Always' },
+        { value: 'never', label: 'Never' },
+      ],
       affects: ['damage'],
-      help: 'On: every champion ability hit marks the target. Off: Hypershot never triggers.',
+      help: 'When on, every champion ability hit marks the target.',
     },
   ],
   hooks: {

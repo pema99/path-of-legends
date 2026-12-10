@@ -182,6 +182,15 @@ class EventQueue {
 
 class Target implements TargetState {
   hp: number;
+  /**
+   * How damage changes health. 'deplete' (combos): health drops and may go negative, so
+   * overkill counts. 'respawn' (DPS): at 0 health resets to full, so health-dependent
+   * effects see a realistic spread of target health. Stacks and debuffs are kept: clearing
+   * them on every kill makes the long-run rate never settle (it interacts with long
+   * cooldowns such as R), and only the health distribution is what respawning is for.
+   * 'frozen' (DPS): health stays at the configured starting value.
+   */
+  healthMode: 'deplete' | 'respawn' | 'frozen' = 'deplete';
   readonly maxHp: number;
   untargetableUntil = -1;
   private stacks = new Map<string, { n: number; until: number }>();
@@ -195,6 +204,12 @@ class Target implements TargetState {
   }
   get targetable() {
     return this.clock.t >= this.untargetableUntil;
+  }
+  /** Apply post-mitigation damage according to the health mode. */
+  takeDamage(amount: number) {
+    if (this.healthMode === 'frozen') return;
+    this.hp -= amount;
+    if (this.healthMode === 'respawn' && this.hp <= 0) this.hp += this.maxHp;
   }
   getStacks(key: string) {
     const s = this.stacks.get(key);
@@ -559,7 +574,7 @@ export class Simulator implements SimApi {
     }
     const mitigation = inst.type === 'true' ? 1 : this.mitigation(inst.type);
     const final = inst.raw * amp * mitigation;
-    this.target.hp -= final;
+    this.target.takeDamage(final);
     this.totalDamage += final;
 
     if (this.window) this.window.add(inst, final, this.t);
@@ -810,6 +825,7 @@ export class Simulator implements SimApi {
     this.horizon = horizon;
     this.combatEnd = horizon;
     const window = (this.window = new TaperedWindow(warmup, horizon));
+    this.target.healthMode = this.cfg.setting('dpsTargetHealth') === 'frozen' ? 'frozen' : 'respawn';
 
     let guard = 0;
     while (this.t < horizon && guard++ < 200_000) {

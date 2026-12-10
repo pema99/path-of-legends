@@ -108,9 +108,11 @@ describe('mage damage passives', () => {
   });
 
   it('Horizon Focus: +10% damage after a distant ability hit', () => {
-    const q = (distant: boolean) =>
-      row(combo(input([4628], (i) => (i.options['item:4628'] = { distant })), ['Q']), 'Q · Tongue Lash')!.total;
-    expect(q(true) / q(false)).toBeCloseTo(1.1);
+    const q = (hypershot?: string) =>
+      row(combo(input([4628], (i) => hypershot && (i.options['item:4628'] = { hypershot })), ['Q']), 'Q · Tongue Lash')!.total;
+    expect(q('always') / q('never')).toBeCloseTo(1.1);
+    // Default "always for ranged champions": Tahm is melee, so no bonus.
+    expect(q() / q('never')).toBeCloseTo(1);
   });
 
   it('Stormsurge: Squall after 25% max health in 2.5 s', () => {

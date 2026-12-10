@@ -367,7 +367,16 @@ as settings.
 10. **Celestial Opposition** Blessed active in eHP (default on).
 11. **Jak'Sho** max stacks, **Force of Nature** max stacks, **Kaenic Rookern** shield up, **Protoplasm Harness** Lifeline, **Aftershock** resists. Each is an eHP toggle.
 12. **Arcane Comet** distance bonus (0–100%, default 0%).
-13. **Target starting HP %** (default 100%). This drives Coup de Grace and Cut Down. Damage is not clamped at 0, so overkill counts and builds stay comparable.
+13. **Target health.**
+    - **Combos:** the target starts at a configurable HP % (default 100%) and health is
+      not clamped at 0, so overkill counts and builds stay comparable.
+    - **Long-run DPS:** a setting chooses between *respawn* (default) and *frozen*.
+      Respawn resets health to full whenever it reaches 0. Frozen keeps health at the
+      starting HP % for the whole run.
+    - On respawn only health resets, not stacks or debuffs. Resetting those on every
+      kill made the long-run rate never converge, and health is the only thing that
+      matters for health-dependent effects (Coup de Grace, Cut Down, Kraken, BotRK,
+      Shadowflame…).
 14. **Immolate/aura range**: the target is always in range (fixed). Ticks pause while the target is untargetable (Devour).
 15. **Q vs. passive stack order**: Q checks for 3 stacks *before* applying its own stack (fixed).
 16. **Unending Despair**: first drain at 4 s into combat; this only matters for combos (fixed).
@@ -431,7 +440,8 @@ as settings.
     is an option, default fully stacked (transformed). The transformed form's bonuses
     (Seraph's, Fimbulwinter, Diadem) are modeled on the base item. The Lifeline and
     Everlasting shields count in eHP (toggles).
-46. **Horizon Focus**: abilities are assumed to land from 600+ units (option, default on).
+46. **Horizon Focus**: whether abilities land from 600+ units is a setting:
+    *always for ranged champions* (default), *always*, or *never*.
 47. **Malignance** Hatefog: the target stays in the zone. **Luden's**: every stack hits the
     one target, and it starts charged.
 48. **Imperial Mandate**: re-immobilizing refreshes Vulnerable to 4 s (the wiki's
