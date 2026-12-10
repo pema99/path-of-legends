@@ -2,12 +2,24 @@ import { kits } from '../../content/champions';
 import { icons } from '../../data';
 import type { SimResult } from '../../engine/sim';
 import { itemEffect } from '../../content/items';
-import { isItemAction, type ActionId, type ItemActionId } from '../../engine/types';
+import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../../engine/types';
 import type { MetricId } from '../../model/metrics';
 import { useStore } from '../store';
 import { Icon, NumberInput, Tip } from './common';
 
-const ACTIONS: ActionId[] = ['AA', 'Q', 'W', 'R'];
+/**
+ * Actions the champion can use: the basic attack and every ability that can ever be cast.
+ * Kits mark abilities that never can (Tahm Kench's passive E, pure shields) with a
+ * zero-argument `canCast: () => false`.
+ */
+const actionsOf = (champion: string): ActionId[] => {
+  const kit = kits[champion];
+  const never = (s: AbilitySlot) => {
+    const c = kit.abilities[s].canCast;
+    return !!c && c.length === 0 && (c as () => boolean)() === false;
+  };
+  return ['AA', ...((['Q', 'W', 'E', 'R'] as AbilitySlot[]).filter((s) => !never(s)))];
+};
 
 export function ActionIcon({ action, size = 24 }: { action: ActionId; size?: number }) {
   const kit = kits[useStore.getState().input.champion];
@@ -69,7 +81,7 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
     <section className="card">
       <header>
         Combo<span className="spacer" />
-        {[...ACTIONS, ...buildActives(input.items)].map((a) => (
+        {[...actionsOf(input.champion), ...buildActives(input.items)].map((a) => (
           <Tip key={a} tip={`Add ${actionName(input.champion, a)}`}>
             <button className="icon-btn" onClick={() => setScenario({ combo: [...seq, a] })}>
               <ActionIcon action={a} size={26} />
@@ -105,7 +117,7 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
 function SustainedConfig() {
   const { input, setScenario } = useStore();
   const prio = input.scenario.priority;
-  const rows: ActionId[] = [...prio, ...ACTIONS.filter((a) => !prio.includes(a))];
+  const rows: ActionId[] = [...prio, ...actionsOf(input.champion).filter((a) => !prio.includes(a))];
   const move = (a: ActionId, dir: -1 | 1) => {
     const i = prio.indexOf(a);
     const j = i + dir;
