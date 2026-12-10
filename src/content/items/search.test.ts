@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildableItems, matchesItemQuery } from './index';
+import { defaultInput } from '../../model/defaults';
+import { evaluate } from '../../model/evaluate';
+import { buildableItems, itemInfo, matchesItemQuery } from './index';
 
 const find = (q: string) => buildableItems.filter((i) => matchesItemQuery(i, q)).map((i) => i.data.name);
 
@@ -34,10 +36,7 @@ describe('buildable items', () => {
 });
 
 describe('Dark Seal', () => {
-  it('is buildable, shares the Glory group with Mejai\'s, and gives 4 AP per stack', async () => {
-    const { itemInfo } = await import('./index');
-    const { evaluate } = await import('../../model/evaluate');
-    const { defaultInput } = await import('../../model/defaults');
+  it('is buildable, shares the Glory group with Mejai\'s, and gives 4 AP per stack', () => {
     expect(itemInfo.get(1082)?.groups).toContain('glory');
     expect(itemInfo.get(3041)?.groups).toContain('glory');
     const input = defaultInput();

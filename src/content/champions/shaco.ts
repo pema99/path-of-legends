@@ -2,7 +2,7 @@
  * Shaco — values from CommunityDragon shaco.bin.json (reference/kits/Shaco.json, 16.24),
  * mechanics from the League Wiki (V26.24).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -43,7 +43,7 @@ const MINIBOX_MAX_ATTACKS = 12;
 const CAST = 0.25;
 
 /** Total crit damage as a multiplier (1.75 + bonus). */
-const critDamage = (s: StatSheet) => 1.75 + s.total.critDamage / 100;
+const critDamage = (s: StatSheet) => totalCritDamage(s);
 const critChance = (s: StatSheet) => Math.min(1, Math.max(0, s.total.critChance / 100));
 /** Expected multiplier of the Deceive attack from behind: a rolled crit uses full crit damage. */
 export function deceiveCritMultiplier(s: StatSheet) {

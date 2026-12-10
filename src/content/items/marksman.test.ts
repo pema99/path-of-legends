@@ -126,7 +126,7 @@ describe('marksman items', () => {
     const basic = e.combo!.breakdown.find((r) => r.source === 'Basic Attack')!;
     // Attack k sees 0.4% × (k − 1) crit chance from the attacks before it.
     let expected = 0;
-    for (let k = 1; k <= 10; k++) expected += e.sheet.total.ad * (1 + (0.004 * (k - 1)) * 0.75);
+    for (let k = 1; k <= 10; k++) expected += e.sheet.total.ad * (1 + (0.004 * (k - 1)) * 1); // crit bonus 100% (200% base)
     expect(basic.raw).toBeCloseTo(expected);
     expect(evaluate(setup([3032], []), {}).sheet.total.critChance).toBeCloseTo(25);
   });
@@ -139,8 +139,8 @@ describe('marksman items', () => {
     const trueDmg = e.combo!.breakdown.find((r) => r.source === 'Fiendhunter Bolts')!;
     const ad = e.sheet.total.ad;
     expect(crit.count).toBe(3);
-    expect(crit.raw).toBeCloseTo(3 * ad * 0.75 * 0.8 * 0.75);
-    expect(trueDmg.total).toBeCloseTo(3 * 0.15 * 0.25 * ad * 1.75);
+    expect(crit.raw).toBeCloseTo(3 * ad * 1 * 0.8 * 0.75);
+    expect(trueDmg.total).toBeCloseTo(3 * 0.15 * 0.25 * ad * 2);
   });
 
   it('Essence Reaver Spellblade: 125% base AD + 0.5 per 1% crit chance', () => {

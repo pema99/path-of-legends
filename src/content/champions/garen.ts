@@ -2,7 +2,7 @@
  * Garen — numbers from CommunityDragon game data (reference/kits/Garen.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -44,8 +44,8 @@ export const judgmentSpins = (sheet: StatSheet) => E_SPINS + Math.floor(Math.max
 
 const eSpin = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + rankValue(E_AD, rank) * sheet.total.ad;
 
-/** Judgment's crit damage: 1 + 30% × (crit damage − 1), e.g. 122.5% at the base 175%. */
-const eCritDamage = (sheet: StatSheet) => 1 + E_CRIT_MOD * (0.75 + sheet.total.critDamage / 100);
+/** Judgment's crit damage: 1 + 30% × (crit damage − 1), e.g. 130% at the base 200%. */
+const eCritDamage = (sheet: StatSheet) => 1 + E_CRIT_MOD * (totalCritDamage(sheet) - 1);
 
 /** An empowered Decisive Strike waiting for the next basic attack (identified by its cast time). */
 const qState = simState(() => ({ pending: false, castAt: -1 }));

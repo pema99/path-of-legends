@@ -56,12 +56,12 @@ describe('Trinity Force', () => {
 });
 
 describe('Sundered Sky', () => {
-  it('first attack crits for 60% bonus damage, then waits 10 s', () => {
+  it('first attack crits for 80% bonus damage (200% base crit), then waits 10 s', () => {
     const input = withItems([6610]);
     const ad = evaluate(input, {}).sheet.total.ad;
     const r = row(combo(input, ['AA', 'AA', 'AA']).breakdown, 'Sundered Sky')!;
     expect(r.count).toBe(1);
-    expect(r.raw).toBeCloseTo(0.6 * ad);
+    expect(r.raw).toBeCloseTo(0.8 * ad);
   });
 });
 

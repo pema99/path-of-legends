@@ -39,11 +39,11 @@ describe('Shaco kit', () => {
     expect(row(run(input(['Q', 'E'])), 'E · Two-Shiv Poison')!.raw).toBeCloseTo(plain + 30 + 1 + 6.5, 6);
   });
 
-  it('Deceive attack from behind crits at 145% with its bonus and Backstab', () => {
+  it('Deceive attack from behind crits at 160% with its bonus and Backstab', () => {
     const ev = run(input(['Q', 'AA']));
     const ad = ev.sheet.total.ad;
-    // (AD + 65 + 60% bonus AD + Backstab 35 + 20% bonus AD) × (1 + 0.6 × 0.75)
-    expect(row(ev, 'Q · Deceive attack')!.raw).toBeCloseTo((ad + 65 + 6 + 35 + 2) * 1.45, 6);
+    // (AD + 65 + 60% bonus AD + Backstab 35 + 20% bonus AD) × (1 + 0.6 × 1)
+    expect(row(ev, 'Q · Deceive attack')!.raw).toBeCloseTo((ad + 65 + 6 + 35 + 2) * 1.6, 6);
     // Not from behind: bonus damage only, no crit.
     const front = run(input(['Q', 'AA'], { behind: 'never' }));
     expect(row(front, 'Q · Deceive attack')!.raw).toBeCloseTo(ad + 65 + 6, 6);

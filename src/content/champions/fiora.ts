@@ -2,7 +2,7 @@
  * Fiora — numbers from CommunityDragon game data (reference/kits/Fiora.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -39,8 +39,8 @@ const R_DURATION = 8;
 export const vitalPct = (s: StatSheet) => P_PCT + P_PCT_BAD * bonus(s, 'ad');
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + rankValue(Q_BAD, rank) * bonus(s, 'ad');
 const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + W_AP * s.total.ap;
-/** Bladework's second attack: 160–200% AD, assumed to scale with crit damage like a normal crit (175% base). */
-const eCrit = (rank: number, s: StatSheet) => rankValue(E_CRIT, rank) * ((175 + s.total.critDamage) / 175);
+/** Bladework's second attack: 160–200% AD, assumed to scale with crit damage like a normal crit (200% base). */
+const eCrit = (rank: number, s: StatSheet) => rankValue(E_CRIT, rank) * (totalCritDamage(s) / BASE_CRIT_DAMAGE);
 
 const st = simState(() => ({
   /** Next passive Vital available (a Vital is up when the fight starts). */

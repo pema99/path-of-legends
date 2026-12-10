@@ -42,8 +42,8 @@ describe('Yasuo kit', () => {
     expect(two.total.critChance).toBeCloseTo(100, 6);
     expect(three.total.critChance).toBeCloseTo(100, 6);
     expect(three.total.ad - two.total.ad).toBeCloseTo(25, 6);
-    // Infinity Edge +30%: (175 + 30) × 0.95 = 194.75% total → +19.75% over 175%.
-    expect(two.total.critDamage).toBeCloseTo(19.75, 6);
+    // Infinity Edge +30%: (200 + 30) × 0.95 = 218.5% total → +18.5% over 200%.
+    expect(two.total.critDamage).toBeCloseTo(18.5, 6);
     expect(flowShield(1)).toBeCloseTo(125, 6);
     expect(flowShield(18)).toBeCloseTo(600, 6);
   });
@@ -74,7 +74,7 @@ describe('Yasuo kit', () => {
     const before = pen(['Q', 'AA']);
     const after = pen(['Q', 'R', 'AA']);
     const c = 0.5;
-    const cd = 1.75 * 0.95;
+    const cd = 2 * 0.95;
     const mit = (armor: number) => 100 / (100 + armor);
     const armor = before.target.armor;
     expect(row(after, 'Basic Attack')!.total / row(before, 'Basic Attack')!.total).toBeCloseTo(

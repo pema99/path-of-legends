@@ -2,7 +2,7 @@
  * Graves — numbers from CommunityDragon game data (reference/kits/Graves.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { bonus, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -60,7 +60,7 @@ const critPellets = (n: number) => (n >= PELLETS ? CRIT_PELLETS : n);
  */
 export function attackRatio(sheet: StatSheet, pellets: number) {
   const c = Math.min(1, Math.max(0, sheet.total.critChance / 100));
-  const critDamage = 1.75 + sheet.total.critDamage / 100;
+  const critDamage = totalCritDamage(sheet);
   const critPellet = 1 + CRIT_DAMAGE_RATIO * (critDamage - 1);
   return pelletRatio(sheet.level) * ((1 - c) * pelletSum(pellets) + c * pelletSum(critPellets(pellets)) * critPellet);
 }

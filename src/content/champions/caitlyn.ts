@@ -2,7 +2,7 @@
  * Caitlyn — numbers from CommunityDragon game data (reference/kits/Caitlyn.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Caitlyn/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -38,7 +38,6 @@ const R_CAST = 0.375;
 const R_CHANNEL = 1;
 const R_CRIT_MOD = 0.3; // CriticalStrikeModifier
 
-const totalCritDamage = (s: StatSheet) => 1.75 + s.total.critDamage / 100;
 const critChance = (s: StatSheet) => Math.min(1, Math.max(0, s.total.critChance / 100));
 
 /**

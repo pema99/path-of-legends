@@ -16,7 +16,7 @@ export const STAT_KEYS = [
   'mr',
   'attackSpeed', // BONUS attack speed in percent (includes level growth)
   'critChance', // percent
-  'critDamage', // bonus crit damage percent on top of 175%
+  'critDamage', // bonus crit damage percent on top of the 200% base
   'abilityHaste',
   'basicAbilityHaste', // Q/W/E only (Legend: Haste, Spear of Shojin)
   'ultimateHaste', // R only (Malignance, Experimental Hexplate)
@@ -57,6 +57,11 @@ export interface StatSheet {
 }
 
 export const bonus = (s: StatSheet, k: StatKey) => s.total[k] - s.base[k];
+
+/** Base critical strike damage: 200% (it was 175% from V10.23 until V26.01). */
+export const BASE_CRIT_DAMAGE = 2;
+/** Total critical strike damage as a multiplier (2.3 = 230% with Infinity Edge's bonus). */
+export const totalCritDamage = (s: StatSheet) => BASE_CRIT_DAMAGE + s.total.critDamage / 100;
 
 /** Attacks per second, capped at 2.5 (plus any attackSpeedCap a kit grants). */
 export const attacksPerSecond = (s: StatSheet) =>
@@ -202,7 +207,7 @@ export interface SimApi {
   resetAttack(): void;
   /**
    * Expected crit multiplier on the current stat sheet (1 + chance × crit damage), for
-   * abilities that can crit. `critDamage` overrides the total crit damage (1.75 = 175%).
+   * abilities that can crit. `critDamage` overrides the total crit damage (2 = 200%; see totalCritDamage).
    */
   critMultiplier(critDamage?: number): number;
   /**

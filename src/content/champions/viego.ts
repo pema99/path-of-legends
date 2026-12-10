@@ -2,7 +2,7 @@
  * Viego — numbers from CommunityDragon game data (reference/kits/Viego.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Viego/*).
  */
-import { attacksPerSecond, bonus, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -43,7 +43,7 @@ const R_CAST = 0.5;
 const R_AFTER = 0.25; // cast time after striking a champion
 
 /** Total crit damage multiplier (1.75 at base). */
-const critDamage = (sheet: StatSheet) => 1.75 + sheet.total.critDamage / 100;
+const critDamage = (sheet: StatSheet) => totalCritDamage(sheet);
 
 export const qCastTime = (sheet?: StatSheet) => Q_CAST_K / (sheet ? attacksPerSecond(sheet) : 0.658);
 

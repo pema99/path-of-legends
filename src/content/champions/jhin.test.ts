@@ -43,7 +43,7 @@ describe('Jhin kit', () => {
     expect(row(run(input(['Q'], { qKills: 3 })), 'Q · Dancing Grenade')!.raw).toBeCloseTo((144 + 0.74 * ad) * 2.05, 6);
   });
 
-  it('the 4th shot crits for 131.25% (175% × 0.75) plus 25% missing health, then reloads 2.5 s', () => {
+  it('the 4th shot crits for 150% (200% × 0.75) plus 25% missing health, then reloads 2.5 s', () => {
     const ev = run(input(['AA', 'AA', 'AA', 'AA', 'AA']));
     const ad = ev.sheet.total.ad;
     const fourth = row(ev, 'Passive · Fourth shot')!;
@@ -51,7 +51,7 @@ describe('Jhin kit', () => {
     const basic = row(ev, 'Basic Attack')!;
     expect(basic.count).toBe(4);
     const missingBefore4th = 3 * (basic.total / 4);
-    expect(fourth.raw).toBeCloseTo(ad * 1.3125 + 0.25 * missingBefore4th, 4);
+    expect(fourth.raw).toBeCloseTo(ad * 1.5 + 0.25 * missingBefore4th, 4);
     const t = ev.combo!.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
     expect(t[4] - t[3]).toBeGreaterThan(2.5);
   });

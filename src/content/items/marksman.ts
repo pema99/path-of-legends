@@ -12,6 +12,7 @@ import {
   type Modifier,
   type SimApi,
   type StatSheet,
+  BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
 import { energizedAttack } from './energized';
@@ -491,7 +492,7 @@ export const fiendhunterBolts: ItemBehavior = {
       if (--st.charges === 0) sim.clearBuff('fiendhunter');
       const s = sim.sheet.total;
       const chance = Math.min(1, s.critChance / 100);
-      const critBonus = 0.75 + s.critDamage / 100;
+      const critBonus = BASE_CRIT_DAMAGE - 1 + s.critDamage / 100;
       hit.addOnHit({
         source: 'Fiendhunter Bolts (crit)',
         effectId: FIENDHUNTER,

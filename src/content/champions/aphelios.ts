@@ -19,7 +19,7 @@
  *   the weapon abilities scale with champion level (game data `levelBreakpoints` at levels
  *   1/3/5/7/9/11/13), and R ranks up by itself at 6/11/16.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -359,7 +359,7 @@ function castR(sim: SimApi, rank: number) {
     sim.schedule(R_ATTACK_DELAY, () => {
       const s2 = sim.sheet;
       // Crits deal 1 + 30% of the usual crit bonus (game data CritDamageModCalc).
-      const critDamage = 1 + R_CRIT_MOD * (0.75 + s2.total.critDamage / 100);
+      const critDamage = 1 + R_CRIT_MOD * (totalCritDamage(s2) - 1);
       const mult = w === 'infernum' ? INFERNUM_MULT : 1;
       abilityAttack(sim, `R · ${NAMES[w]} attack`, 'R', s2.total.ad * mult * sim.critMultiplier(critDamage), ['basic']);
       if (w === 'calibrum') mark(sim, st, rankValue(R_CALIBRUM_MARK, rank));

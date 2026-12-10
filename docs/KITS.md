@@ -75,6 +75,9 @@ Helpers in `src/content/champions/shared.ts`: `kitIcon`, `hit(...)` for damage i
 - `sim.strike(inst)`: damage that applies on-hit effects (Gangplank Q, Jayce W). Runs every
   on-hit (items, runes, your own passive on-hit) then deals `inst`.
 - `sim.critMultiplier(critDamage?)`: expected crit multiplier for abilities that can crit.
+  Base crit damage is **200%** (`BASE_CRIT_DAMAGE`; it was 175% until V26.01). Never hard-code
+  175/200: use `totalCritDamage(sheet)` (e.g. 2.3 with Infinity Edge) and scale from it, e.g. a
+  "crits for 60% damage" modifier is `1 + 0.6 × (totalCritDamage(sheet) − 1)`.
 - Basic attacks: hook `onAttack(sim, hit)` to add on-hit damage (`hit.addOnHit`) or change the
   attack itself via `hit.basic` (`multiplier`, `flat`, `type`, `canCrit`, `source`).
   `sim.resetAttack()` resets the attack timer (auto-attack resets).

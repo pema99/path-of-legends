@@ -2,7 +2,7 @@
  * Akshan — numbers from CommunityDragon game data (reference/kits/Akshan.json, 16.24),
  * mechanics from the League Wiki (Akshan page, Template:Data_Akshan/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -62,7 +62,6 @@ const atLevel = (levels: number[], values: number[], level: number) => {
 export const dfDamage = (sheet: StatSheet) => atLevel(DF_LEVELS, DF_DAMAGE, sheet.level) + DF_AP * sheet.total.ap;
 const dfShield = (sheet: StatSheet) => byLevel(40, 280, sheet.level) + DF_SHIELD_BONUS_AD * bonus(sheet, 'ad');
 
-const totalCritDamage = (sheet: StatSheet) => 1.75 + sheet.total.critDamage / 100;
 const qDamage = (rank: number, sheet: StatSheet) => rankValue(Q_BASE, rank) + Q_BONUS_AD * bonus(sheet, 'ad');
 /** One Heroic Swing shot before crits. */
 export const eShot = (rank: number, sheet: StatSheet) =>

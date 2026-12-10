@@ -3,7 +3,7 @@
  * from the League Wiki.
  */
 import { growthFactor } from '../../engine/stats';
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -72,9 +72,9 @@ export const jhinAttackSpeed = (level: number) => BASE_AS * (1 + (AS_PER_LEVEL *
 export const fourthShotExecute = (level: number) => (level >= 11 ? 0.25 : level >= 6 ? 0.2 : 0.15);
 
 /** Jhin's total crit damage (after the 25% reduction applied by the kit's modifiers). */
-const critDamage = (s: StatSheet) => 1.75 + s.total.critDamage / 100;
+const critDamage = (s: StatSheet) => totalCritDamage(s);
 /** Bonus crit damage from items before Jhin's reduction (Curtain Call's 4th shot ignores it). */
-const rawBonusCrit = (s: StatSheet) => critDamage(s) / CRIT_MOD - 1.75;
+const rawBonusCrit = (s: StatSheet) => critDamage(s) / CRIT_MOD - BASE_CRIT_DAMAGE;
 
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + rankValue(Q_AD, rank) * s.total.ad + Q_AP * s.total.ap;
 const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + W_AD * s.total.ad;
@@ -157,7 +157,7 @@ const effect: Effect = {
     {
       stat: 'critDamage',
       op: 'add',
-      value: (s) => -(1 - CRIT_MOD) * (175 + s.total.critDamage),
+      value: (s) => -(1 - CRIT_MOD) * (100 * BASE_CRIT_DAMAGE + s.total.critDamage),
       stage: 2.2,
       kind: 'kit',
       source: 'Whisper',

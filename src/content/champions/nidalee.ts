@@ -8,7 +8,7 @@
  * Human abilities use their own ranks; Cougar abilities scale with Aspect of the Cougar's rank
  * (R: free, ranks at levels 1/6/11/16).
  */
-import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, hit, kitIcon } from './shared';
 
@@ -143,7 +143,7 @@ const effect: Effect = {
       const s = sim.sheet;
       const missing = 1 - sim.target.hp / sim.target.maxHp;
       // Takedown replaces the attack's damage; a crit adds (100% + Infinity Edge) AD as bonus magic damage.
-      const crit = (sim.critMultiplier(2 + s.total.critDamage / 100) - 1) * s.total.ad;
+      const crit = (sim.critMultiplier(totalCritDamage(s)) - 1) * s.total.ad;
       h.basic.multiplier = 0;
       h.basic.canCrit = false;
       h.basic.type = 'magic';

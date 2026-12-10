@@ -4,7 +4,7 @@
  */
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
 import { growthFactor } from '../../engine/stats';
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -165,10 +165,10 @@ const effect: Effect = {
       source: 'Way of the Wanderer',
     },
     {
-      // critDamage is bonus crit damage over 175%: total' = (175 + cd) × 0.95.
+      // critDamage is bonus crit damage over the 200% base: total' = (200 + cd) × 0.95.
       stat: 'critDamage',
       op: 'add',
-      value: (s) => -(1 - CRIT_DAMAGE_MOD) * (175 + s.total.critDamage),
+      value: (s) => -(1 - CRIT_DAMAGE_MOD) * (100 * BASE_CRIT_DAMAGE + s.total.critDamage),
       stage: 2.2,
       kind: 'kit',
       source: 'Way of the Wanderer',
@@ -181,7 +181,7 @@ const effect: Effect = {
       if (sim.t > s.rUntil) return 0;
       const t = sim.sheet.total;
       const c = Math.min(1, t.critChance / 100);
-      const critDmg = 1.75 + t.critDamage / 100;
+      const critDmg = BASE_CRIT_DAMAGE + t.critDamage / 100;
       if (inst.effectId === 'basic') {
         // Basic attack: (1 − c) normal + c × crit damage.
         return rArmorPenAmp(sim, (c * critDmg) / (1 - c + c * critDmg));
@@ -208,7 +208,7 @@ export const yasuo: ChampionKit = {
     describe(sheet, level) {
       return [
         `Crit chance doubled: ${fmt(sheet.total.critChance)}% (over 100% → 0.5 bonus AD per 1%)`,
-        `Crit damage ×${CRIT_DAMAGE_MOD}: ${fmt(175 + sheet.total.critDamage, 2)}% of AD`,
+        `Crit damage ×${CRIT_DAMAGE_MOD}: ${fmt(100 * BASE_CRIT_DAMAGE + sheet.total.critDamage, 2)}% of AD`,
         `Flow shield at full Flow: ${fmt(flowShield(level))}`,
       ];
     },
@@ -252,7 +252,7 @@ export const yasuo: ChampionKit = {
       },
       describe(rank, sheet) {
         const ad = sheet.total.ad;
-        const crit = 1.75 + sheet.total.critDamage / 100;
+        const crit = totalCritDamage(sheet);
         return [
           `Physical damage: ${fmt(rankValue(Q_BASE, rank) + ad)} (crit ${fmt(rankValue(Q_BASE, rank) + ad * crit)}), applies on-hit`,
           `Cooldown ${fmt(qCooldown(sheet), 2)} s, cast time ${fmt(qCastTime(sheet), 3)} s (whirlwind ${fmt(qCastTime(sheet, true), 3)} s)`,

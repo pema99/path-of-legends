@@ -114,7 +114,7 @@ describe('kit API', () => {
     i.items = [3031]; // Infinity Edge
     combo(['Q'], i);
     const t = evaluate(i, {}).sheet.total;
-    expect(seen).toBeCloseTo(1 + Math.min(1, t.critChance / 100) * (0.75 + t.critDamage / 100), 6);
+    expect(seen).toBeCloseTo(1 + Math.min(1, t.critChance / 100) * (1 + t.critDamage / 100), 6); // 200% base crit damage
   });
 });
 

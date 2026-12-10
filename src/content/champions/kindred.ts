@@ -2,7 +2,7 @@
  * Kindred — numbers from CommunityDragon game data (reference/kits/Kindred.json and
  * kindredwolf.bin.json, 16.24), mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { add, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -54,7 +54,7 @@ const eFlat = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + E_BO
 const ePct = (m: number) => E_MISSING_HP + E_MISSING_HP_PER_MARK * m;
 /** Pounce damage × (1 + 50% × crit chance × (crit damage − 1)), game data. It can't crit itself. */
 const eCritFactor = (sheet: StatSheet) =>
-  1 + E_CRIT_MOD * (Math.min(100, sheet.total.critChance) / 100) * (0.75 + sheet.total.critDamage / 100);
+  1 + E_CRIT_MOD * (Math.min(100, sheet.total.critChance) / 100) * (totalCritDamage(sheet) - 1);
 
 const st = simState(() => ({ zoneUntil: -1, eUntil: -1, eAttacks: 0 }));
 

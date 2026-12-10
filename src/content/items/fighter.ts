@@ -11,6 +11,7 @@ import {
   type Modifier,
   type SimApi,
   type SimHooks,
+  BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
 import { energizedAttack, energizedConsume } from './energized';
@@ -133,7 +134,7 @@ export const sunderedSky: ItemBehavior = {
       const s = sim.sheet.total;
       // The attack itself already deals AD × (1 + chance × critBonus) in expectation; a forced crit
       // at 80% critical damage deals AD × (1 + 0.8 × critBonus).
-      const critBonus = 0.75 + s.critDamage / 100;
+      const critBonus = BASE_CRIT_DAMAGE - 1 + s.critDamage / 100;
       const extra = Math.max(0, 0.8 - Math.min(1, s.critChance / 100)) * critBonus * s.ad;
       hit.addOnHit({ source: 'Sundered Sky', effectId: SUNDERED_SKY, type: 'physical', raw: extra, tags: ITEM_PROC });
     },

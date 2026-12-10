@@ -1,3 +1,4 @@
+import { BASE_CRIT_DAMAGE } from './types';
 /**
  * Resistance and mitigation math (wiki: Armor penetration, Magic penetration).
  */
@@ -33,5 +34,5 @@ export function effectiveResistOf(total: number, flatReduction: number, pctReduc
 /** Expected-value crit multiplier for a basic attack. */
 export const expectedCritMultiplier = (critChancePct: number, bonusCritDamagePct: number) => {
   const chance = Math.min(1, critChancePct / 100);
-  return 1 + chance * (0.75 + bonusCritDamagePct / 100);
+  return 1 + chance * (BASE_CRIT_DAMAGE - 1 + bonusCritDamagePct / 100);
 };
