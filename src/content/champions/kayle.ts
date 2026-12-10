@@ -23,7 +23,7 @@ const TRANSCENDENT = 16;
 
 // Q — game data cooldown 12/11/10/9/8 (Data Dragon and the wiki: 10–8).
 const Q_BASE = [60, 90, 120, 150, 180];
-const Q_CD = [12, 11, 10, 9, 8];
+const Q_CD = [10, 9.5, 9, 8.5, 8]; // Data Dragon + wiki
 const Q_DELAY = 0.25; // portal delay before the sword launches
 const Q_WINDUP = 0.193555; // cast time = attack windup: 0.193555 / attack speed (wiki)
 const Q_SHRED = 0.15;
@@ -40,7 +40,7 @@ const E_CD = [8, 7.5, 7, 6.5, 6];
 
 // R — game data cooldown 160/120/80 (Data Dragon and the wiki: 140/110/80).
 const R_BASE = [200, 300, 400];
-const R_CD = [160, 120, 80];
+const R_CD = [140, 110, 80]; // Data Dragon + wiki
 const R_CAST = 0.5;
 const R_DELAY = 2.5; // the swords fall 2.5 s after the cast starts
 

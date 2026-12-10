@@ -18,7 +18,7 @@ const P_BAD = 0.25;
 const MIGHT_DURATION = 5;
 
 // Game data cooldown; DDragon and the wiki list 9/7.75/6.5/5.25/4.
-const Q_CD = [9, 8, 7, 6, 5];
+const Q_CD = [9, 7.75, 6.5, 5.25, 4]; // Data Dragon + wiki (the game data base cooldown field reads 9–5)
 const Q_BASE = [50, 80, 110, 140, 170];
 const Q_AD = [1, 1.1, 1.2, 1.3, 1.4];
 const Q_HANDLE = 0.35;

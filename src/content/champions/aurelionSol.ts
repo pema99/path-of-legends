@@ -23,7 +23,7 @@ const Q_CHANNEL = 3.25; // MaxChannelDuration; unlimited at rank 5 (9999) and wh
 const Q_TICK = 0.25; // the beam ticks every 0.125 s; summed in pairs here
 
 // Astral Flight. Game data cooldown 22–16 (wiki: 22–14).
-const W_CD = [22, 20.5, 19, 17.5, 16];
+const W_CD = [22, 20, 18, 16, 14]; // Data Dragon + wiki
 const W_CAST = 0.375; // FakeCastTime
 const W_RANGE = 1500;
 const W_DISTANCE_PER_STACK = 7.5;

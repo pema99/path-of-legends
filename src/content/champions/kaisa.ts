@@ -24,7 +24,7 @@ const W_BASE = [30, 55, 80, 105, 130];
 const W_AD = 1.3;
 const W_AP = 0.45;
 // Game data (KaisaW cooldown). Data Dragon and the wiki say 20/18.5/17/15.5/14.
-const W_CD = [22, 20, 18, 16, 14];
+const W_CD = [20, 18.5, 17, 15.5, 14]; // Data Dragon + wiki (the game data base cooldown field reads 22–14)
 const W_EVOLVED_REFUND = 0.75;
 const W_SPEED = 1750;
 // E

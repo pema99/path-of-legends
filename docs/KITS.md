@@ -17,7 +17,9 @@ champion lives in its kit.
 2. **The League Wiki** (`https://wiki.leagueoflegends.com/en-us/<Champion>`; ability data at
    `Template:Data_<Champion>/<Ability name>?action=raw`): mechanics, interactions, notes, cast
    times. Use it to understand *how* an ability works and to cross-check numbers. When the wiki
-   and game data disagree on a number, use game data and mention it in a code comment.
+   and game data disagree on a number, use game data and mention it in a code comment,
+   except for **cooldowns**: use `ddragonCooldown` (it matches the wiki; the game data base
+   cooldown field is sometimes stale). `cooldowns.test.ts` checks every kit against it.
 
 Quote the wiki's ability text (shortened) in a comment above each ability, as `tahmKench.ts`
 does, so the numbers can be checked against it.

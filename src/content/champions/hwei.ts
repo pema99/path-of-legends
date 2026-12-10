@@ -39,7 +39,7 @@ const WE_CHARGES = 3;
 const WE_DURATION = 9;
 const WW_SHIELD = [100, 140, 180, 220, 260]; // maximum; starts at half
 // Subject: Torment. Game data cooldown 13–11 s (Data Dragon and the wiki: 12–10 s).
-const E_CD = [13, 12.5, 12, 11.5, 11];
+const E_CD = [12, 11.5, 11, 10.5, 10]; // Data Dragon + wiki
 const E_BASE = [70, 110, 150, 190, 230];
 const EQ_FEAR = [1, 1.125, 1.25, 1.375, 1.5];
 const EW_ROOT = [1.2, 1.4, 1.6, 1.8, 2];
