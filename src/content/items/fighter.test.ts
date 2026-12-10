@@ -32,14 +32,15 @@ const effectiveCooldown = (input: CalcInput, action: CalcInput['scenario']['comb
 };
 
 describe('Black Cleaver', () => {
-  it('Carve stacks raise physical damage over successive attacks', () => {
-    const one = row(combo(withItems([3071]), ['AA']).breakdown, 'Basic Attack')!;
-    const six = row(combo(withItems([3071]), ['AA', 'AA', 'AA', 'AA', 'AA', 'AA']).breakdown, 'Basic Attack')!;
+  const simulated = (i: CalcInput) => (i.options['item:3071'] = { mode: 'sim' });
+  it('Carve stacks raise physical damage over successive attacks (simulated mode)', () => {
+    const one = row(combo(withItems([3071], simulated), ['AA']).breakdown, 'Basic Attack')!;
+    const six = row(combo(withItems([3071], simulated), ['AA', 'AA', 'AA', 'AA', 'AA', 'AA']).breakdown, 'Basic Attack')!;
     expect(six.total / six.count).toBeGreaterThan(one.total * 1.05);
   });
-  it('pre-applied stacks beat simulated ones in a combo', () => {
-    const sim = combo(withItems([3071]), ['AA', 'AA']).total;
-    const pre = combo(withItems([3071], (i) => (i.options['item:3071'] = { mode: 'pre' })), ['AA', 'AA']).total;
+  it('defaults to pre-applied stacks, which beat simulated ones in a combo', () => {
+    const sim = combo(withItems([3071], simulated), ['AA', 'AA']).total;
+    const pre = combo(withItems([3071]), ['AA', 'AA']).total;
     expect(pre).toBeGreaterThan(sim);
   });
 });

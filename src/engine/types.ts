@@ -231,6 +231,8 @@ export interface TargetState {
 export interface AttackHit {
   /** Add an on-hit damage instance that lands with this attack. */
   addOnHit(inst: DamageInstance): void;
+  /** On-hit instances added so far by this attack's hooks (e.g. for Guinsoo's Phantom Hit). */
+  readonly onHits: readonly DamageInstance[];
   readonly isFirstAttack: boolean;
 }
 

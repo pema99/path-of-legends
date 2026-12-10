@@ -398,9 +398,8 @@ as settings.
     after use (fixed).
 29. **Locket of the Iron Solari's** self-shield is ignored for now; it could become an eHP
     option like Celestial Opposition's Blessed.
-30. **Black Cleaver** Carve stacks are simulated from 0 by default; Bloodletter's defaults
-    to pre-applied. In Analytical mode, isolated physical abilities therefore get few
-    stacks.
+30. **Black Cleaver** Carve stacks are pre-applied (5 stacks) by default, matching
+    Bloodletter's Curse; "simulated from 0" is an option.
 31. **Death's Dance** in eHP: damage is assumed to arrive evenly over a configurable time
     to die (default 3 s). The share of damage still pending as a bleed when you die is
     avoided: 20% at 3 s for melee, 30% for pure burst.
@@ -413,6 +412,35 @@ as settings.
 35. **Hydra actives'** cast time (the attack windup) is ignored (fixed).
 36. Item procs triggered *by* a hit (Eclipse, Voltaic Galvanize) land just after that
     hit, not just before (fixed).
+37. **Guinsoo's Phantom Hit** fully re-applies marksman on-hit items (with their stacks).
+    Other on-hit damage is repeated as dealt, without side effects such as champion
+    passive stacks. One-shot procs (Spellblade, Energized, Grasp) are not repeated.
+38. **Kraken Slayer's** missing-health bonus, **Lord Dominik's** Giant Slayer and
+    **Hexoptics'** distance bonus are continuous, not stepped (fixed).
+39. **Hexoptics C44** distance is an option, default 500 units (full bonus); melee
+    champions are capped at 175.
+40. **Lord Dominik's Regards** reads the enemy's bonus health from the Enemy panel, so it
+    adds nothing unless enemy bonus health is set.
+41. **Fiendhunter Bolts**: the wiki's two descriptions disagree on crit damage. Non-crits
+    deal 80% of the crit bonus; natural crits deal normal crit damage plus 15% true damage.
+42. **Yun Tal Wildarrows**: crit already gained is an option (default 25%, maxed).
+    Flurry's cooldown cut uses expected crits.
+43. **The Collector's** execute is treated as a kill effect and ignored.
+44. **Terminus** Juxtaposition starts with Light. Light stacks count in eHP (toggle).
+45. **Manaflow items** (Archangel's, Winter's Approach, Whispering Circlet): stacked mana
+    is an option, default fully stacked (transformed). The transformed form's bonuses
+    (Seraph's, Fimbulwinter, Diadem) are modeled on the base item. The Lifeline and
+    Everlasting shields count in eHP (toggles).
+46. **Horizon Focus**: abilities are assumed to land from 600+ units (option, default on).
+47. **Malignance** Hatefog: the target stays in the zone. **Luden's**: every stack hits the
+    one target, and it starts charged.
+48. **Imperial Mandate**: re-immobilizing refreshes Vulnerable to 4 s (the wiki's
+    "extend" is ambiguous).
+49. **Analytical mode** gives each isolated cast a fresh proc (Luden's, Hatefog,
+    Heartsteel), so it is optimistic for proc items.
+50. **% penetration from several sources** is summed, but the game combines it
+    multiplicatively. This only matters for combinations like Void Staff + Spellslinger's
+    Shoes. Terminus already combines multiplicatively.
 
 ## 9. Known gaps (later stages)
 

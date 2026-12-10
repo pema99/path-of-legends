@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import { bonus, type ActionId } from '../../engine/types';
+import { defaultInput } from '../../model/defaults';
+import { evaluate } from '../../model/evaluate';
+import type { CalcInput } from '../../model/types';
+import { byLevel } from '../util';
+
+const input = (items: number[], patch: (i: CalcInput) => void = () => {}) => {
+  const i = defaultInput();
+  i.items = items;
+  patch(i);
+  return i;
+};
+const combo = (i: CalcInput, actions: ActionId[]) => {
+  i.scenario.combo = actions;
+  return evaluate(i, { combo: true }).combo!;
+};
+const row = (r: { breakdown: { source: string; raw: number; total: number; count: number }[] }, source: string) =>
+  r.breakdown.find((b) => b.source === source);
+const castTimes = (r: { timeline: { t: number; action: string }[] }, action: string) =>
+  r.timeline.filter((e) => e.action === action).map((e) => e.t);
+
+describe('Manaflow items', () => {
+  it("Archangel's Staff: AP from bonus mana, 2% once transformed into Seraph's", () => {
+    const raw = evaluate(input([3003], (i) => (i.options['item:3003'] = { manaflow: 0 })), {}).sheet;
+    const seraph = evaluate(input([3003]), {}).sheet;
+    expect(seraph.total.mana - raw.total.mana).toBeCloseTo(400);
+    const awe = (s: typeof raw, r: number) => s.total.ap - r * bonus(s, 'mana');
+    // Same AP apart from Awe.
+    expect(awe(seraph, 0.02)).toBeCloseTo(awe(raw, 0.01));
+    // Awe is a conversion before Rabadon's multiplier.
+    const withCap = evaluate(input([3003, 3089]), {}).sheet;
+    expect(withCap.total.ap).toBeCloseTo((seraph.total.ap + 130) * 1.3);
+  });
+
+  it("Seraph's Lifeline shield counts toward eHP", () => {
+    const on = evaluate(input([3003]), { ehp: true }).ehp!.ehp;
+    const off = evaluate(input([3003], (i) => (i.options['item:3003'] = { lifeline: false })), { ehp: true }).ehp!.ehp;
+    expect(on).toBeGreaterThan(off);
+  });
+
+  it("Winter's Approach: health from bonus mana", () => {
+    // Without Overgrowth, which would also scale the converted health.
+    const noOvergrowth = (i: CalcInput) => (i.runes.primary = i.runes.primary.filter((r) => r !== 8451));
+    const raw = evaluate(
+      input([3119], (i) => {
+        noOvergrowth(i);
+        i.options['item:3119'] = { manaflow: 0 };
+      }),
+      {},
+    ).sheet;
+    const fimbul = evaluate(input([3119], noOvergrowth), {}).sheet;
+    expect(fimbul.total.mana - raw.total.mana).toBeCloseTo(500);
+    expect(fimbul.total.health - raw.total.health).toBeCloseTo(0.15 * 500, 0);
+  });
+
+  it('Rod of Ages stacks and Dawncore AP from mana regen', () => {
+    const none = evaluate(input([6657], (i) => (i.options['item:6657'] = { stacks: 0 })), {}).sheet;
+    const full = evaluate(input([6657]), {}).sheet;
+    expect(full.total.ap - none.total.ap).toBeCloseTo(30);
+    expect(full.total.mana - none.total.mana).toBeCloseTo(300);
+    const dawn = evaluate(input([6621, 6657]), {}).sheet;
+    expect(dawn.total.ap - full.total.ap).toBeCloseTo(45 + 15);
+  });
+});
+
+describe('mage damage passives', () => {
+  it("Luden's Echo: one proc of 150 (+10% AP) on the target", () => {
+    const i = input([6655]);
+    const r = combo(i, ['Q']);
+    const ap = evaluate(i, {}).sheet.total.ap;
+    const l = row(r, "Luden's Echo")!;
+    expect(l.count).toBe(6);
+    expect(l.raw).toBeCloseTo(150 + 0.1 * ap);
+    // Recharges after 12 s: a second Q right away doesn't proc again.
+    expect(row(combo(i, ['Q', 'Q']), "Luden's Echo")!.count).toBe(6);
+  });
+
+  it('Malignance: ultimate haste shortens R; Hatefog burns after R damage', () => {
+    const i = input([3118, 3089]);
+    const ev = evaluate(i, {});
+    const r = combo(i, ['AA', 'Q', 'AA', 'R']);
+    const h = row(r, 'Malignance · Hatefog')!;
+    expect(h.count).toBe(12);
+    expect(h.raw).toBeCloseTo(12 * (15 + 0.0125 * ev.sheet.total.ap));
+    expect(ev.sheet.total.ultimateHaste).toBe(20);
+    // R in the DPS rotation: casts at most every hasted cooldown, and more often than without Malignance.
+    const cd = (ev.kit.abilities.R.cooldown(i.ranks.R) * 100) / (100 + ev.sheet.total.abilityHaste + 20);
+    const dps = evaluate(i, { dps: true }).dps!;
+    const rs = castTimes(dps, 'R');
+    for (let k = 1; k < rs.length; k++) expect(rs[k] - rs[k - 1]).toBeGreaterThanOrEqual(cd - 1e-6);
+    expect(Math.min(...rs.slice(1).map((t, k) => t - rs[k]))).toBeLessThan(cd + 2);
+  });
+
+  it('Shadowflame: magic damage crits for 120% below 40% health', () => {
+    const q = (pct: number) =>
+      row(combo(input([4645], (i) => (i.enemy.startHealthPct = pct)), ['Q']), 'Q · Tongue Lash')!.total;
+    expect(q(30) / q(100)).toBeCloseTo(1.2);
+  });
+
+  it('Blackfire Torch: 6 burn ticks; +4% AP adds to Rabadon\'s', () => {
+    const i = input([2503, 3089]);
+    const ap = evaluate(i, {}).sheet.total.ap;
+    const b = row(combo(i, ['Q']), 'Blackfire Torch')!;
+    expect(b.count).toBe(6);
+    const apBurning = (ap / 1.3) * (1.3 + 0.04);
+    expect(b.raw).toBeCloseTo(6 * (10 + 0.01 * apBurning));
+  });
+
+  it('Horizon Focus: +10% damage after a distant ability hit', () => {
+    const q = (distant: boolean) =>
+      row(combo(input([4628], (i) => (i.options['item:4628'] = { distant })), ['Q']), 'Q · Tongue Lash')!.total;
+    expect(q(true) / q(false)).toBeCloseTo(1.1);
+  });
+
+  it('Stormsurge: Squall after 25% max health in 2.5 s', () => {
+    const i = input([4646, 3089, 3118]);
+    const r = combo(i, ['AA', 'Q', 'AA', 'R', 'W', 'AA']);
+    const ap = evaluate(i, {}).sheet.total.ap;
+    const s = row(r, 'Stormsurge · Squall')!;
+    expect(s.count).toBe(1);
+    expect(s.raw).toBeCloseTo(125 + 0.1 * ap);
+    // A lone auto attack is far from 25% of max health.
+    expect(row(combo(input([4646]), ['AA']), 'Stormsurge · Squall')).toBeUndefined();
+  });
+});
+
+describe('Spellblade', () => {
+  it('Lich Bane fires on the attack after a cast', () => {
+    const i = input([3100]);
+    const s = evaluate(i, {}).sheet;
+    const lb = row(combo(i, ['Q', 'AA']), 'Lich Bane')!;
+    expect(lb.count).toBe(1);
+    expect(lb.raw).toBeCloseTo(0.75 * s.base.ad + 0.45 * s.total.ap);
+    expect(row(combo(i, ['AA']), 'Lich Bane')).toBeUndefined();
+  });
+
+  it('Dusk and Dawn re-applies on-hit damage', () => {
+    const i = input([2510]);
+    const r = combo(i, ['Q', 'AA']);
+    expect(row(r, 'Dusk and Dawn')!.count).toBe(1);
+    expect(row(r, 'Passive · on-hit')!.count).toBe(2);
+    expect(row(combo(i, ['AA']), 'Passive · on-hit')!.count).toBe(1);
+  });
+});
+
+describe('mage actives', () => {
+  it('Hextech Gunblade: Lightning Bolt as a combo action and in the DPS rotation', () => {
+    const i = input([3146]);
+    const ap = evaluate(i, {}).sheet.total.ap;
+    const g = row(combo(i, ['item:3146']), 'Hextech Gunblade')!;
+    expect(g.raw).toBeCloseTo(byLevel(175, 253, i.level) + 0.3 * ap);
+    expect(row(evaluate(i, { dps: true }).dps!, 'Hextech Gunblade')).toBeDefined();
+    i.settings.itemActives = 'off';
+    expect(row(evaluate(i, { dps: true }).dps!, 'Hextech Gunblade')).toBeUndefined();
+  });
+
+  it('Hextech Rocketbelt: Supersonic damage', () => {
+    const i = input([3152]);
+    const ap = evaluate(i, {}).sheet.total.ap;
+    expect(row(combo(i, ['item:3152']), 'Hextech Rocketbelt')!.raw).toBeCloseTo(135 + 0.15 * ap);
+  });
+
+  it('Actualizer: amplifies ability damage and speeds up basic cooldowns', () => {
+    const i = input([2522]);
+    const ev = evaluate(i, {});
+    const plain = row(combo(i, ['Q']), 'Q · Tongue Lash')!.total;
+    const r = combo(i, ['item:2522', 'Q', 'Q']);
+    const amp = 0.15 + 0.005 * (bonus(ev.sheet, 'mana') / 100);
+    expect(row(r, 'Q · Tongue Lash')!.total / 2 / plain).toBeCloseTo(1 + amp);
+    const cd = (ev.kit.abilities.Q.cooldown(i.ranks.Q) * 100) / (100 + ev.sheet.total.abilityHaste);
+    const [q1, q2] = castTimes(r, 'Q');
+    expect(q2 - q1).toBeCloseTo(cd / 1.3);
+  });
+
+  it('Imperial Mandate: immobilize marks Vulnerable; Control shortens the stunning ability', () => {
+    const base = combo(input([]), ['AA', 'AA', 'AA', 'Q', 'AA']);
+    const i = input([4005]);
+    const r = combo(i, ['AA', 'AA', 'AA', 'Q', 'AA']);
+    // The 3 autos before the stun are normal; the one after it takes 7% more.
+    expect(row(r, 'Basic Attack')!.total / row(base, 'Basic Attack')!.total).toBeCloseTo(4.07 / 4);
+    const ev = evaluate(i, {});
+    const q = combo(i, ['AA', 'AA', 'AA', 'Q', 'Q']);
+    const [q1, q2] = castTimes(q, 'Q');
+    expect(q2 - q1).toBeCloseTo((ev.kit.abilities.Q.cooldown(i.ranks.Q) * 100) / (120 + ev.sheet.total.abilityHaste));
+  });
+});

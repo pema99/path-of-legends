@@ -55,9 +55,12 @@ function withAutoActives(cfg: SimConfig, priority: ActionId[]): ActionId[] {
 /** Average damage of one auto attack, and attacks per second. */
 function autoTerm(cfg: SimConfig) {
   const probe = new Simulator({ ...cfg, startTime: MID_COMBAT, noPeriodic: true });
-  const aps = probe.attacksPerSecond();
-  const n = Math.max(1, Math.round(AUTO_WINDOW * aps));
+  const n = Math.max(2, Math.round(AUTO_WINDOW * probe.attacksPerSecond()));
   const { result } = isolated(cfg, new Array<ActionId>(n).fill('AA'));
+  // Measure the attack rate from the run itself, so attack-speed buffs the autos trigger
+  // (Guinsoo's, Yun Tal's Flurry, Bandlepipes) are included.
+  const starts = result.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
+  const aps = starts.length >= 2 ? (starts.length - 1) / (starts[starts.length - 1] - starts[0]) : probe.attacksPerSecond();
   return { rows: result.breakdown.map((r) => ({ ...r, total: r.total / n, raw: r.raw / n, count: r.count / n })), total: result.total / n, aps };
 }
 

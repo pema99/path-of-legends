@@ -47,7 +47,7 @@ export const blackCleaver: ItemBehavior = {
       id: 'mode',
       label: 'Carve stacks',
       type: 'select',
-      default: 'sim',
+      default: 'pre', // matches Bloodletter's Curse (user decision)
       choices: [
         { value: 'sim', label: 'Simulated from 0' },
         { value: 'pre', label: 'Pre-applied (5 stacks, −30% armor)' },

@@ -1,6 +1,633 @@
 /**
- * marksman items. See DESIGN.md §7.1 for conventions.
+ * Marksman items. See DESIGN.md §7.1 for conventions.
+ * Values are transcribed from the wiki's Module:ItemData (current patch, see meta.json).
  */
+import { champions } from '../../data';
+import { statAtLevel } from '../../engine/stats';
+import {
+  bonus,
+  simState,
+  type AttackHit,
+  type DamageTag,
+  type Modifier,
+  type SimApi,
+  type StatSheet,
+} from '../../engine/types';
+import { fmt } from '../util';
+import { energizedAttack } from './energized';
 import type { ItemBehavior } from './types';
 
-export const _placeholder: ItemBehavior[] = [];
+const BOTRK = 'item:3153';
+const KRAKEN = 'item:6672';
+const GUINSOO = 'item:3124';
+const TERMINUS = 'item:3302';
+const WITS_END = 'item:3091';
+const STATIKK = 'item:3087';
+const RFC = 'item:3094';
+const STORMRAZOR = 'item:3095';
+const YUN_TAL = 'item:3032';
+const FIENDHUNTER = 'item:2512';
+const HEXOPTICS = 'item:2523';
+const ESSENCE_REAVER = 'item:3508';
+
+const ON_HIT: DamageTag[] = ['onHit', 'item'];
+const ON_HIT_PROC: DamageTag[] = ['onHit', 'item', 'proc'];
+/** Kraken Slayer's proc is tagged basic damage on the wiki (Hexoptics amplifies it). */
+const KRAKEN_TAGS: DamageTag[] = ['onHit', 'item', 'proc'];
+/** Fiendhunter's extra critical strike damage: part of the basic attack itself. */
+const FIENDHUNTER_CRIT_TAGS: DamageTag[] = ['item'];
+const FIENDHUNTER_TRUE_TAGS: DamageTag[] = ['item', 'proc'];
+
+/** Wiki `{{rd|...|levels=1;9 to N}}`: flat until level 8, then +perLevel from level 9. */
+const fromLevel9 = (base: number, perLevel: number, level: number, maxLevel: number) =>
+  base + perLevel * Math.max(0, Math.min(level, maxLevel) - 8);
+
+// ---------------------------------------------------------------- Phantom Hit support
+//
+// Guinsoo's Phantom Hit "applies on-hit effects" a second time. The engine can't re-run
+// other effects' onAttack hooks, so:
+//  - on-hit items in this file register a function that re-applies their full on-hit
+//    effect (damage recomputed at the Phantom Hit, plus their stack side effects);
+//  - other on-hit damage from the triggering attack (Nashor's, champion passives) is
+//    re-dealt as recorded, excluding one-shot procs (tagged 'proc': Spellblade, Energized,
+//    Grasp...), which the wiki says are consumed by the first strike.
+
+type OnHitFn = (sim: SimApi, out: AttackHit) => void;
+const onHitRegistry = simState(() => ({ fns: [] as OnHitFn[] }));
+/** Effects whose on-hits are re-applied through the registry, not copied. */
+const REGISTERED = new Set([BOTRK, KRAKEN, GUINSOO, TERMINUS, WITS_END]);
+const registerOnHit = (fn: OnHitFn) => (sim: SimApi) => {
+  sim.state(onHitRegistry).fns.push(fn);
+};
+
+// ------------------------------------------------------------- Blade of the Ruined King
+
+// Mist's Edge: "Basic attacks deal bonus physical damage on-hit equal to 9% (melee) / 6% (ranged)
+//  of the target's current health."
+// Clawing Shadows: "Basic attacks on-hit against enemy champions apply a stack for 6 seconds,
+//  stacking up to 3 times. The third stack consumes them all to slow the target by 30% for 1 second."
+const botrkState = simState(() => ({ stacks: 0, until: -1 }));
+const botrkOnHit: OnHitFn = (sim, out) => {
+  // Damage is calculated at the start of the damage event (before this attack's damage).
+  out.addOnHit({
+    source: 'Blade of the Ruined King',
+    effectId: BOTRK,
+    type: 'physical',
+    raw: (sim.isMelee ? 0.09 : 0.06) * Math.max(0, sim.target.hp),
+    tags: ON_HIT,
+  });
+  const st = sim.state(botrkState);
+  if (sim.t > st.until) st.stacks = 0;
+  st.until = sim.t + 6;
+  if (++st.stacks >= 3) {
+    st.stacks = 0;
+    st.until = -1;
+    sim.applyCC('slow', 1);
+  }
+};
+export const bladeOfTheRuinedKing: ItemBehavior = {
+  id: 3153,
+  notes: [
+    'Clawing Shadows applies its slow (it can trigger slow-based effects such as Bandlepipes). Life steal is not part of any metric.',
+  ],
+  hooks: {
+    init: registerOnHit(botrkOnHit),
+    onAttack: botrkOnHit,
+  },
+};
+
+// ------------------------------------------------------------------------ Kraken Slayer
+
+// Bring It Down: "Basic attacks on-hit (melee) / on-attack (ranged) grant a stack for 4 seconds,
+//  up to 2 stacks. At 2 stacks, the next basic attack consumes all stacks to deal 150–210
+//  (levels 1;9 to 20) (ranged: ×0.8) bonus physical damage on-hit, increased by 0%–75% (based on
+//  target's missing health)."
+const krakenState = simState(() => ({ stacks: 0, last: -99 }));
+export const krakenSlayer: ItemBehavior = {
+  id: 6672,
+  notes: [
+    'The missing-health bonus is linear (0% at full health, 75% at 0 health), using health before the attack lands.',
+    "Guinsoo's Phantom Hit grants a stack but never the empowered hit (wiki).",
+  ],
+  hooks: {
+    init: registerOnHit((sim) => {
+      const st = sim.state(krakenState);
+      if (sim.t - st.last > 4) st.stacks = 0;
+      st.stacks = Math.min(2, st.stacks + 1);
+      st.last = sim.t;
+    }),
+    onAttack(sim, hit) {
+      const st = sim.state(krakenState);
+      if (sim.t - st.last > 4) st.stacks = 0;
+      st.last = sim.t;
+      if (st.stacks < 2) {
+        st.stacks++;
+        return;
+      }
+      st.stacks = 0;
+      const t = sim.target;
+      const missing = Math.min(1, Math.max(0, 1 - t.hp / t.maxHp));
+      hit.addOnHit({
+        source: 'Kraken Slayer',
+        effectId: KRAKEN,
+        type: 'physical',
+        raw: (sim.isMelee ? 1 : 0.8) * fromLevel9(150, 5, sim.level, 20) * (1 + 0.75 * missing),
+        tags: KRAKEN_TAGS,
+      });
+    },
+  },
+};
+
+// -------------------------------------------------------------------- Guinsoo's Rageblade
+
+// Wrath: "Basic attacks deal 30 bonus magic damage on-hit."
+// Seething Strike: "Basic attacks on-attack grant 8% bonus attack speed for 4 seconds, stacking up
+//  to 4 times. At maximum stacks, basic attacks on-attack also grant a Phantom stack for 4 seconds,
+//  up to 2 stacks. At 2 Phantom stacks, the next basic attack consumes all of those stacks on-attack
+//  to trigger a Phantom Hit that applies on-hit effects to the target after a 0.15-second delay."
+// (V26.14: Phantom stacks only once all 4 attack speed stacks are active: first Phantom Hit on the 7th attack.)
+const guinsooAs: Modifier[][] = [0, 1, 2, 3, 4].map((n) => [
+  { stat: 'attackSpeed', op: 'add', value: 8 * n, kind: 'buff', source: "Guinsoo's Rageblade" },
+]);
+const wrath: OnHitFn = (_sim, out) =>
+  out.addOnHit({ source: "Guinsoo's Rageblade", effectId: GUINSOO, type: 'magic', raw: 30, tags: ON_HIT });
+
+interface GuinsooState {
+  stacks: number;
+  phantom: number;
+  last: number;
+  pending: AttackHit | null;
+  sink: AttackHit;
+  fire: () => void;
+}
+const guinsooState = simState((sim): GuinsooState => {
+  const st: GuinsooState = {
+    stacks: 0,
+    phantom: 0,
+    last: -99,
+    pending: null,
+    // Phantom Hit on-hits are dealt directly.
+    sink: { isFirstAttack: false, onHits: [], addOnHit: (inst) => void sim.deal(inst) },
+    fire: () => phantomHit(sim, st),
+  };
+  return st;
+});
+
+function phantomHit(sim: SimApi, st: GuinsooState) {
+  const hit = st.pending;
+  st.pending = null;
+  if (!sim.target.targetable) return;
+  // On-hits recorded on the triggering attack.
+  if (hit)
+    for (const inst of hit.onHits)
+      if (!REGISTERED.has(inst.effectId) && inst.tags.includes('onHit') && !inst.tags.includes('proc')) sim.deal(inst);
+  for (const fn of sim.state(onHitRegistry).fns) fn(sim, st.sink);
+}
+
+export const guinsoosRageblade: ItemBehavior = {
+  id: 3124,
+  notes: [
+    'Phantom Hit re-applies on-hit damage: on-hit items from the marksman set are fully re-applied (including their stacks); other on-hit damage of the triggering attack is repeated as dealt, without side effects such as champion passive stacks. One-shot procs (Spellblade, Energized) are not repeated.',
+  ],
+  hooks: {
+    init: registerOnHit(wrath),
+    onAttack(sim, hit) {
+      wrath(sim, hit);
+      const st = sim.state(guinsooState);
+      if (sim.t - st.last > 4) {
+        st.stacks = 0;
+        st.phantom = 0;
+      }
+      st.last = sim.t;
+      if (st.stacks < 4) st.stacks++;
+      else if (st.phantom < 2) st.phantom++;
+      else {
+        st.phantom = 0;
+        st.pending = hit;
+        sim.schedule(0.15, st.fire);
+      }
+      sim.setBuff(GUINSOO, guinsooAs[st.stacks], 4);
+    },
+  },
+};
+
+// ------------------------------------------------------------------------------- Terminus
+
+// Shadow: "Basic attacks deal 30 (+10% bonus AD) (+10% AP) bonus magic damage on-hit."
+// Juxtaposition: "Basic attacks on-hit against champions alternate between Light and Dark hits,
+//  each one granting a bonus for 5 seconds that stacks up to 3 times. Light hits grant 6–8 (levels
+//  1;11;14) bonus armor and bonus magic resistance while Dark hits grant 10% armor penetration and
+//  magic penetration."
+const lightPerStack = (level: number) => (level >= 14 ? 8 : level >= 11 ? 7 : 6);
+/**
+ * Percentage penetration stacks multiplicatively with other sources (wiki: Armor penetration),
+ * whereas the stat sheet sums it: add (1 − existing) × pen so the total is 1 − (1−a)(1−pen).
+ */
+const penMods = (pen: number): Modifier[] =>
+  (['armorPenPct', 'magicPenPct'] as const).map((stat) => ({
+    stat,
+    op: 'add',
+    stage: 3,
+    kind: 'buff',
+    source: 'Terminus',
+    value: (s: StatSheet) => (1 - Math.min(100, s.total[stat]) / 100) * pen,
+  }));
+const darkMods: Modifier[][] = [0, 1, 2, 3].map((n) => penMods(10 * n));
+
+interface TerminusState {
+  nextLight: boolean;
+  light: number;
+  lightUntil: number;
+  dark: number;
+  darkUntil: number;
+  lightMods: Modifier[][];
+  /** Hits awaiting their Juxtaposition bonus (applied after the hit resolves). */
+  queued: number;
+  apply: () => void;
+}
+const terminusState = simState((sim): TerminusState => {
+  const per = lightPerStack(sim.level);
+  const st: TerminusState = {
+    nextLight: true,
+    light: 0,
+    lightUntil: -1,
+    dark: 0,
+    darkUntil: -1,
+    lightMods: [0, 1, 2, 3].map((n) => [
+      { stat: 'armor', op: 'add', value: per * n, kind: 'buff', source: 'Terminus' },
+      { stat: 'mr', op: 'add', value: per * n, kind: 'buff', source: 'Terminus' },
+    ]),
+    queued: 0,
+    apply: () => {
+      for (; st.queued > 0; st.queued--) {
+        if (st.nextLight) {
+          st.light = sim.t > st.lightUntil ? 1 : Math.min(3, st.light + 1);
+          st.lightUntil = sim.t + 5;
+          sim.setBuff('terminus:light', st.lightMods[st.light], 5);
+        } else {
+          st.dark = sim.t > st.darkUntil ? 1 : Math.min(3, st.dark + 1);
+          st.darkUntil = sim.t + 5;
+          sim.setBuff('terminus:dark', darkMods[st.dark], 5);
+        }
+        st.nextLight = !st.nextLight;
+      }
+    },
+  };
+  return st;
+});
+const terminusOnHit: OnHitFn = (sim, out) => {
+  const s = sim.sheet;
+  out.addOnHit({
+    source: 'Terminus',
+    effectId: TERMINUS,
+    type: 'magic',
+    raw: 30 + 0.1 * bonus(s, 'ad') + 0.1 * s.total.ap,
+    tags: ON_HIT,
+  });
+  const st = sim.state(terminusState);
+  if (st.queued++ === 0) sim.schedule(0, st.apply);
+};
+export const terminus: ItemBehavior = {
+  id: 3302,
+  options: [
+    {
+      id: 'lightStacks',
+      label: 'Max Light stacks in eHP (+18–24 armor and MR)',
+      type: 'boolean',
+      default: true,
+      affects: ['ehp'],
+    },
+  ],
+  notes: [
+    'Juxtaposition ramps during the fight, starting with a Light hit; each bonus applies after the hit that grants it.',
+    'Dark penetration stacks multiplicatively with other % penetration.',
+  ],
+  hooks: {
+    init: registerOnHit(terminusOnHit),
+    onAttack: terminusOnHit,
+  },
+  defense(ctx) {
+    if (!ctx.opt<boolean>('lightStacks')) return undefined;
+    const r = 3 * lightPerStack(ctx.sheet.level);
+    return { armor: r, mr: r, describe: () => [`Terminus (Light ×3): +${fmt(r)} armor, +${fmt(r)} MR`] };
+  },
+};
+
+// ------------------------------------------------------------------------------ Wit's End
+
+// Fray: "Basic attacks deal 45 bonus magic damage on-hit."
+const witsOnHit: OnHitFn = (_sim, out) =>
+  out.addOnHit({ source: "Wit's End", effectId: WITS_END, type: 'magic', raw: 45, tags: ON_HIT });
+export const witsEnd: ItemBehavior = {
+  id: 3091,
+  notes: ['Tenacity is not part of any metric.'],
+  hooks: { init: registerOnHit(witsOnHit), onAttack: witsOnHit },
+};
+
+// ------------------------------------------------------------------------------ Energized
+
+// Statikk Shiv. Electroshock: "Basic attacks generate 9 bonus Energize stacks."
+// Electrospark: "When fully Energized, your next basic attack on-hit is empowered to form chain
+//  lightning, dealing 60 bonus magic damage [...] to up to 4–8 targets."
+export const statikkShiv: ItemBehavior = {
+  id: 3087,
+  assumptions: ['movement'],
+  notes: ['Chain lightning bounces to other targets are not part of a single-target fight.'],
+  hooks: {
+    onAttack(sim, hit) {
+      if (energizedAttack(sim, 9))
+        hit.addOnHit({ source: 'Statikk Shiv', effectId: STATIKK, type: 'magic', raw: 60, tags: ON_HIT_PROC });
+    },
+  },
+};
+
+// Rapid Firecannon. Sharpshooter: "When fully Energized, your next basic attack deals 40 bonus magic
+//  damage on-hit. Energized attacks gain 35% bonus range, capped at 150."
+export const rapidFirecannon: ItemBehavior = {
+  id: 3094,
+  assumptions: ['movement'],
+  notes: ['The bonus range is not part of any metric.'],
+  hooks: {
+    onAttack(sim, hit) {
+      if (energizedAttack(sim))
+        hit.addOnHit({ source: 'Rapid Firecannon', effectId: RFC, type: 'magic', raw: 40, tags: ON_HIT_PROC });
+    },
+  },
+};
+
+// Stormrazor. Bolt: "When fully Energized, your next basic attack deals 100 bonus magic damage
+//  on-hit and grants you 45% bonus movement speed for 1.5 seconds."
+export const stormrazor: ItemBehavior = {
+  id: 3095,
+  assumptions: ['movement'],
+  notes: ['The movement speed burst is not modeled (it would only speed up Energize charging while moving).'],
+  hooks: {
+    onAttack(sim, hit) {
+      if (energizedAttack(sim))
+        hit.addOnHit({ source: 'Stormrazor', effectId: STORMRAZOR, type: 'magic', raw: 100, tags: ON_HIT_PROC });
+    },
+  },
+};
+
+// ------------------------------------------------------------------------ Navori Flickerblade
+
+// Transcendence: "Basic attacks on-attack reduce the remaining cooldowns of your basic abilities by 15%."
+const BASIC_SLOTS = ['Q', 'W', 'E'] as const;
+/** Tiny probe used to measure an ability's total cooldown through `refundCooldown`. */
+const PROBE = 1e-6;
+/**
+ * Reduce an ability's *remaining* cooldown by a fraction. The SimApi only refunds a fraction of
+ * the *total* cooldown, so the total is measured with a tiny probe refund first.
+ */
+function reduceRemaining(sim: SimApi, slot: (typeof BASIC_SLOTS)[number], fraction: number) {
+  const remaining = sim.cooldownRemaining(slot);
+  if (remaining <= 1e-9) return;
+  sim.refundCooldown(slot, PROBE);
+  const probed = remaining - sim.cooldownRemaining(slot);
+  if (probed <= 0) return;
+  const rest = fraction * remaining - probed;
+  if (rest > 0) sim.refundCooldown(slot, (rest * PROBE) / probed);
+}
+export const navoriFlickerblade: ItemBehavior = {
+  id: 6675,
+  hooks: {
+    onAttack(sim) {
+      for (const slot of BASIC_SLOTS) reduceRemaining(sim, slot, 0.15);
+    },
+  },
+};
+
+// --------------------------------------------------------------------- Lord Dominik's Regards
+
+// Giant Slayer: "Deal 0%–15% (1% per 100 bonus health, up to 15% at 1500 bonus health) increased
+//  damage against enemy champions."
+const ldrState = simState((sim) => {
+  const p = sim.target.profile;
+  const c = champions[p.champion];
+  const bonusHp = c ? p.maxHealth - statAtLevel(c.stats.hp, p.level) : 0;
+  return { amp: Math.min(0.15, Math.max(0, bonusHp) / 10000) };
+});
+export const lordDominiksRegards: ItemBehavior = {
+  id: 3036,
+  notes: ["Giant Slayer is continuous (1% per 100 of the enemy's bonus health, set under Enemy)."],
+  hooks: { amp: (sim) => sim.state(ldrState).amp },
+};
+
+// ------------------------------------------------------------------------ Yun Tal Wildarrows
+
+// Practice Makes Lethal: "Basic attacks on-attack grant 0.4% (melee) / 0.2% (ranged) critical strike
+//  chance permanently, stacking up to 63 (melee) / 125 (ranged) times (capped at 25%)."
+// Flurry: "Launching a basic attack against an enemy champion grants you 30% bonus attack speed for
+//  6 seconds (30 second cooldown, reduced by 1 second on-hit and 2 seconds if the attack critically strikes)."
+const YUN_TAL_CAP = 25;
+const flurryMods: Modifier[] = [{ stat: 'attackSpeed', op: 'add', value: 30, kind: 'buff', source: 'Yun Tal Wildarrows' }];
+const yunTalState = simState((sim) => ({
+  readyAt: 0,
+  /** Crit chance (%) gained during this fight, on top of the configured starting value. */
+  gained: 0,
+  room: Math.max(0, YUN_TAL_CAP - sim.opt<number>(YUN_TAL, 'critGained')),
+}));
+export const yunTalWildarrows: ItemBehavior = {
+  id: 3032,
+  options: [
+    {
+      id: 'critGained',
+      label: 'Crit chance already gained (%)',
+      type: 'number',
+      default: 25,
+      min: 0,
+      max: 25,
+      step: 1,
+      affects: ['damage'],
+      help: 'Practice Makes Lethal: 0.4% (melee) / 0.2% (ranged) per attack, up to 25%. Attacks in the fight keep stacking it.',
+    },
+  ],
+  notes: ['Flurry cooldown reduction uses the expected value of critical strikes (1 s per hit, 2 s per crit).'],
+  modifiers: (ctx) => [{ stat: 'critChance', op: 'add', value: Math.min(YUN_TAL_CAP, ctx.opt<number>('critGained')) }],
+  hooks: {
+    onAttack(sim) {
+      const st = sim.state(yunTalState);
+      if (st.room > 0) {
+        st.gained = Math.min(st.room, st.gained + (sim.isMelee ? 0.4 : 0.2));
+        if (st.gained >= st.room) st.room = 0;
+        sim.setBuff(YUN_TAL, [{ stat: 'critChance', op: 'add', value: st.gained, kind: 'buff', source: 'Yun Tal Wildarrows' }], Infinity);
+      }
+      if (sim.t >= st.readyAt) {
+        st.readyAt = sim.t + 30;
+        sim.setBuff('yuntal:flurry', flurryMods, 6);
+      }
+      st.readyAt -= 1 + Math.min(1, sim.sheet.total.critChance / 100);
+    },
+  },
+};
+
+// ------------------------------------------------------------------------- Fiendhunter Bolts
+
+// Night Vigil: "Gain 30 ultimate haste."
+// Opening Barrage: "After casting your ultimate ability, your next 3 basic attacks on-attack within
+//  8 seconds gain 50% bonus attack speed and are empowered to critically strike for 80% of critical
+//  strike damage (60% + 80% of bonus critical damage). If an attack would have already critically
+//  struck, it instead critically strikes for 100% of critical strike damage and deals bonus true
+//  damage equal to 15% of the triggering attack's damage pre-mitigation."
+const barrageMods: Modifier[] = [{ stat: 'attackSpeed', op: 'add', value: 50, kind: 'buff', source: 'Fiendhunter Bolts' }];
+const fiendhunterState = simState(() => ({ charges: 0, until: -1 }));
+export const fiendhunterBolts: ItemBehavior = {
+  id: 2512,
+  notes: [
+    'Critical strikes use expected values: attacks that would not crit add 80% of the critical strike bonus; attacks that would crit add 15% of their damage as true damage.',
+  ],
+  modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 30 }],
+  hooks: {
+    onCast(sim, slot) {
+      if (slot !== 'R') return;
+      const st = sim.state(fiendhunterState);
+      st.charges = 3;
+      st.until = sim.t + 8;
+      sim.setBuff('fiendhunter', barrageMods, 8);
+    },
+    onAttack(sim, hit) {
+      const st = sim.state(fiendhunterState);
+      if (st.charges <= 0 || sim.t > st.until) return;
+      if (--st.charges === 0) sim.clearBuff('fiendhunter');
+      const s = sim.sheet.total;
+      const chance = Math.min(1, s.critChance / 100);
+      const critBonus = 0.75 + s.critDamage / 100;
+      hit.addOnHit({
+        source: 'Fiendhunter Bolts (crit)',
+        effectId: FIENDHUNTER,
+        type: 'physical',
+        raw: s.ad * (1 - chance) * 0.8 * critBonus,
+        tags: FIENDHUNTER_CRIT_TAGS,
+      });
+      hit.addOnHit({
+        source: 'Fiendhunter Bolts',
+        effectId: FIENDHUNTER,
+        type: 'true',
+        raw: 0.15 * chance * s.ad * (1 + critBonus),
+        tags: FIENDHUNTER_TRUE_TAGS,
+      });
+    },
+  },
+};
+
+// --------------------------------------------------------------------------- Hexoptics C44
+
+// Magnification: "Deal 0%–10% (1% per 50 units away, up to 10%) increased basic damage."
+const MELEE_MAX_DISTANCE = 175;
+const hexopticsState = simState((sim) => {
+  const d = sim.opt<number>(HEXOPTICS, 'distance');
+  return { amp: Math.min(0.1, Math.max(0, sim.isMelee ? Math.min(d, MELEE_MAX_DISTANCE) : d) / 5000) };
+});
+export const hexopticsC44: ItemBehavior = {
+  id: 2523,
+  options: [
+    {
+      id: 'distance',
+      label: 'Distance to target (units, edge to edge)',
+      type: 'number',
+      default: 500,
+      min: 0,
+      max: 500,
+      step: 25,
+      affects: ['damage'],
+      help: 'Attacking at max range puts this near your attack range. Melee champions are capped at 175.',
+    },
+  ],
+  notes: [
+    'Amplifies basic attack damage, Kraken Slayer and the Fiendhunter Bolts crit (basic damage). Linear in distance.',
+    'Arcane Aim (range after a takedown) is not modeled.',
+  ],
+  hooks: {
+    amp(sim, inst) {
+      if (inst.tags !== KRAKEN_TAGS && inst.tags !== FIENDHUNTER_CRIT_TAGS && !inst.tags.includes('basic')) return 0;
+      return sim.state(hexopticsState).amp;
+    },
+  },
+};
+
+// ---------------------------------------------------------------------------- Essence Reaver
+
+// Spellblade: "After using an ability, your next basic attack within 10 seconds deals 125% base AD
+//  (+ 0.5 per 1% critical strike chance) bonus physical damage on-hit and restores mana [...]
+//  (1.5 second cooldown, starts after using the empowered attack)."
+const reaverState = simState(() => ({ armedUntil: -1, readyAt: 0 }));
+export const essenceReaver: ItemBehavior = {
+  id: 3508,
+  notes: ['Mana restored is not part of any metric.'],
+  hooks: {
+    onCast(sim) {
+      const st = sim.state(reaverState);
+      if (sim.t >= st.readyAt) st.armedUntil = sim.t + 10;
+    },
+    onAttack(sim, hit) {
+      const st = sim.state(reaverState);
+      if (sim.t > st.armedUntil) return;
+      st.armedUntil = -1;
+      st.readyAt = sim.t + 1.5;
+      const s = sim.sheet;
+      hit.addOnHit({
+        source: 'Essence Reaver',
+        effectId: ESSENCE_REAVER,
+        type: 'physical',
+        raw: 1.25 * s.base.ad + 0.5 * Math.min(100, s.total.critChance),
+        tags: ON_HIT_PROC,
+      });
+    },
+  },
+};
+
+// ----------------------------------------------------------------------- Lifeline / shields
+
+// Lifeline: "If you would take damage that would reduce you below 30% of your maximum health, you
+//  first gain a shield that absorbs 400–700 (levels 1;9 to 18) (ranged: ×0.8) damage for 3 seconds."
+export const immortalShieldbow: ItemBehavior = {
+  id: 6673,
+  options: [{ id: 'lifeline', label: 'Count Lifeline shield', type: 'boolean', default: true, affects: ['ehp'] }],
+  defense(ctx) {
+    if (!ctx.opt<boolean>('lifeline')) return undefined;
+    const shield = (ctx.isMelee ? 1 : 0.8) * fromLevel9(400, 30, ctx.sheet.level, 18);
+    return { shield, describe: () => [`Immortal Shieldbow: ${fmt(shield)} Lifeline shield`] };
+  },
+};
+
+// Ichorshield: "Convert the healing received from life steal in excess of maximum health into a
+//  shield for up to 165 (+15 per level from level 9), which lasts until destroyed."
+export const bloodthirster: ItemBehavior = {
+  id: 3072,
+  options: [
+    {
+      id: 'ichorshield',
+      label: 'Ichorshield full at fight start',
+      type: 'boolean',
+      default: true,
+      affects: ['ehp'],
+      help: 'The shield is built by overhealing with life steal and lasts until destroyed.',
+    },
+  ],
+  notes: ['Life steal healing is not part of any metric; the shield counts toward eHP when full.'],
+  defense(ctx) {
+    if (!ctx.opt<boolean>('ichorshield')) return undefined;
+    const shield = fromLevel9(165, 15, ctx.sheet.level, 20);
+    return { shield, describe: () => [`Bloodthirster: ${fmt(shield)} Ichorshield`] };
+  },
+};
+
+// ------------------------------------------------------------------------ stats-only items
+
+const statsComplete = (id: number, note?: string): ItemBehavior => ({
+  id,
+  statsComplete: true,
+  notes: note ? [note] : undefined,
+});
+
+export const marksmanStatsComplete: ItemBehavior[] = [
+  statsComplete(3046, 'Spectral Waltz (ghosting) is not part of any metric.'),
+  statsComplete(3031),
+  statsComplete(3033, 'Grievous Wounds is not part of any metric.'),
+  statsComplete(6676, 'Death (execute below 5% health) and Taxes are kill effects, ignored in a single-target fight.'),
+  statsComplete(
+    3085,
+    "Wind's Fury bolts hit other enemies only (each applying on-hit effects); they don't affect the single target.",
+  ),
+  statsComplete(3139, 'Quicksilver (cleanse, movement speed) and life steal are not part of any metric.'),
+];

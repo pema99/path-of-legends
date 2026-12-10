@@ -11,7 +11,8 @@ export const UNIQUE_GROUPS: Record<string, { label: string; items: number[] }> =
   lifeline: { label: 'Lifeline', items: [2525, 3053, 3156, 6673, 3003] },
   annul: { label: 'Annul', items: [3102, 3814] },
   manaflow: { label: 'Manaflow', items: [3003, 3119, 2526] },
-  lastWhisper: { label: 'Last Whisper', items: [3033, 3036, 6694] },
+  // Fatality replaced Last Whisper in V14.1 (also covers Black Cleaver and Terminus).
+  fatality: { label: 'Fatality', items: [3033, 3036, 6694, 3071, 3302] },
 };
 
 export function groupsOf(id: number, isBoots: boolean): string[] {
