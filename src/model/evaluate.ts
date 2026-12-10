@@ -123,6 +123,7 @@ export function makeEvaluator(input: CalcInput) {
     selfHealthPct: setting<number>('selfHealthPct'),
     itemIds: items,
     itemStatKeys,
+    rank: (slot) => input.ranks[slot],
     opt: <T extends OptionValue>(id: string) => (optOf(e).get(id) ?? 0) as T,
     setting,
   });

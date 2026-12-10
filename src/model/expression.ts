@@ -49,9 +49,15 @@ function isolated(cfg: SimConfig, actions: ActionId[]): { result: SimResult; sim
   return { result: sim.runCombo(actions, { dotTail: true }), sim };
 }
 
-/** Isolated cast of one ability or item active: damage and effective cooldown (after haste and refunds). */
+/** Does this action have a recast (pressing it twice is one full use)? */
+const hasRecast = (cfg: SimConfig, a: AbilitySlot | ItemActionId) => !isItemAction(a) && !!cfg.kit.abilities[a].recast;
+
+/**
+ * Isolated use of one ability (both casts if it has a recast) or item active: damage and
+ * effective cooldown (after haste and refunds).
+ */
 function abilityTerm(cfg: SimConfig, action: AbilitySlot | ItemActionId) {
-  const { result, sim } = isolated(cfg, [action]);
+  const { result, sim } = isolated(cfg, hasRecast(cfg, action) ? [action, action] : [action]);
   return { rows: result.breakdown, cooldown: sim.effectiveCooldown(action) };
 }
 
@@ -62,7 +68,8 @@ const usable = (cfg: SimConfig, a: AbilitySlot | ItemActionId) =>
 /** How long the action locks the champion out of attacking. */
 function lockoutOf(cfg: SimConfig, a: AbilitySlot | ItemActionId) {
   if (isItemAction(a)) return cfg.effects.find((e) => e.id === a)?.active?.lockout ?? 0;
-  return cfg.kit.abilities[a].lockout(cfg.ranks[a], cfg.sheet);
+  const ab = cfg.kit.abilities[a];
+  return ab.lockout(cfg.ranks[a], cfg.sheet) + (ab.recast?.lockout?.(cfg.ranks[a], cfg.sheet) ?? 0);
 }
 
 /** The rotation plus, if the global setting says so, every item active (used on cooldown). */
@@ -190,7 +197,8 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     const share = castRate > autoRate && castRate > 0 ? autoRate / castRate : 1;
     const single = isolated(cfg, ['AA']).result.breakdown;
     for (const a of abilities) {
-      const extra = minus(isolated(cfg, [a, 'AA']).result.breakdown, alone.get(a)!, single);
+      const use: ActionId[] = hasRecast(cfg, a) ? [a, a] : [a];
+      const extra = minus(isolated(cfg, [...use, 'AA']).result.breakdown, alone.get(a)!, single);
       parts.push({ rows: extra, scale: rates.get(a)! * share });
     }
   }

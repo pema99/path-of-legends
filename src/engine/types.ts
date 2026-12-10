@@ -32,6 +32,7 @@ export const STAT_KEYS = [
   'healShieldPower',
   'itemHaste',
   'goldPer10',
+  'attackSpeedCap', // attacks per second allowed above the 2.5 cap (Jinx passive, Kalista...)
   'adaptiveForce', // pseudo-stat: resolved into AD or AP before stage 3
 ] as const;
 
@@ -57,9 +58,9 @@ export interface StatSheet {
 
 export const bonus = (s: StatSheet, k: StatKey) => s.total[k] - s.base[k];
 
-/** Attacks per second, capped at 2.5. */
+/** Attacks per second, capped at 2.5 (plus any attackSpeedCap a kit grants). */
 export const attacksPerSecond = (s: StatSheet) =>
-  Math.min(2.5, s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100));
+  Math.min(2.5 + s.total.attackSpeedCap, s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100));
 
 // --------------------------------------------------------------- modifiers
 
@@ -180,6 +181,12 @@ export interface SimApi {
   applyCC(kind: CCKind, duration: number): void;
   /** Our champion dashed, blinked or leapt; notifies onDash hooks (Sudden Impact). */
   dash(): void;
+  /** Switch melee/ranged mid-fight (Jayce, Nidalee, Elise, Gnar...); effects read `isMelee` at use time. */
+  setMelee(melee: boolean): void;
+  /** No basic attacks for this long (abilities can still be cast): Garen's spin, Thresh's Shackled. */
+  blockAttacks(seconds: number): void;
+  /** Is the ability's recast available right now (within its window)? */
+  recastReady(slot: AbilitySlot): boolean;
   cooldownRemaining(slot: AbilitySlot): number;
   /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;
@@ -205,7 +212,7 @@ export interface SimApi {
    * counts as a basic attack for attack counters (Kraken Slayer...); it never touches the
    * attack timer.
    */
-  strike(inst: DamageInstance, opts?: { isAttack?: boolean }): number;
+  strike(inst: DamageInstance, opts?: { isAttack?: boolean; onHitScale?: number }): number;
 }
 
 /**
@@ -233,8 +240,9 @@ export const simState = <T extends object>(init: (sim: SimApi) => T): SimStateKe
 /** Number of state keys declared so far (sizes the simulator's state table). */
 export const simStateCount = () => stateSlots;
 
-export type CCKind = "slow" | "stun" | "knockup" | "suppress";
-export const isImmobilize = (k: CCKind) => k !== "slow";
+export type CCKind = 'slow' | 'silence' | 'stun' | 'knockup' | 'suppress' | 'root' | 'fear' | 'charm' | 'taunt' | 'sleep';
+/** Immobilizing crowd control (Aftershock, Glacial Augment, Imperial Mandate...): everything but slows and silences. */
+export const isImmobilize = (k: CCKind) => k !== 'slow' && k !== 'silence';
 
 export interface TargetState {
   readonly profile: TargetProfile;
@@ -327,6 +335,8 @@ export interface EffectContext {
   selfHealthPct: number;
   /** Ids of items in the current build (Jack of All Trades etc.). */
   itemIds: number[];
+  /** Ability rank (0 = not learned): for rank-based passive stats (Annie R penetration). */
+  rank(slot: AbilitySlot): number;
   itemStatKeys: Set<string>;
   opt<T extends OptionValue>(optionId: string): T;
   setting<T extends OptionValue>(id: string): T;
@@ -373,6 +383,21 @@ export type ItemActionId = `item:${number}`;
 export type ActionId = AbilitySlot | 'AA' | ItemActionId;
 export const isItemAction = (a: string): a is ItemActionId => a.startsWith('item:');
 
+/**
+ * A second cast of the same ability within a window (Lee Sin Q2, Akali E2...). Pressing the
+ * slot again while the window is open performs the recast instead of the first cast.
+ */
+export interface RecastDef {
+  /** Seconds after the first cast during which the recast is available. */
+  window: number;
+  /** Extra condition (e.g. "Q1 hit"). Default: always. */
+  canRecast?(sim: SimApi, rank: number): boolean;
+  lockout?(rank: number, sheet?: StatSheet, sim?: SimApi): number;
+  cast(sim: SimApi, rank: number): void;
+  /** The ability's cooldown starts on the recast (or when the window expires), not the first cast. */
+  cooldownOnRecast?: boolean;
+}
+
 export interface AbilityDef {
   slot: AbilitySlot;
   name: string;
@@ -380,10 +405,20 @@ export interface AbilityDef {
   maxRank: number;
   /** Does it deal damage / need a targetable enemy? */
   targetsEnemy: boolean;
-  /** Base cooldown (before ability haste). `sheet` is given in simulation (stat-scaled cooldowns). */
-  cooldown(rank: number, sheet?: StatSheet): number;
-  /** Time the champion is locked out after casting. `sheet` is given in simulation (attack-speed-scaled casts). */
-  lockout(rank: number, sheet?: StatSheet): number;
+  /**
+   * Base cooldown (before ability haste). In simulation `sheet` and `sim` are given
+   * (stat-scaled cooldowns, form-dependent cooldowns).
+   */
+  cooldown(rank: number, sheet?: StatSheet, sim?: SimApi): number;
+  /** Time the champion is locked out after casting. In simulation `sheet` and `sim` are given. */
+  lockout(rank: number, sheet?: StatSheet, sim?: SimApi): number;
+  /** Cooldown unaffected by ability haste (Yasuo Q, static per-target cooldowns). */
+  noHaste?: boolean;
+  /** False for casts that don't count as casting an ability (Jayce/Nidalee/Elise form swaps): no Spellblade, no onCast hooks. */
+  isCast?: boolean;
+  recast?: RecastDef;
+  /** Per-form names and icons, for champions whose abilities change with form (display only). */
+  forms?: { name: string; icon: string }[];
   canCast?(sim: SimApi, rank: number): boolean;
   /** Apply the ability. Return a cooldown override (after haste) if needed. */
   cast(sim: SimApi, rank: number): void;

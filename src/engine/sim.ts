@@ -366,6 +366,8 @@ class Action {
   /** When it can next be performed (ability cooldown, or the attack timer). */
   readyAt = 0;
   lastCastAt = 0;
+  /** Recast window end (abilities with a recast), -1 when none is pending. */
+  recastUntil = -1;
   /** Full cooldown (after haste) of the most recent cast, before refunds. */
   total = 0;
   constructor(
@@ -399,7 +401,7 @@ type AbilityAction = Action & { readonly id: AbilitySlot; readonly ability: Abil
 export class Simulator implements SimApi {
   t = 0;
   readonly target: Target;
-  readonly isMelee: boolean;
+  isMelee: boolean;
   private queue = new EventQueue();
   private horizon = Infinity;
   /** Periodic effects stop after this time (end of combat). */
@@ -445,7 +447,13 @@ export class Simulator implements SimApi {
     this.sheetCache = cfg.sheet;
     this.target = new Target(cfg.target, this);
     const ability = (slot: AbilitySlot) =>
-      new Action(slot, cfg.kit.abilities[slot], cfg.ranks[slot], slot === 'R' ? 'ultimate' : 'basic') as AbilityAction;
+      new Action(
+        slot,
+        cfg.kit.abilities[slot],
+        cfg.ranks[slot],
+        slot === 'R' ? 'ultimate' : 'basic',
+        cfg.kit.abilities[slot].isCast !== false,
+      ) as AbilityAction;
     this.abilities = { Q: ability('Q'), W: ability('W'), E: ability('E'), R: ability('R') };
     for (const e of cfg.effects)
       if (e.active) this.itemActions.set(e.id, new Action(e.id as ItemActionId, activeAsAbility(e.active), 1, 'item', false));
@@ -544,6 +552,16 @@ export class Simulator implements SimApi {
   dash() {
     for (const h of this.dashHooks) h(this);
   }
+  setMelee(melee: boolean) {
+    this.isMelee = melee;
+  }
+  blockAttacks(seconds: number) {
+    this.attack.readyAt = Math.max(this.attack.readyAt, this.t + seconds);
+  }
+  recastReady(slot: AbilitySlot) {
+    const a = this.abilities[slot];
+    return this.t <= a.recastUntil + 1e-9;
+  }
 
   applyCC(kind: CCKind, duration: number) {
     this.target.setDebuff(kind, duration);
@@ -593,14 +611,15 @@ export class Simulator implements SimApi {
     if (critDamage === undefined) return expectedCritMultiplier(s.critChance, s.critDamage);
     return 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
   }
-  strike(inst: DamageInstance, opts: { isAttack?: boolean } = {}) {
+  strike(inst: DamageInstance, opts: { isAttack?: boolean; onHitScale?: number } = {}) {
     if (!this.target.targetable) return 0;
     const isAttack = opts.isAttack ?? true;
     const hit = new AttackHitCollector(isAttack && this.attacks === 0);
     if (isAttack) this.attacks++;
     for (const h of this.attackHooks) h(this, hit);
     let total = this.deal(inst);
-    for (const i of hit.onHits) total += this.deal(i);
+    const k = opts.onHitScale ?? 1;
+    for (const i of hit.onHits) total += this.deal(k === 1 ? i : { ...i, raw: i.raw * k });
     return total;
   }
 
@@ -696,10 +715,11 @@ export class Simulator implements SimApi {
 
   /** Cooldown after haste: ability haste plus basic/ultimate haste, or item haste for actives. */
   private abilityCooldown(a: Action) {
-    return this.hasted(a, a.ability!.cooldown(a.rank, this.sheet));
+    return this.hasted(a, a.ability!.cooldown(a.rank, this.sheet, this));
   }
   /** A base cooldown after the haste that applies to this action. */
   private hasted(a: Action, base: number) {
+    if (a.ability?.noHaste) return base;
     const s = this.sheet.total;
     const haste =
       a.haste === 'item' ? s.itemHaste : s.abilityHaste + (a.haste === 'ultimate' ? s.ultimateHaste : s.basicAbilityHaste);
@@ -720,10 +740,12 @@ export class Simulator implements SimApi {
   /** Why an action can't be performed right now (or null if it can). */
   private blocked(a: Action): 'rank' | 'cast' | 'wait' | null {
     if (a.rank <= 0) return 'rank';
-    if (this.t + 1e-9 < a.readyAt && !(this.cfg.ignoreCooldowns && a.ability && a.isAbilityCast)) return 'wait';
+    const recast = a.ability?.recast && this.t <= a.recastUntil + 1e-9;
+    if (!recast && this.t + 1e-9 < a.readyAt && !(this.cfg.ignoreCooldowns && a.ability && a.isAbilityCast)) return 'wait';
     const ability = a.ability;
     if (!ability) return this.target.targetable ? null : 'wait';
     if (ability.targetsEnemy && !this.target.targetable) return 'wait';
+    if (recast) return !ability.recast!.canRecast || this.cfg.ignoreCastConditions || ability.recast!.canRecast(this, a.rank) ? null : 'cast';
     if (ability.canCast && !this.cfg.ignoreCastConditions && !ability.canCast(this, a.rank)) return 'cast';
     return null;
   }
@@ -739,10 +761,29 @@ export class Simulator implements SimApi {
       this.push(windup, 'hit', this.landAttackFn);
       return;
     }
+    const recast = ability.recast;
+    if (recast && this.t <= a.recastUntil + 1e-9) {
+      // Second cast within the window.
+      a.recastUntil = -1;
+      if (recast.cooldownOnRecast) {
+        a.total = this.abilityCooldown(a);
+        a.readyAt = this.t + a.total;
+        a.lastCastAt = this.t;
+      }
+      this.lockoutUntil = this.t + (recast.lockout?.(a.rank, this.sheet, this) ?? 0);
+      recast.cast(this, a.rank);
+      if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
+      return;
+    }
     a.total = this.abilityCooldown(a);
     a.readyAt = this.t + a.total;
     a.lastCastAt = this.t;
-    this.lockoutUntil = this.t + ability.lockout(a.rank, this.sheet);
+    this.lockoutUntil = this.t + ability.lockout(a.rank, this.sheet, this);
+    if (recast) {
+      a.recastUntil = this.t + recast.window;
+      // Cooldown starting on the recast: hold it until the window closes at the latest.
+      if (recast.cooldownOnRecast) a.readyAt = a.recastUntil + a.total;
+    }
     ability.cast(this, a.rank);
     if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
   }

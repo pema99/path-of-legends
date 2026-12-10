@@ -8,7 +8,7 @@ import { kits } from '../content/champions';
 import { defaultInput } from '../model/defaults';
 import { evaluate } from '../model/evaluate';
 import { autoRanks, maxRank, rankIssues } from '../model/ranks';
-import type { AbilityDef, ChampionKit, Effect } from './types';
+import { attacksPerSecond as attacksPerSecondOf, isImmobilize, type AbilityDef, type ChampionKit, type Effect } from './types';
 
 const tahm = kits.TahmKench;
 afterEach(() => {
@@ -135,5 +135,89 @@ describe('rank rules', () => {
     expect(maxRank(18, 'Q', jayceLike)).toBe(6);
     expect(rankIssues(18, { Q: 6, W: 6, E: 6, R: 4 }, jayceLike)).toEqual([]);
     expect(rankIssues(18, { Q: 6, W: 6, E: 6, R: 4 })).not.toEqual([]);
+  });
+});
+
+describe('kit API: forms, recasts and cast rules', () => {
+  it('a recast within its window performs the second cast without waiting for the cooldown', () => {
+    const casts: string[] = [];
+    useKit({
+      cooldown: () => 10,
+      cast: () => void casts.push('Q1'),
+      recast: { window: 3, cast: () => void casts.push('Q2') },
+    });
+    combo(['Q', 'Q', 'Q']);
+    // The third press waits out the cooldown and is a fresh first cast.
+    expect(casts).toEqual(['Q1', 'Q2', 'Q1']);
+  });
+
+  it('cooldownOnRecast starts the cooldown at the recast', () => {
+    useKit({ cooldown: () => 10, recast: { window: 3, cooldownOnRecast: true, cast() {} } });
+    const r = combo(['Q', 'AA', 'Q', 'Q']);
+    const qs = r.timeline.filter((e) => e.action === 'Q').map((e) => e.t);
+    expect(qs[2] - qs[1]).toBeCloseTo(10, 6);
+  });
+
+  it('noHaste cooldowns ignore ability haste', () => {
+    useKit({ cooldown: () => 7, noHaste: true });
+    const i = input();
+    i.items = [3158]; // Ionian Boots
+    i.scenario.combo = ['Q', 'Q'] as never;
+    const qs = evaluate(i, { combo: true }).combo!.timeline.filter((e) => e.action === 'Q').map((e) => e.t);
+    expect(qs[1] - qs[0]).toBeCloseTo(7, 6);
+  });
+
+  it('isCast false does not trigger Spellblade', () => {
+    useKit({ isCast: false });
+    const i = input();
+    i.items = [3078]; // Trinity Force
+    const r = combo(['Q', 'AA'], i);
+    expect(rows(r, 'Trinity Force')).toHaveLength(0);
+    useKit({});
+    expect(rows(combo(['Q', 'AA'], i), 'Trinity Force')[0].count).toBe(1);
+  });
+
+  it('blockAttacks delays the next attack', () => {
+    useKit({ cast: (sim) => sim.blockAttacks(2) });
+    const r = combo(['Q', 'AA']);
+    expect(r.timeline.find((e) => e.action === 'AA')!.t).toBeCloseTo(2, 6);
+  });
+
+  it('setMelee changes what effects see at use time', () => {
+    const seen: boolean[] = [];
+    useKit({ cast: (sim) => (seen.push(sim.isMelee), sim.setMelee(!sim.isMelee), seen.push(sim.isMelee)) });
+    combo(['Q']);
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('attackSpeedCap lifts the 2.5 attacks/s cap', () => {
+    const fast = { modifiers: () => [{ stat: 'attackSpeed' as const, op: 'add' as const, value: 1000 }] };
+    useKit({}, fast);
+    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBe(2.5);
+    useKit({}, { modifiers: () => [...fast.modifiers(), { stat: 'attackSpeedCap' as const, op: 'add' as const, value: 0.5 }] });
+    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBeCloseTo(3, 6);
+  });
+
+  it('modifiers can read ability ranks', () => {
+    useKit({}, { modifiers: (ctx) => [{ stat: 'magicPenPct' as const, op: 'add' as const, value: 5 * ctx.rank('R') }] });
+    const i = input();
+    expect(evaluate(i, {}).sheet.total.magicPenPct).toBeCloseTo(5 * i.ranks.R, 6);
+  });
+
+  it('strike can scale on-hit effects (clones, partial on-hits)', () => {
+    const onHit: Effect['hooks'] = {
+      onAttack: (_sim, hit) => hit.addOnHit({ source: 'On-hit', effectId: 'kit:TahmKench', type: 'true', raw: 100, tags: ['onHit'] }),
+    };
+    useKit(
+      { cast: (sim) => sim.strike({ source: 'Clone', effectId: 'kit:TahmKench', type: 'physical', raw: 0, tags: [] }, { onHitScale: 0.6 }) },
+      { hooks: onHit },
+    );
+    expect(rows(combo(['Q']), 'On-hit')[0].total).toBeCloseTo(60, 6);
+  });
+
+  it('immobilizing crowd control includes roots, fears, charms and taunts', () => {
+    expect(['root', 'fear', 'charm', 'taunt', 'stun', 'knockup', 'suppress', 'sleep'].every((k) => isImmobilize(k as never))).toBe(true);
+    expect(isImmobilize('slow')).toBe(false);
+    expect(isImmobilize('silence')).toBe(false);
   });
 });

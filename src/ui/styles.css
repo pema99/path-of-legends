@@ -314,3 +314,5 @@ table.t tr.sel td { background: #c8aa6e14; }
 table.t.fixed { table-layout: fixed; }
 table.t.fixed td { overflow: hidden; }
 .btn.on { background: var(--panel-3); color: var(--gold-2); border-color: var(--gold); }
+.abil-icon { position: relative; display: inline-block; }
+.abil-icon > .form2 { position: absolute; right: -6px; top: -6px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--panel); }

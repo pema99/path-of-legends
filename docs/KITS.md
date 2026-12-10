@@ -87,6 +87,28 @@ Helpers in `src/content/champions/shared.ts`: `kitIcon`, `hit(...)` for damage i
   `sim.state(st)`; never keep state in module variables.
 - `sim.opt(ID, 'optionId')` reads the kit's options; `sim.rank(slot)`, `sim.level`, `sim.sheet`.
 
+## Forms, recasts and special cast rules
+
+- **Recasts** (Lee Sin Q2, Akali E2, Zed W2…): `recast: { window, cast, canRecast?, lockout?,
+  cooldownOnRecast? }` on the AbilityDef. Pressing the slot again inside the window performs
+  the recast (no cooldown wait); it counts as an ability cast. `cooldownOnRecast` starts the
+  cooldown at the recast (or when the window closes). `sim.recastReady(slot)` tells whether the
+  window is open. Analytical mode counts one use as both casts.
+- **Forms** (Jayce, Nidalee, Elise, Gnar…): keep the current form in `simState`, dispatch in
+  `cast`, and read it in `cooldown(rank, sheet, sim)` / `lockout(rank, sheet, sim)`, which get
+  `sim` in simulation. Save and restore the other form's cooldowns with `cooldownRemaining` /
+  `setCooldownRemaining`. Call `sim.setMelee(bool)` when the form changes range. Mark the
+  transform `isCast: false` so it doesn't count as casting an ability (no Spellblade). Give
+  `forms: [{ name, icon }, …]` so the UI shows both forms.
+- **Static cooldowns** not reduced by ability haste: `noHaste: true`.
+- **Can cast but not attack** (Garen's spin, channels you can weave abilities into): lockout 0
+  plus `sim.blockAttacks(seconds)`.
+- **Rank-based passive stats**: `modifiers(ctx)` can read `ctx.rank(slot)`.
+- **Attack-speed cap** above 2.5: add to the `attackSpeedCap` stat (attacks per second).
+- **Crowd control kinds**: slow, silence, stun, knockup, suppress, root, fear, charm, taunt,
+  sleep. All but slow and silence count as immobilizing (Aftershock, Glacial, Mandate).
+- **Pets and clones applying on-hits**: `sim.strike(inst, { onHitScale: 0.6 })`.
+
 ## Options and notes
 
 Surface genuinely ambiguous or situational mechanics as **options** with the most common

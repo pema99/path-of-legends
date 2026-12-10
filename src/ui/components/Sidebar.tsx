@@ -62,7 +62,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           const t = ev.sheet.total;
           const haste = t.abilityHaste + (slot === 'R' ? t.ultimateHaste : t.basicAbilityHaste);
           const baseCd = ab.cooldown(Math.max(1, rank), ev.sheet);
-          const cd = (baseCd * 100) / (100 + haste);
+          const cd = ab.noHaste ? baseCd : (baseCd * 100) / (100 + haste);
           return (
             <div className="abil" key={slot}>
               <Tip
@@ -76,10 +76,13 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
                   />
                 }
               >
-                <Icon src={icons.kit(ab.icon)} size={40} className={rank > 0 ? '' : 'off'} badge={slot} />
+                <span className="abil-icon">
+                  <Icon src={icons.kit(ab.forms?.[0]?.icon ?? ab.icon)} size={40} className={rank > 0 ? '' : 'off'} badge={slot} />
+                  {ab.forms?.[1] && <img className="form2" src={icons.kit(ab.forms[1].icon)} width={20} height={20} alt="" />}
+                </span>
               </Tip>
               <div>
-                <div>{ab.name}</div>
+                <div>{ab.forms ? ab.forms.map((f) => f.name).join(' / ') : ab.name}</div>
                 <div className="pips">
                   {Array.from({ length: ab.maxRank }, (_, i) => (
                     <span key={i} className={`pip ${i < rank ? 'on' : ''}`} />

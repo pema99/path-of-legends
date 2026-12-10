@@ -127,6 +127,7 @@ function resolveAdaptive(sheet: StatSheet, fallback: 'ad' | 'ap') {
 }
 
 export const STAT_LABELS: Record<StatKey, string> = {
+  attackSpeedCap: 'Attack Speed Cap (above 2.5)',
   health: 'Health',
   mana: 'Mana',
   healthRegen: 'Base Health Regen %',
