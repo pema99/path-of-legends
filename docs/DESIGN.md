@@ -489,10 +489,10 @@ as settings.
     shield power.
 59. **Hail of Blades'** attack speed applies from the attack after the trigger: the attack
     timer is fixed when each attack starts (engine limitation).
-61. **Recommended pool** = Lolalytics Emerald+ ranked solo build rates, all roles
-    (≥2% of games in a role with ≥100 games, or ≥2% across all roles combined).
 60. Rune settings default off where they need a situation the fight can't infer:
     Waterwalking (in river), Triple Tonic (Elixir of Force), and Unflinching's resists in eHP.
+61. **Recommended pool** = Lolalytics Emerald+ ranked solo build rates, all roles
+    (≥2% of games in a role with ≥100 games, or ≥2% across all roles combined).
 
 ## 9. Known gaps (later stages)
 
