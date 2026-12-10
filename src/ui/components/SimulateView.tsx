@@ -4,11 +4,12 @@ import { itemEffect } from '../../content/items';
 import { icons, runesById } from '../../data';
 import type { BreakdownRow, SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
-import { optionValue, type Evaluation } from '../../model/evaluate';
+import type { Evaluation } from '../../model/evaluate';
 import { METRIC_LIST } from '../../model/metrics';
 import { useStore } from '../store';
-import { Gold, Icon, OptionControl } from './common';
+import { Gold, Icon } from './common';
 import { ItemIcon, ItemPicker } from './items';
+import { Options } from './SettingsView';
 import { MetricConfig } from './MetricConfig';
 
 const fmt = (n: number, d = 0) =>
@@ -109,21 +110,14 @@ export function ItemSlots({ items, onChange }: { items: number[]; onChange: (ite
 
 /** Settings for the items in the current build (only items that have any). */
 function ItemOptions() {
-  const { input, setOption } = useStore();
+  const input = useStore((s) => s.input);
   const effects = input.items.map(itemEffect).filter((e) => e.options?.length);
   if (!effects.length) return null;
   return (
-    <div className="grid2" style={{ gap: '4px 24px' }}>
-      {effects.flatMap((e) =>
-        e.options!.map((o) => (
-          <div key={e.id + o.id} className="row">
-            <ItemIcon id={Number(e.id.split(':')[1])} size={26} />
-            <div className="grow">
-              <OptionControl def={o} value={optionValue(input, e, o.id)} onChange={(v) => setOption(e.id, o.id, v)} />
-            </div>
-          </div>
-        )),
-      )}
+    <div className="effect-grid">
+      {effects.map((e) => (
+        <Options key={e.id} effect={e} icon={<ItemIcon id={Number(e.id.split(':')[1])} size={32} />} />
+      ))}
     </div>
   );
 }

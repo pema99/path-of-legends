@@ -10,7 +10,8 @@ import { useStore } from '../store';
 import { Icon, OptionControl, Tip } from './common';
 import { ItemIcon } from './items';
 
-function Options({ effect, icon }: { effect: Effect; icon: ReactNode }) {
+/** An effect's options; items and runes get a self-contained card with their icon and name. */
+export function Options({ effect, icon }: { effect: Effect; icon: ReactNode }) {
   const { input, setOption } = useStore();
   const controls = effect.options!.map((o) => (
     <OptionControl key={o.id} def={o} value={optionValue(input, effect, o.id)} onChange={(v) => setOption(effect.id, o.id, v)} />
