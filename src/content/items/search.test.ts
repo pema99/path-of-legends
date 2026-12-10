@@ -25,3 +25,10 @@ describe('item search', () => {
     expect(find('energized')).toContain('Statikk Shiv');
   });
 });
+
+describe('buildable items', () => {
+  it("don't include un-upgraded Boots", () => {
+    expect(buildableItems.some((i) => i.isBoots && i.data.tier < 2)).toBe(false);
+    expect(buildableItems.some((i) => i.id === 1001)).toBe(false);
+  });
+});

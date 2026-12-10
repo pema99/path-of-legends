@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { kits } from '../content/champions';
-import { recommendedPool } from '../content/items';
+import { itemInfo, recommendedPool } from '../content/items';
 import { champions } from '../data';
 import { DEFAULT_CHAMPION } from '../model/defaults';
 import type { EhpSettings } from '../engine/ehp';
@@ -148,7 +148,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 6,
+      version: 7,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -162,6 +162,12 @@ export const useStore = create<State>()(
           s.optimizer.pool = recommendedPool(s.input.champion, champions[s.input.champion]?.rangeType === 'Melee');
         // v6: un-upgraded Boots (1001) were briefly part of the Recommended default.
         if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
+        // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).
+        if (version < 7) {
+          const known = (id: number) => itemInfo.has(id);
+          if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
+          if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
+        }
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
         return s as State;
       },

@@ -117,5 +117,4 @@ export const statsCompleteItems: ItemBehavior[] = [
   statsComplete(3020),
   statsComplete(3006),
   statsComplete(3008),
-  statsComplete(1001),
 ];

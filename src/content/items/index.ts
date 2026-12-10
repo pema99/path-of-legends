@@ -37,7 +37,8 @@ const isBoots = (d: ItemData) => d.types.includes('Boots');
 export const buildableItems: ItemInfo[] = Object.values(itemData)
   .filter((d) => {
     if (d.cost <= 0 && !d.types.includes('Boots')) return false;
-    if (isBoots(d)) return d.tier === 2 || behaviors.has(d.id);
+    // Only real boots: un-upgraded Boots (tier 1) aren't interesting to build or compare.
+    if (isBoots(d)) return d.tier === 2;
     return d.types.includes('Legendary');
   })
   .map((d) => {

@@ -141,7 +141,8 @@ export interface SearchPlan {
  *   estimates, which only need the resulting search size.
  */
 export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): SearchPlan {
-  const locked = [...new Set(req.locked)];
+  // Ignore ids that aren't buildable items (e.g. from older saved settings).
+  const locked = [...new Set(req.locked)].filter((id) => itemInfo.has(id));
   const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0, screened: 0 };
   const conflict = groupConflict(locked);
   if (conflict) return { ...empty, error: `Locked items conflict (${conflict}).` };
@@ -151,7 +152,7 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
   const lockedGroups = new Set(locked.flatMap(groupsFor));
   const isMelee = champions[req.input.champion]?.rangeType === 'Melee';
   let ids = [...new Set(req.pool)].filter(
-    (id) => !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
+    (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
   );
 
   const metric = METRICS[req.metric];
