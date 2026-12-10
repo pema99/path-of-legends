@@ -148,6 +148,7 @@ label.field > span { color: var(--ink-2); }
 }
 .icon .lock { position: absolute; left: 2px; top: 2px; font-size: 12px; filter: drop-shadow(0 0 2px #000); }
 .clickable { cursor: pointer; }
+.clickable:hover { filter: brightness(1.15); }
 
 /* ------------------------------------------------------------ tooltip */
 .tip-layer {
@@ -259,15 +260,14 @@ table.t tr.sel td { background: #c8aa6e14; }
 .rune-editor > .rune-divider { border-top: none; border-left: 1px solid var(--line); margin: 0; }
 .rune-editor > .rune-section:last-child { grid-template-columns: 1fr; }
 .rune-editor > .rune-section:last-child > span:first-child { display: none; }
-/* Summary row in My champion. */
-.rune-summary { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; background: var(--panel-3); border: 1px solid var(--line); border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* Runes block beside the champion portrait (it is the rune editor's button). */
+.champ-head { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rune-summary { display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 8px 3px 3px; background: var(--panel-3); border: 1px solid var(--line); border-radius: 999px; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .rune-summary:hover { border-color: var(--gold-dim); }
 .rune-summary > img { border-radius: 50%; flex: none; }
-.rune-summary .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.rune-summary .name { font-weight: 600; }
-.rune-summary .trees-line { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.rune-summary .sep { margin: 0 3px; }
-.rune-empty { width: 44px; height: 44px; border-radius: 50%; border: 1px dashed var(--line); flex: none; }
+.rune-summary .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rune-summary .tree { opacity: 0.85; }
+.rune-empty { width: 26px; height: 26px; border-radius: 50%; border: 1px dashed var(--line); flex: none; }
 
 /* ------------------------------------------------------------ abilities */
 .abil { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; }
@@ -316,4 +316,3 @@ table.t tr.sel td { background: #c8aa6e14; }
 table.t.fixed { table-layout: fixed; }
 table.t.fixed td { overflow: hidden; }
 .btn.on { background: var(--panel-3); color: var(--gold-2); border-color: var(--gold); }
-.rune-summary > .btn { display: inline-flex; align-items: center; justify-content: center; flex: none; }

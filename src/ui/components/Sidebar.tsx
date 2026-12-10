@@ -25,14 +25,15 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
     <section className="card">
       <header>My champion</header>
       <div className="body">
+        {/* The portrait changes champion; the runes block opens the rune editor. */}
         <div className="row">
-          <Icon src={icons.champion(input.champion)} size={56} className="gold clickable" onClick={() => setPicking(true)} />
-          <div className="grow" style={{ fontWeight: 600, fontSize: 15 }}>
-            {champ.name}
+          <Tip tip={<div className="tip-title">Change champion</div>}>
+            <Icon src={icons.champion(input.champion)} size={56} className="gold clickable" onClick={() => setPicking(true)} />
+          </Tip>
+          <div className="grow champ-head">
+            <div style={{ fontWeight: 600, fontSize: 15 }}>{champ.name}</div>
+            <RuneSummary />
           </div>
-          <button className="btn small" onClick={() => setPicking(true)}>
-            Change
-          </button>
         </div>
         {picking && (
           <ChampionPicker
@@ -43,7 +44,6 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           />
         )}
         <LevelSlider value={input.level} onChange={setLevel} />
-        <RuneSummary />
 
         <div className="abil">
           <Tip tip={<AbilityTip name={kit.passive.name} lines={kit.passive.describe?.(ev.sheet, input.level) ?? []} />}>
@@ -173,16 +173,15 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
       <header>Enemy</header>
       <div className="body">
         <div className="row">
-          <Icon src={icons.champion(e.champion)} size={56} className="clickable" onClick={() => setPicking(true)} />
+          <Tip tip={<div className="tip-title">Change enemy</div>}>
+            <Icon src={icons.champion(e.champion)} size={56} className="clickable" onClick={() => setPicking(true)} />
+          </Tip>
           <div className="grow">
             <div style={{ fontWeight: 600, fontSize: 15 }}>{c.name}</div>
             <div className="dim small">
               {fmt(ev.target.maxHealth)} HP · {fmt(ev.target.armor)} armor · {fmt(ev.target.mr)} MR
             </div>
           </div>
-          <button className="btn small" onClick={() => setPicking(true)}>
-            Change
-          </button>
         </div>
         <LevelSlider value={e.level} onChange={(level) => setEnemy({ level })} />
         <div className="grid4">
@@ -269,23 +268,15 @@ function RuneSummary() {
   const secondary = runeTrees.find((t) => t.id === page.secondaryTree);
   return (
     <>
-      <button className="rune-summary" onClick={() => setOpen(true)} title="Edit runes">
-        {keystone ? <img src={icons.rune(keystone.icon)} width={44} height={44} alt="" /> : <span className="rune-empty" />}
-        <span className="grow">
-          <span className="name">{keystone?.name ?? 'No keystone'}</span>
-          <span className="trees-line dim small">
-            {primary && <img src={icons.rune(primary.icon)} width={16} height={16} alt="" />}
-            {primary?.name}
-            {secondary && (
-              <>
-                <span className="sep">+</span>
-                <img src={icons.rune(secondary.icon)} width={16} height={16} alt="" />
-                {secondary.name}
-              </>
-            )}
-          </span>
-        </span>
-        <span className="btn small">Runes</span>
+      <button
+        className="rune-summary"
+        onClick={() => setOpen(true)}
+        title={`Edit runes: ${keystone?.name ?? 'no keystone'} · ${primary?.name ?? ''} + ${secondary?.name ?? ''}`}
+      >
+        {keystone ? <img src={icons.rune(keystone.icon)} width={26} height={26} alt="" /> : <span className="rune-empty" />}
+        <span className="name grow">{keystone?.name ?? 'No keystone'}</span>
+        {primary && <img className="tree" src={icons.rune(primary.icon)} width={16} height={16} alt={primary.name} />}
+        {secondary && <img className="tree" src={icons.rune(secondary.icon)} width={16} height={16} alt={secondary.name} />}
       </button>
       {open && <RuneModal onClose={() => setOpen(false)} />}
     </>
