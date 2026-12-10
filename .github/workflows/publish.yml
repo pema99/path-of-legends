@@ -1,0 +1,78 @@
+# Builds the app and publishes it to https://pema.dev/lol on every push to master.
+#
+# The site is pema99/pema99.github.io (Jekyll on GitHub Pages, custom domain pema.dev).
+# This workflow commits the build into that repo's lol/ folder; the push then triggers the
+# site's own "Deploy GitHub Pages" workflow, which publishes it.
+#
+# Requires a repository secret SITE_DEPLOY_TOKEN: a fine-grained personal access token
+# with "Contents: Read and write" on pema99/pema99.github.io only.
+name: Publish to pema.dev/lol
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Only the newest push matters; a newer build supersedes one still in progress.
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      # Publishing is skipped (with a notice) until the secret exists; build and tests still run.
+      HAS_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN != '' }}
+    steps:
+      - name: Check out path-of-legends
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npx tsc -p .
+
+      - name: Test
+        run: npx vitest run
+
+      - name: Build (relative asset paths, so it works under /lol/)
+        run: npx vite build
+
+      - name: Skip publishing (no SITE_DEPLOY_TOKEN secret)
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::SITE_DEPLOY_TOKEN is not set, so the build was not published. See the comment at the top of this workflow."
+
+      - name: Check out the site
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: pema99/pema99.github.io
+          token: ${{ secrets.SITE_DEPLOY_TOKEN }}
+          path: site
+
+      - name: Replace site/lol with the new build
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          rm -rf site/lol
+          mkdir -p site/lol
+          cp -r dist/. site/lol/
+
+      - name: Commit and push to the site
+        if: env.HAS_TOKEN == 'true'
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A lol
+          if git diff --cached --quiet; then
+            echo "Build unchanged; nothing to publish."
+            exit 0
+          fi
+          git commit -m "path-of-legends: publish ${GITHUB_SHA::7}"
+          git push
