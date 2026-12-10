@@ -40,6 +40,8 @@ describe.each(Object.keys(kits))('%s cooldowns', (key) => {
       if (EXCEPTIONS[`${key}.${slot}`]) return;
       const ab = kits[key].abilities[slot];
       const dd = ref(key).abilities[slot].ddragonCooldown ?? [];
+      // Data Dragon lists 0 for charge-based abilities (Kalista E, Karthus Q): nothing to compare.
+      if (dd.every((v) => v === 0)) return;
       const n = Math.min(ab.maxRank, dd.length);
       const ours = Array.from({ length: n }, (_, i) => +ab.cooldown(i + 1).toFixed(3));
       expect(ours).toEqual(dd.slice(0, n).map((v) => +v.toFixed(3)));
