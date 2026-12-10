@@ -83,6 +83,7 @@ export function itemEffect(id: number): Effect {
     modifiers: (ctx) => [...statMods, ...(b?.modifiers?.(ctx) ?? []).map((m) => ({ kind: 'item' as const, ...m }))],
     hooks: b?.hooks,
     defense: b?.defense,
+    active: b?.active,
   };
   effectCache.set(id, effect);
   return effect;

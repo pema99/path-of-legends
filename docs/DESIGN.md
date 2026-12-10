@@ -387,6 +387,15 @@ as settings.
 24. Effects that need kills, takedowns or structures (Axiom Arc refunds, Collector's
     execute gold, Hullbreaker, Bastionbreaker) are ignored in a single-target fight (fixed).
 25. Ranged-only items (Runaan's Hurricane) are hidden for melee champions (fixed).
+26. **Ally-dependent effects** (Ardent Censer's Sanctify, Solstice Sleigh's Going Sledding)
+    are options that default to *off*, since the fight has no allies.
+27. **Zeke's Convergence** storm: the target is assumed inside the radius after you cast R.
+    Ticks are skipped while the target is untargetable, and the storm counts as one slow
+    application (fixed).
+28. **Redemption** (active): the target is assumed to stay in the beam, which lands 2.5 s
+    after use (fixed).
+29. **Locket of the Iron Solari's** self-shield is ignored for now; it could become an eHP
+    option like Celestial Opposition's Blessed.
 
 ## 9. Known gaps (later stages)
 
