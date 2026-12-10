@@ -8,6 +8,7 @@ describe('recommended pool', () => {
     const pool = recommendedPool('TahmKench', true);
     expect(pool).toContain(3084); // Heartsteel
     expect(pool).toContain(3047); // Plated Steelcaps
+    expect(pool).not.toContain(1001); // never un-upgraded Boots
     expect(pool.length).toBeGreaterThan(10);
     for (const id of pool) {
       expect(itemInfo.get(id)?.behavior).toBeDefined();

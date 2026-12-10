@@ -148,7 +148,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -160,6 +160,8 @@ export const useStore = create<State>()(
         // v5: the default pool became the champion's Recommended items.
         if (version < 5 && s.optimizer && s.input)
           s.optimizer.pool = recommendedPool(s.input.champion, champions[s.input.champion]?.rangeType === 'Melee');
+        // v6: un-upgraded Boots (1001) were briefly part of the Recommended default.
+        if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
         return s as State;
       },

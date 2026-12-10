@@ -107,12 +107,14 @@ const MIN_BUILD_SHARE = 2;
 /**
  * Items players actually build on the champion (Lolalytics snapshot, see
  * scripts/sync-popular.mjs): built in ≥2% of games in any role with ≥100 games, or
- * across all roles combined. Limited to modeled items the champion can buy. Falls
+ * across all roles combined. Limited to modeled items the champion can buy, and never
+ * includes un-upgraded items (tier-1 Boots are bought on the way to real boots). Falls
  * back to the full default pool when the champion isn't in the snapshot.
  */
 export function recommendedPool(champion: string, isMelee: boolean): number[] {
   const stats = popularItems.champions[champion];
-  if (!stats) return defaultPool.filter((id) => buyableBy(id, isMelee));
+  const eligible = (id: number) => buyableBy(id, isMelee) && (itemInfo.get(id)?.data.tier ?? 0) > 1;
+  if (!stats) return defaultPool.filter(eligible);
   const totalGames = Object.values(stats.games).reduce((a, b) => a + b, 0) || 1;
   const recommended = (byLane: Record<string, number>) => {
     let overall = 0;
@@ -123,5 +125,5 @@ export function recommendedPool(champion: string, isMelee: boolean): number[] {
     }
     return overall >= MIN_BUILD_SHARE;
   };
-  return defaultPool.filter((id) => buyableBy(id, isMelee) && stats.items[id] && recommended(stats.items[id]));
+  return defaultPool.filter((id) => eligible(id) && stats.items[id] && recommended(stats.items[id]));
 }
