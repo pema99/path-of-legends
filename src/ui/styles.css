@@ -316,3 +316,4 @@ table.t tr.sel td { background: #c8aa6e14; }
 table.t.fixed { table-layout: fixed; }
 table.t.fixed td { overflow: hidden; }
 .btn.on { background: var(--panel-3); color: var(--gold-2); border-color: var(--gold); }
+.rune-summary > .btn { display: inline-flex; align-items: center; justify-content: center; flex: none; }
