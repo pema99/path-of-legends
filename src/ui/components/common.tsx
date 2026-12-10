@@ -90,7 +90,20 @@ export function Icon({
 
 // -------------------------------------------------------------------- modal
 
-export function Modal({ title, onClose, children, extra }: { title: ReactNode; onClose: () => void; children: ReactNode; extra?: ReactNode }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+  extra,
+  width,
+}: {
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  extra?: ReactNode;
+  /** Max width in px (default: the stylesheet's 1000px). */
+  width?: number;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -98,7 +111,7 @@ export function Modal({ title, onClose, children, extra }: { title: ReactNode; o
   }, [onClose]);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog">
+      <div className="modal" role="dialog" style={width ? { width: `min(${width}px, 94vw)` } : undefined}>
         <header>
           <h3 style={{ color: 'var(--gold-2)' }}>{title}</h3>
           <div className="grow" />

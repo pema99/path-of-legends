@@ -5,6 +5,7 @@ import { championList, champions, icons, runeTrees, runesById } from '../../data
 import { statAtLevel } from '../../engine/stats';
 import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
+import { recommendedRunes } from '../../model/defaults';
 import { maxRank, rankIssues } from '../../model/ranks';
 import { useStore } from '../store';
 import { Icon, Modal, NumberInput, Tip } from './common';
@@ -42,6 +43,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           />
         )}
         <LevelSlider value={input.level} onChange={setLevel} />
+        <RuneSummary />
 
         <div className="abil">
           <Tip tip={<AbilityTip name={kit.passive.name} lines={kit.passive.describe?.(ev.sheet, input.level) ?? []} />}>
@@ -258,7 +260,64 @@ function ChampionPicker({
 
 // -------------------------------------------------------------------- runes
 
-export function RunePanel() {
+/** Keystone and trees at a glance; opens the full rune editor. */
+function RuneSummary() {
+  const page = useStore((s) => s.input.runes);
+  const [open, setOpen] = useState(false);
+  const keystone = runesById[page.keystone];
+  const primary = runeTrees.find((t) => t.id === page.primaryTree);
+  const secondary = runeTrees.find((t) => t.id === page.secondaryTree);
+  return (
+    <>
+      <button className="rune-summary" onClick={() => setOpen(true)} title="Edit runes">
+        {keystone ? <img src={icons.rune(keystone.icon)} width={44} height={44} alt="" /> : <span className="rune-empty" />}
+        <span className="grow">
+          <span className="name">{keystone?.name ?? 'No keystone'}</span>
+          <span className="trees-line dim small">
+            {primary && <img src={icons.rune(primary.icon)} width={16} height={16} alt="" />}
+            {primary?.name}
+            {secondary && (
+              <>
+                <span className="sep">+</span>
+                <img src={icons.rune(secondary.icon)} width={16} height={16} alt="" />
+                {secondary.name}
+              </>
+            )}
+          </span>
+        </span>
+        <span className="btn small">Runes</span>
+      </button>
+      {open && <RuneModal onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function RuneModal({ onClose }: { onClose: () => void }) {
+  const { input, setRunes } = useStore();
+  const recommended = recommendedRunes(input.champion);
+  const isRecommended = !!recommended && JSON.stringify(recommended) === JSON.stringify(input.runes);
+  return (
+    <Modal
+      title="Runes"
+      width={920}
+      onClose={onClose}
+      extra={
+        <button
+          className="btn"
+          disabled={!recommended || isRecommended}
+          title={recommended ? 'The most-played page for this champion (Lolalytics)' : 'No data for this champion'}
+          onClick={() => recommended && setRunes(recommended)}
+        >
+          {isRecommended ? 'Recommended ✓' : 'Recommended'}
+        </button>
+      }
+    >
+      <RuneEditor />
+    </Modal>
+  );
+}
+
+function RuneEditor() {
   const { input, setRunes } = useStore();
   const page = input.runes;
   const primary = runeTrees.find((t) => t.id === page.primaryTree)!;
@@ -310,9 +369,7 @@ export function RunePanel() {
 
 
   return (
-    <section className="card">
-      <header>Runes</header>
-      <div className="body">
+    <div className="rune-editor">
         {/* Each section: tree selector as a vertical column on the left, its runes on the right. */}
         <div className="rune-section">
           <TreePicker value={page.primaryTree} onChange={choosePrimary} />
@@ -376,8 +433,7 @@ export function RunePanel() {
             ))}
           </div>
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
 

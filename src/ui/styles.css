@@ -254,6 +254,20 @@ table.t tr.sel td { background: #c8aa6e14; }
 .rune-section { display: grid; grid-template-columns: 52px 1fr; gap: 24px; }
 .trees.vertical { flex-direction: column; justify-content: space-between; align-items: center; gap: 6px; padding-right: 14px; border-right: 1px solid var(--line); }
 .rune-rows { display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+/* Editor (in a modal): primary | secondary | shards side by side. */
+.rune-editor { display: flex; gap: 24px; align-items: stretch; width: max-content; max-width: 100%; margin: 0 auto; }
+.rune-editor > .rune-divider { border-top: none; border-left: 1px solid var(--line); margin: 0; }
+.rune-editor > .rune-section:last-child { grid-template-columns: 1fr; }
+.rune-editor > .rune-section:last-child > span:first-child { display: none; }
+/* Summary row in My champion. */
+.rune-summary { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; background: var(--panel-3); border: 1px solid var(--line); border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rune-summary:hover { border-color: var(--gold-dim); }
+.rune-summary > img { border-radius: 50%; flex: none; }
+.rune-summary .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rune-summary .name { font-weight: 600; }
+.rune-summary .trees-line { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rune-summary .sep { margin: 0 3px; }
+.rune-empty { width: 44px; height: 44px; border-radius: 50%; border: 1px dashed var(--line); flex: none; }
 
 /* ------------------------------------------------------------ abilities */
 .abil { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; }

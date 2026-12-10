@@ -5,7 +5,7 @@ import { ALL_METRICS_WANT } from '../model/metrics';
 import { Seg, TooltipProvider } from './components/common';
 import { OptimizeView } from './components/OptimizeView';
 import { SettingsView } from './components/SettingsView';
-import { ChampionPanel, EnemyPanel, RunePanel } from './components/Sidebar';
+import { ChampionPanel, EnemyPanel } from './components/Sidebar';
 import { SimulateView } from './components/SimulateView';
 import { useStore, type Tab } from './store';
 
@@ -71,7 +71,6 @@ export function App() {
             <aside className="sidebar">
               <ChampionPanel ev={ev.ok} />
               <EnemyPanel ev={ev.ok} />
-              <RunePanel />
             </aside>
             <main className="content">
               {tab === 'simulate' && <SimulateView ev={ev.ok} />}
