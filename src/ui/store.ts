@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { kits } from '../content/champions';
-import { defaultPool } from '../content/items';
+import { recommendedPool } from '../content/items';
+import { champions } from '../data';
+import { DEFAULT_CHAMPION } from '../model/defaults';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
 import { defaultInput } from '../model/defaults';
@@ -63,7 +65,7 @@ interface State {
 }
 
 const initialOptimizer = (): OptimizerConfig => ({
-  pool: [...defaultPool],
+  pool: recommendedPool(DEFAULT_CHAMPION, champions[DEFAULT_CHAMPION].rangeType === 'Melee'),
   locked: [3047],
   slots: 6,
   metric: 'combo',
@@ -146,7 +148,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 4,
+      version: 5,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -155,6 +157,9 @@ export const useStore = create<State>()(
           if (s.optimizer && !(['combo', 'dps', 'ehp'] as string[]).includes(s.optimizer.metric)) s.optimizer.metric = 'combo';
         }
         if (version < 4 && s.optimizer) s.optimizer.mode ??= 'sim';
+        // v5: the default pool became the champion's Recommended items.
+        if (version < 5 && s.optimizer && s.input)
+          s.optimizer.pool = recommendedPool(s.input.champion, champions[s.input.champion]?.rangeType === 'Melee');
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
         return s as State;
       },

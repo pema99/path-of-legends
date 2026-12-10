@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "sync-data": "node scripts/sync-data.mjs",
-    "bench": "vite-node scripts/bench.ts"
+    "bench": "vite-node scripts/bench.ts",
+    "sync-popular": "node scripts/sync-popular.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

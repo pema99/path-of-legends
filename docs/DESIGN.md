@@ -48,6 +48,7 @@ works offline (icons excepted).
 | `items.json` | Wiki `Module:ItemData/data` | SR items: stats, cost, passive text, recipe |
 | `runes.json` | Data Dragon `runesReforged.json` | Rune tree structure and icons |
 | `kit-icons.json` | Data Dragon champion detail | Ability icons for champions that have kit modules |
+| `popular-items.json` | Lolalytics (`npm run sync-popular`) | Per champion and role: games analysed and the % of games each item is built in (ranked solo, Emerald+, current patch). Drives the Recommended pool. |
 
 **Why the wiki over Data Dragon for numbers?** Data Dragon item stats are incomplete
 (no ability haste or lethality on many items) and its ability tooltips are often stale.
@@ -208,8 +209,26 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
 - Builds are **combinations**; order doesn't affect final stats.
 - Constraints: at most one boots, plus unique groups (Immolate, Spellblade, Hydra,
   Support, Lifeline…), which are maintained in `content/items/groups.ts`.
+- **Recommended pool (default):** the items players actually build on the champion.
+  These are items built in ≥2% of games in any role with ≥100 games, or across all
+  roles combined (`recommendedPool`). The data is a committed snapshot of Lolalytics
+  stats (`npm run sync-popular`); the app never contacts the site. "All" and "None"
+  are alternatives. For Tahm Kench this gives 29 items.
+- **Screening:** a pool with more than 30 candidates after pruning is screened down to
+  30 (`screenCandidates`). Each item is scored alone, and also in context: swapped into
+  a greedy reference build, so synergy items like Rabadon's survive. The top 20 in
+  context are kept, then the top alone up to 25, then more in context up to 30. This
+  costs about candidates × (2 × free slots + 1) evaluations.
+  - Screening is approximate.
+  - Tests check that 4-item searches over the full pool find the same best build as an
+    unscreened exhaustive search for combo and eHP. A manual check matched the top 3
+    for DPS, 11× faster.
+  - With 30 candidates, a 6-item search is at most C(30, 5) = 142,506 builds, so it
+    stays exhaustive.
 - **Exhaustive search** when the combination count is at most 250k; otherwise a
-  **beam search**, adding one item per step and keeping the best partial builds.
+  **beam search**, adding one item per step and keeping the best partial builds. Beam
+  search can't find the optimum reliably, since it judges builds before they're
+  complete; with screening it's only a fallback.
 - **Dominance pruning** (exact). Item A dominates item B for a metric when swapping
   B → A can never lower the result:
   - B is *linear*: its only effect on the metric is a fixed stat vector.
@@ -470,6 +489,8 @@ as settings.
     shield power.
 59. **Hail of Blades'** attack speed applies from the attack after the trigger: the attack
     timer is fixed when each attack starts (engine limitation).
+61. **Recommended pool** = Lolalytics Emerald+ ranked solo build rates, all roles
+    (≥2% of games in a role with ≥100 games, or ≥2% across all roles combined).
 60. Rune settings default off where they need a situation the fight can't infer:
     Waterwalking (in river), Triple Tonic (Elixir of Force), and Unflinching's resists in eHP.
 

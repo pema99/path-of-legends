@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { defaultPool, itemInfo, recommendedPool } from '../content/items';
+import { defaultInput } from './defaults';
+import { MAX_CANDIDATES, optimize, planSearch } from './optimizer';
+
+describe('recommended pool', () => {
+  it("contains what players build on Tahm Kench, within the modeled, buyable items", () => {
+    const pool = recommendedPool('TahmKench', true);
+    expect(pool).toContain(3084); // Heartsteel
+    expect(pool).toContain(3047); // Plated Steelcaps
+    expect(pool.length).toBeGreaterThan(10);
+    for (const id of pool) {
+      expect(itemInfo.get(id)?.behavior).toBeDefined();
+      expect(itemInfo.get(id)?.rangedOnly).toBe(false);
+    }
+  });
+
+  it('falls back to every buyable item for champions not in the snapshot', () => {
+    expect(recommendedPool('NotAChampion', true).length).toBeGreaterThan(MAX_CANDIDATES);
+  });
+});
+
+describe('screening', () => {
+  const base = { input: defaultInput(), pool: defaultPool, locked: [3047], perGold: false };
+
+  it('caps the candidates so 6-item searches stay exhaustive', () => {
+    const plan = planSearch({ ...base, slots: 6, metric: 'combo' });
+    expect(plan.candidates.length).toBeLessThanOrEqual(MAX_CANDIDATES);
+    expect(plan.screened).toBeGreaterThan(0);
+    expect(plan.total).toBeLessThanOrEqual(250_000);
+  });
+
+  for (const metric of ['combo', 'ehp'] as const)
+    it(`finds the same best ${metric} build as an unscreened exhaustive search (4 items, full pool)`, () => {
+      const req = { ...base, slots: 4, metric, topK: 1 };
+      const screened = optimize(req);
+      const full = optimize({ ...req, screening: false });
+      expect(full.method).toBe('exhaustive');
+      expect(screened.results[0].value).toBeCloseTo(full.results[0].value, 9);
+    }, 120_000);
+});

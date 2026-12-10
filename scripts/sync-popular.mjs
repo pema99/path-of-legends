@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/**
+ * Snapshot of which items players actually build on each supported champion, used for the
+ * optimizer's "Recommended" item pool. Source: Lolalytics (ranked solo, Emerald+, all
+ * regions, current patch). Writes src/data/generated/popular-items.json.
+ *
+ * Run occasionally (e.g. each patch): npm run sync-popular
+ * It makes a handful of small requests per champion, one at a time. The app itself never
+ * contacts Lolalytics.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, 'src', 'data', 'generated', 'popular-items.json');
+const meta = JSON.parse(readFileSync(join(root, 'src', 'data', 'generated', 'meta.json'), 'utf8'));
+
+/** Champions with kit modules (same list as the data sync's ability icons). */
+const CHAMPIONS = ['TahmKench'];
+const TIER = 'emerald_plus';
+/** Every role is fetched; the app decides how to weigh small-sample roles. */
+const LANES = ['top', 'jungle', 'middle', 'bottom', 'support'];
+
+const patch = meta.ddragonVersion.split('.').slice(0, 2).join('.');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchBuild(champion, lane) {
+  const url =
+    'https://a1.lolalytics.com/mega/?ep=build-full&v=1' +
+    `&patch=${patch}&c=${champion.toLowerCase()}&lane=${lane}&tier=${TIER}&queue=ranked&region=all`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'path-of-legends-data-sync/0.1' } });
+  if (!res.ok) throw new Error(`${res.status} fetching ${url}`);
+  const j = await res.json();
+  if (!j.header) throw new Error(`Unexpected response for ${champion} ${lane}`);
+  return j;
+}
+
+/** % of games in which each item was built as one of the first 5 completed items or as boots. */
+function buildShares(data) {
+  const games = data.n || 1;
+  const share = new Map();
+  const addAll = (rows) => {
+    for (const [id, , , n] of rows ?? []) share.set(id, (share.get(id) ?? 0) + (n / games) * 100);
+  };
+  for (const slot of ['item1', 'item2', 'item3', 'item4', 'item5']) addAll(data[slot]);
+  addAll(data.boots);
+  return share;
+}
+
+const result = { source: 'lolalytics', patch, tier: TIER, syncedAt: new Date().toISOString().slice(0, 10), champions: {} };
+
+for (const champion of CHAMPIONS) {
+  /** Games analysed per role. */
+  const lanes = {};
+  /** Item id -> role -> % of that role's games in which it was built. */
+  const items = {};
+  for (const lane of LANES) {
+    const data = await fetchBuild(champion, lane);
+    lanes[lane] = data.n ?? 0;
+    for (const [id, pct] of buildShares(data)) (items[id] ??= {})[lane] = Math.round(pct * 10) / 10;
+    await sleep(500);
+  }
+  result.champions[champion] = { games: lanes, items };
+  console.log(`${champion}: ${Object.entries(lanes).map(([l, n]) => `${l} ${n}`).join(', ')} games; ${Object.keys(items).length} items`);
+}
+
+writeFileSync(out, JSON.stringify(result, null, 1) + '\n');
+console.log(`wrote ${out}`);

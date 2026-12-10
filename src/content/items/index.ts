@@ -1,4 +1,4 @@
-import { getItem, items as itemData, type ItemData } from '../../data';
+import { getItem, items as itemData, popularItems, type ItemData } from '../../data';
 import { statsToBlock } from '../../engine/stats';
 import type { Effect, Modifier, StatKey } from '../../engine/types';
 import * as defense from './defense';
@@ -96,3 +96,32 @@ export const buyableBy = (id: number, isMelee: boolean) => !(isMelee && itemInfo
 
 /** Items with a behavior module (passive modeled or irrelevant): the default optimizer pool. */
 export const defaultPool = buildableItems.filter((i) => i.behavior).map((i) => i.id);
+
+// ------------------------------------------------------------ recommended pool
+
+/** A role needs this many games before its item shares count on their own. */
+const MIN_ROLE_GAMES = 100;
+/** An item is "recommended" when built in at least this % of games. */
+const MIN_BUILD_SHARE = 2;
+
+/**
+ * Items players actually build on the champion (Lolalytics snapshot, see
+ * scripts/sync-popular.mjs): built in ≥2% of games in any role with ≥100 games, or
+ * across all roles combined. Limited to modeled items the champion can buy. Falls
+ * back to the full default pool when the champion isn't in the snapshot.
+ */
+export function recommendedPool(champion: string, isMelee: boolean): number[] {
+  const stats = popularItems.champions[champion];
+  if (!stats) return defaultPool.filter((id) => buyableBy(id, isMelee));
+  const totalGames = Object.values(stats.games).reduce((a, b) => a + b, 0) || 1;
+  const recommended = (byLane: Record<string, number>) => {
+    let overall = 0;
+    for (const [lane, share] of Object.entries(byLane)) {
+      const games = stats.games[lane] ?? 0;
+      if (games >= MIN_ROLE_GAMES && share >= MIN_BUILD_SHARE) return true;
+      overall += (share * games) / totalGames;
+    }
+    return overall >= MIN_BUILD_SHARE;
+  };
+  return defaultPool.filter((id) => buyableBy(id, isMelee) && stats.items[id] && recommended(stats.items[id]));
+}

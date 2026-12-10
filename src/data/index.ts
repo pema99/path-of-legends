@@ -3,6 +3,7 @@ import itemsJson from './generated/items.json';
 import runesJson from './generated/runes.json';
 import kitIconsJson from './generated/kit-icons.json';
 import metaJson from './generated/meta.json';
+import popularJson from './generated/popular-items.json';
 import type { ChampionStats } from '../engine/stats';
 
 export interface ChampionData {
@@ -54,6 +55,15 @@ export interface RuneTree {
 }
 
 export const meta = metaJson as { ddragonVersion: string; syncedAt: string };
+
+/** What players build per champion: games per role and item -> role -> % of games. */
+export const popularItems = popularJson as unknown as {
+  source: string;
+  patch: string;
+  tier: string;
+  syncedAt: string;
+  champions: Record<string, { games: Record<string, number>; items: Record<string, Record<string, number>> }>;
+};
 export const champions = championsJson as unknown as Record<string, ChampionData>;
 export const items = itemsJson as unknown as Record<string, ItemData>;
 export const runeTrees = runesJson as RuneTree[];

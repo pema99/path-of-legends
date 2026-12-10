@@ -18,6 +18,8 @@ export interface OptimizeRequest {
   mode?: EvalMode;
   /** Dominance pruning (default on). Off is only useful for verification. */
   pruning?: boolean;
+  /** Top-N screening of large pools (default on). Off is only useful for verification. */
+  screening?: boolean;
 }
 
 export interface BuildResult {
@@ -37,6 +39,11 @@ export interface OptimizeResponse {
 }
 
 export const EXHAUSTIVE_LIMIT = 250_000;
+/**
+ * Pools larger than this are screened down to it before searching, which keeps 6-item
+ * searches exhaustive (C(30, 5) = 142,506 builds). See screenCandidates().
+ */
+export const MAX_CANDIDATES = 30;
 const BEAM_WIDTH = 120;
 /** Jack of All Trades rewards stat *variety*, which breaks stat-vector dominance. */
 const JACK_OF_ALL_TRADES = 'rune:8316';
@@ -123,13 +130,19 @@ export interface SearchPlan {
   /** Upper bound on builds to evaluate. */
   total: number;
   pruned: number;
+  /** Candidates dropped by screening (0 when the pool was small enough). */
+  screened: number;
   error?: string;
 }
 
 /** Work out the candidate set, apply dominance pruning, and size the search. */
-export function planSearch(req: Omit<OptimizeRequest, 'topK'>): SearchPlan {
+/**
+ * @param screen Run the top-N screening (costs ~1000 evaluations). Off for quick UI
+ *   estimates, which only need the resulting search size.
+ */
+export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): SearchPlan {
   const locked = [...new Set(req.locked)];
-  const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0 };
+  const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0, screened: 0 };
   const conflict = groupConflict(locked);
   if (conflict) return { ...empty, error: `Locked items conflict (${conflict}).` };
   const k = req.slots - locked.length;
@@ -176,6 +189,14 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>): SearchPlan {
     pruned = profiles.length - keep.length;
     profiles = keep;
   }
+  let screened = 0;
+  if (req.screening !== false && profiles.length > MAX_CANDIDATES && k > 0) {
+    screened = profiles.length - MAX_CANDIDATES;
+    if (screen) {
+      const keep = screenCandidates(req, evaluator, locked, profiles.map((p) => p.id), k);
+      profiles = profiles.filter((p) => keep.has(p.id));
+    }
+  }
   // Order so dominators come first: componentwise ≥ implies a larger (or equal) sum.
   profiles.sort(
     (a, b) =>
@@ -189,12 +210,74 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>): SearchPlan {
   const dominators = profiles.map((b, j) =>
     usePruning ? profiles.slice(0, j).flatMap((a, i) => (dominates(a, b, exact, req.perGold) ? [i] : [])) : [],
   );
-  return { locked, candidates: ids, dominators, k, total: choose(ids.length, k), pruned };
+  const total = choose(req.screening === false ? ids.length : Math.min(ids.length, MAX_CANDIDATES), k);
+  return { locked, candidates: ids, dominators, k, total, pruned, screened };
+}
+
+/**
+ * Keep the MAX_CANDIDATES most promising items for the metric. Approximate by nature:
+ * an item could be screened out that only shines in a combination the scores below miss.
+ * To keep synergy items (e.g. Rabadon's multiplying AP from other items), items are
+ * scored in a strong reference build, not just alone:
+ *  - alone:      locked items + the item;
+ *  - in context: a greedy reference build (best item added one at a time), with the item
+ *                swapped in for whichever reference item it best replaces.
+ * Kept: top 20 in context, then top items alone up to 25, then more in-context up to 30.
+ * Cost: about candidates × (2 × free slots + 1) evaluations.
+ */
+function screenCandidates(
+  req: Omit<OptimizeRequest, 'topK'>,
+  evaluator: ReturnType<typeof makeEvaluator>,
+  locked: number[],
+  candidates: number[],
+  k: number,
+): Set<number> {
+  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const score = (items: number[]) => metricValue(evaluator(items, want), req.metric, req.perGold);
+  const fits = (set: number[], id: number) => {
+    const used = new Set(set.flatMap(groupsFor));
+    return !set.includes(id) && !groupsFor(id).some((g) => used.has(g));
+  };
+
+  const alone = new Map(candidates.map((id) => [id, score([...locked, id])]));
+  const ref: number[] = [];
+  for (let step = 0; step < k; step++) {
+    let best = -Infinity;
+    let bestId: number | undefined;
+    for (const id of candidates) {
+      if (!fits([...locked, ...ref], id)) continue;
+      const v = step === 0 ? alone.get(id)! : score([...locked, ...ref, id]);
+      if (v > best) [best, bestId] = [v, id];
+    }
+    if (bestId === undefined) break;
+    ref.push(bestId);
+  }
+  const full = score([...locked, ...ref]);
+  const inContext = new Map<number, number>();
+  for (const id of candidates) {
+    if (ref.includes(id)) {
+      inContext.set(id, full);
+      continue;
+    }
+    let best = -Infinity;
+    for (let j = 0; j < ref.length; j++) {
+      const rest = ref.filter((_, x) => x !== j);
+      if (fits([...locked, ...rest], id)) best = Math.max(best, score([...locked, ...rest, id]));
+    }
+    inContext.set(id, best);
+  }
+
+  const byContext = [...candidates].sort((a, b) => inContext.get(b)! - inContext.get(a)!);
+  const byAlone = [...candidates].sort((a, b) => alone.get(b)! - alone.get(a)!);
+  const keep = new Set<number>(byContext.slice(0, 20));
+  for (const id of byAlone) if (keep.size < 25) keep.add(id);
+  for (const id of byContext) if (keep.size < MAX_CANDIDATES) keep.add(id);
+  return keep;
 }
 
 export function countSearchSpace(req: Omit<OptimizeRequest, 'topK'>) {
-  const plan = planSearch(req);
-  return { total: plan.total, pruned: plan.pruned };
+  const plan = planSearch(req, false);
+  return { total: plan.total, pruned: plan.pruned, screened: plan.screened };
 }
 
 /** Split an exhaustive search across workers: shard i scores every count-th combination. */

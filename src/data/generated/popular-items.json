@@ -1,0 +1,350 @@
+{
+ "source": "lolalytics",
+ "patch": "16.24",
+ "tier": "emerald_plus",
+ "syncedAt": "2026-12-10",
+ "champions": {
+  "TahmKench": {
+   "games": {
+    "top": 4911,
+    "jungle": 32,
+    "middle": 133,
+    "bottom": 429,
+    "support": 6256
+   },
+   "items": {
+    "1001": {
+     "top": 4.3,
+     "jungle": 3.1,
+     "middle": 4.5,
+     "bottom": 4.2,
+     "support": 6.6
+    },
+    "2065": {
+     "support": 0.1
+    },
+    "2422": {
+     "top": 0.1,
+     "bottom": 0.7,
+     "support": 0.5
+    },
+    "2502": {
+     "top": 10.6,
+     "middle": 8.3,
+     "bottom": 8.6,
+     "support": 8.6
+    },
+    "2504": {
+     "top": 2.9,
+     "middle": 3.8,
+     "bottom": 1.2,
+     "support": 1.6
+    },
+    "2510": {
+     "top": 59.6,
+     "jungle": 75,
+     "middle": 66.2,
+     "bottom": 74.6,
+     "support": 13.6
+    },
+    "2524": {
+     "top": 0.2,
+     "middle": 0.8,
+     "bottom": 0.2,
+     "support": 6.2
+    },
+    "2525": {
+     "top": 1,
+     "jungle": 3.1,
+     "middle": 1.5,
+     "bottom": 2.8,
+     "support": 2.7
+    },
+    "3004": {
+     "bottom": 0.2
+    },
+    "3006": {
+     "top": 0.2,
+     "jungle": 18.8,
+     "middle": 3,
+     "support": 0.1
+    },
+    "3008": {
+     "top": 0.3,
+     "middle": 1.5,
+     "bottom": 0.5,
+     "support": 0
+    },
+    "3009": {
+     "top": 16.8,
+     "jungle": 21.9,
+     "middle": 12,
+     "bottom": 36.6,
+     "support": 13.3
+    },
+    "3020": {
+     "top": 0.2,
+     "jungle": 3.1,
+     "middle": 7.5,
+     "bottom": 0.5,
+     "support": 0
+    },
+    "3041": {
+     "top": 1.1,
+     "middle": 2.3,
+     "bottom": 4.9,
+     "support": 0.2
+    },
+    "3047": {
+     "top": 49.2,
+     "jungle": 31.3,
+     "middle": 30.8,
+     "bottom": 36.8,
+     "support": 50.9
+    },
+    "3050": {
+     "top": 0,
+     "support": 0.5
+    },
+    "3053": {
+     "top": 0.1,
+     "support": 0
+    },
+    "3065": {
+     "top": 19.3,
+     "jungle": 9.4,
+     "middle": 16.5,
+     "bottom": 26.3,
+     "support": 22.9
+    },
+    "3068": {
+     "top": 9,
+     "jungle": 12.5,
+     "middle": 2.3,
+     "bottom": 1.2,
+     "support": 0.4
+    },
+    "3075": {
+     "top": 23.4,
+     "jungle": 25,
+     "middle": 21.8,
+     "bottom": 14.9,
+     "support": 25.8
+    },
+    "3078": {
+     "top": 0
+    },
+    "3083": {
+     "top": 6.5,
+     "middle": 4.5,
+     "bottom": 11.7,
+     "support": 2.7
+    },
+    "3084": {
+     "top": 83.2,
+     "jungle": 59.4,
+     "middle": 82,
+     "bottom": 91.4,
+     "support": 77.5
+    },
+    "3087": {
+     "top": 0.3,
+     "middle": 0.8,
+     "bottom": 0.9,
+     "support": 0
+    },
+    "3089": {
+     "top": 0.1,
+     "jungle": 3.1,
+     "support": 0
+    },
+    "3091": {
+     "top": 0,
+     "bottom": 0.2
+    },
+    "3107": {
+     "top": 0,
+     "support": 0.1
+    },
+    "3109": {
+     "top": 0.5,
+     "bottom": 0.5,
+     "support": 10.4
+    },
+    "3110": {
+     "top": 1.4,
+     "jungle": 3.1,
+     "middle": 2.3,
+     "bottom": 0.9,
+     "support": 1.9
+    },
+    "3111": {
+     "top": 27.3,
+     "jungle": 18.8,
+     "middle": 40.6,
+     "bottom": 19.8,
+     "support": 26.4
+    },
+    "3119": {
+     "top": 0.1
+    },
+    "3135": {
+     "top": 0,
+     "middle": 0.8
+    },
+    "3143": {
+     "top": 7,
+     "jungle": 6.3,
+     "middle": 7.5,
+     "bottom": 10.3,
+     "support": 4.5
+    },
+    "3152": {
+     "top": 0.1,
+     "support": 0
+    },
+    "3153": {
+     "jungle": 12.5
+    },
+    "3157": {
+     "top": 0.1,
+     "middle": 0.8,
+     "bottom": 1.2,
+     "support": 0
+    },
+    "3158": {
+     "top": 0.2,
+     "support": 0.8
+    },
+    "3165": {
+     "top": 0.1,
+     "support": 0
+    },
+    "3181": {
+     "top": 0
+    },
+    "3190": {
+     "top": 0.1,
+     "middle": 0.8,
+     "support": 16.6
+    },
+    "3222": {
+     "top": 0,
+     "support": 0.6
+    },
+    "3742": {
+     "top": 0.4,
+     "bottom": 0.5,
+     "support": 0.7
+    },
+    "3748": {
+     "top": 1.2,
+     "middle": 0.8,
+     "bottom": 3.7,
+     "support": 0.2
+    },
+    "3869": {
+     "bottom": 0.2,
+     "support": 38.8
+    },
+    "3870": {
+     "support": 0.1
+    },
+    "3871": {
+     "support": 1.5
+    },
+    "3876": {
+     "bottom": 0.2,
+     "support": 48.9
+    },
+    "3877": {
+     "support": 8.8
+    },
+    "4005": {
+     "top": 0.1,
+     "support": 0.1
+    },
+    "4401": {
+     "top": 0.9,
+     "middle": 0.8,
+     "bottom": 2.1,
+     "support": 0.8
+    },
+    "4629": {
+     "top": 0.1
+    },
+    "4633": {
+     "top": 12,
+     "jungle": 12.5,
+     "middle": 13.5,
+     "bottom": 20,
+     "support": 0.8
+    },
+    "4645": {
+     "top": 0,
+     "jungle": 3.1,
+     "middle": 0.8
+    },
+    "4646": {
+     "jungle": 3.1,
+     "support": 0
+    },
+    "6610": {
+     "jungle": 3.1
+    },
+    "6631": {
+     "jungle": 6.3,
+     "bottom": 0.2,
+     "support": 0
+    },
+    "6653": {
+     "top": 0
+    },
+    "6655": {
+     "top": 0
+    },
+    "6657": {
+     "support": 0
+    },
+    "6662": {
+     "top": 0.2,
+     "bottom": 0.2,
+     "support": 0.1
+    },
+    "6664": {
+     "top": 7.4,
+     "middle": 13.5,
+     "bottom": 0.5,
+     "support": 0.5
+    },
+    "6665": {
+     "top": 2.6,
+     "middle": 2.3,
+     "bottom": 1.6,
+     "support": 1.1
+    },
+    "6675": {
+     "jungle": 9.4,
+     "middle": 0.8
+    },
+    "6695": {
+     "support": 0
+    },
+    "8010": {
+     "top": 0.1,
+     "bottom": 0.7
+    },
+    "8020": {
+     "top": 0.2,
+     "support": 0.5
+    },
+    "9999": {
+     "top": 1.4,
+     "jungle": 3.1,
+     "bottom": 0.9,
+     "support": 1.5
+    }
+   }
+  }
+ }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildableItems, buyableBy, defaultPool } from '../../content/items';
+import { buildableItems, buyableBy, defaultPool, recommendedPool } from '../../content/items';
 import { champions } from '../../data';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
@@ -17,7 +17,8 @@ export function OptimizeView() {
   const s = useStore();
   const { input, optimizer, setOptimizer, optimizeMode, setOptimizeMode, sweep, setSweep, running, set, maxOrder } = s;
   const space = useMemo(() => countSearchSpace({ input, ...optimizer }), [input, optimizer]);
-  const exhaustive = space.total <= EXHAUSTIVE_LIMIT;
+  // Approximate when the pool is screened to the top items or the search falls back to beam search.
+  const exhaustive = space.total <= EXHAUSTIVE_LIMIT && space.screened === 0;
 
   // Re-run automatically whenever anything the results depend on changes. A change
   // during a run cancels it; results carry the key of the settings they came from.
@@ -366,7 +367,8 @@ function PoolEditor() {
     else setOptimizer({ pool: [...inPool, id] });
   };
 
-  const isMelee = useStore((s) => champions[s.input.champion]?.rangeType === 'Melee');
+  const champion = useStore((s) => s.input.champion);
+  const isMelee = champions[champion]?.rangeType === 'Melee';
   const visible = buildableItems.filter(
     (i) => i.behavior && buyableBy(i.id, isMelee) && i.data.name.toLowerCase().includes(q.toLowerCase()),
   );
@@ -376,6 +378,9 @@ function PoolEditor() {
     <section className="card">
       <header>
         Item pool<span className="spacer" />
+        <button className="btn small" onClick={() => setOptimizer({ pool: recommendedPool(champion, isMelee) })}>
+          Recommended
+        </button>
         <button className="btn small" onClick={() => setOptimizer({ pool: [...defaultPool] })}>
           All
         </button>
