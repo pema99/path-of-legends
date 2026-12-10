@@ -197,6 +197,20 @@ function ResultsTable({
   const best = results[0]?.value ?? 1;
   const same = (a: number[]) => a.length === current.length && a.every((x) => current.includes(x));
   const context = CONTEXT_METRICS[metric].map((id) => METRICS[id]);
+  // Infinite scroll: render a page of rows, add another when the sentinel scrolls into view.
+  const PAGE = 50;
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [results]);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShown((n) => Math.min(results.length, n + PAGE)), {
+      rootMargin: '400px',
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [results, shown]);
   return (
     <section className="card">
       <header>
@@ -234,7 +248,7 @@ function ResultsTable({
               </tr>
             </thead>
             <tbody>
-              {results.map((r, i) => (
+              {results.slice(0, shown).map((r, i) => (
                 <tr key={r.items.join(',')} className={same(r.items) ? 'sel' : ''}>
                   <td className="dim num">{i + 1}</td>
                   <td>
@@ -267,6 +281,7 @@ function ResultsTable({
             </tbody>
           </table>
         )}
+        {shown < results.length && <div ref={sentinel} style={{ height: 1 }} />}
       </div>
     </section>
   );

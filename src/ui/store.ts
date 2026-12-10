@@ -69,7 +69,8 @@ const initialOptimizer = (): OptimizerConfig => ({
   slots: 6,
   metric: 'combo',
   perGold: false,
-  topK: 25,
+  // Results kept per search; the table shows them progressively (infinite scroll).
+  topK: 500,
   mode: 'sim',
 });
 
@@ -147,7 +148,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -162,6 +163,7 @@ export const useStore = create<State>()(
         // v6: un-upgraded Boots (1001) were briefly part of the Recommended default.
         if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
         // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).
+        if (version < 8 && s.optimizer) s.optimizer.topK = 500;
         if (version < 7) {
           const known = (id: number) => itemInfo.has(id);
           if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
