@@ -76,8 +76,9 @@ describe.each(Object.keys(kits))('%s kit', (key) => {
     it(`${slot} deals damage on its own if it targets enemies`, () => {
       if (!kit.abilities[slot].targetsEnemy) return;
       const input = setup(key, 18, BUILD);
-      input.scenario.combo = [slot];
-      // Analytical mode casts it in isolation, ignoring cast conditions (stacks, forms...).
+      // Recast abilities: one use is both presses.
+      input.scenario.combo = kit.abilities[slot].recast ? [slot, slot] : [slot];
+      // Analytical mode runs it ignoring cast conditions (stacks, forms...).
       const r = evaluate(input, { combo: true, mode: 'expr' }).combo!;
       const own = r.breakdown.filter((b) => b.slot === slot).reduce((a, b) => a + b.total, 0);
       expect(own, `${slot} damage`).toBeGreaterThan(0);
