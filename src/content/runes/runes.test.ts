@@ -149,13 +149,22 @@ describe('runes', () => {
     expect(row(combo(input, ['AA']).combo!.breakdown, 'First Strike')).toBeUndefined();
   });
 
-  it('Sudden Impact: once at the opener by default; never when disabled', () => {
+  it('Sudden Impact: by default only after a simulated dash/blink (Abyssal Dive)', () => {
     const input = withRunes(8143);
-    const r = row(combo(input, ['AA', 'AA']).combo!.breakdown, 'Sudden Impact')!;
+    // No dash in the combo: no proc.
+    expect(row(combo(input, ['AA', 'AA']).combo!.breakdown, 'Sudden Impact')).toBeUndefined();
+    // W blinks, so the damage that follows (W's own hit) triggers it once.
+    const r = row(combo(input, ['W', 'AA']).combo!.breakdown, 'Sudden Impact')!;
     expect(r.count).toBe(1);
     expect(r.total).toBeCloseTo(byLevel(20, 80, 11), 6);
+  });
+
+  it('Sudden Impact: opener mode procs once without a dash; never mode disables it', () => {
+    const input = withRunes(8143);
+    input.options['rune:8143'] = { trigger: 'opener' };
+    expect(row(combo(input, ['AA', 'AA']).combo!.breakdown, 'Sudden Impact')!.count).toBe(1);
     input.options['rune:8143'] = { trigger: 'never' };
-    expect(row(combo(input, ['AA', 'AA']).combo!.breakdown, 'Sudden Impact')).toBeUndefined();
+    expect(row(combo(input, ['W', 'AA']).combo!.breakdown, 'Sudden Impact')).toBeUndefined();
   });
 
   it('Bone Plating and Guardian add to eHP', () => {

@@ -455,8 +455,9 @@ as settings.
     health (see #13). Souls are an option (default 10).
 52. **Guardian** and **Bone Plating** each count once in eHP (toggles, default on). Bone
     Plating assumes each of its 3 hits deals at least its reduction.
-53. **Sudden Impact** has no dash signal. A setting decides between: a dash opens the
-    fight (default), on cooldown, or never. **Shield Bash** assumes you're shielded at
+53. **Sudden Impact** is triggered by simulated dashes and blinks by default. Kits report
+    them with `sim.dash()`; Tahm Kench's Abyssal Dive is a blink. Alternatives for dashes
+    outside the rotation: once at the opener, on cooldown, or never. **Shield Bash** assumes you're shielded at
     fight start, with no recurring shield (options).
 54. **First Strike** applies only from fight start, so it is effectively combo-only;
     Analytical mode starts mid-combat. Its 7% bonus is amplified again by damage amps.

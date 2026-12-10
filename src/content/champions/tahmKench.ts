@@ -195,6 +195,7 @@ export const tahmKench: ChampionKit = {
       lockout: () => 2.0, // 1.35 s channel + 0.15 s delay + 0.65 s lockout ≈ TotalTime 2.0 (CDragon)
       cast(sim, rank) {
         sim.schedule(1.5, () => {
+          sim.dash(); // Abyssal Dive is a blink
           if (!sim.target.targetable) return;
           sim.deal({
             source: 'W · Abyssal Dive',

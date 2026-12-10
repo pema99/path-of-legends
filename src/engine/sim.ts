@@ -421,6 +421,7 @@ export class Simulator implements SimApi {
   private attackHooks: NonNullable<SimHooks['onAttack']>[];
   private castHooks: NonNullable<SimHooks['onCast']>[];
   private ccHooks: NonNullable<SimHooks['onCC']>[];
+  private dashHooks: NonNullable<SimHooks['onDash']>[];
   // Last resist multiplier per damage type, reused while our sheet and the target's reductions are unchanged.
   private physicalMitigation = new MitigationCache();
   private magicMitigation = new MitigationCache();
@@ -446,6 +447,7 @@ export class Simulator implements SimApi {
     this.attackHooks = hooks.flatMap((h) => (h.onAttack ? [h.onAttack] : []));
     this.castHooks = hooks.flatMap((h) => (h.onCast ? [h.onCast] : []));
     this.ccHooks = hooks.flatMap((h) => (h.onCC ? [h.onCC] : []));
+    this.dashHooks = hooks.flatMap((h) => (h.onDash ? [h.onDash] : []));
     for (const e of cfg.effects) e.hooks?.init?.(this);
     for (const e of cfg.noPeriodic ? [] : cfg.effects) {
       const p = e.hooks?.periodic;
@@ -526,6 +528,10 @@ export class Simulator implements SimApi {
   }
   note(msg: string) {
     if (!this.notes.includes(msg)) this.notes.push(msg);
+  }
+
+  dash() {
+    for (const h of this.dashHooks) h(this);
   }
 
   applyCC(kind: CCKind, duration: number) {

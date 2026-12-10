@@ -178,6 +178,8 @@ export interface SimApi {
   rank(slot: AbilitySlot): number;
   /** Apply crowd control to the target; notifies onCC hooks (Aftershock, Bandlepipes). */
   applyCC(kind: CCKind, duration: number): void;
+  /** Our champion dashed, blinked or leapt; notifies onDash hooks (Sudden Impact). */
+  dash(): void;
   cooldownRemaining(slot: AbilitySlot): number;
   /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;
@@ -243,6 +245,8 @@ export interface SimHooks {
   onAttack?(sim: SimApi, hit: AttackHit): void;
   /** A champion ability was cast (after its own effects were applied). */
   onCast?(sim: SimApi, slot: string): void;
+  /** We dashed, blinked or leapt (reported by champion kits via `sim.dash()`). */
+  onDash?(sim: SimApi): void;
   /** Crowd control was applied to the target by us. */
   onCC?(sim: SimApi, kind: CCKind, duration: number): void;
   /** Called after every damage instance is applied. */

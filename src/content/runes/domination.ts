@@ -22,7 +22,10 @@ const electrocuteState = simState(() => ({
 const darkHarvestState = simState((sim) => ({ readyAt: 0, souls: sim.opt<number>(DARK_HARVEST, 'souls') }));
 const hailState = simState(() => ({ readyAt: 0, stacks: 0, until: -1 }));
 const cheapShotState = simState(() => ({ readyAt: 0 }));
-const suddenImpactState = simState((sim) => ({ readyAt: sim.opt<string>(SUDDEN_IMPACT, 'trigger') === 'never' ? Infinity : 0 }));
+const suddenImpactState = simState((sim) => {
+  const mode = sim.opt<string>(SUDDEN_IMPACT, 'trigger');
+  return { mode, readyAt: mode === 'never' ? Infinity : 0, armedUntil: -1 };
+});
 
 // Hail of Blades: 90% (melee) / 60% (ranged) bonus attack speed while active.
 const HOB_BUFF = 'rune:hailOfBlades';
@@ -180,21 +183,30 @@ export const domination: Record<number, RuneBehavior> = {
         id: 'trigger',
         label: 'Dash / blink before damage',
         type: 'select',
-        default: 'opener',
+        default: 'dash',
         choices: [
+          { value: 'dash', label: 'When you dash or blink (simulated)' },
           { value: 'opener', label: 'Once, to start the fight' },
           { value: 'cooldown', label: 'Whenever Sudden Impact is ready' },
           { value: 'never', label: 'Never' },
         ],
         affects: ['damage'],
-        help: "Dashes aren't simulated: choose how often a dash, blink or stealth precedes your damage.",
+        help: 'Simulated: triggered by abilities that dash or blink (e.g. Abyssal Dive). The other choices assume a dash or stealth you do outside the rotation.',
       },
     ],
     hooks: {
+      onDash(sim) {
+        const st = sim.state(suddenImpactState);
+        if (st.mode === 'dash') st.armedUntil = sim.t + 4;
+      },
       onDamage(sim, d) {
         const st = sim.state(suddenImpactState);
         if (sim.t < st.readyAt || d.effectId === SUDDEN_IMPACT) return;
-        st.readyAt = sim.opt<string>(SUDDEN_IMPACT, 'trigger') === 'cooldown' ? sim.t + 10 : Infinity;
+        if (st.mode === 'dash') {
+          if (sim.t > st.armedUntil) return;
+          st.armedUntil = -1;
+          st.readyAt = sim.t + 10;
+        } else st.readyAt = st.mode === 'cooldown' ? sim.t + 10 : Infinity;
         sim.deal({ source: 'Sudden Impact', effectId: SUDDEN_IMPACT, type: 'true', raw: byLevel(20, 80, sim.level), tags: ['rune', 'proc'] });
       },
     },
