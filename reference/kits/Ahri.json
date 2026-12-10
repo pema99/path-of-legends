@@ -1,0 +1,396 @@
+{
+ "key": "Ahri",
+ "name": "Ahri",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Essence Theft",
+   "maxRank": 1,
+   "description": "After killing 9 minions or monsters, Ahri heals.\nAfter taking down an enemy champion, Ahri heals for a greater amount.",
+   "spells": [
+    {
+     "name": "AhriPassive",
+     "cooldown": 0,
+     "values": {
+      "TakedownWindow": 3,
+      "MaxStacks": 9
+     },
+     "formulas": {
+      "ChampionHeal": "byLevel(75 → 165) + 0.3 × AP",
+      "MinionHeal": "byLevel(35 → 95) + 0.2 × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Orb of Deception",
+   "maxRank": 5,
+   "description": "Ahri sends out and pulls back her orb, dealing magic damage on the way out and true damage on the way back.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    55,
+    65,
+    75,
+    85,
+    95
+   ],
+   "range": [
+    970,
+    970,
+    970,
+    970,
+    970
+   ],
+   "spells": [
+    {
+     "name": "AhriQ",
+     "cooldown": 7,
+     "cost": [
+      65,
+      75,
+      85,
+      95,
+      95
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1100,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       35,
+       60,
+       85,
+       110,
+       135
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AP"
+     }
+    },
+    {
+     "name": "AhriQMissile",
+     "cooldown": 0,
+     "castRange": 1000,
+     "missileSpeed": 2500,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ]
+     }
+    },
+    {
+     "name": "AhriQReturnMissile",
+     "cooldown": 11,
+     "castRange": 25000,
+     "missileSpeed": 60,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       75,
+       95,
+       115,
+       135
+      ],
+      "effect2": 1.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Fox-Fire",
+   "maxRank": 5,
+   "description": "Ahri gains a brief burst of Move Speed and releases three fox-fires, that lock onto and attack nearby enemies.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "AhriW",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": 30,
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MovementSpeed": 0.4,
+      "MovementSpeedDuration": 2,
+      "MinionBonusDamageMultiplier": 2,
+      "MinionBonusDamageThreshold": 0.2,
+      "BaseDamage": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "RepeatDamageMod": 0.4,
+      "AcquisitionRange": 550,
+      "BonusAcquisitionRange": 725,
+      "InitialDelay": 0.25,
+      "SecondaryDelay": 0.4,
+      "FlameDuration": 2.5,
+      "OrbitRadius": 150,
+      "APRatio": 0.4
+     },
+     "formulas": {
+      "SingleFireDamage": "BaseDamage + APRatio × AP",
+      "MultiFireDamage": "(SingleFireDamage) × RepeatDamageMod"
+     }
+    },
+    {
+     "name": "AhriWDamageMissile",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AhriWMissile",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castRange": 300,
+     "missileSpeed": 900,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Charm",
+   "maxRank": 5,
+   "description": "Ahri blows a kiss that damages and charms an enemy it encounters, instantly stopping movement abilities and causing them to walk harmlessly towards her.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    975,
+    975,
+    975,
+    975,
+    975
+   ],
+   "spells": [
+    {
+     "name": "AhriE",
+     "cooldown": 12,
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "SlowPercent": -0.65,
+      "CharmDuration": [
+       1.2,
+       1.35,
+       1.5,
+       1.65,
+       1.8
+      ],
+      "APRatio": 0.85
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "AhriEMissile",
+     "cooldown": 12,
+     "castRange": 1000,
+     "missileSpeed": 1550,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       135,
+       190,
+       245,
+       300
+      ],
+      "effect2": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Spirit Rush",
+   "maxRank": 3,
+   "description": "Ahri dashes forward and fires essence bolts, damaging nearby enemies. Spirit Rush can be cast up to three times before going on cooldown, and gains additional recasts when taking down enemy champions.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "AhriR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RBaseDamage": [
+       75,
+       125,
+       175
+      ],
+      "RMaxTargetsPerCast": 3,
+      "RMaxCasts": 3,
+      "RDashDistance": 500,
+      "RBaseDashSpeed": 1200,
+      "RRecastWindow": 15,
+      "RAcquisitionRange": 600,
+      "RDashCooldown": 1,
+      "RAPCoefficient": 0.35,
+      "RResetCasts": 1,
+      "PDurationExtension": 10
+     },
+     "formulas": {
+      "RCalculatedDamage": "RBaseDamage + rAPCoefficient × AP"
+     }
+    },
+    {
+     "name": "AhriRMissile",
+     "cooldown": [
+      10,
+      9,
+      8
+     ],
+     "castRange": 800,
+     "missileSpeed": 1400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "AhriSkin86Manager",
+   "values": {
+    "GoldToNextForm": 6000,
+    "SecondsOutOfCombatTillTransform": 5,
+    "SecondsOutOfCombatTillEmote": 3
+   }
+  }
+ ]
+}

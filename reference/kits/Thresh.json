@@ -1,0 +1,581 @@
+{
+ "key": "Thresh",
+ "name": "Thresh",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Damnation",
+   "maxRank": 1,
+   "description": "Thresh can harvest the souls of enemies that die near him, permanently granting him Armor and Ability Power.",
+   "spells": [
+    {
+     "name": "ThreshPassiveSouls",
+     "values": {
+      "StatValuePerSoul": 1,
+      "SoulsToGainOnPickUp": 1
+     },
+     "formulas": {
+      "CurrentSoulBonus": "StatValuePerSoul × stacks({5fbfbf13})"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Death Sentence",
+   "maxRank": 5,
+   "description": "Thresh binds an enemy in chains and pulls them toward him. Activating this ability a second time pulls Thresh to the enemy.",
+   "ddragonCooldown": [
+    19,
+    16.5,
+    14,
+    11.5,
+    9
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    1075,
+    1075,
+    1075,
+    1075,
+    1075
+   ],
+   "spells": [
+    {
+     "name": "ThreshQ",
+     "cooldown": [
+      19,
+      16.5,
+      14,
+      11.5,
+      9
+     ],
+     "cost": 70,
+     "castTime": 0.5,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       150,
+       200,
+       250,
+       300
+      ],
+      "APRatio": 0.9,
+      "TauntLength": 1.5,
+      "SlowPercent": 75,
+      "HitBonusCooldown": 2
+     },
+     "effects": {
+      "effect1": 100,
+      "effect2": 1.5,
+      "effect3": 75,
+      "effect4": 12
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "ThreshQInternal",
+     "cooldown": 0,
+     "castTime": 0.5,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect3": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ]
+     }
+    },
+    {
+     "name": "ThreshQLeap",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ]
+     }
+    },
+    {
+     "name": "ThreshQMissile",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 1900,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ]
+     }
+    },
+    {
+     "name": "ThreshQPullMissile",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "castRange": 2000,
+     "missileSpeed": 1000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       75,
+       115,
+       155,
+       195,
+       235
+      ],
+      "effect2": [
+       20,
+       40,
+       60,
+       80,
+       100
+      ]
+     }
+    },
+    {
+     "name": "ThreshQSelfRoot",
+     "cooldown": 14,
+     "cost": [
+      90,
+      100,
+      110,
+      120,
+      130
+     ],
+     "castTime": 0.2419,
+     "castRange": 625,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       0.75,
+       1,
+       1.25,
+       1.5,
+       1.75
+      ],
+      "effect2": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "effect3": 4.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Dark Passage",
+   "maxRank": 5,
+   "description": "Thresh throws out a lantern that shields nearby allied Champions from damage. Allies can click the lantern to dash to Thresh.",
+   "ddragonCooldown": [
+    21,
+    20,
+    19,
+    18,
+    17
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "ThreshW",
+     "cooldown": [
+      21,
+      20,
+      19,
+      18,
+      17
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 950,
+     "missileSpeed": 150,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldPerSoul": 2,
+      "LanternDuration": 6,
+      "BaseShieldValue": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "ShieldDuration": 4
+     },
+     "effects": {
+      "effect1": 1,
+      "effect2": 2,
+      "effect4": 6,
+      "effect5": 4
+     },
+     "formulas": {
+      "TotalShield": "BaseShieldValue + ShieldPerSoul × stacks({5fbfbf13})"
+     }
+    },
+    {
+     "name": "ThreshWLanternOut",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 800,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ThreshWLanternReturn",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 1500,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ThreshWShield",
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castRange": 800,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       14,
+       23,
+       32,
+       41,
+       50
+      ],
+      "effect3": 5
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Flay",
+   "maxRank": 5,
+   "description": "Thresh's attacks wind up, dealing more damage the longer he waits between attacks. When activated, Thresh sweeps his chain, knocking all enemies hit in the direction of the blow.",
+   "ddragonCooldown": [
+    13,
+    12.25,
+    11.5,
+    10.75,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "ThreshE",
+     "cooldown": [
+      13,
+      12.25,
+      11.5,
+      10.75,
+      10
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 20000,
+     "missileSpeed": 1100,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassiveADRatioTT": [
+       0.9,
+       1.2,
+       1.5,
+       1.8,
+       2.1
+      ],
+      "PassiveADRatio": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ],
+      "APRatio": 0.6,
+      "ActiveBaseDamage": [
+       65,
+       110,
+       155,
+       200,
+       245
+      ],
+      "ActiveSlowPercentage": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SlowDuration": 1,
+      "PassiveDmgPerSoul": 1.5,
+      "DmgPerSoul": 1.7,
+      "FullChargeDuration": 10,
+      "Icon1ThresholdPercentage": 0.3,
+      "Icon2ThresholdPercentage": 0.6,
+      "Icon3ThresholdPercentage": 0.975
+     },
+     "effects": {
+      "effect1": [
+       75,
+       120,
+       165,
+       210,
+       255
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect4": 1,
+      "effect5": 1.5,
+      "effect6": 1.7
+     },
+     "formulas": {
+      "PAttackDamageMin": "1.7 × stacks({5fbfbf13})",
+      "PAttackDamageMax": "1.7 × stacks({5fbfbf13}) + PassiveADRatioTT × AD",
+      "TotalDamage": "ActiveBaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "ThreshEMissile1",
+     "cooldown": 0,
+     "castRange": 1075,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "ThreshEPassive"
+    }
+   ]
+  },
+  "R": {
+   "name": "The Box",
+   "maxRank": 3,
+   "description": "A prison of walls that slow and deal damage if broken.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "ThreshRPenta",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.45,
+     "castRange": 850,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ThreshRCageRadius": 400,
+      "ThreshRWallThickness": 30,
+      "ThreshRWallLength": 470.228,
+      "APRatio": 1,
+      "Damage": [
+       200,
+       350,
+       500
+      ],
+      "SlowDuration": 2,
+      "SlowAmount": 99,
+      "WallDuration": 4
+     },
+     "effects": {
+      "effect2": 2,
+      "effect3": 99,
+      "effect4": 4
+     },
+     "formulas": {
+      "TotalDamage": "Damage + APRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

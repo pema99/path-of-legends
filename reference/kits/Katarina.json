@@ -1,0 +1,394 @@
+{
+ "key": "Katarina",
+ "name": "Katarina",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Voracity",
+   "maxRank": 1,
+   "description": "Whenever an enemy champion dies that Katarina has damaged recently, her remaining ability cooldowns are dramatically reduced.\n\nIf Katarina picks up a Dagger, she uses it to slash through all nearby enemies, dealing magic damage.",
+   "spells": [
+    {
+     "name": "KatarinaPassive",
+     "castRange": 340,
+     "values": {
+      "ResetWindow": 3,
+      "ResetCDR": 15,
+      "DaggerRadius": 340,
+      "DaggerDuration": 4,
+      "BonusADRatio": 0.6
+     },
+     "formulas": {
+      "TotalDamage": "{\"values\":[0,68.1846,72.1385,76.8615,82.3538,88.6154,95.6462,103.446,112.015,121.354,131.462,142.338,153.985,166.4,179.585,193.538,208.262,223.754,240.015,257.046,274.846,293.415,312.754,332.862,353.738,375.385,397.8,420.985,444.938,469.662,495.154],\"__type\":\"ByCharLevelFormulaCalculationPart\"} + BonusADRatio × bonus AD + (levelBreakpoints(L1 0.7, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)) × AP",
+      "{e1ba6b0f}": "levelBreakpoints(L1 0.78, +0/lvl; L6:+0.06, L11:+0.06, L16:+0.06)"
+     }
+    },
+    {
+     "name": "KatarinaDaggerPickupPBAoE",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bouncing Blade",
+   "maxRank": 5,
+   "description": "Katarina throws a Dagger at the target that then bounces to nearby enemies before ricocheting onto the ground.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "KatarinaQ",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castTime": 0.25,
+     "castRange": 625,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       115,
+       150,
+       185,
+       220
+      ],
+      "BounceOffset": 350,
+      "BounceRadius": 450,
+      "MaxBounces": 2,
+      "QAPRatio": 0.4
+     },
+     "effects": {
+      "effect4": 2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + QAPRatio × AP"
+     }
+    },
+    {
+     "name": "KatarinaQDaggerArc",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 225
+    },
+    {
+     "name": "KatarinaQDaggerArc2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 225
+    },
+    {
+     "name": "KatarinaQDaggerArc3",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 225
+    },
+    {
+     "name": "KatarinaQDaggerArc4",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 225
+    },
+    {
+     "name": "KatarinaQMis",
+     "cooldown": 0,
+     "castRange": 2500,
+     "missileSpeed": 1800,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Preparation",
+   "maxRank": 5,
+   "description": "Katarina gains a burst of Move Speed, tossing a Dagger into the air directly above herself.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "KatarinaW",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "castRange": 25000,
+     "missileSpeed": 2500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MovespeedDuration": 1.25,
+      "MovespeedAmount": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ]
+     },
+     "effects": {
+      "effect2": 1.25,
+      "effect4": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ]
+     }
+    },
+    {
+     "name": "KatarinaWDaggerArc",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 225
+    }
+   ]
+  },
+  "E": {
+   "name": "Shunpo",
+   "maxRank": 5,
+   "description": "Katarina blinks to the target, striking it if its an enemy, or striking the nearest enemy otherwise.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    725,
+    725,
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "KatarinaEWrapper",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "DataCooldown": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ],
+      "EADRatio": 0.4,
+      "EAPRatio": 0.25
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + EAPRatio × AP + EADRatio × AD",
+      "DaggerCooldownReduction": "({016cd4b3}) × (cooldownMultiplier) × (DataCooldown)",
+      "{016cd4b3}": "levelBreakpoints(L1 0.78, +0/lvl; L6:+0.06, L11:+0.06, L16:+0.06, L21:+0.04)",
+      "TooltipDaggerReduction": "levelBreakpoints(L1 0.78, +0/lvl; L6:+0.06, L11:+0.06, L16:+0.06, L21:+0.04)  [shown as %]"
+     }
+    },
+    {
+     "name": "KatarinaE",
+     "cooldown": 1,
+     "castTime": 0.15,
+     "castRange": 725,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KatarinaEDagger",
+     "cooldown": 1,
+     "castTime": 0.15,
+     "castRange": 800,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KatarinaETrail",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 12000,
+     "castRadius": 100
+    }
+   ]
+  },
+  "R": {
+   "name": "Death Lotus",
+   "maxRank": 3,
+   "description": "Katarina becomes a flurry of blades, dealing massive magic damage while she channels to the 3 nearest enemy champions.",
+   "ddragonCooldown": [
+    75,
+    60,
+    45
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KatarinaR",
+     "cooldown": [
+      75,
+      60,
+      45
+     ],
+     "castRange": 550,
+     "missileSpeed": 1450,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DamagePerTick": [
+       25,
+       37.5,
+       50
+      ],
+      "TicksPerSecond": 6,
+      "Duration": 2.5,
+      "GrievousDuration": 3,
+      "GrievousAmount": 0.4,
+      "OnHitRatio": [
+       0.25,
+       0.3,
+       0.35
+      ],
+      "RAPRatio": 0.19
+     },
+     "formulas": {
+      "DamageCalc": "DamagePerTick + RAPRatio × AP",
+      "TotalDamageCalc": "(DamageCalc) × (TicksPerSecond) × (Duration)",
+      "ADDamageCalc": "(((0.16) × ((1 + 3.125 × bonus attack speed)))) × bonus AD",
+      "TotalADDamageCalc": "(ADDamageCalc) × (TicksPerSecond) × (Duration)"
+     }
+    },
+    {
+     "name": "KatarinaRMis",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KatarinaRTrigger",
+     "cooldown": 0,
+     "castRange": 11100,
+     "missileSpeed": 1600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140
+      ],
+      "effect2": [
+       12,
+       11,
+       10
+      ]
+     }
+    },
+    {
+     "name": "KatarinaRTriggerSound",
+     "cooldown": 0,
+     "castRange": 11100,
+     "missileSpeed": 1600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140
+      ],
+      "effect2": [
+       12,
+       11,
+       10
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

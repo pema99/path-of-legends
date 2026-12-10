@@ -1,0 +1,323 @@
+{
+ "key": "TahmKench",
+ "name": "Tahm Kench",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "An Acquired Taste",
+   "maxRank": 1,
+   "description": "Tahm Kench puts the heft of his immense body behind his attacks, gaining extra damage based on his total health. Damaging enemy champions builds stacks of An Acquired Taste. At three stacks, he can use Devour on an enemy champion.",
+   "spells": [
+    {
+     "name": "TahmKenchPassive",
+     "values": {
+      "Duration": 5,
+      "MaxStacks": 3,
+      "PerStackDecayTimer": 1,
+      "APRatioPer100BonusHP": 0.0125
+     },
+     "formulas": {
+      "TotalDamage": "levelBreakpoints(L1 5, +5/lvl; L12:+5) + 0.04 × bonus max health + ((APRatioPer100BonusHP × bonus max health) × (0.01)) × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Tongue Lash",
+   "maxRank": 5,
+   "description": "Tahm Kench lashes out with his tongue, damaging and slowing the first unit hit and healing himself if he strikes an enemy champion.\n\nApplies a stack of An Acquired Taste to enemy champions. If the champion already has 3 stacks of An Acquired Taste, they are stunned and the stacks are consumed.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    50,
+    46,
+    42,
+    38,
+    34
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "TahmKenchQ",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": [
+      46,
+      42,
+      38,
+      34,
+      30
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       120,
+       165,
+       210,
+       255
+      ],
+      "SlowAmount": 0.5,
+      "SlowDuration": 2,
+      "StunDuration": 1.5,
+      "PercentHealthHealing": [
+       0.05,
+       0.055,
+       0.06,
+       0.065,
+       0.07
+      ],
+      "BaseHeal": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Abyssal Dive",
+   "maxRank": 5,
+   "description": "Dive down and then re-appear at target location, damaging and knocking up all enemies in an area.",
+   "ddragonCooldown": [
+    21,
+    20,
+    19,
+    18,
+    17
+   ],
+   "ddragonCost": [
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "range": [
+    1000,
+    1050,
+    1100,
+    1150,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "TahmKenchW",
+     "cooldown": [
+      21,
+      20,
+      19,
+      18,
+      17
+     ],
+     "cost": [
+      75,
+      90,
+      105,
+      120,
+      135
+     ],
+     "channelDuration": 1.35,
+     "castRange": [
+      1000,
+      1050,
+      1100,
+      1150,
+      1200
+     ],
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       135,
+       170,
+       205,
+       240
+      ],
+      "KnockUpDuration": 1,
+      "AoEDelayFromChannelStart": 1.5,
+      "TotalTime": 2,
+      "ChannelTime": 1.35,
+      "EnemyWarningDelayFromChannelStart": 0.75,
+      "ChampRefund": [
+       0.4,
+       0.425,
+       0.45,
+       0.475,
+       0.5
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1.5 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Thick Skin",
+   "maxRank": 5,
+   "description": "Passive: Tahm Kench stores a percent of the damage he takes and heals based on it while out of combat.\n\nActive: Convert all stored damage into a temporary shield.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    2400,
+    2400,
+    2400,
+    2400,
+    2400
+   ],
+   "spells": [
+    {
+     "name": "TahmKenchE",
+     "cooldown": 3,
+     "castTime": 0.25,
+     "castRange": 2400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldDuration": 2.5,
+      "OOCTimer": 4,
+      "GreyHealthRatio": [
+       0.15,
+       0.23,
+       0.31,
+       0.39,
+       0.47
+      ],
+      "MaxHPHealRatio": 0.1,
+      "GreyHealthRatioEnhanced": [
+       0.42,
+       0.44,
+       0.46,
+       0.48,
+       0.5
+      ],
+      "EnhancedThreshold": 2,
+      "ThresholdRadius": 2400
+     },
+     "formulas": {
+      "GreyHealthHealingRatio": "byLevel(0.6 → 1)  [shown as %]",
+      "GreyHealthMaximum": "3 × max health"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Devour",
+   "maxRank": 3,
+   "description": "Tahm Kench devours a champion for a few seconds, dealing magic damage if they are an enemy, or shielding them if they are an ally.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "TahmKenchRWrapper",
+     "cooldown": 0,
+     "cost": 100,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "EnemyDuration": 3,
+      "BaseDamage": [
+       100,
+       250,
+       400
+      ],
+      "AllyDuration": 3,
+      "BaseShield": [
+       650,
+       800,
+       950
+      ],
+      "SlowAmount": 0.4,
+      "BasePercentHPDamage": 0.15,
+      "DataCooldown": [
+       120,
+       100,
+       80
+      ],
+      "DataManaCost": 100,
+      "SpitOutRangeAlly": 300,
+      "SpitOutRangeEnemy": 300,
+      "CastTime": 0.25,
+      "MinimumAllyDuration": 1,
+      "AllySpeedAmount": 0.6,
+      "ShieldDecayPerSecond": 200
+     },
+     "formulas": {
+      "PercentHPDamage": "BasePercentHPDamage + 0.0007 × AP  [shown as %]",
+      "TotalShield": "BaseShield + 1 × AP",
+      "CDCalc": "(DataCooldown) × (cooldownMultiplier)"
+     }
+    },
+    {
+     "name": "TahmKenchR",
+     "cooldown": 0,
+     "cost": 100,
+     "castRange": 300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "TahmKenchR2",
+     "cooldown": 0,
+     "castRange": 300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "TahmKenchRTargetAlly",
+     "cooldown": 0
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

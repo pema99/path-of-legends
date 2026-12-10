@@ -1,0 +1,307 @@
+{
+ "key": "Alistar",
+ "name": "Alistar",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Triumphant Roar",
+   "maxRank": 1,
+   "description": "Alistar charges his roar by stunning or displacing enemy champions or when nearby enemies die. When fully charged he heals himself all nearby allied champions.",
+   "spells": [
+    {
+     "name": "AlistarPassive",
+     "cooldown": 3,
+     "castRange": 950,
+     "values": {
+      "AlistarPassiveHealRatio": 0.05,
+      "AlistarPassiveAllyHealRatio": 1.4,
+      "PassiveCooldown": 3,
+      "PassiveMaxStacks": 7,
+      "PassiveStacksChampionKill": 7,
+      "PassiveAllyNumHeal": 15
+     },
+     "formulas": {
+      "BaseHeal": "AlistarPassiveHealRatio × max health",
+      "AllyHeal": "(BaseHeal) × AlistarPassiveAllyHealRatio"
+     }
+    },
+    {
+     "name": "AlistarPassiveHeal",
+     "cooldown": 0
+    },
+    {
+     "name": "AlistarPassiveHealMis",
+     "cooldown": 0,
+     "castRange": 5000,
+     "missileSpeed": 700
+    }
+   ]
+  },
+  "Q": {
+   "name": "Pulverize",
+   "maxRank": 5,
+   "description": "Alistar smashes the ground, dealing damage to nearby enemies and tossing them into the air.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    365,
+    365,
+    365,
+    365,
+    365
+   ],
+   "spells": [
+    {
+     "name": "Pulverize",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 330,
+     "missileSpeed": 20,
+     "castRadius": 365,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "APRatio": 0.8,
+      "AoERadius": 375,
+      "KnockupDuration": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Headbutt",
+   "maxRank": 5,
+   "description": "Alistar rams a target with his head, dealing damage and knocking the target back.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "Headbutt",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 650,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "KnockBackDistance": 700,
+      "Damage": [
+       55,
+       110,
+       165,
+       220,
+       275
+      ],
+      "StunDuration": 0.75,
+      "KnockUpDuration": 0.75,
+      "APRatio": 1
+     },
+     "effects": {
+      "effect3": 700,
+      "effect4": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "Damage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Trample",
+   "maxRank": 5,
+   "description": "Alistar tramples nearby enemy units, ignoring unit collision and gaining stacks if he damages an enemy champion. At full stacks Alistar's next basic attack against an enemy champion deals additional magic damage and stuns them.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "AlistarE",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 350,
+     "castRadius": 575,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "APRatio": 0.7,
+      "TrampleDamage": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "BonusAARange": 50,
+      "Duration": 5,
+      "Radius": 350,
+      "MaxStacks": 5,
+      "StunDuration": 1,
+      "ProcDamageBase": 20,
+      "ProcDamageScale": 15,
+      "FullChargeDuration": 5
+     },
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": 50,
+      "effect3": 5,
+      "effect4": 350,
+      "effect5": 5,
+      "effect6": 1,
+      "effect7": 5,
+      "effect8": 20,
+      "effect9": 15
+     },
+     "formulas": {
+      "TotalDamage": "TrampleDamage + APRatio × AP",
+      "AttackBonusDamage": "levelBreakpoints(L1 20, +15/lvl)"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Unbreakable Will",
+   "maxRank": 3,
+   "description": "Alistar lets out a wild roar, removing all crowd control effects on himself, and reducing incoming physical and magical damage for the duration.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "FerociousHowl",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1,
+     "missileSpeed": 828.5,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RDuration": 7,
+      "RDamageReduction": [
+       55,
+       65,
+       75
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

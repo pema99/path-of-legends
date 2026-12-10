@@ -1,0 +1,452 @@
+{
+ "key": "Viktor",
+ "name": "Viktor",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Glorious Evolution",
+   "maxRank": 1,
+   "description": "Viktor gains Hex Fragments whenever he kills an enemy. With every 100 Hex Fragments he obtains, Viktor permanently augments an active ability. After upgrading all of his basic abilities, he can gather 100 Hex Fragments to augment his ultimate ability.",
+   "spells": [
+    {
+     "name": "ViktorPassive",
+     "values": {
+      "MinionStacks": 1,
+      "CannonStacks": 10,
+      "ChampionStacks": 20,
+      "EvolutionStackBreakpoint": 100,
+      "ARAMStacksoverTime": 1,
+      "ARAMStackCadence": 5
+     }
+    },
+    {
+     "name": "ViktorEAug"
+    },
+    {
+     "name": "ViktorQAug"
+    },
+    {
+     "name": "ViktorQEAug"
+    },
+    {
+     "name": "ViktorWAug"
+    },
+    {
+     "name": "ViktorWEAug"
+    },
+    {
+     "name": "ViktorQWAug"
+    },
+    {
+     "name": "ViktorQWEAug"
+    },
+    {
+     "name": "ViktorQWERAug"
+    },
+    {
+     "name": "ViktorPassiveCount"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Siphon Power",
+   "maxRank": 5,
+   "description": "Viktor blasts an enemy unit with magic damage, which grants him a shield and empowers his next basic attack.\n\nAugment: Siphon Power's shield is increased by 60% and Viktor gains bonus move speed after casting the Ability.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "ViktorQ",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": [
+      50,
+      55,
+      60,
+      65,
+      70
+     ],
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MissileDamage": [
+       60,
+       75,
+       90,
+       105,
+       120
+      ],
+      "AABonusDamage": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "BuffDuration": 2.5,
+      "MissileAPRatio": 0.4,
+      "HitAPRatio": 0.5,
+      "ShieldManaRatio": 0.08,
+      "ShieldAPRatio": 0.2,
+      "AugmentShieldBonus": 1.6,
+      "AugmentMoveSpeedBonus": 30,
+      "TurretDamageMod": 1
+     },
+     "effects": {
+      "effect2": 2.5,
+      "effect3": 30
+     },
+     "formulas": {
+      "TotalMissileDamage": "MissileDamage + MissileAPRatio × AP",
+      "AttackTotalDMG": "AABonusDamage + HitAPRatio × AP + 1 × AD",
+      "{147c7de9}": "1 × AD",
+      "ShieldLevelScaling": "byLevel(30 → 130) + ShieldAPRatio × AP",
+      "TotalAugmentedShieldValue": "(ShieldLevelScaling) × AugmentShieldBonus"
+     }
+    },
+    {
+     "name": "ViktorQReturn",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViktorQBuff",
+     "cooldown": 0,
+     "castRange": [
+      650,
+      800,
+      800,
+      800,
+      800
+     ],
+     "missileSpeed": 25000
+    }
+   ]
+  },
+  "W": {
+   "name": "Gravity Field",
+   "maxRank": 5,
+   "description": "Viktor conjures a heavy gravitational field that slows enemies caught within its radius. Enemies who stay in the field for too long become stunned.\n\nAugment: Viktor's spells apply a slow to enemies.",
+   "ddragonCooldown": [
+    17,
+    16,
+    15,
+    14,
+    13
+   ],
+   "ddragonCost": [
+    65,
+    65,
+    65,
+    65,
+    65
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ViktorW",
+     "cooldown": [
+      17,
+      16,
+      15,
+      14,
+      13
+     ],
+     "cost": 65,
+     "castTime": 0.25,
+     "castRange": 800,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowPotency": [
+       -33,
+       -36,
+       -39,
+       -42,
+       -45
+      ],
+      "StunDuration": 1.5,
+      "FieldDuration": 4,
+      "StackCadence": 0.5,
+      "StacksForStun": 6,
+      "SlowDuration": 1,
+      "AugmentSlow": 20,
+      "Size": 275
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Hextech Ray",
+   "maxRank": 5,
+   "description": "Viktor uses his biomechanical arm to fire a Hextech Ray that cuts across the field in a line, dealing damage to all enemies in its path.\n\nAugment: An explosion follows in the Hextech Ray's wake, dealing magic damage.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    525,
+    525,
+    525,
+    525,
+    525
+   ],
+   "spells": [
+    {
+     "name": "ViktorE",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      100
+     ],
+     "castRange": 550,
+     "missileSpeed": 1050,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "LaserRange": 700,
+      "BaseDamageLaser": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "BaseDamageAftershock": [
+       20,
+       50,
+       80,
+       110,
+       140
+      ],
+      "Delay": 1,
+      "LaserAPRatio": 0.5,
+      "AftershockAPRatio": 0.8,
+      "AftershockMinionMulti": 0.5
+     },
+     "effects": {
+      "effect1": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect2": [
+       20,
+       60,
+       100,
+       140,
+       180
+      ],
+      "effect3": 1
+     },
+     "formulas": {
+      "LaserDamage": "BaseDamageLaser + LaserAPRatio × AP",
+      "AftershockDamage": "BaseDamageAftershock + AftershockAPRatio × AP",
+      "{86b88e5d}": "(BaseDamageAftershock + AftershockAPRatio × AP) × AftershockMinionMulti"
+     }
+    },
+    {
+     "name": "ViktorEMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1050,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViktorEAugMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1050,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViktorEMissile2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViktorEAugParticle",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Arcane Storm",
+   "maxRank": 3,
+   "description": "Viktor conjures an Arcane Storm on the field, dealing magic damage and interrupting enemy channels. The storm periodically does magic damage to all nearby enemies and can be redirected by Viktor.\n\nAugment: The Arcane Storm moves 25% faster, and whenever champions die after taking damage from it, the storm grows and increases in its duration.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "ViktorR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 700,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "InitialBurstBaseDamage": [
+       100,
+       175,
+       250
+      ],
+      "SubsequentBurstBaseDamage": [
+       65,
+       105,
+       145
+      ],
+      "StormDuration": 6.5,
+      "TickCadence": 1,
+      "MaxTicks": 6,
+      "MaxStormSpeed": 275,
+      "MinStormSpeed": 200,
+      "MinDistance": 300,
+      "MaxDistance": 1000,
+      "AugmentBoost": 0.25,
+      "StormRadius": 325,
+      "EnhancedSizeMult": 0.4,
+      "EnhancedSlow": 40,
+      "EnhancedSlowDuration": 2,
+      "MaxGrowths": 6,
+      "SubsequentBurstAPRaio": 0.35,
+      "InitialBurstAPRatio": 0.6,
+      "Tooltip_DurationExtension": 3
+     },
+     "formulas": {
+      "InitialBurstDamage": "InitialBurstBaseDamage + InitialBurstAPRatio × AP",
+      "SubsequentBurstDamage": "SubsequentBurstBaseDamage + SubsequentBurstAPRaio × AP",
+      "{d3c6a7eb}": "3"
+     }
+    },
+    {
+     "name": "ViktorRGuide",
+     "cooldown": 0,
+     "castRange": 20000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350
+      ],
+      "effect2": [
+       100,
+       175,
+       250
+      ],
+      "effect3": [
+       120,
+       100,
+       80
+      ],
+      "effect4": 0.5
+     }
+    },
+    {
+     "name": "ViktorRTimer"
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{40cdc0c2}",
+   "values": {
+    "BonusADPercent": 0.35,
+    "APPercent": 0.25,
+    "BaseDamage": 400,
+    "DetectionRange": 700,
+    "BuffDuration": 2
+   },
+   "formulas": {
+    "Damage": "BaseDamage + APPercent × AP + BonusADPercent × bonus AD"
+   }
+  }
+ ]
+}

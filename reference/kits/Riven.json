@@ -1,0 +1,483 @@
+{
+ "key": "Riven",
+ "name": "Riven",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Runic Blade",
+   "maxRank": 1,
+   "description": "Riven's abilities charge her blade, and her basic attacks expend charges to deal an additional damage.",
+   "spells": [
+    {
+     "name": "RivenPassive",
+     "values": {
+      "Charges": 3,
+      "TowerRatio": 0.5,
+      "MonsterBonusDamage": 50
+     },
+     "formulas": {
+      "TotalDamage": "(byLevel(0.3 → 0.45)) × AD"
+     }
+    },
+    {
+     "name": "RivenPassiveAABoost",
+     "cooldown": 0
+    }
+   ]
+  },
+  "Q": {
+   "name": "Broken Wings",
+   "maxRank": 5,
+   "description": "Riven lashes out in a series of strikes. This ability can be reactivated three times in a short time frame with the third hit knocking back nearby enemies.",
+   "ddragonCooldown": [
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    275,
+    275,
+    275,
+    275,
+    275
+   ],
+   "spells": [
+    {
+     "name": "RivenTriCleave",
+     "cooldown": 13,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "ADRatio": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ]
+     },
+     "effects": {
+      "effect1": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "effect2": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "effect3": [
+       150,
+       225,
+       300,
+       375,
+       450
+      ],
+      "effect4": 2,
+      "effect5": [
+       65,
+       70,
+       75,
+       80,
+       85
+      ]
+     },
+     "formulas": {
+      "FirstSlashDamage": "BaseDamage + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "RivenTriCleaveBuffer",
+     "cooldown": 0.5,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       5,
+       20,
+       35,
+       50,
+       65
+      ],
+      "effect2": [
+       20,
+       40,
+       60,
+       80,
+       100
+      ],
+      "effect3": [
+       150,
+       225,
+       300,
+       375,
+       450
+      ],
+      "effect4": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ]
+     }
+    },
+    {
+     "name": "RivenTriCleaveBufferB",
+     "cooldown": 0.5,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       5,
+       20,
+       35,
+       50,
+       65
+      ],
+      "effect2": [
+       20,
+       40,
+       60,
+       80,
+       100
+      ],
+      "effect3": [
+       150,
+       225,
+       300,
+       375,
+       450
+      ],
+      "effect4": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ]
+     }
+    },
+    {
+     "name": "RivenTriCleaveDamage",
+     "cooldown": 13,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect3": [
+       150,
+       225,
+       300,
+       375,
+       450
+      ],
+      "effect4": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Ki Burst",
+   "maxRank": 5,
+   "description": "Riven emits a Ki Burst, damaging and stunning nearby enemies.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    260,
+    260,
+    260,
+    260,
+    260
+   ],
+   "spells": [
+    {
+     "name": "RivenMartyr",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castTime": 0.2667,
+     "castRange": 650,
+     "missileSpeed": 1500,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "StunDuration": 0.75,
+      "BaseDamage": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ]
+     },
+     "effects": {
+      "effect1": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "effect2": [
+       40,
+       70,
+       100,
+       130,
+       160
+      ],
+      "effect3": 3,
+      "effect4": 0.75,
+      "effect5": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × bonus AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Valor",
+   "maxRank": 5,
+   "description": "Riven steps forward a short distance and blocks incoming damage.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    250,
+    250,
+    250,
+    250,
+    250
+   ],
+   "spells": [
+    {
+     "name": "RivenFeint",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1450,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldAmount": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "BaseShieldAmount": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "ShieldDuration": 1.5
+     },
+     "effects": {
+      "effect1": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "effect2": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "effect3": 4,
+      "effect4": 800,
+      "effect5": 1.5
+     },
+     "formulas": {
+      "TotalShield": "ShieldAmount + 1.1 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Blade of the Exile",
+   "maxRank": 3,
+   "description": "Riven empowers her keepsake weapon with energy, and gains Attack Damage and Range. During this time, she also gains the ability to use Wind Slash, a powerful ranged attack, once.",
+   "ddragonCooldown": [
+    120,
+    90,
+    60
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    200,
+    200,
+    200
+   ],
+   "spells": [
+    {
+     "name": "RivenFengShuiEngine",
+     "cooldown": [
+      120,
+      90,
+      60
+     ],
+     "castRange": 200,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinBase": [
+       100,
+       150,
+       200
+      ],
+      "MaxBase": [
+       300,
+       450,
+       600
+      ],
+      "Duration": 15,
+      "PercentBonusAD": 0.2,
+      "TooltipAttackRange": 75
+     },
+     "effects": {
+      "effect1": [
+       100,
+       150,
+       200
+      ],
+      "effect2": [
+       300,
+       450,
+       600
+      ],
+      "effect3": 20,
+      "effect4": 15,
+      "effect5": 25
+     },
+     "formulas": {
+      "MinDamage": "MinBase + 0.55 × bonus AD",
+      "MaxDamage": "MaxBase + 1.65 × bonus AD",
+      "BonusAD": "PercentBonusAD × AD"
+     }
+    },
+    {
+     "name": "RivenIzunaBlade",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1450,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       100,
+       150,
+       200
+      ],
+      "effect2": [
+       300,
+       450,
+       600
+      ],
+      "effect3": [
+       40,
+       55,
+       70
+      ],
+      "effect4": 15,
+      "effect5": [
+       75,
+       60,
+       45
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

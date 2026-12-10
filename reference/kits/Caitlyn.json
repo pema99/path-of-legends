@@ -1,0 +1,385 @@
+{
+ "key": "Caitlyn",
+ "name": "Caitlyn",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Headshot",
+   "maxRank": 1,
+   "description": "Every few basic attacks, or against a target she has trapped or netted, Caitlyn will fire a headshot dealing bonus damage that scales with her critical strike chance. On trapped or netted targets, Caitlyn's Headshot attack range is doubled.",
+   "spells": [
+    {
+     "name": "CaitlynPassive",
+     "values": {
+      "CriticalStrikeScaling": 0.8,
+      "TowerCap": 2.5,
+      "AttacksPerHeadshot": 5,
+      "BrushStackBonus": 1
+     },
+     "formulas": {
+      "HeadShotBonusDamage": "((levelBreakpoints(L1 0.6, +0/lvl; L7:+0.1, L13:+0.1) + (CriticalStrikeScaling × stat#8) × ((1 × crit damage + -1)))) × AD",
+      "HeadShotMinionBonusDamage": "((1 + (-1) × (levelBreakpoints(L1 0.5, +0/lvl; L7:+0.1, L13:+0.1)))) × AD",
+      "BrushAttackTotal": "(1 + BrushStackBonus)",
+      "{36ebd3cf}": "1 × crit damage",
+      "{42962485}": "({\"mSpellCalculationKey\":\"HeadShotMinionBonusDamage\",\"__type\":\"{f3cbe7b2}\"} + {\"mSpellCalculationKey\":\"HeadShotBonusDamage\",\"__type\":\"{f3cbe7b2}\"})"
+     }
+    },
+    {
+     "name": "CaitlynPassiveMissile",
+     "cooldown": 0,
+     "castTime": 1,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 0.5,
+      "effect2": 0.75,
+      "effect3": 1,
+      "effect4": 1.25
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Piltover Peacemaker",
+   "maxRank": 5,
+   "description": "Caitlyn revs up her rifle for 1 second to unleash a penetrating shot that deals physical damage (deals less damage to subsequent targets).",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    55,
+    60,
+    65,
+    70,
+    75
+   ],
+   "range": [
+    1250,
+    1250,
+    1250,
+    1250,
+    1250
+   ],
+   "spells": [
+    {
+     "name": "CaitlynQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": [
+      60,
+      65,
+      70,
+      75,
+      80
+     ],
+     "castRange": 1300,
+     "missileSpeed": 2200,
+     "castRadius": 90,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       95,
+       140,
+       185,
+       230
+      ],
+      "SecondaryMult": 0.6,
+      "tADRatio": [
+       1.25,
+       1.45,
+       1.65,
+       1.85,
+       2.05
+      ]
+     },
+     "effects": {
+      "effect3": 50,
+      "effect4": 1,
+      "effect5": [
+       1.3,
+       1.45,
+       1.6,
+       1.75,
+       1.9
+      ]
+     },
+     "formulas": {
+      "InitialDamage": "BaseDamage + (tADRatio) × AD",
+      "SecondaryDamage": "(InitialDamage) × SecondaryMult"
+     }
+    },
+    {
+     "name": "CaitlynQ2",
+     "cooldown": 0,
+     "castRange": 1300,
+     "missileSpeed": 2200,
+     "castRadius": 90,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       25,
+       70,
+       115,
+       160,
+       205
+      ],
+      "effect2": 20,
+      "effect3": 50,
+      "effect4": 1
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Yordle Snap Trap",
+   "maxRank": 5,
+   "description": "Caitlyn sets a trap that, when sprung, reveals and immobilizes the enemy champion for 1.5 seconds, granting Caitlyn an empowered Headshot.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "CaitlynW",
+     "cooldown": 0.5,
+     "cost": 20,
+     "castRange": 800,
+     "missileSpeed": 1450,
+     "castRadius": 75,
+     "maxAmmo": [
+      3,
+      3,
+      4,
+      4,
+      5
+     ],
+     "ammoRechargeTime": [
+      26,
+      22,
+      18,
+      14,
+      10
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       35,
+       80,
+       125,
+       170,
+       215
+      ],
+      "ADRatio": 0.3,
+      "TrapDuration": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "MaximumTraps": [
+       3,
+       3,
+       4,
+       4,
+       5
+      ],
+      "RootDuration": 1.5,
+      "MaximumCharges": [
+       3,
+       3,
+       4,
+       4,
+       5
+      ]
+     },
+     "effects": {
+      "effect1": 2
+     },
+     "formulas": {
+      "HeadShotBonusDamage": "BaseDamage + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "CaitlynWSnare"
+    }
+   ]
+  },
+  "E": {
+   "name": "90 Caliber Net",
+   "maxRank": 5,
+   "description": "Caitlyn fires a heavy net to slow her target. The recoil knocks Caitlyn back.",
+   "ddragonCooldown": [
+    16,
+    14,
+    12,
+    10,
+    8
+   ],
+   "ddragonCost": [
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "CaitlynE",
+     "cooldown": [
+      16,
+      14,
+      12,
+      10,
+      8
+     ],
+     "cost": 75,
+     "castRange": 10000,
+     "missileSpeed": 1600,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Damage": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "SlowDuration": 1,
+      "SlowAmount": 50
+     },
+     "effects": {
+      "effect2": 1,
+      "effect3": 50
+     },
+     "formulas": {
+      "NetDamage": "Damage + 0.8 × AP"
+     }
+    },
+    {
+     "name": "CaitlynEMissile",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       120,
+       180,
+       240,
+       300
+      ],
+      "effect2": [
+       1.2,
+       1.4,
+       1.6,
+       1.8,
+       2
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Ace in the Hole",
+   "maxRank": 3,
+   "description": "Caitlyn takes time to line up the perfect shot, dealing massive damage to a single target at a huge range. Enemy champions can intercept the bullet for their ally.",
+   "ddragonCooldown": [
+    90,
+    90,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    3500,
+    3500,
+    3500
+   ],
+   "spells": [
+    {
+     "name": "CaitlynR",
+     "cooldown": 90,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 3500,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "values": {
+      "RBaseDamage": [
+       300,
+       475,
+       650
+      ],
+      "RADRatio": 1,
+      "CriticalStrikeModifier": 0.3
+     },
+     "formulas": {
+      "RTotalDamage": "(RBaseDamage + RADRatio × bonus AD) × (1 + (CriticalStrikeModifier × stat#8) × ((1 × crit damage + -1)))"
+     }
+    },
+    {
+     "name": "CaitlynRMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3200,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       130,
+       170
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

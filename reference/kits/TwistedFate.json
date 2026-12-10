@@ -1,0 +1,557 @@
+{
+ "key": "TwistedFate",
+ "name": "Twisted Fate",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Loaded Dice",
+   "maxRank": 1,
+   "description": "Upon killing a unit, Twisted Fate rolls his 'lucky' dice receiving 1 to 6 bonus gold.",
+   "spells": [
+    {
+     "name": "SecondSight",
+     "values": {
+      "GoldRatioMinCherry": 0.02,
+      "GoldRatioMaxCherry": 0.08,
+      "GameModeInteger": 1
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Wild Cards",
+   "maxRank": 5,
+   "description": "Twisted Fate throws three cards, dealing damage to each enemy unit they pass through.",
+   "ddragonCooldown": [
+    6,
+    5.75,
+    5.5,
+    5.25,
+    5
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    10000,
+    10000,
+    10000,
+    10000,
+    10000
+   ],
+   "spells": [
+    {
+     "name": "WildCards",
+     "cooldown": [
+      6,
+      5.75,
+      5.5,
+      5.25,
+      5
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1450.4,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "APRatio": 0.85,
+      "BonusADRatio": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Pick a Card",
+   "maxRank": 5,
+   "description": "Twisted Fate chooses a magic card from his deck, and uses that for his next attack, causing bonus effects.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "spells": [
+    {
+     "name": "PickACard",
+     "cooldown": 6,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BlueBase": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "RedBase": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "GoldBase": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "BlueCritMultiplier": 0.575,
+      "RedCritMultiplier": 0.35,
+      "GoldCritMultiplier": 0.25,
+      "ttBlueAP": 1,
+      "ttRedAP": 0.7,
+      "ttGoldAP": 0.5,
+      "ttAD": 1
+     },
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect3": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect4": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect5": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "effect6": [
+       70,
+       90,
+       110,
+       130,
+       150
+      ]
+     },
+     "formulas": {
+      "BlueDamage": "BlueBase + 1 × AD + 1 × AP + ((BlueCritMultiplier) × ((BlueBase + 1 × AD + 1 × AP))) × stat#8",
+      "RedDamage": "RedBase + 1 × AD + 0.7 × AP + ((RedCritMultiplier) × ((RedBase + 1 × AD + 0.7 × AP))) × stat#8",
+      "GoldDamage": "GoldBase + 1 × AD + 0.5 × AP + ((GoldCritMultiplier) × ((GoldBase + 1 × AD + 0.5 × AP))) × stat#8",
+      "ttBlueDamage": "(BlueDamage) × 1",
+      "ttRedDamage": "(RedDamage) × 1",
+      "ttGoldDamage": "(GoldDamage) × 1"
+     }
+    },
+    {
+     "name": "BlueCardAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "BlueCardPreAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GoldCardAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GoldCardPreAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RedCardAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RedCardPreAttack",
+     "cooldown": -100,
+     "castRange": 2000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "BlueCardLock",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect3": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect4": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect5": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "effect6": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ]
+     }
+    },
+    {
+     "name": "RedCardLock",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect3": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect4": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect5": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "effect6": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ]
+     }
+    },
+    {
+     "name": "GoldCardLock",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect3": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect4": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect5": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "effect6": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Stacked Deck",
+   "maxRank": 5,
+   "description": "Every 4 attacks, Twisted Fate deals bonus damage. In addition, his Attack Speed is increased.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "CardmasterStack",
+     "cooldown": 0,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeedBonus": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "Damage": [
+       65,
+       90,
+       115,
+       140,
+       165
+      ],
+      "APRatio": 0.4,
+      "BonusADRatio": 0.2,
+      "TowerEffectiveness": 0.5
+     },
+     "effects": {
+      "effect4": 4
+     },
+     "formulas": {
+      "BonusDamage": "Damage + BonusADRatio × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Destiny",
+   "maxRank": 3,
+   "description": "Twisted Fate predicts the fortunes of his foes, revealing all enemy champions and enabling the use of Gate, which teleports Twisted Fate to any target location in 1.5 seconds.",
+   "ddragonCooldown": [
+    170,
+    140,
+    110
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    5500,
+    5500,
+    5500
+   ],
+   "spells": [
+    {
+     "name": "Destiny",
+     "cooldown": [
+      170,
+      140,
+      110
+     ],
+     "cost": [
+      100,
+      100,
+      115
+     ],
+     "castRange": 5500,
+     "missileSpeed": 20,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RecastDuration": [
+       6,
+       8,
+       10
+      ]
+     },
+     "effects": {
+      "effect1": [
+       6,
+       8,
+       10
+      ],
+      "effect4": 5500
+     }
+    },
+    {
+     "name": "Gate",
+     "cooldown": 0,
+     "castRange": 5500,
+     "missileSpeed": 20,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       6,
+       8,
+       10
+      ],
+      "effect2": [
+       130,
+       110,
+       90
+      ],
+      "effect3": [
+       100,
+       125,
+       150
+      ],
+      "effect4": 5500
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

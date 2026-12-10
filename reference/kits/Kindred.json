@@ -1,0 +1,806 @@
+{
+ "key": "Kindred",
+ "name": "Kindred",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mark of the Kindred",
+   "maxRank": 1,
+   "description": "Kindred can mark targets to Hunt. Successfully completing a Hunt permanently empowers Kindred's basic abilities. Every 4 hunts completed also increases Kindred's basic attack range.",
+   "spells": [
+    {
+     "name": "KindredPassiveManager",
+     "values": {
+      "BaseHealAmount": 45,
+      "HealAmountPerLevel": 2,
+      "InitialMarkThreshold": 4,
+      "RangeIncrease": 25,
+      "FirstTierMultiplier": 3,
+      "ASPerMark": 0.05,
+      "EDamagePerMark": 0.5,
+      "AdditionalMarkThreshold": 3
+     },
+     "effects": {
+      "effect1": 4,
+      "effect2": 25,
+      "effect3": 3,
+      "effect4": 0.05,
+      "effect5": 1,
+      "effect6": 0.5,
+      "effect7": 3
+     },
+     "formulas": {
+      "QMarkBonus": "0.05 × stacks({64290302})  [shown as %]",
+      "WMarkBonus": "0.01 × stacks({64290302})  [shown as %]",
+      "EMarkBonus": "0.005 × stacks({64290302})  [shown as %]",
+      "{d34fc902}": "(RangeIncrease) × FirstTierMultiplier"
+     }
+    },
+    {
+     "name": "KindredMarkoftheKindredSpell",
+     "cooldown": 60,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 1200
+    },
+    {
+     "name": "KindredMonsterBountyLockout",
+     "cooldown": 0,
+     "cost": 50,
+     "castRange": 500,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Dance of Arrows",
+   "maxRank": 5,
+   "description": "Kindred tumbles and shoots up to three arrows at nearby targets.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    340,
+    340,
+    340,
+    340,
+    340
+   ],
+   "spells": [
+    {
+     "name": "KindredQ",
+     "cooldown": 9,
+     "cost": 35,
+     "castTime": 0.01,
+     "castRange": 10000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": 500,
+      "DashSpeedScaling": 12,
+      "BaseASDuration": 4,
+      "CDNewValue": [
+       4,
+       3.5,
+       3,
+       2.5,
+       2
+      ],
+      "BaseDamage": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "BaseBonusAS": 0.35
+     },
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect3": 500,
+      "effect4": [
+       4,
+       3.5,
+       3,
+       2.5,
+       2
+      ],
+      "effect5": 100,
+      "effect6": 12,
+      "effect7": 0.35,
+      "effect8": 4
+     },
+     "formulas": {
+      "TotalQAttackSpeed": "BaseBonusAS + 0.05 × stacks({64290302})  [shown as %]",
+      "TotalDamage": "BaseDamage + 0.75 × bonus AD"
+     }
+    },
+    {
+     "name": "KindredQ_URFWrapper",
+     "cooldown": 9,
+     "cost": 35,
+     "castTime": 0.01,
+     "castRange": 10000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": 500,
+      "DashSpeedScaling": 12,
+      "BaseASDuration": 4,
+      "CDNewValue": [
+       4,
+       3.5,
+       3,
+       2.5,
+       2
+      ],
+      "BaseDamage": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "BaseBonusAS": 0.35
+     },
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect3": 500,
+      "effect4": [
+       1.5,
+       1.25,
+       1,
+       0.75,
+       0.5
+      ],
+      "effect5": 100,
+      "effect6": 12,
+      "effect7": 0.35,
+      "effect8": 4
+     },
+     "formulas": {
+      "TotalQAttackSpeed": "BaseBonusAS + 0.05 × stacks({64290302})  [shown as %]",
+      "TotalDamage": "BaseDamage + 0.75 × bonus AD"
+     }
+    },
+    {
+     "name": "KindredQMissile",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "KindredQMissileMinor",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "KindredQSpellPassive",
+     "cooldown": 0,
+     "cost": 50,
+     "castRange": 500,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect2": 80,
+      "effect3": 15,
+      "effect4": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect5": 0.3,
+      "effect6": 1.5,
+      "effect7": 4,
+      "effect8": 0.5,
+      "effect9": 4
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Wolf's Frenzy",
+   "maxRank": 5,
+   "description": "Wolf enrages and attacks enemies around him. Lamb passively gains stacks by moving and attacking. When fully charged, Lamb's next attack restores health.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    560,
+    560,
+    560,
+    560,
+    560
+   ],
+   "spells": [
+    {
+     "name": "KindredW",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 800,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "LambToWolfAttackSpeedConversionPercent": 0.25,
+      "RingRange": 800,
+      "APRatio": 0.2,
+      "CloneBasePercentDamage": 0.015,
+      "CloneDamageFlat": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "CloneADRatio": 0.2,
+      "ClonePercentDamagePerBounty": 0.01,
+      "BaseCurrentHealthDamage": 1.5,
+      "ZoneDuration": 8.5,
+      "MonsterBonusDmg": 0.65,
+      "MonsterSlowAmount": 0.5
+     },
+     "effects": {
+      "effect1": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect2": 1,
+      "effect3": 1.5,
+      "effect4": 8.5,
+      "effect5": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect6": 800,
+      "effect7": 0.5,
+      "effect8": 0.5
+     },
+     "formulas": {
+      "AttackHeal": "levelBreakpoints(L1 47, +2/lvl)",
+      "BaseWolfDamage": "CloneDamageFlat + CloneADRatio × bonus AD + APRatio × AP",
+      "PercentWolfDamage": "CloneBasePercentDamage + ClonePercentDamagePerBounty × stacks({64290302})  [shown as %]",
+      "{fe248f68}": "(PercentWolfDamage) × (1) × stat#13"
+     }
+    },
+    {
+     "name": "KindredWPassiveHealMissile",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1300
+    },
+    {
+     "name": "KindredWSpellPassive",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 800,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Mounting Dread",
+   "maxRank": 5,
+   "description": "Lamb fires a carefully placed shot, slowing the target. If Lamb attacks the target two more times, her third attack instead directs Wolf to pounce on the enemy, savaging them for massive damage.",
+   "ddragonCooldown": [
+    14,
+    12.5,
+    11,
+    9.5,
+    8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "KindredEWrapper",
+     "cooldown": [
+      14,
+      12.5,
+      11,
+      9.5,
+      8
+     ],
+     "castRange": 1200,
+     "missileSpeed": 2200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MonsterCap": 200,
+      "BaseDamage": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "SlowAmount": 30,
+      "SlowDuration": 1.5,
+      "TotalDuration": 4,
+      "StacksToProc": 4,
+      "SlowAPRatio": 0.05,
+      "BasePercentDamage": 0.05,
+      "CritMod": 0.5,
+      "BonusADRatio": 1
+     },
+     "formulas": {
+      "BaseBiteDamage": "(BaseDamage + BonusADRatio × bonus AD) × (1 + (CritMod × stat#8) × ((1 × crit damage + -1)))",
+      "PercentBiteDamage": "(BasePercentDamage + 0.005 × stacks({64290302})) × (1 + (CritMod × stat#8) × ((1 × crit damage + -1)))  [shown as %]",
+      "CritDamage": "(PercentBiteDamage) × (1.5 + 1 × bonus crit damage)",
+      "TotalSlow": "SlowAmount + SlowAPRatio × AP"
+     }
+    },
+    {
+     "name": "KindredE",
+     "cooldown": 0,
+     "cost": 50,
+     "castRange": 500,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect2": 80,
+      "effect3": 15,
+      "effect4": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect5": 0.3,
+      "effect6": 1.5,
+      "effect7": 4,
+      "effect8": 0.5,
+      "effect9": 4
+     }
+    },
+    {
+     "name": "KindredEFinalAttackBuff",
+     "cooldown": [
+      150,
+      130,
+      110,
+      10,
+      10
+     ],
+     "cost": [
+      150,
+      200,
+      80,
+      80,
+      130
+     ],
+     "castRange": 550,
+     "missileSpeed": 20,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "KindredERefresher",
+     "cooldown": [
+      150,
+      130,
+      110,
+      10,
+      10
+     ],
+     "cost": [
+      150,
+      200,
+      80,
+      80,
+      130
+     ],
+     "castRange": 550,
+     "missileSpeed": 20,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "KindredESlow",
+     "cooldown": [
+      150,
+      130,
+      110,
+      10,
+      10
+     ],
+     "cost": [
+      150,
+      200,
+      80,
+      80,
+      130
+     ],
+     "castRange": 550,
+     "missileSpeed": 20,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "KindredESpellPassive",
+     "cooldown": 0,
+     "cost": 50,
+     "castRange": 500,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect2": 80,
+      "effect3": 15,
+      "effect4": [
+       45,
+       80,
+       115,
+       150,
+       185
+      ],
+      "effect5": 0.3,
+      "effect6": 1.5,
+      "effect7": 4,
+      "effect8": 0.5,
+      "effect9": 4
+     }
+    },
+    {
+     "name": "KindredEWolfMissile",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2000,
+     "castRadius": 100
+    },
+    {
+     "name": "KindredEWolfMissileWorkaroundBuff",
+     "cooldown": [
+      150,
+      130,
+      110,
+      10,
+      10
+     ],
+     "cost": [
+      150,
+      200,
+      80,
+      80,
+      130
+     ],
+     "castRange": 550,
+     "missileSpeed": 20,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Lamb's Respite",
+   "maxRank": 3,
+   "description": "Lamb grants all living things inside a zone a respite from death. Until the effect ends, nothing can die. At the end, units are healed.",
+   "ddragonCooldown": [
+    160,
+    140,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "KindredR",
+     "cooldown": [
+      160,
+      140,
+      120
+     ],
+     "cost": 100,
+     "castRange": 500,
+     "missileSpeed": 20,
+     "castRadius": 1200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "HealFlat": [
+       225,
+       300,
+       375
+      ],
+      "BuffDuration": 4,
+      "AoERadius": 530
+     },
+     "effects": {
+      "effect1": [
+       225,
+       300,
+       375
+      ],
+      "effect2": 4,
+      "effect3": 530,
+      "effect4": 400
+     }
+    },
+    {
+     "name": "KindredFakeCastTimeSpell",
+     "cooldown": 1,
+     "castTime": 0.25,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       60,
+       100,
+       140
+      ],
+      "effect3": 30,
+      "effect4": 3,
+      "effect5": 6
+     }
+    },
+    {
+     "name": "KindredRNoDeathBuff",
+     "cost": [
+      85,
+      100,
+      0
+     ],
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 280,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       12,
+       19,
+       26
+      ],
+      "effect2": 0.5,
+      "effect3": [
+       24,
+       38,
+       52
+      ],
+      "effect4": [
+       36,
+       57,
+       78
+      ]
+     }
+    },
+    {
+     "name": "KindredRSpellPassive",
+     "cooldown": 0,
+     "cost": 50,
+     "castRange": 500,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       45,
+       80,
+       115
+      ],
+      "effect2": 80,
+      "effect3": 15,
+      "effect4": [
+       45,
+       80,
+       115
+      ],
+      "effect5": 0.3,
+      "effect6": 1.5,
+      "effect7": 4,
+      "effect8": 0.5,
+      "effect9": 4
+     }
+    },
+    {
+     "name": "KindredRWrapper",
+     "cooldown": [
+      150,
+      125,
+      100
+     ],
+     "castRange": 10000,
+     "missileSpeed": 20,
+     "castRadius": 10000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       350,
+       500
+      ],
+      "effect2": 4,
+      "effect3": 530,
+      "effect4": [
+       400,
+       600,
+       800
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

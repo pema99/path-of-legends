@@ -1,0 +1,365 @@
+{
+ "key": "Olaf",
+ "name": "Olaf",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Berserker Rage",
+   "maxRank": 1,
+   "description": "Olaf gains Attack Speed and Life Steal based on his missing Health.",
+   "spells": [
+    {
+     "name": "OlafBerzerkerRage",
+     "cooldown": 0,
+     "maxAmmo": 75,
+     "values": {
+      "AttackSpeedPerMissingHPPerc": 0.009,
+      "MaxStatsThreshold": 0.3
+     },
+     "formulas": {
+      "MaxAttackSpeed": "byLevel(0.5 → 1)  [shown as %]",
+      "MaxLifeSteal": "byLevel(0.08 → 0.25)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Undertow",
+   "maxRank": 5,
+   "description": "Olaf throws an axe into the ground at a target location, dealing damage to enemies it passes through and reducing their Armor and Move Speed. If Olaf picks up the axe, the ability's cooldown is reset.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "OlafAxeThrowCast",
+     "cooldown": 9,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinimumRange": 425,
+      "SlowAmount": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "ShredAmount": 0.2,
+      "DebuffDuration": 4,
+      "MinimumCooldown": 2.5,
+      "BaseDamage": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "MonsterDamage": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "MaxSlowDuration": 3,
+      "MinSlowDuration": 1,
+      "MaxSlowDistance": 800,
+      "MinSlowDistance": 400
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × bonus AD",
+      "TooltipCDRefund": "(MinimumCooldown) × cooldownMultiplier"
+     }
+    },
+    {
+     "name": "OlafAxeThrow",
+     "cooldown": 0,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "OlafAxeThrowDamage",
+     "cost": 60,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "effect2": [
+       29,
+       33,
+       37,
+       41,
+       45
+      ],
+      "effect3": 2.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Tough It Out",
+   "maxRank": 5,
+   "description": "Olaf's Attack Speed is increased and he gains a Shield.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "OlafFrenziedStrikes",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 50,
+     "castRange": 700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Attackspeed": [
+       0.4,
+       0.5,
+       0.6,
+       0.7,
+       0.8
+      ],
+      "Duration": 5,
+      "ShieldPercMissingHP": 0.175,
+      "ShieldDuration": 2.5,
+      "BaseShield": [
+       10,
+       40,
+       70,
+       100,
+       130
+      ],
+      "ThresholdForMax": 0.3
+     },
+     "formulas": {
+      "ShieldCalc": "BaseShield + (ShieldPercMissingHP × max health) × stat#16",
+      "MaxShieldCalc": "BaseShield + ((ShieldPercMissingHP) × ((1 + (-1) × (ThresholdForMax)))) × max health"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Reckless Swing",
+   "maxRank": 5,
+   "description": "Olaf attacks with such force that it deals true damage to his target and himself, refunding the Health cost if he destroys the target.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "OlafRecklessStrike",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castRange": 325,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Cast_Time_Base": 0.25,
+      "Cast_Time_Min": 0.175,
+      "Cast_Time_Attack_Speed_Cap": 125,
+      "ADRatio": 0.5,
+      "BaseHealthCost": [
+       28,
+       46,
+       64,
+       82,
+       100
+      ],
+      "HealthCostADRatio": 0.2,
+      "BaseDamage": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "HealthCostPercent": 0.4,
+      "MonsterRefresh": 2,
+      "ChampionRefresh": 1
+     },
+     "effects": {
+      "effect1": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "effect2": 40
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AD",
+      "{fcf1daee}": "BaseHealthCost + HealthCostADRatio × AD",
+      "HealthCostCalc": "(TotalDamage) × HealthCostPercent"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Ragnarok",
+   "maxRank": 3,
+   "description": "Olaf passively gains increased armor and magic resist. He can activate this ability to become immune to disables for as long as he keeps attacking.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "OlafRagnarok",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": 100,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Resists": [
+       10,
+       15,
+       20
+      ],
+      "Duration": 3,
+      "FlatAD": [
+       10,
+       20,
+       30
+      ],
+      "PercentTotalADAmp": 0.25,
+      "HasteDuration": 1,
+      "Haste": [
+       0.2,
+       0.45,
+       0.7
+      ],
+      "DurationExtension": 2.5
+     },
+     "formulas": {
+      "AD": "FlatAD + PercentTotalADAmp × AD"
+     }
+    },
+    {
+     "name": "OlafRagnarokPassiveBuff",
+     "cost": 60,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170
+      ],
+      "effect2": [
+       29,
+       33,
+       37
+      ],
+      "effect3": 2.5
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

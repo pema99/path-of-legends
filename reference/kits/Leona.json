@@ -1,0 +1,401 @@
+{
+ "key": "Leona",
+ "name": "Leona",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Sunlight",
+   "maxRank": 1,
+   "description": "Damaging spells afflict enemies with Sunlight for 1.5 seconds. When allied Champions deal damage to those targets, they consume the Sunlight to deal additional magic damage.",
+   "spells": [
+    {
+     "name": "LeonaSunlightPassive",
+     "values": {
+      "MarkDuration": 2.5
+     },
+     "formulas": {
+      "TotalDamage": "{\"values\":[25,32,39,46,53,60,67,74,81,88,95,102,109,116,123,130,137,144,151,158,165,172,179,186,193,200,207,214,221,228,235],\"__type\":\"ByCharLevelFormulaCalculationPart\"}"
+     }
+    },
+    {
+     "name": "LeonaSunlight"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Shield of Daybreak",
+   "maxRank": 5,
+   "description": "Leona uses her shield to perform her next basic attack, dealing bonus magic damage and stunning the target.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "spells": [
+    {
+     "name": "LeonaShieldOfDaybreak",
+     "cooldown": 5,
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      55
+     ],
+     "castTime": 0.25,
+     "castRange": 100,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "StunDuration": 1,
+      "BaseDamage": [
+       10,
+       35,
+       60,
+       85,
+       110
+      ]
+     },
+     "effects": {
+      "effect1": 1,
+      "effect2": [
+       10,
+       35,
+       60,
+       85,
+       110
+      ]
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.3 × AP"
+     }
+    },
+    {
+     "name": "LeonaShieldOfDaybreakAttack",
+     "cooldown": 1,
+     "castTime": 0.25,
+     "castRange": 450,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       1.5,
+       2,
+       2.5,
+       3,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Eclipse",
+   "maxRank": 5,
+   "description": "Leona raises her shield to gain Damage Reduction, Armor, and Magic Resist. When the duration first ends, if there are nearby enemies, she will deal magic damage to them and prolong the duration of the effect.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "LeonaSolarBarrier",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 60,
+     "castRange": 25000,
+     "missileSpeed": 828.5,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "FlatDamageReduction": [
+       8,
+       12,
+       16,
+       20,
+       24
+      ],
+      "FlatDamageReductionMax": 0.5,
+      "APRatio": 0.4,
+      "ExplosionBaseDamage": [
+       55,
+       85,
+       115,
+       145,
+       175
+      ],
+      "MRBaseBonus": [
+       20,
+       27.5,
+       35,
+       42.5,
+       50
+      ],
+      "ArmorBaseBonus": [
+       20,
+       27.5,
+       35,
+       42.5,
+       50
+      ],
+      "ArmorMRDuration": 3
+     },
+     "effects": {
+      "effect1": [
+       55,
+       85,
+       115,
+       145,
+       175
+      ],
+      "effect2": [
+       20,
+       27.5,
+       35,
+       42.5,
+       50
+      ],
+      "effect3": 3,
+      "effect4": [
+       20,
+       27.5,
+       35,
+       42.5,
+       50
+      ]
+     },
+     "formulas": {
+      "BonusArmorTooltip": "ArmorBaseBonus + 0.2 × bonus armor",
+      "BonusMRTooltip": "ArmorBaseBonus + 0.2 × bonus MR",
+      "TotalDamageTooltip": "ExplosionBaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Zenith Blade",
+   "maxRank": 5,
+   "description": "Leona projects a solar image of her sword, dealing magic damage to all enemies in a line. When the image fades, the last enemy champion struck will be briefly immobilized and Leona will dash to them.",
+   "ddragonCooldown": [
+    12,
+    10.5,
+    9,
+    7.5,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    875,
+    875,
+    875,
+    875,
+    875
+   ],
+   "spells": [
+    {
+     "name": "LeonaZenithBlade",
+     "cooldown": [
+      12,
+      10.5,
+      9,
+      7.5,
+      6
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       90,
+       130,
+       170,
+       210
+      ],
+      "RootDuration": 0.5
+     },
+     "effects": {
+      "effect1": [
+       50,
+       90,
+       130,
+       170,
+       210
+      ],
+      "effect2": 0.5
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.4 × AP"
+     }
+    },
+    {
+     "name": "LeonaZenithBladeMissile",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 900,
+     "missileSpeed": 2000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Solar Flare",
+   "maxRank": 3,
+   "description": "Leona calls down a beam of solar energy, dealing damage to enemies in an area. Enemies in the center of the area are stunned, while enemies on the outside are slowed.",
+   "ddragonCooldown": [
+    90,
+    75,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "LeonaSolarFlare",
+     "cooldown": [
+      90,
+      75,
+      60
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "missileSpeed": 20,
+     "castRadius": 120,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "OnHitBaseDamage": [
+       30,
+       40,
+       50
+      ],
+      "OnHitStacks": [
+       3,
+       4,
+       5
+      ],
+      "OnHitDuration": 5,
+      "AttackRangeIncrease": 100,
+      "OnHitAPRatio": 0.15,
+      "ExplosionBaseDamage": [
+       150,
+       225,
+       300
+      ],
+      "ExplosionAPRatio": 0.8,
+      "SlowPercent": 80,
+      "CCDuration": 1.75
+     },
+     "effects": {
+      "effect4": 100,
+      "effect5": 3
+     },
+     "formulas": {
+      "{f4c90e5c}": "OnHitBaseDamage + OnHitAPRatio × AP",
+      "ExplosionCalculatedDamage": "ExplosionBaseDamage + ExplosionAPRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

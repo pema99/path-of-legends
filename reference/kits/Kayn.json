@@ -1,0 +1,439 @@
+{
+ "key": "Kayn",
+ "name": "Kayn",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "The Darkin Scythe",
+   "maxRank": 1,
+   "description": "Kayn wields an ancient weapon and fights Rhaast, the darkin within it, for control. Either the Darkin will triumph, or Kayn will master Rhaast and become the Shadow Assassin.\n\nDarkin: Heal for a percentage of spell damage dealt to champions.\n\nShadow Assassin: For the first few seconds in combat with enemy champions, deal bonus damage.",
+   "spells": [
+    {
+     "name": "KaynPassive",
+     "values": {
+      "TransformationVariable": 0.6,
+      "PAmpCooldownAss": 8,
+      "PAmpDurationAss": 3,
+      "PAmpPercentBaseAss": 18.823,
+      "PAmpPercentPerLvlAss": 1.1777,
+      "BonusHealRatio": 0.00005,
+      "SlayerHealing": 0.25,
+      "PassiveSecondFormDelayTooltip": 4,
+      "KaynAssMinValue": 0.2,
+      "KaynAssMaxValue": 0.4
+     },
+     "effects": {
+      "effect1": 2,
+      "effect2": 3.5,
+      "effect3": 2,
+      "effect4": 1,
+      "effect5": 0.5,
+      "effect6": 0.25,
+      "effect9": 20
+     },
+     "formulas": {
+      "KaynSlayerHealing": "SlayerHealing + BonusHealRatio × bonus max health  [shown as %]",
+      "KaynAssBonusDamage": "{\"StartDataValue\":\"KaynAssMinValue\",\"EndDataValue\":\"KaynAssMaxValue\",\"__type\":\"{ee18a47b}\"}  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Reaping Slash",
+   "maxRank": 5,
+   "description": "Kayn dashes, then slashes. Both deal damage.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "KaynQ",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": 40,
+     "castTime": 0.15,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlayerBaseMaxHPDamage": 6,
+      "SlayerMaxHPPer100BAD": 3.5,
+      "SlayerMaxHPPer100BADTOOLTIPONLY": 0.035,
+      "BonusADRatio": 0.85,
+      "BaseDamage": [
+       75,
+       105,
+       135,
+       165,
+       195
+      ],
+      "SlayTADRatio": 0.65,
+      "MaxDmgToMonsters": [
+       200,
+       250,
+       300,
+       350,
+       400
+      ],
+      "FlatBonusDmgToMonsters": 40,
+      "AoERadius": 300
+     },
+     "effects": {
+      "effect1": [
+       75,
+       105,
+       135,
+       165,
+       195
+      ],
+      "effect2": 0.65,
+      "effect3": 5,
+      "effect4": 3.5,
+      "effect5": [
+       200,
+       250,
+       300,
+       350,
+       400
+      ],
+      "effect6": 40,
+      "effect7": 300
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD",
+      "DarkinPercentDamage": "(SlayerBaseMaxHPDamage + SlayerMaxHPPer100BADTOOLTIPONLY × bonus AD) × 0.01  [shown as %]",
+      "DarkinFlatDamage": "0.65 × AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Blade's Reach",
+   "maxRank": 5,
+   "description": "Kayn damages and slows targets in a line.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "KaynW",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.55,
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       85,
+       130,
+       175,
+       220,
+       265
+      ],
+      "KnockupDuration": 1,
+      "SlowIntensity": -0.9,
+      "BoxWidth": 160,
+      "SlowDuration": 1.5,
+      "AssRange": 900
+     },
+     "effects": {
+      "effect1": [
+       85,
+       130,
+       175,
+       220,
+       265
+      ],
+      "effect2": 1,
+      "effect3": -0.9,
+      "effect4": 160,
+      "effect5": 1.5,
+      "effect6": 900
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1.1 × bonus AD"
+     }
+    },
+    {
+     "name": "KaynAssW",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.6,
+     "castRange": 900,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ],
+      "KnockupDuration": 1,
+      "SlowAmount": -0.6
+     },
+     "effects": {
+      "effect1": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ],
+      "effect2": 1,
+      "effect3": -0.6,
+      "effect5": 1.5
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Shadow Step",
+   "maxRank": 5,
+   "description": "Kayn can walk through terrain.",
+   "ddragonCooldown": [
+    21,
+    19,
+    17,
+    15,
+    13
+   ],
+   "ddragonCost": [
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "KaynE",
+     "cooldown": [
+      21,
+      19,
+      17,
+      15,
+      13
+     ],
+     "cost": 90,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AssassinCDReduction": 10,
+      "AssMS": 70,
+      "MS": 40,
+      "WallWalkDuration": [
+       7,
+       7.5,
+       8,
+       8.5,
+       9
+      ],
+      "LingerTime": 1.5,
+      "WarningParticleRange": 1250,
+      "MaxInCombatTime": 1.5,
+      "HealAmount": [
+       90,
+       100,
+       110,
+       120,
+       130
+      ],
+      "HealBADRatio": 0.45
+     },
+     "effects": {
+      "effect1": 40,
+      "effect2": [
+       7,
+       7.5,
+       8,
+       8.5,
+       9
+      ],
+      "effect3": 1.5,
+      "effect4": 1250,
+      "effect5": 70,
+      "effect6": 1.5,
+      "effect7": [
+       90,
+       100,
+       110,
+       120,
+       130
+      ],
+      "effect8": 0.45
+     },
+     "formulas": {
+      "TotalHealing": "HealAmount + 0.45 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Umbral Trespass",
+   "maxRank": 3,
+   "description": "Kayn hides in an enemy's body, dealing massive damage when he bursts out.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KaynR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.1,
+     "castRange": 550,
+     "ammoRechargeTime": [
+      12,
+      11,
+      10
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "MinimumInfestTime": 0.5,
+      "InfestDuration": 2.5,
+      "JumpOutDistance": 300,
+      "SlayerMaxHPBaseDamage": 0.15,
+      "SlayerMaxHPDamagerPer100AD": 0.001,
+      "SlayerHealPercent": 0.75,
+      "AssassinCastRange": 750,
+      "BaseCastRange": 550,
+      "AssassinJumpOutDistance": 500,
+      "AssCastRange": 750
+     },
+     "effects": {
+      "effect2": 0.5,
+      "effect4": 2.5,
+      "effect5": 300,
+      "effect9": 750,
+      "effect10": 550
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1.5 × bonus AD",
+      "SlayerDamage": "SlayerMaxHPBaseDamage + SlayerMaxHPDamagerPer100AD × bonus AD  [shown as %]",
+      "HealValue": "(SlayerDamage) × SlayerHealPercent"
+     }
+    },
+    {
+     "name": "KaynRJumpOut",
+     "cooldown": 0,
+     "channelDuration": 2,
+     "castRange": 450,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "KaynPassiveAss",
+   "values": {
+    "PAmpCooldown": 8,
+    "PAmpDuration": 3,
+    "PAmpPercentBase": 13.2353,
+    "PAmpPercentPerLvl": 1.76471
+   },
+   "effects": {
+    "effect2": 3,
+    "effect3": 8
+   }
+  }
+ ]
+}

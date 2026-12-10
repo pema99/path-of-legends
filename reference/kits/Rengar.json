@@ -1,0 +1,320 @@
+{
+ "key": "Rengar",
+ "name": "Rengar",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Unseen Predator",
+   "maxRank": 1,
+   "description": "While in Brush, Rengar leaps at his target with his basic attack.\n\nRengar generates Ferocity whenever he casts an ability. At Max Ferocity, his next ability is empowered.\n\nKilling enemy champions awards trophies on Rengar's Bonetooth Necklace, granting bonus attack damage.",
+   "spells": [
+    {
+     "name": "RengarPassive",
+     "values": {
+      "MaxFerocity": 4,
+      "InCombatTimer": 10,
+      "InCombatTimerVisual": 10,
+      "EmpoweredMSDuration": 1.5,
+      "RengarPassiveRangeIncrease": 620,
+      "LeapFerocityGeneration": 1,
+      "BonusLeapRange": 620
+     },
+     "formulas": {
+      "EmpoweredMS": "levelBreakpoints(L1 0.3, +0/lvl; L7:+0.1, L13:+0.1, L19:+0.1, L25:+0.1)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Savagery",
+   "maxRank": 5,
+   "description": "Rengar's next Attack brutally stabs his target for bonus damage.\n\nFerocity effect: deals increased damage and grants Attack Speed.",
+   "ddragonCooldown": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "RengarQ",
+     "cooldown": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 325,
+     "maxAmmo": 1,
+     "ammoRechargeTime": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       55,
+       90,
+       125,
+       160
+      ],
+      "BaseADRatio": 0.05,
+      "BaseADRatioTooltip": 5,
+      "EmpoweredADRatio": 0.2,
+      "TowerMod": 0.6,
+      "ASDuration": 5,
+      "ASBonus": 40,
+      "BuffDuration": 3
+     },
+     "formulas": {
+      "EmpoweredQAS": "(levelBreakpoints(L1 50, +3/lvl)) × 0.01  [shown as %]",
+      "QBonusDamage": "BaseDamage + BaseADRatio × AD",
+      "{d4a43abe}": "levelBreakpoints(L1 35, +15/lvl; L9:+10/lvl) + EmpoweredADRatio × AD",
+      "{95c7ca04}": "(({\"mSpellCalculationKey\":\"QBonusDamage\",\"__type\":\"{f3cbe7b2}\"}) × (TowerMod))",
+      "{f2ca2500}": "(({\"mSpellCalculationKey\":\"{d4a43abe}\",\"__type\":\"{f3cbe7b2}\"}) × (TowerMod))",
+      "QTotalDamage": "BaseDamage + 1 × AD + BaseADRatio × AD",
+      "EmpoweredQTotalDamage": "levelBreakpoints(L1 35, +15/lvl; L9:+10/lvl) + 1 × AD + EmpoweredADRatio × AD"
+     }
+    },
+    {
+     "name": "RengarQEmp",
+     "cooldown": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 300,
+     "maxAmmo": 1,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Battle Roar",
+   "maxRank": 5,
+   "description": "Rengar lets out a battle roar, damaging enemies and healing for some of the recent damage he has taken.\n\nFerocity effect: additionally breaks crowd control effects.",
+   "ddragonCooldown": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "RengarW",
+     "cooldown": 0.25,
+     "castRange": 450,
+     "castRadius": 400,
+     "maxAmmo": 1,
+     "ammoRechargeTime": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "DamagePercentageHealed": 50,
+      "APRatio": 0.8,
+      "EmpoweredAPRatio": 0.8,
+      "HealingWindow": 1.5,
+      "CCImmuneDuration": 1.5,
+      "MonsterHealingMod": 100
+     },
+     "formulas": {
+      "BonusMonsterDamage": "byLevel(65 → 130)",
+      "TotalDamage": "BaseDamage + APRatio × AP",
+      "TotalDamageEmpowered": "{\"values\":[0,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,310,320,330,340],\"__type\":\"ByCharLevelFormulaCalculationPart\"} + EmpoweredAPRatio × AP"
+     }
+    },
+    {
+     "name": "RengarWEmp",
+     "cooldown": 0.5,
+     "castRange": 450,
+     "castRadius": 400,
+     "maxAmmo": 1,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Bola Strike",
+   "maxRank": 5,
+   "description": "Rengar throws a bola, slowing the first target hit for a short duration.\n\nFerocity effect: roots the target.",
+   "ddragonCooldown": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "RengarE",
+     "cooldown": 0.25,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "maxAmmo": 1,
+     "ammoRechargeTime": 10,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RevealDuration": 2,
+      "BaseDamage": [
+       55,
+       100,
+       145,
+       190,
+       235
+      ],
+      "SlowAmount": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "CCDuration": 1.75,
+      "BonusADRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD",
+      "TotalEmpoweredDamage": "levelBreakpoints(L1 50, +15/lvl) + BonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "RengarEMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "maxAmmo": 1,
+     "ammoRechargeTime": 9,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Thrill of the Hunt",
+   "maxRank": 3,
+   "description": "Rengar's predatory instincts take over, Camouflaging him and revealing the nearest enemy champion in a large radius around him. During Thrill of the Hunt, Rengar gains Move Speed and he can leap to the tracked enemy without being in brush, reducing their armor.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    2500,
+    3000,
+    3500
+   ],
+   "spells": [
+    {
+     "name": "RengarR",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "castRange": [
+      2500,
+      3000,
+      3500
+     ],
+     "castRadius": 75,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "StealthDuration": [
+       12,
+       16,
+       20
+      ],
+      "EnemyDetectionRange": 1600,
+      "SelfVisionRange": [
+       2500,
+       3000,
+       3500
+      ],
+      "SelfRevealRange": 750,
+      "StealthMS": [
+       40,
+       50,
+       60
+      ],
+      "FadeTime": 2,
+      "ArmorShred": [
+       15,
+       20,
+       25
+      ],
+      "ArmorShredDuration": 4,
+      "LeapRange": 725
+     },
+     "formulas": {
+      "BonusDamage": "1 × AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,509 @@
+{
+ "key": "Zeri",
+ "name": "Zeri",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Living Battery",
+   "maxRank": 1,
+   "description": "Zeri's Attacks deal magic damage and are treated as Abilities. Moving and casting Burst Fire stores up energy in Zeri's Sparkpack. When fully charged her next Attack deals bonus damage.",
+   "spells": [
+    {
+     "name": "ZeriPassive",
+     "values": {
+      "ShieldDuration": 3,
+      "HastePercent": 0.1,
+      "EnergizedDuration": 2,
+      "PercentShieldSteal": 0.45,
+      "ChampHitHasteDuration": 1.5
+     },
+     "formulas": {
+      "PassiveAttackSpeed": "levelBreakpoints(L1 0.2, +0/lvl; L6:+0.05, L11:+0.05)"
+     }
+    },
+    {
+     "name": "ZeriPShieldMissile",
+     "cooldown": 0,
+     "castRange": 80000,
+     "missileSpeed": 1500
+    },
+    {
+     "name": "ZeriPassiveShield"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Burst Fire",
+   "maxRank": 5,
+   "description": "Burst Fire shoots a burst of 7 rounds that deal attack damage to the first enemy hit. This Ability is treated as an Attack.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "ZeriQ",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinCooldown": 0.5,
+      "AttackSpeedCap": 1.5,
+      "ExcessAttackSpeedToADMult": 0.6,
+      "BaseDamage": [
+       22,
+       26,
+       30,
+       34,
+       38
+      ],
+      "ActiveADRatio": [
+       1.02,
+       1.04,
+       1.06,
+       1.08,
+       1.1
+      ],
+      "NumberOfMissiles": 7,
+      "EnergizedMissiles": 3,
+      "SlowDuration": 0.25,
+      "SlowPercent": 0.99,
+      "ActivePercentDamageToTowers": 1,
+      "MaxPercentHealthToMonsters": 300,
+      "ChargePerAttack": 10,
+      "ChargeDistanceMultiplier": 0.025
+     },
+     "formulas": {
+      "ActiveDamageThatCanCrit": "BaseDamage + ActiveADRatio × AD",
+      "MinDamage": "byLevel(10 → 25) + 0.03 × AP",
+      "CurrentCritDamage": "1 × crit damage",
+      "PassiveMaxDamage": "byLevel(75 → 160) + 1.1 × AP",
+      "PassiveMaxChargePercentHealth": "byLevel(0.01 → 0.11)  [shown as %]",
+      "PassiveExecuteThreshold": "byLevel(70 → 160) + 0.2 × AP"
+     }
+    },
+    {
+     "name": "ZeriQMis",
+     "cooldown": 0,
+     "castRange": 750,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "CDRefund": 1.5,
+      "CDRefundUrf": 0.5,
+      "AttackSpeed": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+     }
+    },
+    {
+     "name": "ZeriQMisEmpowered",
+     "cooldown": 0,
+     "castRange": 750,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "CDRefund": 1.5,
+      "CDRefundUrf": 0.5,
+      "AttackSpeed": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+     }
+    },
+    {
+     "name": "ZeriQMisEmpoweredParent",
+     "cooldown": 0,
+     "castRange": 750,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZeriQMisEmpoweredPierce",
+     "cooldown": 0,
+     "castRange": 750,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "CDRefund": 1.5,
+      "CDRefundUrf": 0.5,
+      "AttackSpeed": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+     }
+    },
+    {
+     "name": "ZeriQMisEmpoweredPierceParent",
+     "cooldown": 0,
+     "castRange": 750,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZeriQMisParent",
+     "cooldown": 0,
+     "castRange": 825,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZeriQMisPierce",
+     "cooldown": 0,
+     "castRange": 750,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "CDRefund": 1.5,
+      "CDRefundUrf": 0.5,
+      "AttackSpeed": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+     }
+    },
+    {
+     "name": "ZeriQMisPierceParent",
+     "cooldown": 0,
+     "castRange": 750,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZeriQBasicAttack",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 8000,
+     "castRadius": 100
+    },
+    {
+     "name": "ZeriQBasicAttackEmpowered",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 8000,
+     "castRadius": 100
+    },
+    {
+     "name": "ZeriQPassiveReady"
+    }
+   ]
+  },
+  "W": {
+   "name": "Ultrashock Laser",
+   "maxRank": 5,
+   "description": "Zeri fires an electric pulse that slows and damages the first enemy hit. If the pulse hits a wall it expands into a long range laser.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "ZeriW",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castTime": 0.55,
+     "castRange": 1200,
+     "missileSpeed": 3300,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Damage": [
+       30,
+       70,
+       110,
+       150,
+       190
+      ],
+      "ADRatio": 1,
+      "CriticalEffectiveness": 0.5,
+      "SlowPercent": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "SlowDuration": 2,
+      "WallBeamRange": 1500,
+      "BeamWidth": 200,
+      "BeamCastTime": 0.85,
+      "MinCastTime": 0.3,
+      "ASpeedCastTimeScalarPerHundrethSecond": 0.09,
+      "BaseCastTime": 0.55,
+      "APRatio": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "Damage + ADRatio × AD + APRatio × AP",
+      "WallDamage": "(TotalDamage) × (1 + (CriticalEffectiveness) × ((1 × crit damage + -1)))"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Spark Surge",
+   "maxRank": 5,
+   "description": "Zeri dashes a short distance and energizes Burst Fire to pierce through enemies. She will vault and grind over any terrain she touches.",
+   "ddragonCooldown": [
+    24,
+    22.5,
+    21,
+    19.5,
+    18
+   ],
+   "ddragonCost": [
+    90,
+    85,
+    80,
+    75,
+    70
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "ZeriE",
+     "cooldown": [
+      24,
+      22.5,
+      21,
+      19.5,
+      18
+     ],
+     "cost": [
+      85,
+      80,
+      75,
+      70,
+      70
+     ],
+     "castRange": 25000,
+     "castRadius": 3000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MaxDistance": 300,
+      "MaxDistanceOverWalls": 3000,
+      "BuffDuration": 5,
+      "NumberOfPierceShots": 3,
+      "PenDamagePercent": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ],
+      "CDReductionPerHit": 0.5,
+      "ShortHopAnimCutoff": 250,
+      "MediumHopAnimCutoff": 550,
+      "RevealRangeOverWalls": 1500,
+      "BonusDamageBase": [
+       22,
+       24,
+       26,
+       28,
+       30
+      ],
+      "BonusAPRatio": 0.2,
+      "IndicatorRevealTime": 0.75,
+      "CritScalingMod": 1,
+      "CritCDReductionPerHit": 1.5,
+      "CDReductionModNonChamp": 1
+     },
+     "formulas": {
+      "DashSpeed": "600 + 1 × move speed",
+      "BonusDamageTotal": "(BonusDamageBase + BonusAPRatio × AP) × (1 + (CritScalingMod × stat#8) × ((1 × crit damage + -1)))",
+      "{93e3e1a0}": "600 + 1 × move speed"
+     }
+    },
+    {
+     "name": "ZeriESpecialRounds"
+    }
+   ]
+  },
+  "R": {
+   "name": "Lightning Crash",
+   "maxRank": 3,
+   "description": "Zeri discharges a nova of electricity and overcharges herself, gaining increased damage and stacking Move Speed that refreshes and gets stronger every time she hits an enemy champion. While overcharged, Burst fire becomes a faster triple shot that chains lightning between enemies.",
+   "ddragonCooldown": [
+    80,
+    75,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ZeriR",
+     "cooldown": [
+      80,
+      75,
+      70
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 779.9,
+     "castRadius": 800,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "StackDuration": 5,
+      "MaxStacks": 100000,
+      "DurationIncreasePerHit": 2.5,
+      "MaxHyperchargeDuration": 2.5,
+      "BaseASPercent": 0.3,
+      "MSPercent": 0.015,
+      "RDuration": 5,
+      "BonusMagicDamage": [
+       5,
+       10,
+       15
+      ],
+      "ActiveDamage": [
+       150,
+       250,
+       350
+      ],
+      "NovaRange": 825,
+      "MaxChainTargets": 5,
+      "BaseBonusMS": 0.15,
+      "ChainADRatio": 0.4
+     },
+     "formulas": {
+      "TotalBonusDamage": "BonusMagicDamage + 0.15 × AP",
+      "TotalActiveDamage": "ActiveDamage + 1.1 × AP + 0.6 × bonus AD",
+      "ChainPhysicalDamage": "ChainADRatio × AD"
+     }
+    },
+    {
+     "name": "ZeriRStacks"
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

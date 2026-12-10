@@ -1,0 +1,326 @@
+{
+ "key": "Sona",
+ "name": "Sona",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Power Chord",
+   "maxRank": 1,
+   "description": "Accelerando: Sona gains non-Ultimate ability haste permanently for her basic abilities as she uses her abilities well, up to a cap. Beyond that cap, further successful uses reduce her ultimate's remaining cooldown instead.\n\nPower Chord: Every few spell casts, Sona's next attack will deal bonus magic damage in addition to an additional effect based on what basic Ability Sona last activated.",
+   "spells": [
+    {
+     "name": "SonaPassive",
+     "values": {
+      "TempoDuration": 2,
+      "PowerChordPassiveCountMax": 3,
+      "AccelerandoAHPerStack": 0.5,
+      "AccelerandoCap": 60,
+      "AccelerandoUltCDR": 1.5
+     },
+     "formulas": {
+      "PowerChordDamage": "levelBreakpoints(L1 20, +10/lvl; L9:+15/lvl) + 0.2 × AP",
+      "AccelerandoAHCurrent": "AccelerandoAHPerStack × stacks({1705b20f})"
+     }
+    },
+    {
+     "name": "SonaPassiveAttack",
+     "cooldown": 0,
+     "castRange": 550,
+     "missileSpeed": 1500
+    },
+    {
+     "name": "SonaPMissile3",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "SonaPMissile2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "SonaPMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Hymn of Valor",
+   "maxRank": 5,
+   "description": "Sona plays the Hymn of Valor, sends out bolts of sound, dealing magic damage to two nearby enemies, prioritizing champions and monsters. Sona gains a temporary aura that grants allies tagged by the zone bonus damage on their next attack against enemies.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "SonaQ",
+     "cooldown": 8,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 825,
+     "missileSpeed": 1500,
+     "castRadius": 850,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       85,
+       120,
+       155,
+       190
+      ],
+      "BaseOnHitDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "AuraRange": 400,
+      "OnHitDuration": 5,
+      "EnemiesToHit": 2,
+      "AuraDuration": 3,
+      "BaseGlobalCD": 0.5,
+      "OnHitProcs": 1,
+      "OnHitRatio": 0.1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.4 × AP",
+      "TotalOnHitDamage": "BaseOnHitDamage + OnHitRatio × AP",
+      "TotalStaccatoDamage": "levelBreakpoints(L1 30, +15/lvl; L9:+22.5/lvl) + 0.3 × AP"
+     }
+    },
+    {
+     "name": "SonaQMissile",
+     "cooldown": 4,
+     "castRange": 10000,
+     "missileSpeed": 1300,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Aria of Perseverance",
+   "maxRank": 5,
+   "description": "Sona plays the Aria of Perseverance, sending out protective melodies, healing Sona and a nearby wounded ally. Sona gains a temporary aura that grants allies tagged by the zone a temporary shield.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    80,
+    85,
+    90,
+    95,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "SonaW",
+     "cost": [
+      85,
+      90,
+      95,
+      100,
+      105
+     ],
+     "castRange": 1000,
+     "missileSpeed": 1500,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseHeal": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "BaseShield": [
+       25,
+       45,
+       65,
+       85,
+       105
+      ],
+      "AuraDuration": 3,
+      "AuraRange": 400,
+      "BaseGlobalCD": 0.5,
+      "DiminuendoDuration": 3,
+      "HealRange": 1000,
+      "ShieldDuration": 1.5,
+      "AccelerandoShieldBreakpoint": [
+       25,
+       45,
+       65,
+       85,
+       105
+      ],
+      "HealRatio": 0.3,
+      "ShieldRatio": 0.25
+     },
+     "formulas": {
+      "TotalHeal": "BaseHeal + HealRatio × AP",
+      "TotalShield": "BaseShield + ShieldRatio × AP",
+      "TotalDiminuendoWeakenPercent": "0.25 + 0.0004 × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "SonaWMissile",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 1300,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Song of Celerity",
+   "maxRank": 5,
+   "description": "Sona plays the Song of Celerity, granting nearby allies bonus Move Speed. Sona gains a temporary aura that grants allied champions tagged by the zone bonus Move Speed.",
+   "ddragonCooldown": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "ddragonCost": [
+    65,
+    65,
+    65,
+    65,
+    65
+   ],
+   "range": [
+    430,
+    430,
+    430,
+    430,
+    430
+   ],
+   "spells": [
+    {
+     "name": "SonaE",
+     "cooldown": 14,
+     "cost": 65,
+     "castRange": 1000,
+     "missileSpeed": 1500,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SelfBaseMovementSpeed": 0.2,
+      "AllyBaseMovementSpeed": [
+       0.1,
+       0.12,
+       0.14,
+       0.16,
+       0.18
+      ],
+      "SelfMovementSpeedDurationMin": 3,
+      "SelfMovementSpeedDurationMax": 7,
+      "AllyMovementSpeedDuration": 3,
+      "AuraRange": 400,
+      "AuraDuration": 3,
+      "BaseGlobalCD": 0.5,
+      "TempoDuration": 2
+     },
+     "formulas": {
+      "TotalSelfMovementSpeed": "SelfBaseMovementSpeed + 0.0002 × AP  [shown as %]",
+      "TotalAllyMovementSpeed": "AllyBaseMovementSpeed + 0.0002 × AP  [shown as %]",
+      "TotalTempoMoveSpeedSlow": "0.5 + 0.0004 × AP  [shown as %]"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Crescendo",
+   "maxRank": 3,
+   "description": "Sona plays her ultimate chord, stunning enemy champions and forcing them to dance and dealing magic damage to them.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "SonaR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castRange": 1000,
+     "missileSpeed": 2400,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "StunDuration": 1.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

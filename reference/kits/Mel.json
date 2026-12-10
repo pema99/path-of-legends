@@ -1,0 +1,531 @@
+{
+ "key": "Mel",
+ "name": "Mel",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Searing Brilliance",
+   "maxRank": 1,
+   "description": "Whenever Mel uses an ability, she gains three bonus projectiles (up to nine maximum) on her next attack.\n\nWhen Mel deals damage through an ability or attack, she applies Overwhelm, which can stack infinitely. If the enemy is hit by Mel with enough Overwhelm damage, the stacks are consumed to execute the target.",
+   "spells": [
+    {
+     "name": "MelPassive",
+     "values": {
+      "OverwhelmDuration": 5,
+      "BonusAttackDuration": 5,
+      "PassiveBonusMissiles": 3,
+      "MaxPassiveBonusMissiles": 9
+     },
+     "formulas": {
+      "PassiveBonusMissileDamage": "byLevel(4 → 30) + 0.04 × AP"
+     }
+    },
+    {
+     "name": "MelPassiveBonusMissileLeft",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelPassiveBonusMissileRight",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Radiant Barrage",
+   "maxRank": 5,
+   "description": "Mel unleashes a volley of projectiles that deal magic damage. Hitting an enemy champion reduces this ability's cooldown.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "MelQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "castTime": 0.35,
+     "castRange": 950,
+     "castRadius": 140,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Count": [
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "BaseDamageInitial": 60,
+      "BaseDamageSubsequent": [
+       6,
+       11,
+       16,
+       21,
+       26
+      ],
+      "APRatioInitial": 0.25,
+      "APRatioSubsuquent": 0.09,
+      "Radius": 200,
+      "PostCastTime": 0.5
+     },
+     "formulas": {
+      "InitialDamage": "BaseDamageInitial + APRatioInitial × AP",
+      "TotalDamageTT": "(BaseDamageInitial + ((COUNT + -1)) × (BaseDamageSubsequent)) + ((APRatioInitial + ((COUNT + -1)) × (APRatioSubsuquent))) × AP",
+      "{b7b202ec}": "byLevel(0.5 → 1)",
+      "{1baafc99}": "BaseDamageSubsequent + APRatioSubsuquent × AP"
+     }
+    },
+    {
+     "name": "MelQMissileBase",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile1",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile3",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile4",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile5",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile6",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile7",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile8",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile9",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "MelQMissile10",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "canMoveWhileChanneling": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Rebuttal",
+   "maxRank": 5,
+   "description": "Mel unleashes a refraction nova that destroys enemy projectiles it collides with, retaliating with magic missiles.\n\nThe nova also shields and grants move speed to Mel and her allies.",
+   "ddragonCooldown": [
+    30,
+    28.5,
+    27,
+    25.5,
+    24
+   ],
+   "ddragonCost": [
+    100,
+    75,
+    50,
+    25,
+    0
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "MelW",
+     "cooldown": [
+      38,
+      35,
+      33,
+      29,
+      26
+     ],
+     "cost": [
+      60,
+      40,
+      20,
+      0,
+      0
+     ],
+     "castRange": 250,
+     "values": {
+      "Duration": 0.75,
+      "BuffDuration": 2,
+      "Radius": 400,
+      "BaseShield": [
+       50,
+       90,
+       130,
+       170,
+       210
+      ],
+      "BaseDamageInitial": [
+       35,
+       45,
+       55,
+       65,
+       75
+      ],
+      "BaseDamageSubsequent": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "MaxRetaliation": 7
+     },
+     "formulas": {
+      "TotalShield": "BaseShield + 0.5 × AP",
+      "TotalMS": "byLevel(0.1 → 0.3) + 0.0004 × AP  [shown as %]",
+      "InitialDamage": "BaseDamageInitial + 0.1 × AP",
+      "{1baafc99}": "BaseDamageSubsequent + 0.05 × AP"
+     }
+    },
+    {
+     "name": "MelWRetaliationMis1",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MelWRetaliationMis2",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MelWRetaliationMis3",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MelWRetaliationMis4",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MelWRetaliationMis5",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MelWAbsorbMis",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Solar Snare",
+   "maxRank": 5,
+   "description": "Mel fires a radiant orb forward, rooting those at its center while the area around it slows enemies and deals damage over time.",
+   "ddragonCooldown": [
+    11,
+    10.5,
+    10,
+    9.5,
+    9
+   ],
+   "ddragonCost": [
+    40,
+    50,
+    60,
+    70,
+    80
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "MelE",
+     "cooldown": [
+      11,
+      10.5,
+      10,
+      9.5,
+      9
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RootDurationMin": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ],
+      "RootDurationMax": [
+       1.6,
+       1.75,
+       1.9,
+       2.05,
+       2.2
+      ],
+      "BaseDamage": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "BaseAreaDamage": [
+       16,
+       28,
+       40,
+       52,
+       64
+      ],
+      "AreaAPRatio": 0.08,
+      "AreaSlowAmount": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "AreaSlowDuration": 0.25,
+      "MinionMod": 0.5,
+      "MaxAreaRadius": 230,
+      "TimeToMaxRadius": 0.5,
+      "AreaTicksPerSecond": 8,
+      "DoTDuration": 0.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.7 × AP",
+      "AreaDamagePerSecond": "BaseAreaDamage + AreaAPRatio × AP",
+      "MinionModTooltip": "(1 + (-1) × (MinionMod))  [shown as %]"
+     }
+    },
+    {
+     "name": "MelESlow"
+    }
+   ]
+  },
+  "R": {
+   "name": "Golden Eclipse",
+   "maxRank": 3,
+   "description": "Mel strikes all enemies marked with Overwhelm regardless of their distance from her, dealing additional damage for each stack of Overwhelm.\n\nRanks of Golden Eclipse increase Overwhelm's damage.",
+   "ddragonCooldown": [
+    120,
+    90,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "MelR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.75,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BasePassiveStackDamage": [
+       3,
+       4,
+       5
+      ],
+      "BasePassiveFlatDamage": [
+       60,
+       70,
+       80
+      ],
+      "BaseUltStackDamage": [
+       4,
+       7,
+       10
+      ],
+      "BaseUltFlatDamage": [
+       125,
+       200,
+       275
+      ],
+      "DisintegrateDelay": 0.9,
+      "FlatMinionMod": 0.55
+     },
+     "formulas": {
+      "PassiveStackDamage": "BasePassiveStackDamage + 0.0075 × AP",
+      "PassiveFlatDamage": "BasePassiveFlatDamage + 0.1 × AP",
+      "UltStackDamage": "BaseUltStackDamage + 0.04 × AP",
+      "UltFlatDamage": "BaseUltFlatDamage + 0.3 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

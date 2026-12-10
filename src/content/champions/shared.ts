@@ -1,0 +1,43 @@
+/**
+ * Helpers shared by champion kit modules. See docs/KITS.md for how to write a kit.
+ */
+import { kitIcons } from '../../data';
+import type { DamageInstance, DamageTag, DamageType, SimApi } from '../../engine/types';
+
+/** Ability art for a champion: 'P' for the passive, else Q/W/E/R. */
+export function kitIcon(key: string, slot: 'P' | 'Q' | 'W' | 'E' | 'R'): string {
+  const k = kitIcons[key];
+  if (!k) throw new Error(`No ability icons for ${key}: run npm run sync-data`);
+  return slot === 'P' ? k.passive.icon : k.spells.find((s) => s.slot === slot)!.icon;
+}
+
+/**
+ * Shorthand for an ability damage instance:
+ *   sim.deal(hit(ID, 'Q', 'Q · Mystic Shot', 'physical', raw))
+ * Tags default to ['ability']; add 'aoe' / 'dot' / 'onHit' as appropriate.
+ */
+export function hit(
+  effectId: string,
+  slot: string,
+  source: string,
+  type: DamageType,
+  raw: number,
+  tags: DamageTag[] = ['ability'],
+): DamageInstance {
+  return { source, effectId, type, raw, tags, slot };
+}
+
+/**
+ * Damage over time: `ticks` instances of `perTick` raw damage, every `interval` seconds,
+ * the first after `interval` (or `first`). Tagged 'dot' unless `tags` is given.
+ */
+export function dot(
+  sim: SimApi,
+  inst: Omit<DamageInstance, 'tags'> & { tags?: DamageTag[] },
+  ticks: number,
+  interval: number,
+  first = interval,
+) {
+  const tags = inst.tags ?? ['ability', 'dot'];
+  for (let i = 0; i < ticks; i++) sim.schedule(first + i * interval, () => sim.deal({ ...inst, tags }), 'dot');
+}

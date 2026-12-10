@@ -1,0 +1,362 @@
+{
+ "key": "Nautilus",
+ "name": "Nautilus",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Staggering Blow",
+   "maxRank": 1,
+   "description": "Nautilus' first Attack against a target deals increased physical damage and roots them briefly.",
+   "spells": [
+    {
+     "name": "NautilusPassive",
+     "values": {
+      "PerTargetCD": 6
+     },
+     "formulas": {
+      "BonusDamage": "{\"values\":[8,14,20,26,32,38,44,50,56,62,68,74,80,86,92,98,104,110,116,122,128,134,140,146,152,158,164,170,176,182,188],\"__type\":\"ByCharLevelFormulaCalculationPart\"}",
+      "TotalDamageTooltip": "{\"values\":[8,14,20,26,32,38,44,50,56,62,68,74,80,86,92,98,104,110,116,122,128,134,140,146,152,158,164,170,176,182,188],\"__type\":\"ByCharLevelFormulaCalculationPart\"} + 1 × AD",
+      "RootDuration": "levelBreakpoints(L1 0.75, +0/lvl; L6:+0.25, L11:+0.25, L16:+0.25, L21:+0.25, L26:+0.25)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Dredge Line",
+   "maxRank": 5,
+   "description": "Nautilus hurls his anchor forward. Colliding with an enemy pulls them and Nautilus together, dealing magic damage. Colliding with terrain pulls Nautilus towards it.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "NautilusAnchorDrag",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 60,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       85,
+       125,
+       165,
+       205,
+       245
+      ],
+      "TerrainCDR": 0.5,
+      "TerrainMana": 0.5,
+      "TerrainReduction": 0.5,
+      "TerrainManaRefund": 0.5
+     },
+     "effects": {
+      "effect1": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "effect3": 0.5,
+      "effect4": 0.5
+     },
+     "formulas": {
+      "QDamageCalc": "BaseDamage + 0.9 × AP"
+     }
+    },
+    {
+     "name": "NautilusAnchorDragMissile",
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Titan's Wrath",
+   "maxRank": 5,
+   "description": "Nautilus gains a temporary Shield. While it persists, his Attacks deal damage over time to his target and surrounding enemies.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "NautilusPiercingGaze",
+     "cooldown": 12,
+     "cost": 60,
+     "castRange": [
+      700,
+      800,
+      900,
+      1000,
+      1100
+     ],
+     "missileSpeed": 1500,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldBase": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "ShieldHealthRatio": [
+       0.08,
+       0.09,
+       0.1,
+       0.11,
+       0.12
+      ],
+      "ShieldDuration": 6,
+      "DotDamageBase": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "DotDamageAPRatio": 0.4
+     },
+     "formulas": {
+      "DotDamageCalc": "DotDamageBase + DotDamageAPRatio × AP",
+      "ShieldCalc": "ShieldBase + ShieldHealthRatio × max health"
+     }
+    },
+    {
+     "name": "NautilusWDoT",
+     "cooldown": [
+      26,
+      24,
+      22,
+      20,
+      18
+     ],
+     "cost": 80,
+     "castRange": [
+      700,
+      800,
+      900,
+      1000,
+      1100
+     ],
+     "missileSpeed": 1500,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Riptide",
+   "maxRank": 5,
+   "description": "Nautilus creates three exploding waves around himself. Each explosion damages and slows enemies.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "NautilusSplashZone",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castTime": 0.25,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamageBase": [
+       55,
+       90,
+       125,
+       160,
+       195
+      ],
+      "SlowPercent": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "SlowDuration": 1.25,
+      "MultiHitReduction": 0.5,
+      "DamageMonsterMod": 1.5,
+      "DamageAPRatio": 0.5,
+      "ExtraWavePenalty": 0.5,
+      "DamageRadius": 125,
+      "MonsterBonusDamage": [
+       125,
+       165,
+       205,
+       245,
+       285
+      ]
+     },
+     "formulas": {
+      "DamageCalc": "DamageBase + DamageAPRatio × AP",
+      "MonsterBonusCalc": "MonsterBonusDamage + 0.5 × AP"
+     }
+    },
+    {
+     "name": "NautilusSplashZoneSplash",
+     "castTime": 0.25,
+     "castRange": 350,
+     "missileSpeed": 450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Depth Charge",
+   "maxRank": 3,
+   "description": "Nautilus fires a shockwave into the earth that chases an opponent. This shockwave rips up the earth above it, knocking enemies into the air. When it reaches the opponent, the shockwave erupts, knocking his target into the air and stunning them.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "NautilusGrandLine",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.46,
+     "castRange": 825,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PrimaryDamage": [
+       150,
+       275,
+       400
+      ],
+      "SecondaryDamage": [
+       125,
+       175,
+       225
+      ],
+      "StunDuration": [
+       1,
+       1.5,
+       2
+      ]
+     },
+     "formulas": {
+      "PrimaryTargetDamage": "PrimaryDamage + 0.8 × AP",
+      "SecondaryTargetDamage": "SecondaryDamage + 0.4 × AP"
+     }
+    },
+    {
+     "name": "NautilusGrandLineStart",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.4,
+     "castRange": 825,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

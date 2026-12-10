@@ -1,0 +1,486 @@
+{
+ "key": "Talon",
+ "name": "Talon",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Blade's End",
+   "maxRank": 1,
+   "description": "Talon's spells Wound champions and large monsters, stacking up to 3 times. When Talon attacks a champion with 3 stacks of Wound, they bleed for heavy damage over time.",
+   "spells": [
+    {
+     "name": "TalonPassive",
+     "cooldown": 0,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MonsterMod": 1,
+      "StackDuration": 6,
+      "BleedDuration": 2,
+      "BonusADRatio": 2.1
+     },
+     "effects": {
+      "effect1": [
+       80,
+       135,
+       190,
+       245,
+       300,
+       355
+      ],
+      "effect2": [
+       15,
+       20,
+       25,
+       30,
+       35,
+       40
+      ]
+     },
+     "formulas": {
+      "BleedDamage": "byLevel(80 → 280) + BonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "TalonPassiveAttack",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    },
+    {
+     "name": "TalonPassiveBleed",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "TalonPassiveStack",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Noxian Diplomacy",
+   "maxRank": 5,
+   "description": "Talon stabs the target unit. If they are within melee range, this attack deals critical damage. If they are outside melee range, Talon will leap at his target before stabbing them. Talon refunds some health and cooldown if this ability kills the target.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    575,
+    575,
+    575,
+    575,
+    575
+   ],
+   "spells": [
+    {
+     "name": "TalonQ",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": 40,
+     "castRange": 575,
+     "missileSpeed": 2000,
+     "castRadius": 250,
+     "values": {
+      "BaseDamage": [
+       65,
+       85,
+       105,
+       125,
+       145
+      ],
+      "BonusADRatio": 1,
+      "EnhancedDamageMod": 1.5,
+      "CooldownRefund": 0.5
+     },
+     "formulas": {
+      "TotalHealing": "byLevel(9 → 55)",
+      "LeapDamage": "BaseDamage + BonusADRatio × bonus AD",
+      "CriticalDamage": "(LeapDamage) × (EnhancedDamageMod + 1 × bonus crit damage)"
+     }
+    },
+    {
+     "name": "TalonQAttack",
+     "cooldown": 0,
+     "cost": 40,
+     "castTime": 0.25,
+     "castRange": 170,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "TalonQDashAttack",
+     "cooldown": 0,
+     "cost": 40,
+     "castRange": 575,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Rake",
+   "maxRank": 5,
+   "description": "Talon sends out a volley of daggers that then return back to him, dealing physical damage every time it passes through an enemy. The returning blades deal bonus damage and slow units hit.",
+   "ddragonCooldown": [
+    9,
+    8.5,
+    8,
+    7.5,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "TalonW",
+     "cooldown": [
+      9,
+      8.5,
+      8,
+      7.5,
+      7
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 650,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "InitialBaseDamage": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "ReturnBaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "MovespeedSlow": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "SlowDuration": 1,
+      "ReturnDelay": 0.7,
+      "MonsterDamageMod": 1,
+      "InitialBonusADRatio": 0.4,
+      "ReturnBonusADRatio": 0.9
+     },
+     "formulas": {
+      "TotalInitialDamage": "InitialBaseDamage + InitialBonusADRatio × bonus AD",
+      "TotalReturnDamage": "ReturnBaseDamage + ReturnBonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "TalonWMissileOne",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 2500,
+     "castRadius": 299.3
+    },
+    {
+     "name": "TalonWMissileTwo",
+     "cooldown": 0,
+     "castRange": [
+      5000,
+      5000,
+      5000,
+      5000,
+      20000
+     ],
+     "missileSpeed": 3000,
+     "castRadius": 8000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       130,
+       170,
+       215,
+       260
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Assassin's Path",
+   "maxRank": 5,
+   "description": "Talon vaults over any terrain or structure, up to a max distance. This ability has a low cooldown, but puts the used terrain on a long cooldown.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    725,
+    725,
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "TalonE",
+     "cooldown": 0,
+     "castRange": 6000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "WallCD": [
+       160,
+       135,
+       110,
+       85,
+       60
+      ],
+      "WallJumpDistance": 625,
+      "WallLockoutWidth": 1250,
+      "DisplayCD": 2
+     },
+     "effects": {
+      "effect3": 625,
+      "effect4": 1250,
+      "effect5": 2,
+      "effect6": [
+       160,
+       135,
+       110,
+       85,
+       60
+      ]
+     }
+    },
+    {
+     "name": "TalonE2",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 100,
+     "maxAmmo": 4,
+     "ammoRechargeTime": [
+      45,
+      40,
+      35,
+      30,
+      25
+     ],
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1,
+      "effect3": 1.5,
+      "effect4": 99,
+      "effect7": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect8": 200
+     }
+    },
+    {
+     "name": "TalonEHop",
+     "cooldown": 0,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 0.5,
+      "effect3": 1.5,
+      "effect4": 99,
+      "effect5": [
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "effect6": [
+       10,
+       9.5,
+       9,
+       8.5,
+       8
+      ],
+      "effect7": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect8": 200
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Shadow Assault",
+   "maxRank": 3,
+   "description": "Talon disperses a ring of blades and becomes Invisible while gaining additional Move Speed. When Talon emerges from Invisibility, the blades converge on his location. Each time the blades move, Shadow Assault deals physical damage to enemies hit by at least one blade.",
+   "ddragonCooldown": [
+    100,
+    80,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "TalonR",
+     "cooldown": [
+      100,
+      80,
+      60
+     ],
+     "cost": 100,
+     "castRange": 550,
+     "missileSpeed": 902,
+     "castRadius": 650,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       135,
+       180
+      ],
+      "MoveSpeed": [
+       0.4,
+       0.55,
+       0.7
+      ],
+      "Duration": 2.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × bonus AD"
+     }
+    },
+    {
+     "name": "TalonRToggle",
+     "cooldown": 0,
+     "castRange": 800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       135,
+       180
+      ],
+      "effect2": [
+       0.4,
+       0.55,
+       0.7
+      ],
+      "effect3": 2.5
+     }
+    },
+    {
+     "name": "TalonRHaste",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "TalonRMisOne",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 2400,
+     "castRadius": 299.3
+    },
+    {
+     "name": "TalonRMisTwo",
+     "cooldown": 0,
+     "castRange": 20000,
+     "missileSpeed": 4000,
+     "castRadius": 8000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       130,
+       170
+      ]
+     }
+    },
+    {
+     "name": "TalonRStealth",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

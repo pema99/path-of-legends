@@ -1,0 +1,408 @@
+{
+ "key": "Akshan",
+ "name": "Akshan",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Dirty Fighting",
+   "maxRank": 1,
+   "description": "Every three hits from Akshan's Attacks and Abilities deals bonus damage and grants him a Shield if the target was a champion.\n\nWhen Akshan Attacks, he fires an additional Attack for reduced damage. If he cancels the additional Attack, he instead gains Move Speed.",
+   "spells": [
+    {
+     "name": "AkshanPassive",
+     "values": {
+      "MaxStacks": 3,
+      "DebuffDuration": 4.5,
+      "ShieldBADRatio": 0.35,
+      "ShieldDuration": 2,
+      "SecondAutoADRatio": 0.5,
+      "HasteDuration": 1,
+      "SecondAutoFlexedAttackRange": 200,
+      "SecondAutoCritRatio": 1,
+      "APRatio": 0.6
+     },
+     "formulas": {
+      "MS": "byLevel(20 → 75)",
+      "TotalShieldAmount": "byLevel(40 → 280) + ShieldBADRatio × bonus AD",
+      "PassiveProcDamage": "levelBreakpoints(L1 15, +0/lvl; L6:+25, L11:+40, L16:+70) + APRatio × AP",
+      "SecondAutoDamage": "SecondAutoADRatio × AD",
+      "PassiveCooldown": "levelBreakpoints(L1 16, +0/lvl; L6:+-4, L11:+-4, L16:+-4)",
+      "ASModdedMS": "(MS) × (1 + 1 × bonus attack speed)",
+      "{82593567}": "(SecondAutoDamage) × (1 + (SecondAutoCritRatio) × ((1 × crit damage + -1)))"
+     }
+    },
+    {
+     "name": "AkshanPassiveAttack",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1600,
+     "castRadius": 100
+    },
+    {
+     "name": "AkshanPassiveShield"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Avengerang",
+   "maxRank": 5,
+   "description": "Akshan throws a boomerang that deals damage going out and coming back, extending its range each time it hits an enemy.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "AkshanQ",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castTime": 0.25,
+     "castRange": 750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "ADRatio": 0.7,
+      "SecondaryTargetDamage": [
+       0.4,
+       0.5,
+       0.6,
+       0.7,
+       0.8
+      ],
+      "HasteDuration": 1,
+      "HasteValue": 0.2,
+      "ExtensionDistance": 500,
+      "RevealDuration": 1,
+      "HasteAPRatio": 0.0005
+     },
+     "formulas": {
+      "FinalDamage": "BaseDamage + ADRatio × bonus AD",
+      "TotalHaste": "HasteValue + HasteAPRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "AkshanQMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "AkshanQMissileReturn",
+     "cooldown": 0,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Going Rogue",
+   "maxRank": 5,
+   "description": "Akshan passively marks enemy champions as Scoundrels when they kill his ally champions. If Akshan kills a Scoundrel, he resurrects the allies they killed, gains bonus gold, and clears all marks.\n\nWhen activated, Akshan enters camouflage and gains Move Speed and Mana Regen while moving towards Scoundrels. Akshan loses the camouflage quickly while he is not in brush or near terrain.",
+   "ddragonCooldown": [
+    18,
+    14,
+    10,
+    6,
+    2
+   ],
+   "ddragonCost": [
+    40,
+    30,
+    20,
+    10,
+    0
+   ],
+   "range": [
+    5500,
+    5500,
+    5500,
+    5500,
+    5500
+   ],
+   "spells": [
+    {
+     "name": "AkshanW",
+     "cooldown": [
+      18,
+      14,
+      10,
+      6,
+      2
+     ],
+     "cost": [
+      30,
+      20,
+      10,
+      0,
+      30
+     ],
+     "castTime": 0.5,
+     "castRange": 5000,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "VengeanceDuration": 60,
+      "MSValue": [
+       80,
+       90,
+       100,
+       110,
+       120
+      ],
+      "ShredValue": [
+       15,
+       17.5,
+       20,
+       22.5,
+       25
+      ],
+      "DeathTimer": 1,
+      "PassiveSecondAutoRatio": [
+       0.46,
+       0.52,
+       0.58,
+       0.64,
+       0.7
+      ],
+      "WallGracePeriod": 2,
+      "MissingManaRegen": 0.12,
+      "GoldReward": 100,
+      "RecentlyDamagedWindow": 3,
+      "VFXTrailSpeed": 3,
+      "PassiveWallRange": 175,
+      "StealthDetectionRange": 800,
+      "GameModeInteger": 1,
+      "ReviveHealthPercent": 1
+     },
+     "formulas": {
+      "SecondAutoDamage": "PassiveSecondAutoRatio × AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Heroic Swing",
+   "maxRank": 5,
+   "description": "Akshan fires a grappling hook into terrain then swings around it, repeatedly firing at the nearest enemy while swinging. He can jump off early or gets knocked off when colliding with champions or terrain.",
+   "ddragonCooldown": [
+    18,
+    16.5,
+    15,
+    13.5,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "AkshanE",
+     "cooldown": [
+      18,
+      16.5,
+      15,
+      13.5,
+      12
+     ],
+     "cost": 70,
+     "castTime": 0.1,
+     "castRange": 800,
+     "values": {
+      "BaseDamage": [
+       12,
+       21,
+       30,
+       39,
+       48
+      ],
+      "ADRatio": 0.25,
+      "AttackSpeedCoefficient": 0.3,
+      "CritDamageMod": 0.5,
+      "OnHitRatio": 0.3,
+      "AttackFrequency": 0.2,
+      "TimeToCastE2": 2,
+      "AnchorLifetime": 3,
+      "MinJumpbackDistance": 250,
+      "EdgeToEdgeCollisionRadius": 50,
+      "ResetCooldownToSet": 0.5,
+      "DistanceShiftTowardsWall": 175,
+      "E3LockoutDuration": 0.5,
+      "SpinDuration": 25000
+     },
+     "formulas": {
+      "DamageToDeal": "(BaseDamage + ADRatio × AD) × (1 + AttackSpeedCoefficient × bonus attack speed)",
+      "CriticalCalc": "(DamageToDeal) × (1 + (CritDamageMod) × ((1 × crit damage + -1)))",
+      "{36ebd3cf}": "1 × crit damage"
+     }
+    },
+    {
+     "name": "AkshanE2",
+     "cooldown": 0,
+     "castRange": 800
+    },
+    {
+     "name": "AkshanE3",
+     "cooldown": 0,
+     "castRange": 350
+    },
+    {
+     "name": "AkshanEAttack",
+     "cooldown": 0,
+     "castRange": 300,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "AkshanEMissile",
+     "cooldown": 0,
+     "castRange": 750
+    },
+    {
+     "name": "AkshanEOrbitalClockwise",
+     "cooldown": 0,
+     "castRange": 25000
+    },
+    {
+     "name": "AkshanEOrbitalCounterClockwise",
+     "cooldown": 0,
+     "castRange": 25000
+    }
+   ]
+  },
+  "R": {
+   "name": "Comeuppance",
+   "maxRank": 3,
+   "description": "Akshan locks onto an enemy champion and starts storing bullets. When released, he fires all stored bullets, dealing damage based on missing health to the first champion, minion, or structure hit.",
+   "ddragonCooldown": [
+    100,
+    85,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2500,
+    2500,
+    2500
+   ],
+   "spells": [
+    {
+     "name": "AkshanR",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": 100,
+     "channelDuration": 2.5,
+     "castRange": 2500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusDamage": [
+       25,
+       35,
+       45
+      ],
+      "ADRatio": 0.15,
+      "CritDamageMod": 0.3,
+      "MaxIncrease": 3,
+      "ChannelDuration": 2.5,
+      "GraceCooldown": 5,
+      "CastTimePerBullet": 0.15,
+      "MinimumChannelDuration": 0.5,
+      "NumberOfBullets": [
+       5,
+       6,
+       7
+      ],
+      "OnHitRatio": 0.3
+     },
+     "formulas": {
+      "MaxDamagePerBullet": "(DamagePerBulletWithCrit) × MaxIncrease",
+      "DamagePerBulletWithCrit": "(BonusDamage + ADRatio × AD) × (1 + (CritDamageMod × stat#8) × ((1 × crit damage + -1)))"
+     }
+    },
+    {
+     "name": "AkshanRAmmo",
+     "cooldown": 0,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "AkshanRCancel",
+     "cooldown": 0,
+     "castRange": 250
+    },
+    {
+     "name": "AkshanRMissile",
+     "cooldown": 0,
+     "castTime": 0.125,
+     "castRange": 25000,
+     "missileSpeed": 3200,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       130,
+       170
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

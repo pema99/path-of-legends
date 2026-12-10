@@ -1,0 +1,356 @@
+{
+ "key": "Sivir",
+ "name": "Sivir",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Fleet of Foot",
+   "maxRank": 1,
+   "description": "Sivir gains a short burst of Move Speed when she attacks an enemy champion.",
+   "spells": [
+    {
+     "name": "SivirPassive",
+     "values": {
+      "HasteDuration": 1.5
+     },
+     "formulas": {
+      "FlatMS": "levelBreakpoints(L1 55, +0/lvl; L6:+5, L11:+5, L16:+5, L18:+5, L24:+5, L30:+5)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Boomerang Blade",
+   "maxRank": 5,
+   "description": "Sivir hurls her crossblade like a boomerang, dealing damage each way.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    55,
+    60,
+    65,
+    70,
+    75
+   ],
+   "range": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "SivirQ",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      60,
+      65,
+      70,
+      75,
+      70
+     ],
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1350,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "ADRatio": 0.7,
+      "FallOffRatio": 0.15,
+      "FallOffMinimum": 0.4,
+      "QAttackSpeedCastReductionPercent": 0.5,
+      "QBaseCastTime": 0.25,
+      "QAttackSpeedCastReductionMax": 0.6,
+      "CritRatio": 0.4,
+      "APRatio": 0.6
+     },
+     "formulas": {
+      "TotalDamage": "(BaseDamage + ADRatio × bonus AD + APRatio × AP) × (1 + (CritRatio × stat#8) × ((1 × crit damage + -1)))",
+      "PreCritDamage": "BaseDamage + ADRatio × bonus AD + 0.6 × AP",
+      "CritScaling": "CritRatio × stat#8  [shown as %]"
+     }
+    },
+    {
+     "name": "SivirQMissile",
+     "cooldown": 9,
+     "castTime": 0.25,
+     "castRange": 1250,
+     "missileSpeed": 1450,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       100,
+       155,
+       210,
+       265,
+       320
+      ],
+      "effect2": [
+       80,
+       95,
+       110,
+       125,
+       140
+      ]
+     }
+    },
+    {
+     "name": "SivirQMissileReturn",
+     "cooldown": 11,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       75,
+       95,
+       115,
+       135
+      ],
+      "effect2": 1.5
+     }
+    },
+    {
+     "name": "SivirQMissileReturnDead",
+     "cooldown": 11,
+     "castRange": 25000,
+     "missileSpeed": 1350,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       75,
+       95,
+       115,
+       135
+      ],
+      "effect2": 1.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Ricochet",
+   "maxRank": 5,
+   "description": "Sivir's next few basic attacks gain additional attack speed and bounce to nearby targets, dealing reduced damage while bouncing.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "SivirW",
+     "cooldown": 12,
+     "cost": 60,
+     "castRange": 20,
+     "missileSpeed": 1400,
+     "castRadius": 20,
+     "values": {
+      "BounceADRatio": [
+       0.4,
+       0.425,
+       0.45,
+       0.475,
+       0.5
+      ],
+      "BounceAttacks": 3,
+      "BuffDuration": 4,
+      "MaxBounces": 8,
+      "RicochetAttackSpeed": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "MinionDamageMod": 0.65
+     },
+     "formulas": {
+      "BounceDamage": "BounceADRatio × AD",
+      "FirstTargetDamage": "1 × AD",
+      "TotalMaxDamage": "(1 × AD + (MaxBounces) × (BounceADRatio × AD))"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Spell Shield",
+   "maxRank": 5,
+   "description": "Creates a magical barrier that blocks a single enemy ability cast on Sivir. She receives health and a burst of movement speed if a spell is blocked.",
+   "ddragonCooldown": [
+    24,
+    22.5,
+    21,
+    19.5,
+    18
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "SivirE",
+     "cooldown": [
+      24,
+      22.5,
+      21,
+      19.5,
+      18
+     ],
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "HealRatio": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ],
+      "SpellShieldDuration": 1.5,
+      "HealAPRatio": 0.5
+     },
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 55,
+      "effect3": 60
+     },
+     "formulas": {
+      "TotalHeal": "HealRatio × AD + HealAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "On The Hunt",
+   "maxRank": 3,
+   "description": "Sivir leads her allies in battle, granting them a surge of Move Speed for a period of time. In addition, Sivir's attacks reduce her spell cooldowns.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "SivirR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "HuntAttackSpeed": [
+       0.05,
+       0.06,
+       0.07
+      ],
+      "MaxMS": [
+       0.2,
+       0.25,
+       0.3
+      ],
+      "MinMS": [
+       0.3,
+       0.35,
+       0.4
+      ],
+      "MaxMSDuration": [
+       2,
+       3,
+       4
+      ],
+      "UltDuration": [
+       8,
+       10,
+       12
+      ],
+      "AuraRange": 1000,
+      "BuffExtension": [
+       8,
+       10,
+       12
+      ],
+      "DamagedMarkerDuration": 3,
+      "AttackCooldownRefund": 0.5
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

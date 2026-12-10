@@ -1,0 +1,368 @@
+{
+ "key": "Shaco",
+ "name": "Shaco",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Backstab",
+   "maxRank": 1,
+   "description": "Shaco's basic attacks and Two-Shiv Poison deal additional damage when striking from behind.",
+   "spells": [
+    {
+     "name": "ShacoPassive",
+     "cooldown": 0,
+     "values": {
+      "PerUnitCD": 3,
+      "MonsterCritMod": 2,
+      "APRatio": 0.4,
+      "CloneMult": 0.75,
+      "ShivSlowAmount": -0.4,
+      "ShredDuration": 4,
+      "ShivExecuteDamagePercent": 1.5,
+      "AttackBonusADRatio": 0.2
+     },
+     "formulas": {
+      "MonsterDamageTooltip": "((MonsterCritMod + 1 × bonus crit damage)) × AD + APRatio × AP",
+      "BasicAttackDamage": "byLevel(20 → 35) + AttackBonusADRatio × bonus AD",
+      "ShivDamage": "byLevel(15 → 30) + 0.1 × bonus AD + 0.1 × AP",
+      "ShivDamageExecute": "(ShivDamage) × ShivExecuteDamagePercent"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Deceive",
+   "maxRank": 5,
+   "description": "Shaco becomes Invisible and teleports to target location.\n\nHis first attack while Invisible is empowered, dealing bonus damage and critically striking if he attacks from behind.",
+   "ddragonCooldown": [
+    13,
+    12.5,
+    12,
+    11.5,
+    11
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "Deceive",
+     "cooldown": [
+      13,
+      12.5,
+      12,
+      11.5,
+      11
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 100,
+     "values": {
+      "BaseDamage": [
+       25,
+       35,
+       45,
+       55,
+       65
+      ],
+      "StealthDuration": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "CDRefund": 2.5,
+      "ExtraAATime": 0.25,
+      "PseudoCastTime": 0.125,
+      "BonusADRatio": 0.6,
+      "NonCritBackstabMod": 0.6
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD",
+      "QCritDamageMod": "(1 + (NonCritBackstabMod) × ((1 × crit damage + -1)))  [shown as %]"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Jack In The Box",
+   "maxRank": 5,
+   "description": "Shaco creates a hidden animated Jack-in-the-Box. When triggered, it will fear and attack nearby enemies.",
+   "ddragonCooldown": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "ddragonCost": [
+    70,
+    65,
+    60,
+    55,
+    50
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "JackInTheBox",
+     "cooldown": 15,
+     "cost": [
+      65,
+      60,
+      55,
+      50,
+      50
+     ],
+     "castRange": 500,
+     "missileSpeed": 1450,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AoEBaseDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "WAoEAPRatio": 0.1,
+      "STBaseDamage": [
+       25,
+       40,
+       55,
+       70,
+       85
+      ],
+      "WSingleTargetAPRatio": 0.15,
+      "MonsterBonusDamage": [
+       20,
+       35,
+       50,
+       65,
+       80
+      ],
+      "FearDuration": [
+       0.5,
+       0.75,
+       1,
+       1.25,
+       1.5
+      ],
+      "MinionFearDuration": 2,
+      "BoxDuration": 40,
+      "ArmTime": 2,
+      "MaxTraps": 25000
+     },
+     "formulas": {
+      "AoEDamage": "AoEBaseDamage + WAoEAPRatio × AP",
+      "STDamage": "STBaseDamage + WSingleTargetAPRatio × AP",
+      "TrapDuration": "BoxDuration + 0.1 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Two-Shiv Poison",
+   "maxRank": 5,
+   "description": "Shaco's Shivs passively poison targets on hit, slowing their Move Speed. He can throw his Shivs to deal damage and poison the target. The thrown Shiv deals bonus damage if the target is below 30% health.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "TwoShivPoison",
+     "cooldown": 8,
+     "cost": 75,
+     "castRange": 625,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "ExecuteDamagePercent": 1.5,
+      "ExecuteHealthThreshold": 0.3,
+      "SlowAmount": [
+       -0.2,
+       -0.225,
+       -0.25,
+       -0.275,
+       -0.3
+      ],
+      "SlowDurationPassive": 2,
+      "SlowDurationActive": 3,
+      "APRatio": 0.6,
+      "BonusADRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD + APRatio × AP",
+      "TotalExecuteDamage": "(TotalDamage) × ExecuteDamagePercent"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Hallucinate",
+   "maxRank": 3,
+   "description": "Shaco creates an illusion of himself near him, which can attack nearby enemies (Deals reduced damage to turrets). Upon death, it explodes, spawning three mini Jack in the Boxes and dealing damage to nearby enemies.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    200,
+    200,
+    200
+   ],
+   "spells": [
+    {
+     "name": "HallucinateFull",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      75
+     ],
+     "castRange": 200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TeleportRange": 150,
+      "STBaseDamage": [
+       25,
+       50,
+       75
+      ],
+      "AoEBaseDamage": [
+       10,
+       20,
+       30
+      ],
+      "CloneAADamagePercent": 0.6,
+      "CloneIncomingDamagePercent": 0.5,
+      "BoxFearDuration": 1,
+      "ExplosionBaseDamage": [
+       150,
+       225,
+       300
+      ],
+      "BoxArmTime": 2,
+      "BoxLifetime": 6,
+      "CloneLifetime": 18
+     },
+     "effects": {
+      "effect5": 6
+     },
+     "formulas": {
+      "STDamage": "STBaseDamage + 0.15 × AP",
+      "AoEDamage": "AoEBaseDamage + 0.1 × AP",
+      "ExplosionTotalDamage": "ExplosionBaseDamage + 0.7 × AP"
+     }
+    },
+    {
+     "name": "Hallucinate",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": 75,
+     "castRange": 500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       300,
+       400
+      ],
+      "effect2": 50,
+      "effect3": [
+       90,
+       75,
+       60
+      ],
+      "effect4": 2,
+      "effect6": 75
+     }
+    },
+    {
+     "name": "HallucinateGuide",
+     "cooldown": 0,
+     "castRange": 20000,
+     "castRadius": 250.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       225,
+       300
+      ],
+      "effect2": 50,
+      "effect3": 15,
+      "effect4": 2,
+      "effect5": 5,
+      "effect6": [
+       25,
+       50,
+       75
+      ],
+      "effect7": 1
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

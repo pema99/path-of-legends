@@ -1,0 +1,605 @@
+{
+ "key": "Evelynn",
+ "name": "Evelynn",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Demon Shade",
+   "maxRank": 1,
+   "description": "When out of combat, Evelynn enters Demon Shade. Demon Shade heals Evelynn when she is low on health and grants Camouflage after level 6.",
+   "spells": [
+    {
+     "name": "EvelynnPassive",
+     "values": {
+      "DemonShadeTimer": 4,
+      "StealthDropTimer": 1.5
+     },
+     "formulas": {
+      "HealingThresholdTOOLTIP": "levelBreakpoints(L1 250, +20/lvl) + 2.5 × AP",
+      "HealPerSecondTOOLTIP": "byLevel(15 → 150)"
+     }
+    },
+    {
+     "name": "EvelynnPassiveDemonCloak"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Hate Spike",
+   "maxRank": 5,
+   "description": "Evelynn strikes out with her Lasher, dealing damage to the first unit hit. Then, Evelynn can shoot a line of spikes at nearby foes a few times.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "EvelynnQ",
+     "cooldown": 4,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 2400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MissileBaseDamage": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "BonusDamageBase": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "CooldownRefund": 0.5,
+      "HateSpikeBaseDamage": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "BonusDamageAPRatio": 0.25,
+      "HateSpikeAPRatio": 0.25,
+      "QStackCount": 3,
+      "FakeCD": 4
+     },
+     "effects": {
+      "effect2": 30,
+      "effect3": 60,
+      "effect4": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "effect5": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect6": 6,
+      "effect7": 30,
+      "effect8": 50,
+      "effect9": 4,
+      "effect10": -0.25
+     },
+     "formulas": {
+      "MissileDamage": "HateSpikeBaseDamage + HateSpikeAPRatio × AP",
+      "TotalBonusDamage": "BonusDamageBase + BonusDamageAPRatio × AP"
+     }
+    },
+    {
+     "name": "EvelynnQ2",
+     "cooldown": 0.5,
+     "castRange": 550,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect2": 30,
+      "effect3": 60,
+      "effect4": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect5": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect9": 4
+     }
+    },
+    {
+     "name": "EvelynnQDebuffCircleMissile",
+     "cooldown": 0,
+     "castRange": 2500,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "EvelynnQLineMissile",
+     "castRange": 680,
+     "missileSpeed": 3000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       65,
+       110,
+       155,
+       200,
+       245
+      ],
+      "effect2": [
+       24,
+       28,
+       32,
+       36,
+       40
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Allure",
+   "maxRank": 5,
+   "description": "Evelynn curses her target, causing her next attack or spell after a delay to charm her target and reduce their magic resist.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    1200,
+    1300,
+    1400,
+    1500,
+    1600
+   ],
+   "spells": [
+    {
+     "name": "EvelynnW",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castTime": 0.15,
+     "castRange": [
+      1200,
+      1300,
+      1400,
+      1500,
+      1600
+     ],
+     "missileSpeed": 2400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "CharmDuration": [
+       1.25,
+       1.5,
+       1.75,
+       2,
+       2.25
+      ],
+      "MonsterCharm": [
+       3,
+       3.25,
+       3.5,
+       3.75,
+       4
+      ],
+      "MRShred": [
+       0.35,
+       0.375,
+       0.4,
+       0.425,
+       0.45
+      ],
+      "ShredDuration": 4,
+      "MonsterDamage": [
+       250,
+       300,
+       350,
+       400,
+       450
+      ],
+      "SlowAmount": 0.45,
+      "SlowDuration": 0.75,
+      "MonsterExtraCharm": 2,
+      "SlowDuringCharm": -0.45,
+      "ActualCD": [
+       15,
+       14,
+       13,
+       12,
+       11
+      ],
+      "BuffDuration": 5,
+      "NonCharmSlowDuration": 1.5
+     },
+     "effects": {
+      "effect1": 2,
+      "effect2": [
+       1.25,
+       1.5,
+       1.75,
+       2,
+       2.25
+      ],
+      "effect3": -0.45,
+      "effect4": [
+       15,
+       14,
+       13,
+       12,
+       11
+      ],
+      "effect5": 5,
+      "effect6": 1.5,
+      "effect7": [
+       250,
+       300,
+       350,
+       400,
+       450
+      ],
+      "effect8": 0.75,
+      "effect9": [
+       0.35,
+       0.375,
+       0.4,
+       0.425,
+       0.45
+      ],
+      "effect10": 4
+     },
+     "formulas": {
+      "MonsterDamageTotalTOOLTIP": "MonsterDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "EvelynnWApplyMark",
+     "cooldown": 0,
+     "castTime": 0.15,
+     "castRange": [
+      1200,
+      1300,
+      1400,
+      1500,
+      1600
+     ],
+     "missileSpeed": 2400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "EvelynnWMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 5000,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Whiplash",
+   "maxRank": 5,
+   "description": "Evelynn whips her target with her Lasher, dealing damage. She then gains Move Speed for a short duration.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    210,
+    210,
+    210,
+    210,
+    210
+   ],
+   "spells": [
+    {
+     "name": "EvelynnE",
+     "cooldown": 8,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 210,
+     "missileSpeed": 902,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "EmpoweredDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "BasePercentHealth": 3,
+      "EmpoweredPercentHealth": 4,
+      "MonsterCap": 450,
+      "SpeedAmount": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "SpeedDuration": 2,
+      "MoveSpeed": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "MSDuration": 2,
+      "MonsterDamageCamp": 450
+     },
+     "effects": {
+      "effect3": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "effect4": 2,
+      "effect5": 3,
+      "effect6": 4,
+      "effect7": 450,
+      "effect8": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ],
+      "effect9": 2,
+      "effect10": [
+       1.3,
+       1.35,
+       1.4,
+       1.45,
+       1.5
+      ]
+     },
+     "formulas": {
+      "PercentHealthBaseTOOLTIP": "(BasePercentHealth + 0.015 × AP) × 0.01  [shown as %]",
+      "PercentHealthEmpoweredTOOLTIP": "(EmpoweredPercentHealth + 0.025 × AP) × 0.01  [shown as %]"
+     }
+    },
+    {
+     "name": "EvelynnE2",
+     "cooldown": 8,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      0
+     ],
+     "castTime": 0.15,
+     "castRange": 210,
+     "missileSpeed": 902,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MoveSpeed": 0.3
+     },
+     "effects": {
+      "effect1": [
+       55,
+       70,
+       85,
+       100,
+       115
+      ],
+      "effect2": [
+       75,
+       100,
+       125,
+       150,
+       175
+      ],
+      "effect3": 0.3,
+      "effect4": 2,
+      "effect5": 3,
+      "effect6": 4,
+      "effect7": 450,
+      "effect8": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ],
+      "effect9": 2,
+      "effect10": [
+       1.3,
+       1.35,
+       0.14,
+       1.45,
+       1.5
+      ]
+     }
+    },
+    {
+     "name": "EvelynnE2Dash",
+     "cooldown": 0,
+     "castRange": 1000,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect6": 800
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Last Caress",
+   "maxRank": 3,
+   "description": "Evelynn briefly goes untargetable and decimates the area in front of her before warping backwards a long distance.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "EvelynnR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.35,
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "CritMultiplier": 2.4,
+      "PassiveReset": 1.25,
+      "BaseDamage": [
+       125,
+       250,
+       375
+      ],
+      "CritBonus": 1.4,
+      "CritTreshold": 0.3
+     },
+     "effects": {
+      "effect1": [
+       125,
+       250,
+       375
+      ],
+      "effect2": 1.4,
+      "effect3": 2.5,
+      "effect4": [
+       150,
+       225,
+       300
+      ],
+      "effect5": 3,
+      "effect6": [
+       5,
+       4,
+       3
+      ],
+      "effect7": 0.3,
+      "effect8": 700,
+      "effect9": [
+       30,
+       45,
+       60
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.75 × AP",
+      "CritDamage": "(Damage) × CritMultiplier"
+     }
+    },
+    {
+     "name": "EvelynnRTrail",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2500,
+     "castRadius": 100
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,468 @@
+{
+ "key": "Nunu",
+ "name": "Nunu & Willump",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Call of the Freljord",
+   "maxRank": 1,
+   "description": "Nunu increases the attack speed and Move Speed of Willump and a nearby ally, and causes Willump's basic attacks to damage enemies around the target.",
+   "spells": [
+    {
+     "name": "NunuPassive",
+     "cooldown": 20,
+     "cost": 40,
+     "castRange": 20,
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MonsterRadius": 700,
+      "LargeRadius": 1000,
+      "BloodBoilBaseDuration": 4,
+      "ADRatioForAOE": 0.3,
+      "ASIncrease": 0.2,
+      "MSIncrease": 0.1
+     },
+     "formulas": {
+      "CleaveDamage": "ADRatioForAOE × AD"
+     }
+    },
+    {
+     "name": "NunuPBloodBoilMissile",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500
+    }
+   ]
+  },
+  "Q": {
+   "name": "Consume",
+   "maxRank": 5,
+   "description": "Willump takes a bite out of a minion, monster, or enemy champion, dealing damage and healing himself.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    125,
+    125,
+    125,
+    125,
+    125
+   ],
+   "spells": [
+    {
+     "name": "NunuQ",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": 60,
+     "castTime": 0.3,
+     "castRange": 125,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MonsterMinionDamage": [
+       400,
+       600,
+       800,
+       1000,
+       1200
+      ],
+      "BaseHealing": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "ChampionDamage": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "PercentageOfBonusHP": 0.1,
+      "ChampionHealingScalar": 0.6,
+      "LowHealthThreshhold": 0.5,
+      "LowHealthHealingScalar": 0.5,
+      "BonusMaxHPDamage": 0.05,
+      "ChampDamageAPRatio": 0.65,
+      "MonsterHealingAPRatio": 0.9
+     },
+     "formulas": {
+      "MonsterHealing": "BaseHealing + PercentageOfBonusHP × bonus max health + MonsterHealingAPRatio × AP",
+      "TotalChampionDamage": "ChampionDamage + BonusMaxHPDamage × bonus max health + ChampDamageAPRatio × AP",
+      "ChampionHealing": "(MonsterHealing) × ChampionHealingScalar"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Biggest Snowball Ever!",
+   "maxRank": 5,
+   "description": "Willump creates a snowball that grows in size and speed as he rolls it. The snowball damages and knocks up enemies.",
+   "ddragonCooldown": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    7500,
+    7500,
+    7500,
+    7500,
+    7500
+   ],
+   "spells": [
+    {
+     "name": "NunuW",
+     "cooldown": 14,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "channelDuration": 10,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MonsterCollisionRadiusScalar": 1.25,
+      "MonsterImpactRadiusScalar": 1.75,
+      "InitialCastRadiusScalar": 2.5,
+      "WalkDistanceAfterThrow": 350,
+      "TurnRateMultiplier1": 1.75,
+      "TurnRateMultiplier2": 2.5,
+      "TurnRateMultiplier3": 3.25,
+      "TurnRateMultTime1": 1,
+      "TurnRateMultTime2": 2,
+      "TurnRateMultTime3": 3,
+      "BaseDamage": [
+       180,
+       225,
+       270,
+       315,
+       360
+      ],
+      "MaxDamageTime": 5,
+      "MaxDamageScalar": 1,
+      "MaxDuration": 10,
+      "BaseKnockupDuration": 0.5,
+      "AdditionalKnockupOverTime": 0.25,
+      "AdditionalStunDurationOverTime": 0.75,
+      "NoImpactDamageScalar": 0.333,
+      "MaximumSnowballRollDistance": 1750,
+      "MinimumSnowballRollDistance": 750,
+      "SlowAmount": -0.5,
+      "SlowDuration": 1,
+      "MinimumSnowballRadius": 75,
+      "MaximumSnowballRadius": 200,
+      "AdditionalStartingSpeed": 75,
+      "AdditionalSpeedPerLevel": 10,
+      "AdditionalSpeedCapPerLevel": 10,
+      "MinimumSnowballMissileSpeed": 350,
+      "LargeSnowballTime": 5,
+      "MediumSnowballTime": 2.5,
+      "LargeSnowballMissileWidth": 200,
+      "MediumSnowballMissileWidth": 137.5,
+      "SmallSnowballMissileWidth": 75,
+      "MaximumAPRatio": 1.5
+     },
+     "formulas": {
+      "MaximumSnowballDamage": "BaseDamage + MaximumAPRatio × AP",
+      "NoImpactSnowballDamage": "(MaximumSnowballDamage) × NoImpactDamageScalar",
+      "MaximumStunDuration": "BaseKnockupDuration + AdditionalStunDurationOverTime"
+     }
+    },
+    {
+     "name": "NunuW_Recast",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 1850,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       625,
+       925,
+       1275,
+       1275,
+       1275
+      ],
+      "effect2": -0.5,
+      "effect6": -0.95
+     }
+    },
+    {
+     "name": "NunuWCircleMissile2",
+     "castRange": 2500
+    },
+    {
+     "name": "NunuWSnowballMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 9999,
+     "missileSpeed": 50,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Snowball Barrage",
+   "maxRank": 5,
+   "description": "Nunu throws multiple snowballs that damage enemies. When he's finished, Willump roots any champions or large monsters that were hit by a snowball.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "NunuE",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 5000,
+     "missileSpeed": 1850,
+     "castRadius": 450,
+     "canMoveWhileChanneling": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       15,
+       22.5,
+       30,
+       37.5,
+       45
+      ],
+      "SlowAmount": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "SlowDuration": 1,
+      "RootDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "TotalSpellDuration": 3,
+      "DelayBetweenSnowballs": 0.15,
+      "SplashConeLength": 225,
+      "SplashConeAngle": 22.5
+     },
+     "formulas": {
+      "TotalSnowballDamage": "BaseDamage + 0.12 × AP",
+      "TotalRootDamage": "RootDamage + 0.8 × AP",
+      "RootDuration": "byLevel(0.5 → 1.5)"
+     }
+    },
+    {
+     "name": "NunuESnowballBurstFire",
+     "cooldown": 0.9,
+     "castRange": 700,
+     "missileSpeed": 1850,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MaxBursts": 3
+     }
+    },
+    {
+     "name": "NunuESnowballMissile",
+     "cooldown": 0.6,
+     "castRange": 700,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Absolute Zero",
+   "maxRank": 3,
+   "description": "Nunu & Willump create a powerful blizzard in an area that slows enemies and deals massive damage at the end.",
+   "ddragonCooldown": [
+    110,
+    100,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "NunuR",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "cost": 100,
+     "castTime": 0.01,
+     "channelDuration": 3,
+     "castRange": 650,
+     "missileSpeed": 828.5,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       750,
+       1100,
+       1450
+      ],
+      "SlowStartAmount": -0.5,
+      "MaxSlowAmount": -0.95,
+      "ChannelDuration": 3,
+      "SlowDuration": 3,
+      "MaxShieldDuration": 6,
+      "ShieldDecayDuration": 3,
+      "BaseShieldAmount": [
+       65,
+       75,
+       85
+      ],
+      "ShieldBonusHealthPercent": [
+       0.3,
+       0.4,
+       0.5
+      ]
+     },
+     "formulas": {
+      "TotalShieldAmount": "BaseShieldAmount + ShieldBonusHealthPercent × bonus max health + 1.5 × AP",
+      "MaximumDamage": "BaseDamage + 3 × AP",
+      "MinDamage": "(MaximumDamage) × 0.5"
+     }
+    },
+    {
+     "name": "NunuR_Recast",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 1850,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       625,
+       925,
+       1275
+      ],
+      "effect2": -0.5,
+      "effect6": -0.95,
+      "effect8": 3
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

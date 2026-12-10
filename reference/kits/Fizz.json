@@ -1,0 +1,530 @@
+{
+ "key": "Fizz",
+ "name": "Fizz",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Nimble Fighter",
+   "maxRank": 1,
+   "description": "Fizz can move through units and takes a flat amount of reduced damage from all sources",
+   "spells": [
+    {
+     "name": "FizzPassive",
+     "cost": 40,
+     "castRange": 600,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DamageReduction": 4,
+      "DamageReductionMax": 0.5,
+      "MonsterDamageReduction": 14,
+      "APRatio": 0.01
+     },
+     "effects": {
+      "effect1": [
+       30,
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "effect2": [
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "effect3": 5,
+      "effect4": 3,
+      "effect5": [
+       10,
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "effect6": [
+       35,
+       50,
+       65,
+       80,
+       95,
+       110
+      ]
+     },
+     "formulas": {
+      "DamageReductionCalc": "DamageReduction + APRatio × AP",
+      "MonsterDamageReductionCalc": "MonsterDamageReduction + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Urchin Strike",
+   "maxRank": 5,
+   "description": "Fizz dashes through his target, dealing magic damage and applying on hit effects.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "FizzQ",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": 50,
+     "castRange": 550,
+     "missileSpeed": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       10,
+       25,
+       40,
+       55,
+       70
+      ],
+      "effect3": [
+       650,
+       750,
+       850,
+       950,
+       1050
+      ],
+      "effect4": 1.5,
+      "effect5": 600,
+      "effect6": 1,
+      "effect7": 0.35,
+      "effect8": 40
+     },
+     "formulas": {
+      "QDamage": "effect2 + 0.55 × AP",
+      "TotalDamage": "1 × AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Seastone Trident",
+   "maxRank": 5,
+   "description": "Fizz's attacks bleed his enemies, dealing magic damage over several seconds. Fizz can empower his next attack to deal bonus damage and empower his further attacks for a short time.",
+   "ddragonCooldown": [
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "ddragonCost": [
+    30,
+    40,
+    50,
+    60,
+    70
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "FizzW",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": [
+      40,
+      50,
+      60,
+      70,
+      80
+     ],
+     "castRange": 600,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DoTBaseDamage": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "DoTRatio": 0.25,
+      "ActiveBaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "ActiveRatio": 0.45,
+      "OnHitBuffBaseDamage": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "OnHitRatio": 0.3,
+      "BleedDuration": 3,
+      "DoTTicksPerSecond": 2,
+      "ActiveDuration": 4,
+      "OnHitBuffDuration": 5,
+      "OnKillManaRefund": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "OnKillNewCooldown": 1,
+      "PassiveDoTDuration": 3,
+      "TurretMod": 0.5,
+      "BonusMonsterDamage": 90
+     },
+     "formulas": {
+      "DoTDamage": "DoTBaseDamage + DoTRatio × AP",
+      "ActiveDamage": "ActiveBaseDamage + ActiveRatio × AP",
+      "OnHitBuffDamage": "OnHitBuffBaseDamage + OnHitRatio × AP"
+     }
+    },
+    {
+     "name": "FizzWAttack",
+     "cooldown": 0,
+     "missileSpeed": 20,
+     "castRadius": 175,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "FizzWBasicAttack",
+     "cooldown": 0,
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Playful / Trickster",
+   "maxRank": 5,
+   "description": "Fizz hops into the air, landing gracefully upon his spear and becoming untargetable. From this position, Fizz can either slam the ground or choose to jump again before smashing back down.",
+   "ddragonCooldown": [
+    16,
+    14,
+    12,
+    10,
+    8
+   ],
+   "ddragonCost": [
+    75,
+    80,
+    85,
+    90,
+    95
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "FizzE",
+     "cooldown": [
+      16,
+      14,
+      12,
+      10,
+      8
+     ],
+     "cost": [
+      80,
+      85,
+      90,
+      95,
+      100
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 330,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "SmallAoESize": 225,
+      "LargeAoESize": 375,
+      "SlowDuration": 2,
+      "SlowAmount": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ]
+     },
+     "formulas": {
+      "EDamage": "BaseDamage + 0.95 × AP"
+     }
+    },
+    {
+     "name": "FizzEBuffer",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       85,
+       125,
+       165,
+       205,
+       245
+      ],
+      "effect2": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect3": [
+       150,
+       225,
+       300,
+       375,
+       450
+      ],
+      "effect4": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ]
+     }
+    },
+    {
+     "name": "FizzEOne",
+     "cooldown": 8,
+     "castRange": 325,
+     "missileSpeed": 20,
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "effect2": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect3": 225,
+      "effect4": 2,
+      "effect5": 375
+     }
+    },
+    {
+     "name": "FizzETwo",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 270,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "effect2": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect3": 225,
+      "effect4": 2,
+      "effect5": 375
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Chum the Waters",
+   "maxRank": 3,
+   "description": "Fizz tosses a fish in a direction that attaches to any champion that touches it, slowing the target. After a short delay, a shark erupts from the ground, knocking up the target and knocking any nearby enemies aside. All enemies hit are dealt magic damage and slowed.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1300,
+    1300,
+    1300
+   ],
+   "spells": [
+    {
+     "name": "FizzR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1300,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SmallDamage": [
+       180,
+       300,
+       420
+      ],
+      "SmallAPRatio": 0.6,
+      "MidDamageMulti": 1.25,
+      "LargeDamageMulti": 1.5,
+      "SmallFishSize": 200,
+      "MidFishSize": 325,
+      "BigFishSize": 450,
+      "MissileWidthTiers": [
+       80,
+       120,
+       160
+      ],
+      "MaxDistance": 1300,
+      "DetonationTime": 2,
+      "SlowDuration": 2,
+      "SlowAmount": 60
+     },
+     "formulas": {
+      "SmallSharkDamage": "SmallDamage + SmallAPRatio × AP",
+      "{262c3c02}": "(SmallSharkDamage) × MidDamageMulti",
+      "BigSharkDamage": "(SmallSharkDamage) × LargeDamageMulti"
+     }
+    },
+    {
+     "name": "FizzRHop",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3
+      ],
+      "effect3": [
+       80,
+       120,
+       160
+      ]
+     }
+    },
+    {
+     "name": "FizzRMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 10000,
+     "missileSpeed": 1300,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3
+      ],
+      "effect3": [
+       80,
+       120,
+       160
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

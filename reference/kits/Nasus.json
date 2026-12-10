@@ -1,0 +1,360 @@
+{
+ "key": "Nasus",
+ "name": "Nasus",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Soul Eater",
+   "maxRank": 1,
+   "description": "Nasus drains his foe's spiritual energy, giving him bonus Life Steal.",
+   "spells": [
+    {
+     "name": "NasusPassive",
+     "formulas": {
+      "LifestealTooltip": "levelBreakpoints(L1 10, +0/lvl; L7:+5, L13:+5)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Siphoning Strike",
+   "maxRank": 5,
+   "description": "Nasus strikes his foe, dealing damage and increasing the power of his future Siphoning Strikes if he slays his target.",
+   "ddragonCooldown": [
+    7.5,
+    6.5,
+    5.5,
+    4.5,
+    3.5
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    255,
+    255,
+    255,
+    255,
+    255
+   ],
+   "spells": [
+    {
+     "name": "NasusQ",
+     "cooldown": [
+      7.5,
+      6.5,
+      5.5,
+      4.5,
+      3.5
+     ],
+     "cost": 20,
+     "castRange": 255,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusRange": 50,
+      "BonusDamage": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "BasicStacks": 4,
+      "BigStacks": 10,
+      "BuffDuration": 10
+     },
+     "formulas": {
+      "TotalDamage": "BonusDamage + 1 × AD + 1 × stacks({1b1d7345})",
+      "CritDamage": "(1 × crit damage) × ((BonusDamage + 1 × AD)) + 1 × stacks({1b1d7345})"
+     }
+    },
+    {
+     "name": "NasusQAttack",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": 3
+     }
+    },
+    {
+     "name": "NasusQStacks"
+    },
+    {
+     "name": "SiphoningStrike",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "cost": [
+      25,
+      30,
+      35,
+      40,
+      45
+     ],
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": 3
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Wither",
+   "maxRank": 5,
+   "description": "Nasus ages an enemy champion, decelerating their Move Speed and Attack Speed over time.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "NasusW",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": 80,
+     "castRange": 700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowBase": 35,
+      "SlowPerTick": [
+       3,
+       6,
+       9,
+       12,
+       15
+      ],
+      "MaxSlowTooltipOnly": [
+       47,
+       59,
+       71,
+       83,
+       95
+      ],
+      "AttackSpeedSlowMult": 0.75,
+      "Duration": 5
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Spirit Fire",
+   "maxRank": 5,
+   "description": "Nasus unleashes a spirit flame at a location, dealing damage and reducing the Armor of enemies who stand on it.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "NasusE",
+     "cooldown": 12,
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      100
+     ],
+     "castRange": 650,
+     "missileSpeed": 20,
+     "castRadius": 380,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerTick": [
+       10,
+       16,
+       22,
+       28,
+       34
+      ],
+      "ArmorShredPercent": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "Duration": 5,
+      "InitialHitDamage": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ]
+     },
+     "effects": {
+      "effect1": [
+       10,
+       16,
+       22,
+       28,
+       34
+      ],
+      "effect2": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "effect3": 5,
+      "effect4": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ]
+     },
+     "formulas": {
+      "TotalDotDamage": "(DamagePerTick + 0.12 × AP) × Duration",
+      "InitialDamage": "InitialHitDamage + 0.6 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Fury of the Sands",
+   "maxRank": 3,
+   "description": "Nasus unleashes a mighty sandstorm that batters nearby enemies. While the storm rages, he gains increased Health, Attack Range, damages nearby enemies, has a reduced cooldown on Siphoning Strike, and gains bonus Armor and Magic Resistance.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "NasusR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "missileSpeed": 779.9,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusHealth": [
+       300,
+       450,
+       600
+      ],
+      "AttackRangeIncrease": 50,
+      "AOEDamagePercent": [
+       0.03,
+       0.04,
+       0.05
+      ],
+      "TickRate": 0.5,
+      "InitialResistGain": [
+       40,
+       55,
+       70
+      ],
+      "MaxDamageCap": 240,
+      "Duration": 15,
+      "QCDR": 0.5,
+      "SizeIncreasePercent": [
+       0.3,
+       0.35,
+       0.4
+      ],
+      "BaseAoERadius": 376,
+      "MinAoERadius": 400
+     },
+     "formulas": {
+      "DamageCalc": "AoeDamagePercent + 0.0001 × AP  [shown as %]"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

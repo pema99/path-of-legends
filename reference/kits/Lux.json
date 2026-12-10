@@ -1,0 +1,412 @@
+{
+ "key": "Lux",
+ "name": "Lux",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Illumination",
+   "maxRank": 1,
+   "description": "Lux's damaging spells charge the target with energy for a few seconds. Lux's next attack ignites the energy, dealing bonus magic damage (depending on Lux's level) to the target.",
+   "spells": [
+    {
+     "name": "LuxIlluminationPassive",
+     "cooldown": 0,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "values": {
+      "DebuffDuration": 6,
+      "APRatio": 0.35
+     },
+     "formulas": {
+      "TotalDamage": "{\"values\":[20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,310,320],\"__type\":\"ByCharLevelFormulaCalculationPart\"} + APRatio × AP"
+     }
+    },
+    {
+     "name": "LuxIlluminatingFraulein",
+     "cooldown": 0,
+     "castRange": 622.7,
+     "missileSpeed": 1400,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Light Binding",
+   "maxRank": 5,
+   "description": "Lux releases a sphere of light that binds and deals damage to up to two enemy units.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    1175,
+    1175,
+    1175,
+    1175,
+    1175
+   ],
+   "spells": [
+    {
+     "name": "LuxLightBinding",
+     "cost": 50,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "APRatio": 0.75,
+      "RootDuration": 2
+     },
+     "effects": {
+      "effect3": 2
+     },
+     "formulas": {
+      "TotalDamageTT": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "LuxLightBindingDummy",
+     "cooldown": 12,
+     "castRange": 1300,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LuxLightBindingMis",
+     "cooldown": 12,
+     "castRange": 1300,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Prismatic Barrier",
+   "maxRank": 5,
+   "description": "Lux throws her wand and bends the light around any friendly target it touches, protecting them from enemy damage.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "LuxPrismaticWave",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseShieldAmount": [
+       40,
+       55,
+       70,
+       85,
+       100
+      ],
+      "APRatio": 0.4,
+      "ShieldDuration": 2.5
+     },
+     "effects": {
+      "effect1": [
+       2,
+       4,
+       6,
+       8,
+       10
+      ],
+      "effect3": 2.5,
+      "effect4": 100
+     },
+     "formulas": {
+      "TotalShieldTT": "BaseShieldAmount + APRatio × AP"
+     }
+    },
+    {
+     "name": "LuxPrismaticWaveMissile",
+     "cooldown": 9,
+     "castRange": 1175,
+     "missileSpeed": 2200,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LuxPrismaticWaveReturn",
+     "cooldown": 9,
+     "castRange": 25000,
+     "missileSpeed": 50,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LuxPrismaticWaveReturnDead",
+     "cooldown": 9,
+     "castRange": 25000,
+     "missileSpeed": 50,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Lucent Singularity",
+   "maxRank": 5,
+   "description": "Fires an anomaly of twisted light to an area, which slows nearby enemies. Lux can detonate it to damage enemies in the area of effect.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "LuxLightStrikeKugel",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      110
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1300,
+     "castRadius": 295,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "VisionRadius": 650,
+      "SlowLingerDuration": 1,
+      "SlowPercent": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "SlowZoneDuration": 5,
+      "BaseDamage": [
+       65,
+       115,
+       165,
+       215,
+       265
+      ]
+     },
+     "effects": {
+      "effect1": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect2": [
+       65,
+       115,
+       165,
+       215,
+       265
+      ],
+      "effect3": 5,
+      "effect4": 310
+     },
+     "formulas": {
+      "TotalDamageTT": "BaseDamage + 0.8 × AP",
+      "{ee9714e4}": "(SlowPercent) × -0.01"
+     }
+    },
+    {
+     "name": "LuxLightstrikeToggle",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "castRange": 1200,
+     "missileSpeed": 1400,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect2": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "effect3": 5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Final Spark",
+   "maxRank": 3,
+   "description": "After gathering energy, Lux fires a beam of light that deals damage to all targets in the area. In addition, triggers Lux's passive ability and refreshes the Illumination debuff duration.",
+   "ddragonCooldown": [
+    60,
+    50,
+    40
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    3340,
+    3340,
+    3340
+   ],
+   "spells": [
+    {
+     "name": "LuxR",
+     "cooldown": [
+      60,
+      50,
+      40
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       300,
+       400,
+       500
+      ],
+      "ResetPercent": [
+       0.3,
+       0.4,
+       0.5
+      ],
+      "ResetAssistWindow": 1.75
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 1.2 × AP"
+     }
+    },
+    {
+     "name": "LuxRVfxMis",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 3600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3
+      ]
+     }
+    },
+    {
+     "name": "LuxRMis",
+     "cooldown": 60,
+     "castRange": 3500,
+     "missileSpeed": 3000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       350,
+       500,
+       650
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

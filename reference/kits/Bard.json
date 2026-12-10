@@ -1,0 +1,544 @@
+{
+ "key": "Bard",
+ "name": "Bard",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Traveler's Call",
+   "maxRank": 1,
+   "description": "Meeps: Bard attracts lesser spirits that assist with his basic attacks to deal extra magic damage. When Bard has collected enough Chimes, his meeps will also deal damage in an area and slow enemies hit.\n\nChimes: Ancient chimes randomly appear for Bard to collect. These grant experience, restore mana, and provide out of combat Move Speed.",
+   "spells": [
+    {
+     "name": "BardPTooltip_D_nS",
+     "values": {
+      "TooltipMSPerStack": 24,
+      "TooltipMSMax": 150,
+      "TooltipManaRestore": 12,
+      "BaseMeepSpawnCD": 8,
+      "BaseMeepDamage": 30,
+      "TooltipChimeDamageCheckpoint": 5,
+      "DamagePerCheckpoint": 6,
+      "SlowDuration": 1,
+      "ChimesPerUpgrade": 5,
+      "MeepAPRatio": 0.4,
+      "MaxSpeedStacks": 10,
+      "SpeedStackDuration": 20
+     },
+     "effects": {
+      "effect1": [
+       18,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "formulas": {
+      "MeepDamageNoChime": "BaseMeepDamage + MeepAPRatio × AP",
+      "ChimesForSlowUpgrade": "(ChimesPerUpgrade) × 1",
+      "ChimesForSplashDamageUpgrade": "(ChimesPerUpgrade) × 3",
+      "ChimesForSplashAreaUpgrade": "(ChimesPerUpgrade) × 7"
+     }
+    },
+    {
+     "name": "BardPChimePickupLinesMissile",
+     "cooldown": 60,
+     "castRange": 1200,
+     "missileSpeed": 2200,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260,
+       305
+      ]
+     }
+    },
+    {
+     "name": "BardPSpiritMissile",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 2100,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "BardPTooltip_DS_nD",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DS_nM",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSAM_nA",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSAM_nD",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSAM_nM",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSAM_nR",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSAM_nS",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSM_nA",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "BardPTooltip_DSM_nD",
+     "effects": {
+      "effect1": [
+       19,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Cosmic Binding",
+   "maxRank": 5,
+   "description": "Bard fires a missile which will slow the first enemy struck, and continue onward. If it strikes a wall, it will stun the initial target; if it strikes another enemy, it will stun them both.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "BardQ",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "APRatio": 1,
+      "SlowAmountPercentage": 60,
+      "SlowDuration": [
+       1,
+       1.2,
+       1.4,
+       1.6,
+       1.8
+      ],
+      "StunDuration": [
+       1,
+       1.2,
+       1.4,
+       1.6,
+       1.8
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "BardQInitialTargetDebuff"
+    },
+    {
+     "name": "BardQMissile",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 1500,
+     "castRadius": 299.3
+    },
+    {
+     "name": "BardQMissile2",
+     "cooldown": 0,
+     "castRange": 525,
+     "missileSpeed": 1500,
+     "castRadius": 299.3
+    },
+    {
+     "name": "BardQShackleDebuff"
+    }
+   ]
+  },
+  "W": {
+   "name": "Caretaker's Shrine",
+   "maxRank": 5,
+   "description": "Reveals a Health shrine which powers up over a short time, disappearing after healing and speeding up the first ally that touches it.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "BardW",
+     "cooldown": 0,
+     "cost": 70,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "maxAmmo": 2,
+     "ammoRechargeTime": 18,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ChargeupTime": 5,
+      "MaxPacks": 3,
+      "HealingMult": 1,
+      "Ammo_Limit": 2,
+      "Ammo_Cooldown": 18,
+      "MoveSpeed_Duration": 1.5,
+      "MoveSpeed_Base": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ],
+      "MoveSpeed_Ratio": 0.0006,
+      "APRatio_Min": 0.4,
+      "APRatio_Max": 0.7,
+      "MinimumHeal": [
+       25,
+       50,
+       75,
+       100,
+       125
+      ],
+      "MaximumHeal": [
+       50,
+       87.5,
+       125,
+       162.5,
+       200
+      ]
+     },
+     "effects": {
+      "effect3": 3,
+      "effect8": 5
+     },
+     "formulas": {
+      "InitialHeal": "(MinimumHeal + APRatio_Min × AP) × HealingMult",
+      "MaxHeal": "(MaximumHeal + APRatio_Max × AP) × HealingMult",
+      "Calc_MoveSpeed": "MoveSpeed_Base + MoveSpeed_Ratio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "BardWActualHealing"
+    },
+    {
+     "name": "BardWDirectHeal",
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "BardWHealthPack",
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "BardWSpeedBoost"
+    }
+   ]
+  },
+  "E": {
+   "name": "Magical Journey",
+   "maxRank": 5,
+   "description": "Bard opens a portal in nearby terrain. Allies and enemies alike can take a one-way trip through that terrain by moving into the portal.",
+   "ddragonCooldown": [
+    22,
+    20.5,
+    19,
+    17.5,
+    16
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "BardE",
+     "cooldown": [
+      22,
+      20.5,
+      19,
+      17.5,
+      16
+     ],
+     "cost": 30,
+     "castTime": 0.25,
+     "castRange": 900,
+     "castRadius": 2600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "FriendlyMovementBonusPercentage": 33,
+      "DoorDuration": 10,
+      "BaseTravelSpeed": 900
+     },
+     "effects": {
+      "effect1": 10,
+      "effect2": 33,
+      "effect3": 900
+     }
+    },
+    {
+     "name": "BardECreateDoor",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       20,
+       20,
+       20,
+       0,
+       0
+      ],
+      "effect2": [
+       14,
+       14,
+       14,
+       0,
+       0
+      ],
+      "effect3": 2
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Tempered Fate",
+   "maxRank": 3,
+   "description": "Bard sends spirit energy arcing to a location, putting all champions, minions, monsters, and turrets hit into stasis for a brief time.",
+   "ddragonCooldown": [
+    110,
+    95,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    3400,
+    3400,
+    3400
+   ],
+   "spells": [
+    {
+     "name": "BardR",
+     "cooldown": [
+      110,
+      95,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.5,
+     "castRange": 3400,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RStasisDuration": 2.5
+     }
+    },
+    {
+     "name": "BardRMissileFixedTravelTime",
+     "castRange": 25000
+    },
+    {
+     "name": "BardRMissileRange1",
+     "castRange": 25000,
+     "missileSpeed": 2100
+    },
+    {
+     "name": "BardRMissileRange2",
+     "castRange": 25000,
+     "missileSpeed": 2100
+    },
+    {
+     "name": "BardRMissileRange3",
+     "castRange": 25000,
+     "missileSpeed": 2100
+    },
+    {
+     "name": "BardRMissileRange4",
+     "castRange": 25000,
+     "missileSpeed": 2100
+    },
+    {
+     "name": "BardRMissileRange5",
+     "castRange": 25000,
+     "missileSpeed": 2100
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

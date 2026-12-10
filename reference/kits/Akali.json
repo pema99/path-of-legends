@@ -1,0 +1,678 @@
+{
+ "key": "Akali",
+ "name": "Akali",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Assassin's Mark",
+   "maxRank": 1,
+   "description": "Dealing spell damage to a champion creates a ring of energy around them. Exiting that ring empowers Akali's next Attack with bonus range and damage.",
+   "spells": [
+    {
+     "name": "AkaliP",
+     "values": {
+      "PassiveAPRatio": 0.55,
+      "PassiveBADRatio": 0.6,
+      "Level1MS": 0.3,
+      "MSAdditionalBonusAtThreshold": 0.1
+     },
+     "effects": {
+      "effect1": 0.9,
+      "effect2": 0.7,
+      "effect3": 36,
+      "effect4": 3,
+      "effect6": [
+       8,
+       13,
+       8,
+       8,
+       8,
+       8
+      ],
+      "effect7": 10
+     },
+     "formulas": {
+      "EnergyRestore": "levelBreakpoints(L1 0, +0/lvl; L8:, L13:)",
+      "Damage": "levelBreakpoints(L1 35, +3/lvl; L8:+9/lvl, L14:+15/lvl) + PassiveBADRatio × bonus AD + PassiveAPRatio × AP",
+      "PassiveSpeedBonus": "{\"{91d404a5}\":\"Level1MS\",\"{bbd778a2}\":\"MSBonusPerLevelAtAndAfter\",\"{9823b29a}\":[{\"level\":6,\"{ae9b464d}\":\"MSAdditionalBonusAtThreshold\",\"{b0d8b2ac}\":\"MSBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":11,\"{ae9b464d}\":\"MSAdditionalBonusAtThreshold\",\"{b0d8b2ac}\":\"MSBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":16,\"{ae9b464d}\":\"MSAdditionalBonusAtThreshold\",\"{b0d8b2ac}\":\"MSBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"}],\"__type\":\"{4ce08984}\"}  [shown as %]"
+     }
+    },
+    {
+     "name": "AkaliPVFXMis",
+     "cooldown": 0,
+     "castRange": [
+      25000,
+      25000,
+      25000,
+      25000,
+      25000,
+      1800
+     ],
+     "missileSpeed": 600,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200,
+       0
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8,
+       0
+      ]
+     }
+    },
+    {
+     "name": "AkaliPVFXMis1",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 4000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliPVFXMis2",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 6000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliPVFXMisEnemy1",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 4000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliPWeapon",
+     "effects": {
+      "effect1": 0.9,
+      "effect2": 0.7,
+      "effect3": 36,
+      "effect4": 3,
+      "effect6": [
+       8,
+       13,
+       8,
+       8,
+       8,
+       8
+      ],
+      "effect7": 10
+     },
+     "formulas": {
+      "EnergyRestore": "levelBreakpoints(L1 10, +0/lvl; L8:+5, L13:+5)",
+      "Damage": "levelBreakpoints(L1 39, +3/lvl; L9:+9/lvl, L14:+15/lvl) + 0.6 × bonus AD + 0.5 × AP",
+      "PassiveSpeedBonus": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]"
+     }
+    },
+    {
+     "name": "AkaliPZoneGround",
+     "effects": {
+      "effect1": 0.9,
+      "effect2": 0.7,
+      "effect3": 36,
+      "effect4": 3,
+      "effect6": [
+       8,
+       13,
+       8,
+       8,
+       8,
+       8
+      ],
+      "effect7": 10
+     },
+     "formulas": {
+      "EnergyRestore": "levelBreakpoints(L1 10, +0/lvl; L8:+5, L13:+5)",
+      "Damage": "levelBreakpoints(L1 39, +3/lvl; L9:+9/lvl, L14:+15/lvl) + 0.6 × bonus AD + 0.5 × AP",
+      "PassiveSpeedBonus": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Five Point Strike",
+   "maxRank": 5,
+   "description": "Akali throws out five kunai, dealing damage based on her bonus Attack Damage and Ability Power and slowing.",
+   "ddragonCooldown": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ],
+   "ddragonCost": [
+    110,
+    100,
+    90,
+    80,
+    70
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "AkaliQ",
+     "cooldown": 1.5,
+     "cost": [
+      100,
+      90,
+      80,
+      70,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageNamed": [
+       45,
+       70,
+       95,
+       120,
+       145
+      ],
+      "tADRatio": 0.65,
+      "SlowDuration": 0.5,
+      "SlowPercentage": 0.5,
+      "BonusDamageToMinions": 1,
+      "APRatio": 0.6
+     },
+     "formulas": {
+      "Damage": "BaseDamageNamed + tADRatio × AD + APRatio × AP",
+      "MinionDamage": "(Damage) × BonusDamageToMinions"
+     }
+    },
+    {
+     "name": "AkaliQMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 6200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis0",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis1",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis2",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis3",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis4",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQMis5",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliQSpellPassive",
+     "effects": {
+      "effect1": 0.9,
+      "effect2": 0.7,
+      "effect3": 36,
+      "effect4": 3,
+      "effect6": [
+       8,
+       13,
+       8,
+       8,
+       8
+      ],
+      "effect7": 10
+     },
+     "formulas": {
+      "EnergyRestore": "levelBreakpoints(L1 10, +0/lvl; L8:+5, L13:+5)",
+      "Damage": "levelBreakpoints(L1 39, +3/lvl; L9:+9/lvl, L14:+15/lvl) + 0.6 × bonus AD + 0.5 × AP",
+      "PassiveSpeedBonus": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Twilight Shroud",
+   "maxRank": 5,
+   "description": "Akali drops a cover of smoke and briefly gains Move Speed. While inside the shroud, Akali becomes invisible and unable to be selected by enemy spells and attacks. Attacking or using abilities will briefly reveal her.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "AkaliW",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "castTime": 0.25,
+     "castRange": 350,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MovementSpeed": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "EnergyRestore": 100,
+      "BaseDuration": [
+       5,
+       5.5,
+       6,
+       6.5,
+       7
+      ],
+      "MaxDuration": [
+       7,
+       7.5,
+       8,
+       8.5,
+       9
+      ],
+      "CloudRadius": 140,
+      "MovementSpeedDuration": 2,
+      "CherryBonusHaste": 30
+     },
+     "effects": {
+      "effect1": 140,
+      "effect2": 4,
+      "effect4": 250,
+      "effect5": [
+       60,
+       65,
+       70,
+       75,
+       80
+      ],
+      "effect6": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "effect7": 1,
+      "effect9": [
+       5,
+       5.5,
+       6,
+       6.5,
+       7
+      ]
+     },
+     "formulas": {
+      "{955fbaa3}": "levelBreakpoints(L1 1, +0/lvl; L7:+-0.1, L10:+-0.075, L13:+-0.1, L16:+-0.1)"
+     }
+    },
+    {
+     "name": "AkaliWHaste"
+    },
+    {
+     "name": "AkaliWSmokeMissile",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliWSmokeMissileRiver",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliWSmokeParent",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 140,
+      "effect2": 4,
+      "effect4": 250,
+      "effect6": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "effect7": 1,
+      "effect8": 0.5,
+      "effect9": 2,
+      "effect10": 3
+     }
+    },
+    {
+     "name": "AkaliWSmokeParentRiver",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 140,
+      "effect2": 4,
+      "effect4": 250,
+      "effect6": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "effect7": 1,
+      "effect8": 0.5,
+      "effect9": 2,
+      "effect10": 3
+     }
+    },
+    {
+     "name": "AkaliWStealthTracker",
+     "effects": {
+      "effect1": 0.9,
+      "effect2": 0.7,
+      "effect3": 36,
+      "effect4": 3,
+      "effect6": [
+       8,
+       13,
+       8,
+       8,
+       8
+      ],
+      "effect7": 10
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Shuriken Flip",
+   "maxRank": 5,
+   "description": "Flip backward and fire a shuriken forward, dealing magic damage. The first enemy or smoke cloud hit is marked. Re-cast to dash to the marked target, dealing additional damage.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "AkaliE",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cost": 30,
+     "castTime": 0.25,
+     "castRange": 825,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       140,
+       210,
+       280,
+       350
+      ],
+      "SelfKnockbackRange": 400,
+      "E1PercentageOfTotal": 0.3,
+      "TotalADRatio": 1,
+      "TotalAPRatio": 1.1,
+      "E2PercentageOfTotal": 0.7
+     },
+     "formulas": {
+      "E1Damage": "(BaseDamage + TotalADRatio × AD + TotalAPRatio × AP) × E1PercentageOfTotal",
+      "E2DamageCalc": "(BaseDamage + TotalADRatio × AD + TotalAPRatio × AP) × E2PercentageOfTotal"
+     }
+    },
+    {
+     "name": "AkaliEb",
+     "cooldown": 1,
+     "castTime": 0.125,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AkaliEMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Perfect Execution",
+   "maxRank": 3,
+   "description": "Akali leaps in a direction, damaging enemies she strikes. Re-cast: Akali dashes in a direction, executing all enemies she strikes.",
+   "ddragonCooldown": [
+    120,
+    90,
+    60
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    675,
+    675,
+    675
+   ],
+   "spells": [
+    {
+     "name": "AkaliR",
+     "cooldown": [
+      120,
+      90,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 675,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       110,
+       220,
+       330
+      ],
+      "R2BaseDamage": [
+       70,
+       140,
+       210
+      ],
+      "R1ADRatio": 0.5,
+      "R1APRatio": 0.3,
+      "R2APRatio": 0.3,
+      "MaxExecuteThreshold": 0.3,
+      "CooldownBetweenCasts": 2.5,
+      "DashDistance": 715
+     },
+     "effects": {
+      "effect3": 1
+     },
+     "formulas": {
+      "Cast1Damage": "BaseDamage + R1ADRatio × bonus AD + R1APRatio × AP",
+      "Cast2DamageMin": "R2BaseDamage + R2APRatio × AP",
+      "Cast2DamageMax": "(Cast2DamageMin) × 3"
+     }
+    },
+    {
+     "name": "AkaliRb",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "R2BaseDamage": [
+       70,
+       140,
+       210
+      ],
+      "R2APRatio": 0.3
+     },
+     "formulas": {
+      "Cast2DamageMin": "R2BaseDamage + R2APRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

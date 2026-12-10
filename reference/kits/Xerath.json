@@ -1,0 +1,406 @@
+{
+ "key": "Xerath",
+ "name": "Xerath",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mana Surge",
+   "maxRank": 1,
+   "description": "Xerath's basic attacks periodically restore Mana. Whenever Xerath kills a unit, this cooldown is reduced.",
+   "spells": [
+    {
+     "name": "XerathAscended2",
+     "values": {
+      "CooldownKillRefund": 3.5
+     },
+     "formulas": {
+      "MinionManaRestoreTT": "levelBreakpoints(L1 30, +3/lvl; L4:+6/lvl, L7:+9/lvl, L11:+12/lvl, L16:+15/lvl)",
+      "ChampionManaRestoreTT": "(MinionManaRestoreTT) × 2"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Arcanopulse",
+   "maxRank": 5,
+   "description": "Fires a long-range beam of energy, dealing magic damage to all targets hit.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    80,
+    90,
+    100,
+    110,
+    120
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "XerathArcanopulseChargeUp",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": [
+      90,
+      100,
+      110,
+      120,
+      120
+     ],
+     "castTime": 0.005,
+     "channelDuration": 3,
+     "castRange": 750,
+     "castRadius": 1500,
+     "ammoRechargeTime": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "ChargeTime": 4,
+      "RectangleWidth": 145,
+      "ManaRefundFail": 0.5,
+      "StartingSelfSlow": -0.2,
+      "RampingSlow": 0.1,
+      "StartRangePercent": 0.5,
+      "RangeGrowthMult": 1.5
+     },
+     "effects": {
+      "effect1": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect2": 4,
+      "effect3": 0.5,
+      "effect4": 145,
+      "effect5": 0.5,
+      "effect6": -0.2,
+      "effect7": 0.1,
+      "effect8": 0.5,
+      "effect9": 1.5
+     },
+     "formulas": {
+      "TooltipTotalDamage": "BaseDamage + 0.9 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Eye of Destruction",
+   "maxRank": 5,
+   "description": "Calls down a barrage of arcane energy, slowing and dealing magic damage to all enemies in an area. Targets in the middle receive additional damage and a stronger slow.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    80,
+    90,
+    100,
+    110,
+    120
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "XerathArcaneBarrage2",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      90,
+      100,
+      110,
+      120,
+      120
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       85,
+       120,
+       155,
+       190
+      ],
+      "SweetSpotMultiplier": 1.667,
+      "SlowAmount": 0.25,
+      "SweetSpotSlowAmount": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ],
+      "MultiplicativeSlowDecayRate": 0.8,
+      "SlowDuration": 2.5,
+      "DamageDelay": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.65 × AP",
+      "SweetSpotTotalDamage": "(TotalDamage) × SweetSpotMultiplier"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Shocking Orb",
+   "maxRank": 5,
+   "description": "Deals magic damage to an enemy and stuns them.",
+   "ddragonCooldown": [
+    13,
+    12.5,
+    12,
+    11.5,
+    11
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    1050,
+    1050,
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "XerathMageSpear",
+     "cooldown": [
+      13,
+      12.5,
+      12,
+      11.5,
+      11
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinStunDuration": 0.75,
+      "MaxStunDuration": 2.25,
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "Range": 1125,
+      "StunScaling_RoughAverageWillBeThisNumber_Every100RangeForTheAdditionalStun_AddedTo_5_": 0.17
+     },
+     "effects": {
+      "effect1": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "effect2": 2.25,
+      "effect3": 0.17,
+      "effect4": 1125,
+      "effect5": 0.75,
+      "effect8": 0.5
+     },
+     "formulas": {
+      "TooltipTotalDamage": "BaseDamage + 0.45 × AP"
+     }
+    },
+    {
+     "name": "XerathMageSpearMissile",
+     "cooldown": 0,
+     "castTime": 0.5,
+     "castRange": 25000,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Rite of the Arcane",
+   "maxRank": 3,
+   "description": "Xerath immobilizes himself and gains numerous long-range barrages.",
+   "ddragonCooldown": [
+    130,
+    115,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    5000,
+    5000,
+    5000
+   ],
+   "spells": [
+    {
+     "name": "XerathLocusOfPower2",
+     "cooldown": [
+      130,
+      115,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "channelDuration": 10,
+     "castRange": 5000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RampBaseDamage": [
+       20,
+       25,
+       30
+      ],
+      "BaseDamage": [
+       170,
+       220,
+       270
+      ],
+      "Duration": 10,
+      "NumberOfShots": [
+       4,
+       5,
+       6
+      ],
+      "AoESize": 200,
+      "CDPerShot": 0.6,
+      "FailCastRefund": 0.5
+     },
+     "effects": {
+      "effect1": 10,
+      "effect2": [
+       4,
+       5,
+       6
+      ],
+      "effect3": [
+       170,
+       220,
+       270
+      ],
+      "effect4": 200,
+      "effect5": 5000,
+      "effect6": 0.6,
+      "effect7": 0.5
+     },
+     "formulas": {
+      "TooltipTotalDamage": "BaseDamage + 0.45 × AP",
+      "RampDamageCalc": "RampBaseDamage + 0.05 × AP"
+     }
+    },
+    {
+     "name": "XerathRMissileWrapper",
+     "cooldown": 0.6,
+     "castRange": 25000,
+     "castRadius": [
+      175,
+      200,
+      225
+     ],
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 10,
+      "effect2": [
+       3,
+       5,
+       7
+      ],
+      "effect3": [
+       200,
+       240,
+       280
+      ],
+      "effect4": 200,
+      "effect5": [
+       3200,
+       4400,
+       5600
+      ],
+      "effect6": 0.8,
+      "effect7": 0.5
+     }
+    },
+    {
+     "name": "XerathLocusPulse",
+     "cooldown": 0,
+     "castTime": 0.01,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

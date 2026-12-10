@@ -1,0 +1,397 @@
+{
+ "key": "Jinx",
+ "name": "Jinx",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Get Excited!",
+   "maxRank": 1,
+   "description": "Jinx receives massively increased Move Speed and Attack Speed whenever she helps kill or destroy an enemy champions epic jungle monster, or structure.",
+   "spells": [
+    {
+     "name": "JinxPassiveMarker",
+     "values": {
+      "BuffDuration": 6,
+      "ASBuff": 25,
+      "MSBuff": 175,
+      "MSDecayRate": 0.875,
+      "AssistMarkerDuration": 3
+     }
+    },
+    {
+     "name": "JinxPassiveKillAttackSpeed"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Switcheroo!",
+   "maxRank": 5,
+   "description": "Jinx modifies her basic attacks by swapping between Pow-Pow, her minigun and Fishbones, her rocket launcher. Attacks with Pow-Pow grant Attack Speed, while attacks with Fishbones deal area of effect damage, gain increased range, but drain Mana and attack slower.",
+   "ddragonCooldown": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "JinxQ",
+     "cooldown": 0.9,
+     "cost": 20,
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RocketAoERadius": 250,
+      "RocketBonusRange": [
+       100,
+       125,
+       150,
+       175,
+       200
+      ],
+      "MinigunAttackSpeedMax": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "MinigunAttackSpeedDuration": 2.5,
+      "MinigunAttackSpeedStacks": 3,
+      "RocketTAD": 1.1,
+      "RocketASPDPenalty": 0.1
+     },
+     "formulas": {
+      "RocketDamage": "RocketTAD × AD"
+     }
+    },
+    {
+     "name": "JinxQAttack",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "effects": {
+      "effect1": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     }
+    },
+    {
+     "name": "JinxQAttack2",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "effects": {
+      "effect1": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     }
+    },
+    {
+     "name": "JinxQCritAttack",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "effects": {
+      "effect1": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Zap!",
+   "maxRank": 5,
+   "description": "Jinx uses Zapper, her shock pistol, to fire a blast that deals damage to the first enemy hit, slowing and revealing it.",
+   "ddragonCooldown": [
+    8,
+    7,
+    6,
+    5,
+    4
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    1450,
+    1450,
+    1450,
+    1450,
+    1450
+   ],
+   "spells": [
+    {
+     "name": "JinxW",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "JinxLowEndWCastTime": 0.4,
+      "JinxWASpeedCastTimeScalarPerHundrethSecond": 0.08,
+      "Damage": [
+       10,
+       60,
+       110,
+       160,
+       210
+      ],
+      "SlowPercent": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "SlowDuration": 2,
+      "ADRatio": 1.4
+     },
+     "formulas": {
+      "TotalDamage": "Damage + ADRatio × AD"
+     }
+    },
+    {
+     "name": "JinxWMissile",
+     "cooldown": 0,
+     "castTime": 0.6,
+     "castRange": 1500,
+     "missileSpeed": 3300,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Flame Chompers!",
+   "maxRank": 5,
+   "description": "Jinx throws out a line of snare grenades that explode after 5 seconds, lighting enemies on fire. Flame Chompers will bite enemy champions who walk over them, rooting them in place.",
+   "ddragonCooldown": [
+    24,
+    20.5,
+    17,
+    13.5,
+    10
+   ],
+   "ddragonCost": [
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "JinxE",
+     "cooldown": [
+      24,
+      20.5,
+      17,
+      13.5,
+      10
+     ],
+     "cost": 90,
+     "castTime": 0.25,
+     "castRange": 925,
+     "missileSpeed": 1750,
+     "castRadius": 315,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ],
+      "RootDuration": 1.5,
+      "GrenadeDuration": 5,
+      "GrenadeArmTime": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 1 × AP"
+     }
+    },
+    {
+     "name": "JinxEFireBurn"
+    },
+    {
+     "name": "JinxEMine",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1450,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 2,
+      "effect2": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "effect3": 1.5,
+      "effect4": 4
+     }
+    },
+    {
+     "name": "JinxEMineSnare"
+    },
+    {
+     "name": "JinxEHit",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1100
+    }
+   ]
+  },
+  "R": {
+   "name": "Super Mega Death Rocket!",
+   "maxRank": 3,
+   "description": "Jinx fires a super rocket across the map that gains damage as it travels. The rocket will explode upon colliding with an enemy champion, dealing damage to it and surrounding enemies based on their missing Health.",
+   "ddragonCooldown": [
+    85,
+    65,
+    45
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "JinxR",
+     "cooldown": [
+      85,
+      65,
+      45
+     ],
+     "cost": 100,
+     "castTime": 0.6,
+     "castRange": 25000,
+     "missileSpeed": 1700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       35,
+       50
+      ],
+      "MaxDamage": [
+       200,
+       350,
+       500
+      ],
+      "PercentDamage": [
+       25,
+       30,
+       35
+      ],
+      "AoEDamageMult": 0.8,
+      "MonsterExecuteMax": 1200,
+      "AoERadius": 400
+     },
+     "formulas": {
+      "DamageFloor": "BaseDamage + 0.12 × bonus AD",
+      "DamageMax": "MaxDamage + 1.2 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{9b5aa500}",
+   "values": {
+    "AH": 10
+   }
+  }
+ ]
+}

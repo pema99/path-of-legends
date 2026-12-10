@@ -9,6 +9,7 @@ import {
   type ActionId,
   type AttackHit,
   type CCKind,
+  type DamageType,
   isItemAction,
   type ChampionKit,
   type DamageInstance,
@@ -248,7 +249,10 @@ class Target implements TargetState {
 
 class AttackHitCollector implements AttackHit {
   readonly onHits: DamageInstance[] = [];
-  constructor(readonly isFirstAttack: boolean) {}
+  constructor(
+    readonly isFirstAttack: boolean,
+    readonly basic?: { multiplier: number; flat: number; type: DamageType; canCrit: boolean; source: string },
+  ) {}
   addOnHit(inst: DamageInstance) {
     this.onHits.push(inst);
   }
@@ -357,6 +361,8 @@ class Action {
   /** When it can next be performed (ability cooldown, or the attack timer). */
   readyAt = 0;
   lastCastAt = 0;
+  /** Full cooldown (after haste) of the most recent cast, before refunds. */
+  total = 0;
   constructor(
     readonly id: ActionId,
     /** Undefined for the basic attack. */
@@ -563,8 +569,34 @@ export class Simulator implements SimApi {
   /** Reduce the remaining cooldown of an ability by a fraction of its *total* cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number) {
     const ab = this.abilities[slot];
-    const total = this.abilityCooldown(ab);
-    ab.readyAt = Math.max(this.t, ab.readyAt - total * fractionOfTotal);
+    ab.readyAt = Math.max(this.t, ab.readyAt - ab.total * fractionOfTotal);
+  }
+  setCooldown(slot: AbilitySlot, base: number) {
+    const ab = this.abilities[slot];
+    ab.lastCastAt = this.t;
+    ab.total = this.hasted(ab, base);
+    ab.readyAt = this.t + ab.total;
+  }
+  setCooldownRemaining(slot: AbilitySlot, seconds: number) {
+    this.abilities[slot].readyAt = this.t + Math.max(0, seconds);
+  }
+  resetAttack() {
+    this.attack.readyAt = Math.min(this.attack.readyAt, this.t);
+  }
+  critMultiplier(critDamage?: number) {
+    const s = this.sheet.total;
+    if (critDamage === undefined) return expectedCritMultiplier(s.critChance, s.critDamage);
+    return 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
+  }
+  strike(inst: DamageInstance, opts: { isAttack?: boolean } = {}) {
+    if (!this.target.targetable) return 0;
+    const isAttack = opts.isAttack ?? true;
+    const hit = new AttackHitCollector(isAttack && this.attacks === 0);
+    if (isAttack) this.attacks++;
+    for (const h of this.attackHooks) h(this, hit);
+    let total = this.deal(inst);
+    for (const i of hit.onHits) total += this.deal(i);
+    return total;
   }
 
   schedule(delay: number, fn: () => void, kind: EventKind | string = 'hit') {
@@ -659,10 +691,14 @@ export class Simulator implements SimApi {
 
   /** Cooldown after haste: ability haste plus basic/ultimate haste, or item haste for actives. */
   private abilityCooldown(a: Action) {
+    return this.hasted(a, a.ability!.cooldown(a.rank, this.sheet));
+  }
+  /** A base cooldown after the haste that applies to this action. */
+  private hasted(a: Action, base: number) {
     const s = this.sheet.total;
     const haste =
       a.haste === 'item' ? s.itemHaste : s.abilityHaste + (a.haste === 'ultimate' ? s.ultimateHaste : s.basicAbilityHaste);
-    return (a.ability!.cooldown(a.rank) * 100) / (100 + haste);
+    return (base * 100) / (100 + haste);
   }
 
   /** Undefined for an item action whose item isn't in the build. */
@@ -698,9 +734,10 @@ export class Simulator implements SimApi {
       this.push(windup, 'hit', this.landAttackFn);
       return;
     }
-    a.readyAt = this.t + this.abilityCooldown(a);
+    a.total = this.abilityCooldown(a);
+    a.readyAt = this.t + a.total;
     a.lastCastAt = this.t;
-    this.lockoutUntil = this.t + ability.lockout(a.rank);
+    this.lockoutUntil = this.t + ability.lockout(a.rank, this.sheet);
     ability.cast(this, a.rank);
     if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
   }
@@ -708,14 +745,15 @@ export class Simulator implements SimApi {
   private landAttack() {
     if (!this.target.targetable) return;
     const s = this.sheet.total;
-    const hit = new AttackHitCollector(this.attacks === 0);
+    const basic = { multiplier: 1, flat: 0, type: 'physical' as DamageType, canCrit: true, source: 'Basic Attack' };
+    const hit = new AttackHitCollector(this.attacks === 0, basic);
     this.attacks++;
     for (const h of this.attackHooks) h(this, hit);
     this.deal({
-      source: 'Basic Attack',
+      source: basic.source,
       effectId: 'basic',
-      type: 'physical',
-      raw: s.ad * expectedCritMultiplier(s.critChance, s.critDamage),
+      type: basic.type,
+      raw: s.ad * basic.multiplier * (basic.canCrit ? expectedCritMultiplier(s.critChance, s.critDamage) : 1) + basic.flat,
       tags: BASIC_TAGS,
     });
     for (const i of hit.onHits) this.deal(i);

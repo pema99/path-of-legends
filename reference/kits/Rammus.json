@@ -1,0 +1,339 @@
+{
+ "key": "Rammus",
+ "name": "Rammus",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Spiked Shell",
+   "maxRank": 1,
+   "description": "Rammus gains bonus Attack Damage scaling with his Armor and Magic Resistance.",
+   "spells": [
+    {
+     "name": "RammusP",
+     "values": {
+      "ArmorRatio": 0.15,
+      "MagicResistRatio": 0.15,
+      "BaseDamage": 10
+     },
+     "formulas": {
+      "TotalDamage": "ArmorRatio × armor + MagicResistRatio × MR"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Powerball",
+   "maxRank": 5,
+   "description": "Rammus accelerates in a ball towards his enemies, dealing damage and slowing targets affected by the impact.",
+   "ddragonCooldown": [
+    12,
+    10.5,
+    9,
+    7.5,
+    6
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "PowerBall",
+     "cooldown": [
+      12,
+      10.5,
+      9,
+      7.5,
+      6
+     ],
+     "cost": 60,
+     "channelDuration": 6,
+     "castRange": 300,
+     "castRadius": 250,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "QBaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "MSMultiplier": 1,
+      "APRatio": 1,
+      "RollDuration": 6,
+      "StunDuration": 0.35,
+      "KnockbackDistance": 125,
+      "HeightVariable": 25,
+      "SelfStunTiming": 0.25,
+      "SlowPercent": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "SlowDuration": 1
+     },
+     "effects": {
+      "effect10": 1000
+     },
+     "formulas": {
+      "PowerBallDamage": "QBaseDamage + APRatio × AP",
+      "MinimumMoveSpeed": "(byLevel(0.25 → 0.391)) × MSMultiplier  [shown as %]",
+      "MaximumMoveSpeed": "(MinimumMoveSpeed) × RollDuration"
+     }
+    },
+    {
+     "name": "PowerBallCancel",
+     "cooldown": [
+      16,
+      13.5,
+      11,
+      8.5,
+      6
+     ],
+     "cost": 60,
+     "castRange": 300,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       100,
+       135,
+       170,
+       205,
+       240
+      ],
+      "effect2": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect3": 1,
+      "effect4": 6,
+      "effect5": 125,
+      "effect6": 0.35,
+      "effect7": 25,
+      "effect8": 0.25,
+      "effect9": 50,
+      "effect10": 1000
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Defensive Ball Curl",
+   "maxRank": 5,
+   "description": "Rammus goes into a defensive formation, vastly increasing his Armor and Magic Resistance, and returning damage to enemies that attack him.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "DefensiveBallCurl",
+     "cooldown": 7,
+     "cost": 40,
+     "castRange": 300,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusArmorPercent": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "BonusMRPercent": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "FlatBonusArmor": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "FlatBonusMR": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "BuffDuration": 7,
+      "DamageArmorRatio": 0.1,
+      "DamageMRRatio": 0.1,
+      "FlatDamageReturn": 15
+     },
+     "formulas": {
+      "ReturnDamageCalc": "FlatDamageReturn + DamageArmorRatio × armor + DamageMRRatio × MR",
+      "BonusArmorTooltip": "(FlatBonusArmor) × ((1 + BonusArmorPercent)) + BonusArmorPercent × armor",
+      "BonusMRTooltip": "(FlatBonusMR) × ((1 + BonusMRPercent)) + BonusMRPercent × MR",
+      "RecastDamageTooltip": "FlatDamageReturn + DamageArmorRatio × armor + DamageMRRatio × MR"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Frenzying Taunt",
+   "maxRank": 5,
+   "description": "Rammus taunts an enemy champion or monster into a reckless assault against him.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "PuncturingTaunt",
+     "cooldown": 12,
+     "cost": 50,
+     "castTime": 0.25,
+     "castRange": 325,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Duration": [
+       1.2,
+       1.4,
+       1.6,
+       1.8,
+       2
+      ],
+      "MonsterDamage": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "APRatio": 0.7
+     },
+     "formulas": {
+      "MonsterDamageCalc": "MonsterDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Soaring Slam",
+   "maxRank": 3,
+   "description": "Rammus hops into the air and slams down at a target area, dealing magic damage and slowing enemies. If cast while Rammus is in Powerball, Rammus knocks up enemies near the center as well.",
+   "ddragonCooldown": [
+    120,
+    105,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "Tremors2",
+     "cooldown": [
+      120,
+      105,
+      90
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "castRadius": 375,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SlowDuration": 1.5,
+      "SlowAmount": [
+       0.3,
+       0.4,
+       0.5
+      ],
+      "TurretDamageModifier": 2,
+      "InitialDamage": [
+       150,
+       250,
+       350
+      ],
+      "NumberOfPulses": 3,
+      "BuffDuration": 3.5,
+      "BaseCastRange": 800,
+      "TremorsAoERange": 400,
+      "TremorsKnockupRange": 200,
+      "KnockupDuration": 0.75,
+      "DashRangeGrowth": 1.5,
+      "MaxRangeForDmgGrowth": 1700,
+      "DashSpeedGrowth": 1.1,
+      "MinDashSpeed": 900,
+      "MaxDashSpeed": 2000,
+      "APRatio": 0.6
+     },
+     "formulas": {
+      "InitialDamageCalc": "InitialDamage + APRatio × AP",
+      "PulseDamageCalc": "PulseBaseDamage + 0.1 × AP",
+      "TooltipMaxDamageCalc": "(InitialDamage + 0.6 × AP) × (BonusDamageMultiplier + 1)",
+      "MaxSlow": "((SlowAmount) × (100)) × NumberOfPulses"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

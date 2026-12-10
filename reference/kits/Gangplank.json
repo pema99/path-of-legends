@@ -1,0 +1,552 @@
+{
+ "key": "Gangplank",
+ "name": "Gangplank",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Trial by Fire",
+   "maxRank": 1,
+   "description": "Every few seconds, Gangplank's melee strike will set his opponent on fire.",
+   "spells": [
+    {
+     "name": "GangplankPassive",
+     "values": {
+      "Cooldown": 15,
+      "MoveSpeedDuration": 2,
+      "DoTDuration": 2.5,
+      "TurretDamageMult": 0.5,
+      "ADRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "byLevel(50 → 250) + ADRatio × bonus AD",
+      "MoveSpeed": "byLevel(0.15 → 0.3)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Parrrley",
+   "maxRank": 5,
+   "description": "Shoots target, plundering Gold for each enemy unit killed.",
+   "ddragonCooldown": [
+    4.5,
+    4.5,
+    4.5,
+    4.5,
+    4.5
+   ],
+   "ddragonCost": [
+    50,
+    45,
+    40,
+    35,
+    30
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "GangplankQWrapper",
+     "cooldown": 4.5,
+     "cost": [
+      45,
+      40,
+      35,
+      30,
+      30
+     ],
+     "castRange": 625,
+     "values": {
+      "SpellDamage": [
+       10,
+       40,
+       70,
+       100,
+       130
+      ],
+      "ADRatio": 1,
+      "CherryRatio": 0.07,
+      "GameModeInteger": 1,
+      "CritDamageMod": 1,
+      "GoldProc": [
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "SSProc": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "PlunderThreshold": 500
+     },
+     "effects": {
+      "effect1": [
+       10,
+       40,
+       70,
+       100,
+       130
+      ],
+      "effect2": [
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "effect4": 500,
+      "effect5": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     "formulas": {
+      "ShotDamage": "SpellDamage + ADRatio × AD",
+      "ShotCrit": "(ShotDamage) × (1 + (CritDamageMod) × ((1 × crit damage + -1)))"
+     }
+    },
+    {
+     "name": "GangplankQProceed",
+     "castRange": 30000,
+     "missileSpeed": 2600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "GangplankQProceedCrit",
+     "castRange": 30000,
+     "missileSpeed": 2600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Remove Scurvy",
+   "maxRank": 5,
+   "description": "Eats citrus to cure crowd control effects and restore Health.",
+   "ddragonCooldown": [
+    22,
+    20,
+    18,
+    16,
+    14
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "GangplankW",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castTime": 0.25,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseHeal": [
+       45,
+       70,
+       95,
+       120,
+       145
+      ],
+      "PercentHeal": 13,
+      "BuffDuration_unused": 0.25,
+      "HasteAmount": 200,
+      "SteroidAmount_unused": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ]
+     },
+     "effects": {
+      "effect1": [
+       45,
+       70,
+       95,
+       120,
+       145
+      ],
+      "effect2": 13,
+      "effect3": 0.25,
+      "effect4": 200,
+      "effect5": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ]
+     },
+     "formulas": {
+      "BaseHealth": "BaseHeal + 0.9 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Powder Keg",
+   "maxRank": 5,
+   "description": "Gangplank uncovers a powder keg at target location. If he attacks it, it explodes, spreading the attack's damage to enemies in the area, slowing them.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "GangplankE",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "castRadius": 325,
+     "maxAmmo": [
+      3,
+      3,
+      4,
+      4,
+      5
+     ],
+     "ammoRechargeTime": [
+      17,
+      16,
+      15,
+      14,
+      13
+     ],
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BarrelSlow": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "MaxBarrels": [
+       3,
+       3,
+       4,
+       4,
+       5
+      ],
+      "DebuffDuration": 2,
+      "BonusDamageToChampions": [
+       75,
+       95,
+       115,
+       135,
+       155
+      ],
+      "BarrelDuration": 25,
+      "BarrelBaseDecay": 2,
+      "BarrelEnemyGoldBounty": 10,
+      "MinionDamagePercentage": 100,
+      "CooldownBetweenBarrels": 0.5,
+      "BarrelArmorPenetration": 40
+     },
+     "effects": {
+      "effect1": [
+       3,
+       3,
+       4,
+       4,
+       5
+      ],
+      "effect2": 2,
+      "effect3": [
+       75,
+       95,
+       115,
+       135,
+       155
+      ],
+      "effect4": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect5": 25,
+      "effect6": 2,
+      "effect7": 10,
+      "effect8": 100,
+      "effect9": 0.5,
+      "effect10": 40
+     },
+     "formulas": {
+      "FinalSlowAmount": "BarrelSlow",
+      "BarrelDecayTime": "levelBreakpoints(L1 2, +0/lvl; L7:+-1, L13:+-0.5)"
+     }
+    },
+    {
+     "name": "GangplankESpellPassive",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "castRadius": 325,
+     "maxAmmo": 3,
+     "ammoRechargeTime": [
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ChampionBonusDamage": [
+       80,
+       105,
+       130,
+       155,
+       180
+      ],
+      "SlowAmount": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ]
+     },
+     "effects": {
+      "effect1": 3,
+      "effect2": 2,
+      "effect3": [
+       80,
+       105,
+       130,
+       155,
+       180
+      ],
+      "effect4": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect5": 25,
+      "effect6": 2,
+      "effect7": 10,
+      "effect8": 100,
+      "effect9": 0.5,
+      "effect10": 40
+     }
+    },
+    {
+     "name": "GangplankEBarrelFuseMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1200,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Cannon Barrage",
+   "maxRank": 3,
+   "description": "Gangplank signals his ship to bombard an area, slowing and damaging enemies.",
+   "ddragonCooldown": [
+    160,
+    140,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    30000,
+    30000,
+    30000
+   ],
+   "spells": [
+    {
+     "name": "GangplankR",
+     "cooldown": [
+      160,
+      140,
+      120
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 30000,
+     "castRadius": 525,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerWave": [
+       40,
+       70,
+       100
+      ],
+      "DeathsDaughterBaseDamage": [
+       120,
+       210,
+       300
+      ],
+      "RaiseMoraleHaste": 40,
+      "ZoneDuration": 8,
+      "CannonDelay": 0.5,
+      "CannonInterval": 2,
+      "SlowPercent": 30,
+      "SlowDuration": 0.5,
+      "DeathsDaughterSlow": 75,
+      "DeathsDaughterSlowDuration": 1,
+      "RaiseMoraleHasteDuration": 2,
+      "TotalWavesTooltip": 12
+     },
+     "effects": {
+      "effect5": [
+       1.5,
+       0.5,
+       0.5
+      ],
+      "effect7": 300,
+      "effect8": 75,
+      "effect9": 1,
+      "effect10": 40
+     },
+     "formulas": {
+      "OneWaveDamage": "DamagePerWave + 0.1 × AP",
+      "DeathsDaughterDamage": "DeathsDaughterBaseDamage + 0.3 × AP",
+      "TotalDamageTooltip": "(OneWaveDamage) × TotalWavesTooltip"
+     }
+    },
+    {
+     "name": "GangplankRWithRaiseMorale",
+     "cooldown": [
+      160,
+      140,
+      120
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 30000,
+     "castRadius": 525,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerWave": [
+       40,
+       70,
+       100
+      ],
+      "DeathsDaughterBaseDamage": [
+       120,
+       210,
+       300
+      ],
+      "RaiseMoraleHaste": 40,
+      "ZoneDuration": 8,
+      "CannonDelay": 0.5,
+      "CannonInterval": 2,
+      "SlowPercent": 30,
+      "SlowDuration": 0.5,
+      "DeathsDaughterSlow": 75,
+      "DeathsDaughterSlowDuration": 1,
+      "RaiseMoraleHasteDuration": 2,
+      "TotalWavesTooltip": 12
+     },
+     "effects": {
+      "effect5": [
+       1.5,
+       0.5,
+       0.5
+      ],
+      "effect7": 300,
+      "effect8": 75,
+      "effect9": 1,
+      "effect10": 40
+     },
+     "formulas": {
+      "OneWaveDamage": "DamagePerWave + 0.1 × AP",
+      "DeathsDaughterDamage": "DeathsDaughterBaseDamage + 0.3 × AP",
+      "TotalDamageTooltip": "(OneWaveDamage) × TotalWavesTooltip"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

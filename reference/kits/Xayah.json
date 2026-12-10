@@ -1,0 +1,428 @@
+{
+ "key": "Xayah",
+ "name": "Xayah",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Clean Cuts",
+   "maxRank": 1,
+   "description": "After using an ability, Xayah's next basic attacks will hit all targets along their path and leave a Feather.",
+   "spells": [
+    {
+     "name": "XayahPassive",
+     "cooldown": 0,
+     "castRange": 1000,
+     "values": {
+      "PFeatherDuration": 6,
+      "PFeatherSpacingMin": 25,
+      "PFeatherSpacingMax": 40,
+      "PDamageFalloffMax": 0.55,
+      "PEmpoweredDuration": 8,
+      "PStacksPerCast": 3,
+      "PStackMax": 5,
+      "PDamageFalloffMin": 0.35,
+      "PDamageFalloffMid": 0.45
+     },
+     "effects": {
+      "effect1": 6,
+      "effect2": 25,
+      "effect3": 40,
+      "effect4": 0.55,
+      "effect5": 8,
+      "effect6": 3,
+      "effect7": 5,
+      "effect8": 0.35,
+      "effect9": 0.45
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Double Daggers",
+   "maxRank": 5,
+   "description": "Xayah throws two damaging daggers that also drop Feathers she can recall.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "XayahQ",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": 35,
+     "castTime": 0.25,
+     "castRange": 1100,
+     "missileSpeed": 700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "MultiHitRatio": 0.5,
+      "StartingCastTime": 0.25,
+      "MinCastTime": 0.1,
+      "ASpeedCastTimeScalarPerHundrethSecond": 0.07,
+      "Missile1DelayTime": 0.334,
+      "Missile2DelayTime": 0.584,
+      "Missile1DelaySpeed": 3500,
+      "Missile2DelaySpeed": 3500
+     },
+     "effects": {
+      "effect1": [
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "effect2": 0.5,
+      "effect3": 0.334,
+      "effect4": 0.584,
+      "effect5": 3500,
+      "effect6": 3500
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × bonus AD",
+      "MultiHitDamage": "(TotalDamage) × MultiHitRatio"
+     }
+    },
+    {
+     "name": "XayahQMissile1",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1100,
+     "missileSpeed": 400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "effect2": 1
+     }
+    },
+    {
+     "name": "XayahQMissile2",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1100,
+     "missileSpeed": 400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "effect2": 1
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Deadly Plumage",
+   "maxRank": 5,
+   "description": "Xayah creates a storm of blades that increase her Attack Speed and damage while also granting her Move Speed if she attacks a champion.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    60,
+    55,
+    50,
+    45,
+    40
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "XayahW",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": [
+      55,
+      50,
+      45,
+      40,
+      35
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusDamagePercent": 25,
+      "WAttackSpeedAmount": [
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "WAttackSpeedDuration": 4,
+      "WMoveSpeedAmount": 30,
+      "WMoveSpeedDuration": 1.5,
+      "WRakanSeekDistance": 1000
+     },
+     "effects": {
+      "effect1": [
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "effect2": 4,
+      "effect3": 30,
+      "effect4": 1.5,
+      "effect5": 20,
+      "effect6": 1000
+     }
+    },
+    {
+     "name": "XayahWHaste"
+    },
+    {
+     "name": "XayahWMissile1",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "XayahWMissile2",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "XayahWRakanMissile",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Bladecaller",
+   "maxRank": 5,
+   "description": "Xayah calls back all her dropped Feathers dealing damage and rooting enemies.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    2000,
+    2000,
+    2000,
+    2000,
+    2000
+   ],
+   "spells": [
+    {
+     "name": "XayahE",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": 20,
+     "castRange": 2000,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       65,
+       80,
+       95,
+       110
+      ],
+      "bADRatio": 0.4,
+      "CritRatio": 0.5,
+      "FeatherFalloff": 0.05,
+      "MinionMultiplier": 0.5,
+      "FeatherThreshold": 3,
+      "RootDuration": 1.25,
+      "FeatherReturnDelay": 0.25
+     },
+     "formulas": {
+      "FeatherDamage": "(BaseDamage + BADRatio × bonus AD) × (1 + (CritRatio × stat#8) × ((1 × crit damage + -1)))",
+      "MinionDamage": "(FeatherDamage) × MinionMultiplier"
+     }
+    },
+    {
+     "name": "XayahEMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 4000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "XayahEMissileSFX",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "R": {
+   "name": "Featherstorm",
+   "maxRank": 3,
+   "description": "Xayah leaps into the air becoming untargetable and throwing out a fan of daggers, dropping Feathers she can recall.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "XayahR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RBaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "RAttackDelay": 1,
+      "RUntargetable": 1.25
+     },
+     "formulas": {
+      "Damage": "RBaseDamage + 1 × bonus AD"
+     }
+    },
+    {
+     "name": "XayahRMissile",
+     "cooldown": 7,
+     "castRange": 1100,
+     "missileSpeed": 4000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       95,
+       140
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

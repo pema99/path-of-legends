@@ -1,0 +1,348 @@
+{
+ "key": "Trundle",
+ "name": "Trundle",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "King's Tribute",
+   "maxRank": 1,
+   "description": "When an enemy unit dies near Trundle, he heals for a percent of its maximum Health.",
+   "spells": [
+    {
+     "name": "TrundleDiseaseOverseer",
+     "castRange": 1400,
+     "formulas": {
+      "RegenPercent": "byLevel(0.018 → 0.055)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Chomp",
+   "maxRank": 5,
+   "description": "Trundle bites his opponent, dealing damage, briefly slowing and sapping some of their Attack Damage.",
+   "ddragonCooldown": [
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "TrundleTrollSmash",
+     "cooldown": 3.5,
+     "cost": 20,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TooltipQADRatio": [
+       0.15,
+       0.25,
+       0.35,
+       0.45,
+       0.55
+      ],
+      "BonusRange": 25,
+      "ADScaling": [
+       1.15,
+       1.25,
+       1.35,
+       1.45,
+       1.55
+      ],
+      "BonusDamage": [
+       10,
+       30,
+       50,
+       70,
+       90
+      ],
+      "BonusAD": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SappedAD": [
+       -10,
+       -12.5,
+       -15,
+       -17.5,
+       -20
+      ],
+      "SapDebuffDuration": 5,
+      "SlowDuration": 0.1,
+      "SlowAmount": 0.75,
+      "PrepDuration": 7
+     },
+     "formulas": {
+      "TotalDamage": "BonusDamage + ADScaling × AD"
+     }
+    },
+    {
+     "name": "TrundleQ",
+     "cooldown": 0,
+     "castRange": 700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       20,
+       40,
+       60,
+       80,
+       100
+      ],
+      "effect2": [
+       1,
+       1.05,
+       1.1,
+       1.15,
+       1.2
+      ],
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": [
+       -10,
+       -12.5,
+       -15,
+       -17.5,
+       -20
+      ],
+      "effect5": 7,
+      "effect6": 8,
+      "effect7": 0.75,
+      "effect8": 0.1
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Frozen Domain",
+   "maxRank": 5,
+   "description": "Trundle turns target location into his domain, gaining Attack Speed, Move Speed, and increased healing from all sources while on it.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "trundledesecrate",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MSBonus": [
+       0.2,
+       0.28,
+       0.36,
+       0.44,
+       0.52
+      ],
+      "ASBonus": [
+       0.3,
+       0.5,
+       0.7,
+       0.9,
+       1.1
+      ],
+      "HealingBonus": 0.25,
+      "Duration": 8,
+      "DomainArea": 775
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Pillar of Ice",
+   "maxRank": 5,
+   "description": "Trundle creates an ice pillar at target location, becoming impassable terrain and slowing all nearby enemy units.",
+   "ddragonCooldown": [
+    21,
+    19.5,
+    18,
+    16.5,
+    15
+   ],
+   "ddragonCost": [
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "TrundleCircle",
+     "cooldown": [
+      21,
+      19.5,
+      18,
+      16.5,
+      15
+     ],
+     "cost": 75,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 125,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PillarDuration": 6,
+      "SlowAmount": [
+       34,
+       38,
+       42,
+       46,
+       50
+      ],
+      "SlowRadius": 360,
+      "KnockbackRadius": 225,
+      "AllyDisplacementRange": 150,
+      "EnemyDisplacementRange": 225,
+      "EnemyDisplacementSpeed": 400,
+      "EnemyDisplacementGravity": 60
+     },
+     "effects": {
+      "effect1": 6,
+      "effect2": [
+       34,
+       38,
+       42,
+       46,
+       50
+      ],
+      "effect3": 360,
+      "effect4": 225,
+      "effect5": 150,
+      "effect6": 225,
+      "effect7": 400,
+      "effect8": 60
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Subjugate",
+   "maxRank": 3,
+   "description": "Trundle immediately steals a percent of his target's Health, Armor and Magic Resistance. Over the next 4 seconds the amount of Health, Armor, and Magic Resistance stolen is doubled.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "TrundlePain",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castRange": 650,
+     "missileSpeed": 1400,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PercentHPDamage": [
+       0.2,
+       0.25,
+       0.3
+      ],
+      "ArmorMRShred": 0.4,
+      "DurationOfDrainForTooltip": 4,
+      "NumberOfTicks": 4,
+      "ShredDuration": 8,
+      "PercentOfDamageAndShredUpfront": 0.5,
+      "ActualDurationOfDrainBuff": 5,
+      "ScaleModelAmount": 0.02,
+      "PercentHPDamageAPRatio": 0.0002
+     },
+     "formulas": {
+      "TotalPercentHPDamage": "PercentHPDamage + PercentHPDamageAPRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "TrundlePainBuff"
+    },
+    {
+     "name": "TrundlePainHeal",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1000
+    },
+    {
+     "name": "TrundlePainHealBig",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1000
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

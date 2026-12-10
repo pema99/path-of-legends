@@ -1,0 +1,418 @@
+{
+ "key": "Lillia",
+ "name": "Lillia",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Dream-Laden Bough",
+   "maxRank": 1,
+   "description": "Hitting a champion or monster with a skill will deal additional max Health damage over time.",
+   "spells": [
+    {
+     "name": "LilliaP",
+     "values": {
+      "Duration": 3,
+      "DotDamagePercent": 5,
+      "DotTicks": 6,
+      "MonsterHealingPercent": 0.25,
+      "ChampionHealingPercent": 1,
+      "LargeMonsterHealMod": 1.5,
+      "SmallMonsterHealMod": 0.25,
+      "MultiHealMod": 0.15
+     },
+     "formulas": {
+      "DotPercentTotal": "DotDamagePercent + 0.0125 × AP  [shown as %]",
+      "MonsterDamageCap": "byLevel(70 → 180)",
+      "{b5d0316f}": "6.5 + 0.025 × AP",
+      "{395ffd44}": "({b5d0316f}) × SmallMonsterHealMod",
+      "ChampionHeal": "byLevel(1 → 15) + 0.05 × AP",
+      "ChampionHealTT": "(ChampionHeal) × DotTicks",
+      "MonsterHealTT": "({b5d0316f}) × DotTicks",
+      "{7969ffc2}": "({b5d0316f}) × (DotTicks) × (SmallMonsterHealMod)",
+      "DotPercentTooltip": "(DotPercentTotal) × 0.01"
+     }
+    },
+    {
+     "name": "LilliaPDoT",
+     "values": {
+      "MonsterHealingMod": 0.5,
+      "Duration": 3,
+      "DotDamageFlat": 10,
+      "MultipleHealMod": 0.5,
+      "LowHealthMod": 1.5,
+      "LowHealthThreshold": 0.25,
+      "DotDamagePercent": 0.05,
+      "BaseHealPercentConversion": 0.25,
+      "DotTicks": 6,
+      "AttackSpeedSlow": 0.3,
+      "MoveSpeedSlow": 0.3
+     },
+     "formulas": {
+      "{77823978}": "byLevel(0.05 → 0.11)  [shown as %]",
+      "HealPerSecond": "levelBreakpoints(L1 7, +0/lvl) + 0.1 × AP",
+      "{44c2f9d7}": "DotDamageFlat + 0.05 × AP",
+      "{8abdf228}": "(levelBreakpoints(L1 10, +0/lvl) + 0.1 × AP) × LowHealthMod",
+      "DotPercentTotal": "DotDamagePercent  [shown as %]",
+      "MonsterDamageCap": "byLevel(40 → 100)",
+      "{18849f10}": "BaseHealPercentConversion + 0.0025 × AP  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Blooming Blows",
+   "maxRank": 5,
+   "description": "Passively, Lillia gains stacking Move Speed when hitting enemies with spells. She can activate this to deal magic damage to nearby enemies, dealing extra true damage on the edge.",
+   "ddragonCooldown": [
+    6,
+    5.5,
+    5,
+    4.5,
+    4
+   ],
+   "ddragonCost": [
+    65,
+    65,
+    65,
+    65,
+    65
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "LilliaQ",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "cost": 65,
+     "castTime": 0.25,
+     "castRange": 500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MinimumRadius": 225,
+      "MaximumRadius": 485,
+      "FlatDamageBase": [
+       35,
+       45,
+       55,
+       65,
+       75
+      ],
+      "FlatDamageTrue": [
+       35,
+       45,
+       55,
+       65,
+       75
+      ],
+      "MinionDamageMod": 1,
+      "PranceDuration": 6.5,
+      "PranceMaxStacks": 4,
+      "PranceFalloffTime": 1,
+      "PranceBonusPerStack": [
+       0.03,
+       0.04,
+       0.05,
+       0.06,
+       0.07
+      ],
+      "APRatio": 0.35
+     },
+     "formulas": {
+      "TotalDamage": "FlatDamageBase + APRatio × AP",
+      "PranceSpeed": "PranceBonusPerStack + 0.0003 × AP  [shown as %]",
+      "BonusTrueDamage": "FlatDamageTrue + APRatio × AP"
+     }
+    },
+    {
+     "name": "LilliaQSpellPassive",
+     "cooldown": [
+      24,
+      22,
+      20,
+      18,
+      16
+     ],
+     "cost": 25,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DodgeDuration": 3,
+      "MSDuration": 3,
+      "MSAmount": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ]
+     }
+    },
+    {
+     "name": "LilliaPranceStack",
+     "cooldown": [
+      24,
+      22,
+      20,
+      18,
+      16
+     ],
+     "cost": 25,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Watch Out! Eep!",
+   "maxRank": 5,
+   "description": "Lillia deals damage in a nearby area, dealing heavy damage in the center.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "LilliaW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "FlatDamageBase": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "MaximumDistance": 700,
+      "MaxSpeed": 500,
+      "MinimumDistance": 500,
+      "LandingOffset": 150,
+      "MaximumCastTime": 0.75,
+      "MinimumCastTime": 0.6,
+      "MinimumRadius": 250,
+      "SweetSpotRadius": 65,
+      "SweetSpotBonus": 3,
+      "AnimRangeCutoff": 300,
+      "MinionDamageMod": 0.5
+     },
+     "formulas": {
+      "FlatDamage": "FlatDamageBase + 0.35 × AP",
+      "FlatDamageSweetSpot": "(FlatDamageBase + 0.35 × AP) × SweetSpotBonus"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Swirlseed",
+   "maxRank": 5,
+   "description": "Lillia hurls a seed that damages and slows those it lands on. If it doesn't hit anything, it will continue rolling until it hits a wall or target.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "LilliaE",
+     "cooldown": 12,
+     "cost": 70,
+     "castTime": 0.35,
+     "castRange": 700,
+     "missileSpeed": 1750,
+     "castRadius": 70,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowAmount": 0.4,
+      "SlowDuration": 3,
+      "BounceRange": 25000,
+      "ImpactDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "ImpactRangeCheck": 115,
+      "HitboxWidth": 350,
+      "HitboxLength": 200,
+      "AnimCutoffRange": 350,
+      "APRatio": 0.5
+     },
+     "formulas": {
+      "ImpactDamageTotal": "ImpactDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "LilliaERollingMissile",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "LilliaESpellPassive",
+     "cooldown": [
+      24,
+      22,
+      20,
+      18,
+      16
+     ],
+     "cost": 25,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DodgeDuration": 3,
+      "MSDuration": 3,
+      "MSAmount": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Lilting Lullaby",
+   "maxRank": 3,
+   "description": "Lillia causes all enemies with Dream Dust on them to become Drowsy before falling asleep. Those enemies will take extra damage on being forcibly woken up.",
+   "ddragonCooldown": [
+    150,
+    130,
+    110
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50
+   ],
+   "range": [
+    1600,
+    1600,
+    1600
+   ],
+   "spells": [
+    {
+     "name": "LilliaR",
+     "cooldown": [
+      150,
+      130,
+      110
+     ],
+     "cost": 50,
+     "castTime": 0.4,
+     "castRange": 1600,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DrowsyDuration": 1.5,
+      "SleepDuration": [
+       2.5,
+       2.75,
+       3
+      ],
+      "ImpactDamage": 25,
+      "BreakDamageBase": [
+       100,
+       150,
+       200
+      ],
+      "InitialSlow": -0.1
+     },
+     "formulas": {
+      "TotalDamage": "BreakDamageBase + 0.4 × AP"
+     }
+    },
+    {
+     "name": "LilliaRExpungeMissile",
+     "cooldown": 0,
+     "castRange": 19500,
+     "missileSpeed": 300
+    },
+    {
+     "name": "LilliaRExpungeMissileTwo",
+     "cooldown": 0,
+     "castRange": 19500,
+     "missileSpeed": 300
+    },
+    {
+     "name": "LilliaRSleep"
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

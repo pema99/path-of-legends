@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Snapshot of what players actually play on each supported champion: item build rates
+ * Snapshot of what players actually play on every champion: item build rates
  * (the optimizer's "Recommended" item pool) and the most-played rune page per role (the
  * default rune page). Source: Lolalytics (ranked solo, Emerald+, all
  * regions, current patch). Writes src/data/generated/popular-items.json.
@@ -17,8 +17,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'src', 'data', 'generated', 'popular-items.json');
 const meta = JSON.parse(readFileSync(join(root, 'src', 'data', 'generated', 'meta.json'), 'utf8'));
 
-/** Champions with kit modules (same list as the data sync's ability icons). */
-const CHAMPIONS = ['TahmKench'];
+/** Every champion (Data Dragon keys); pass keys as arguments to refresh only those. */
+const ALL = Object.keys(JSON.parse(readFileSync(join(root, 'src', 'data', 'generated', 'champions.json'), 'utf8')));
+const CHAMPIONS = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+/** Lolalytics champion slugs that aren't the lowercased Data Dragon key. */
+const SLUGS = { MonkeyKing: 'wukong' };
+/** Build shares below this (%) are dropped to keep the snapshot small; the pool threshold is 2%. */
+const MIN_STORED_SHARE = 1;
 const TIER = 'emerald_plus';
 /** Every role is fetched; the app decides how to weigh small-sample roles. */
 const LANES = ['top', 'jungle', 'middle', 'bottom', 'support'];
@@ -29,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function fetchBuild(champion, lane) {
   const url =
     'https://a1.lolalytics.com/mega/?ep=build-full&v=1' +
-    `&patch=${patch}&c=${champion.toLowerCase()}&lane=${lane}&tier=${TIER}&queue=ranked&region=all`;
+    `&patch=${patch}&c=${SLUGS[champion] ?? champion.toLowerCase()}&lane=${lane}&tier=${TIER}&queue=ranked&region=all`;
   const res = await fetch(url, { headers: { 'User-Agent': 'path-of-legends-data-sync/0.1' } });
   if (!res.ok) throw new Error(`${res.status} fetching ${url}`);
   const j = await res.json();
@@ -49,9 +54,17 @@ function buildShares(data) {
   return share;
 }
 
-const result = { source: 'lolalytics', patch, tier: TIER, syncedAt: new Date().toISOString().slice(0, 10), champions: {} };
+const previous = (() => {
+  try {
+    return JSON.parse(readFileSync(out, 'utf8')).champions ?? {};
+  } catch {
+    return {};
+  }
+})();
+const result = { source: 'lolalytics', patch, tier: TIER, syncedAt: new Date().toISOString().slice(0, 10), champions: previous };
+const failed = [];
 
-for (const champion of CHAMPIONS) {
+for (const champion of CHAMPIONS) try {
   /** Games analysed per role. */
   const lanes = {};
   /** Item id -> role -> % of that role's games in which it was built. */
@@ -61,14 +74,22 @@ for (const champion of CHAMPIONS) {
   for (const lane of LANES) {
     const data = await fetchBuild(champion, lane);
     lanes[lane] = data.n ?? 0;
-    for (const [id, pct] of buildShares(data)) (items[id] ??= {})[lane] = Math.round(pct * 10) / 10;
+    for (const [id, pct] of buildShares(data)) if (pct >= MIN_STORED_SHARE) (items[id] ??= {})[lane] = Math.round(pct * 10) / 10;
     const page = data.summary?.pick?.runes;
     if (page?.set) runes[lane] = { primary: page.set.pri, secondary: page.set.sec, shards: page.set.mod, games: page.n };
     await sleep(500);
   }
   result.champions[champion] = { games: lanes, items, runes };
   console.log(`${champion}: ${Object.entries(lanes).map(([l, n]) => `${l} ${n}`).join(', ')} games; ${Object.keys(items).length} items`);
+} catch (e) {
+  failed.push(`${champion}: ${e.message}`);
 }
 
-writeFileSync(out, JSON.stringify(result, null, 1) + '\n');
+// One champion per line: small, and diffs stay readable.
+const lines = Object.keys(result.champions)
+  .sort()
+  .map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(result.champions[k])}`);
+const { champions: _, ...header } = result;
+writeFileSync(out, JSON.stringify(header).slice(0, -1) + ',\n "champions": {\n' + lines.join(',\n') + '\n }\n}\n');
+if (failed.length) console.log('failed:\n  ' + failed.join('\n  '));
 console.log(`wrote ${out}`);

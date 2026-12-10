@@ -1,0 +1,349 @@
+{
+ "key": "Zaahen",
+ "name": "Zaahen",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Cultivation of War",
+   "maxRank": 1,
+   "description": "Zaahen's attacks and abilities against enemy champions grant him stacks of Determination, gaining bonus Attack Damage per stack. When filled with Determination, Zaahen gains increased Attack Damage and can revive.",
+   "spells": [
+    {
+     "name": "ZaahenPassive",
+     "cooldown": 100,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PercentBonusAD": 0.025,
+      "FallOffDuration": 5,
+      "RevivePercent": 0.6,
+      "MaxStacks": 12,
+      "ReviveDuration": 4,
+      "NumberOfTicks": 32,
+      "MaxStacksMultiplier": 2,
+      "PBonusADMin": 0.015,
+      "PBonusADMax": 0.028,
+      "ReviveLevel1Value": 0.3,
+      "ReviveAdditionalBonusAtThisLevel": 0.15
+     },
+     "formulas": {
+      "ReviveCooldownCalc": "levelBreakpoints(L1 300, +0/lvl; L6:+-60, L11:+-60, L16:+-60)",
+      "RevivePercentCalc": "{\"{91d404a5}\":\"ReviveLevel1Value\",\"{bbd778a2}\":\"ReviveBonusPerLevel\",\"{9823b29a}\":[{\"level\":6,\"{ae9b464d}\":\"ReviveAdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"ReviveBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":11,\"{ae9b464d}\":\"ReviveAdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"ReviveBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":16,\"{ae9b464d}\":\"ReviveAdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"ReviveBonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"}],\"__type\":\"{4ce08984}\"}  [shown as %]",
+      "PercentBonusADCalc": "{\"StartDataValue\":\"PBonusADMin\",\"EndDataValue\":\"PBonusADMax\",\"__type\":\"{ee18a47b}\"}  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "The Darkin Glaive",
+   "maxRank": 5,
+   "description": "Zaahen slashes twice on his next attack, dealing bonus damage and healing himself. Zaahen can recast this ability to have his next attack deal bonus damage and knock up his target.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "ZaahenQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 25,
+     "castRange": 25000,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Q1BaseDamage": [
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "KnockUpDuration": 0.75,
+      "RecastWindow": 4,
+      "TimeBetweenAttacks": 1.5,
+      "HealPercent": [
+       0.05,
+       0.06,
+       0.07,
+       0.08,
+       0.09
+      ],
+      "MinionHealPercent": 0.5,
+      "Q2BaseDamage": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "QBonusRange": 25,
+      "QCoeff": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "MonsterDamagePercent": 1
+     },
+     "formulas": {
+      "InitialDamage": "Q1BaseDamage + QCoeff × bonus AD",
+      "SecondHitDamage": "Q2BaseDamage + QCoeff × bonus AD"
+     }
+    },
+    {
+     "name": "ZaahenQAttack",
+     "cooldown": 0,
+     "castRange": 20,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZaahenQ2Attack",
+     "cooldown": 0,
+     "castRange": 20,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZaahenQ2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Dreaded Return",
+   "maxRank": 5,
+   "description": "Zaahen stabs in a direction, damaging enemies hit, then pulls them toward him.",
+   "ddragonCooldown": [
+    14,
+    13.5,
+    13,
+    12.5,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "ZaahenW",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 50,
+     "castTime": 0.5,
+     "castRange": 850,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "InitialBaseDamage": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "SecondaryBaseDamage": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "MaximumPullDistance": 225,
+      "PullSpeed": 900
+     },
+     "formulas": {
+      "InitialDamage": "InitialBaseDamage + 0.5 × bonus AD",
+      "SecondaryDamage": "SecondaryBaseDamage + 0.3 × bonus AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Aureate Rush",
+   "maxRank": 5,
+   "description": "Zaahen dashes to a location and slices around himself.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "ZaahenE",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 100,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage_Base": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "DashDistance": 350,
+      "DashSpeed": 900,
+      "MaximumRadius": 375,
+      "MinimumRadius": 200,
+      "PercentHPDamage": [
+       0.04,
+       0.045,
+       0.05,
+       0.055,
+       0.06
+      ],
+      "MonsterDamageCap": 400,
+      "MonsterDamageBonus": 50,
+      "SweetSpotDamageMod": 1.5,
+      "DamageBonusBase": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ]
+     },
+     "formulas": {
+      "BaseDamageCalc": "Damage_Base + 0.5 × bonus AD",
+      "BonusDamageCalc": "(BaseDamageCalc) × SweetSpotDamageMod"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Grim Deliverance",
+   "maxRank": 3,
+   "description": "Zaahen rises then stabs downward, damaging enemies and healing for a portion of the damage dealt.",
+   "ddragonCooldown": [
+    110,
+    95,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "ZaahenR",
+     "cooldown": [
+      110,
+      95,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 600,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DashMaxDistance": 600,
+      "DashMinDistance": 10,
+      "EndDamage": [
+       250,
+       400,
+       550
+      ],
+      "DashSpeed": 2800,
+      "HealPercent": 0.33,
+      "AoESize": 550,
+      "DamageReduction": 0.5,
+      "ArmorPen": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "BonusADDamageRatio": 2
+     },
+     "formulas": {
+      "DamageEndCalc": "EndDamage + BonusADDamageRatio × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

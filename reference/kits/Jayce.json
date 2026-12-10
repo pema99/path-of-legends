@@ -1,0 +1,475 @@
+{
+ "key": "Jayce",
+ "name": "Jayce",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Hextech Capacitor",
+   "maxRank": 1,
+   "description": "When Jayce swaps weapons he gains Move Speed for a short duration.",
+   "spells": [
+    {
+     "name": "JaycePassive",
+     "cooldown": 0,
+     "values": {
+      "FlatMovementSpeed": 30,
+      "MovementSpeedDuration": 0.75
+     }
+    },
+    {
+     "name": "JaycePassiveMeleeAttack",
+     "cooldown": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      12
+     ],
+     "castTime": 0.4533,
+     "missileSpeed": 20,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       75,
+       125,
+       175,
+       225,
+       275,
+       0
+      ],
+      "effect2": [
+       8,
+       11,
+       14,
+       17,
+       20,
+       0
+      ],
+      "effect3": 80
+     }
+    },
+    {
+     "name": "JaycePassiveRangedAttack",
+     "cooldown": 0,
+     "castTime": 0.1067,
+     "castRange": [
+      485.6,
+      485.6,
+      485.6,
+      485.6,
+      485.6,
+      284.6
+     ],
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "To the Skies! / Shock Blast",
+   "maxRank": 6,
+   "description": "Hammer Stance: Leaps to an enemy dealing physical damage and slowing enemies.\n\nCannon Stance: Fires an orb of electricity that detonates upon hitting an enemy (or reaching the end of its path) dealing physical damage to all enemies hit.",
+   "ddragonCooldown": [
+    16,
+    14,
+    12,
+    10,
+    8,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "JayceToTheSkies",
+     "cooldown": [
+      16,
+      14,
+      12,
+      10,
+      8,
+      6
+     ],
+     "cost": 40,
+     "castRange": 600,
+     "missileSpeed": 20,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       110,
+       160,
+       210,
+       260,
+       310
+      ],
+      "Slow": [
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5,
+       -0.55,
+       -0.6
+      ],
+      "SlowDuration": 2,
+      "MonsterBonusDamage": 10
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1.35 × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Lightning Field / Hyper Charge",
+   "maxRank": 6,
+   "description": "Hammer Stance: Passive: Restores Mana per strike. Active: Creates a field of lightning damaging nearby enemies for several seconds.\n\nCannon Stance: Gains a burst of energy, increasing Attack Speed to maximum for several attacks.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    285,
+    285,
+    285,
+    285,
+    285,
+    285
+   ],
+   "spells": [
+    {
+     "name": "JayceStaticField",
+     "cost": 40,
+     "castRange": 285,
+     "missileSpeed": 1500,
+     "castRadius": 200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ManaGain": [
+       15,
+       17,
+       19,
+       21,
+       23,
+       25
+      ],
+      "BaseDamage": [
+       140,
+       200,
+       260,
+       320,
+       380,
+       440
+      ],
+      "Duration": 4
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Thundering Blow / Acceleration Gate",
+   "maxRank": 6,
+   "description": "Hammer Stance: Deals magic damage to an enemy and knocks them back a short distance.\n\nCannon Stance: Deploys an Acceleration Gate increasing the Move Speed of all allied champions who pass through it. If Shock Blast is fired through the gate the missile speed, range, and damage will increase.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12,
+    10
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    240,
+    240,
+    240,
+    240,
+    240,
+    240
+   ],
+   "spells": [
+    {
+     "name": "JayceThunderingBlow",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "cost": 55,
+     "castTime": 0.25,
+     "castRange": 240,
+     "missileSpeed": 20,
+     "castRadius": 260,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MonsterCap": [
+       200,
+       300,
+       400,
+       500,
+       600,
+       700
+      ],
+      "PercHPDamage": [
+       0.08,
+       0.108,
+       0.136,
+       0.164,
+       0.192,
+       0.22
+      ],
+      "KnockbackDistance": 600,
+      "KnockbackDuration": 0.35
+     },
+     "formulas": {
+      "FlatDamage": "1 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Mercury Cannon / Mercury Hammer",
+   "maxRank": 1,
+   "description": "Hammer Stance: Transforms the Mercury Hammer into the Mercury Cannon gaining new abilities and increased range. The first attack in this form reduces the target's Armor and Magic Resist.\n\nCannon Stance: Transforms the Mercury Cannon into the Mercury Hammer gaining new abilities and increasing Armor and Magic Resist. The first attack in this form deals additional magic damage.",
+   "ddragonCooldown": [
+    6
+   ],
+   "ddragonCost": [
+    0
+   ],
+   "range": [
+    600
+   ],
+   "spells": [
+    {
+     "name": "JayceStanceHtG",
+     "cooldown": 6,
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RangedFormRangeIncrease": 375,
+      "ShredDuration": 5,
+      "ADRatio": 0.3
+     },
+     "formulas": {
+      "RangedFormShred": "levelBreakpoints(L1 0.2, +0/lvl; L6:+0.05, L11:+0.05, L16:+0.05)  [shown as %]",
+      "Damage": "levelBreakpoints(L1 25, +0/lvl; L6:+35, L11:+35, L16:+35) + ADRatio × bonus AD",
+      "Resists": "levelBreakpoints(L1 5, +0/lvl; L6:+7, L11:+7, L16:+7) + 0.075 × bonus AD"
+     }
+    },
+    {
+     "name": "JayceStanceGtH",
+     "cooldown": 6,
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "JayceShockBlast",
+   "cooldown": 8,
+   "cost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "castTime": 0.2143,
+   "castRange": 25000,
+   "missileSpeed": 1200,
+   "castRadius": 275,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "BaseDamage": [
+     80,
+     121,
+     162,
+     203,
+     244,
+     285
+    ],
+    "ADRatio": 1.3,
+    "EmpowerMultiplier": 1.4,
+    "MonsterBonusDamage": 10
+   },
+   "effects": {
+    "effect1": [
+     25,
+     40,
+     55,
+     70,
+     85,
+     100
+    ]
+   },
+   "formulas": {
+    "Damage": "BaseDamage + ADRatio × bonus AD",
+    "EmpoweredDamage": "(Damage) × EmpowerMultiplier"
+   }
+  },
+  {
+   "name": "JayceHyperCharge",
+   "cooldown": [
+    13,
+    11.4,
+    9.8,
+    8.2,
+    6.6,
+    5
+   ],
+   "cost": 40,
+   "castRange": 50000,
+   "missileSpeed": 1500,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "DamagePerc": [
+     0.7,
+     0.78,
+     0.86,
+     0.94,
+     1.02,
+     1.1
+    ],
+    "NumAttacks": 3,
+    "Duration": 3.6,
+    "PercentIncreasedAS": 3.6
+   },
+   "effects": {
+    "effect1": 3,
+    "effect2": [
+     0,
+     25,
+     50,
+     75,
+     100,
+     125
+    ],
+    "effect3": [
+     20,
+     25,
+     30,
+     35,
+     40,
+     45
+    ],
+    "effect4": [
+     0.7,
+     0.78,
+     0.86,
+     0.94,
+     1.02,
+     1.1
+    ]
+   },
+   "formulas": {
+    "ActualDamage": "DamagePerc × AD"
+   }
+  },
+  {
+   "name": "JayceAccelerationGate",
+   "cooldown": 16,
+   "cost": 50,
+   "castRange": 25000,
+   "missileSpeed": 1600,
+   "castRadius": 100,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "MovementSpeed": [
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6
+    ],
+    "Duration": 4,
+    "ShockBlastAmp": 0.4,
+    "HasteDuration": 3,
+    "GateWidth": 750,
+    "GateVisionSegments": 10
+   },
+   "effects": {
+    "effect1": [
+     30,
+     35,
+     40,
+     45,
+     50,
+     55
+    ],
+    "effect2": 4,
+    "effect3": 33,
+    "effect4": 40,
+    "effect5": 3
+   }
+  },
+  {
+   "name": "{6334911c}",
+   "values": {
+    "BonusADPercent": 0.35,
+    "APPercent": 0.25,
+    "BaseDamage": 400,
+    "BuffDuration": 2
+   },
+   "formulas": {
+    "Damage": "BaseDamage + APPercent × AP + BonusADPercent × AD"
+   }
+  }
+ ]
+}

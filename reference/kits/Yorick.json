@@ -1,0 +1,350 @@
+{
+ "key": "Yorick",
+ "name": "Yorick",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Shepherd of Souls",
+   "maxRank": 1,
+   "description": "The Cursed Horde: Yorick can summon Mist Walkers to swarm and attack nearby enemies.",
+   "spells": [
+    {
+     "name": "YorickPassive",
+     "values": {
+      "YorickPassiveGhoulMax": 4,
+      "YorickGhoulDamageReductionVsTowers": 0.5,
+      "YorickGhoulLeashRange": 1600,
+      "YorickGhoulSpawnDelay": 1,
+      "CherryGhoulHPMod": 0.8,
+      "GhoulADRatio": 0.2,
+      "GraveDuration": 300,
+      "MinionMoveBonus": 40,
+      "MeleeAttackDamageModifier": 2,
+      "MinionDamageTakenMod": 0.6,
+      "ProcDamageModifier": 0.5,
+      "ARAMPassiveSpawnThreshold": 5,
+      "GhoulMonsterDamageMod": 0.6,
+      "GhoulHealthRatio": 0.15,
+      "MonsterDamageTakenMod": 1
+     },
+     "formulas": {
+      "YorickPassiveGhoulHealth": "byLevel(100 → 300) + GhoulHealthRatio × bonus max health",
+      "YorickPassiveGhoulDamage": "byLevel(15 → 100) + GhoulADRatio × bonus AD",
+      "YorickPassiveSpawnThreshold": "levelBreakpoints(L1 8, +0/lvl; L3:+-1, L5:+-1, L7:+-1, L9:+-1, L11:+-1, L13:+-1)",
+      "AOEDamageModifier": "levelBreakpoints(L1 0.66, +-0.02/lvl; L15:)  [shown as %]",
+      "BonusAttackSpeed": "byLevel(0.08 → 0.8)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Last Rites",
+   "maxRank": 5,
+   "description": "Yorick deals bonus damage on his next attack and heals himself. If the target is a champion or large monster or if the target dies, a grave will be dug.",
+   "ddragonCooldown": [
+    6,
+    5.5,
+    5,
+    4.5,
+    4
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "YorickQ",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "cost": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CherryGhoulPassiveSpawnRate": 8,
+      "BaseDamage": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "MissingHealthRatio": [
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "BuffDuration": 5,
+      "HealReduction": 50,
+      "BonusDamageAD": 0.5
+     },
+     "formulas": {
+      "QHeal": "levelBreakpoints(L1 10, +2/lvl; L7:+3/lvl, L13:+5/lvl)",
+      "BonusDamage": "BaseDamage + BonusDamageAD × AD"
+     }
+    },
+    {
+     "name": "YorickQ2",
+     "cooldown": 5,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YorickQAttack",
+     "cooldown": 0,
+     "castRange": 300,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Dark Procession",
+   "maxRank": 5,
+   "description": "Yorick summons a destructible wall at target location that will block enemy movement.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "YorickW",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": 70,
+     "castRange": 600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CircleDuration": 4,
+      "GhoulNumber": 18,
+      "Delay": 0.75,
+      "HPBonus": [
+       0,
+       0,
+       1,
+       1,
+       2
+      ],
+      "WallHealthTooltip": [
+       2,
+       2,
+       3,
+       3,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Mourning Mist",
+   "maxRank": 5,
+   "description": "Yorick throws a globule of Black Mist that reduces armor, damages, slows and marks enemies. Summoned units gain move speed when moving towards marked targets.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "YorickE",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SlowAmount": 0.3,
+      "SlowDuration": 1.5,
+      "MarkDuration": 4,
+      "MarkRange": 1500,
+      "HealthDamage": [
+       6,
+       6.5,
+       7,
+       7.5,
+       8
+      ],
+      "HealthAPRatio": 0.03,
+      "MinimumMinionDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "MonsterMaxDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "ArmorShred": [
+       0.13,
+       0.16,
+       0.19,
+       0.22,
+       0.25
+      ],
+      "HasteAmount": [
+       0.18,
+       0.21,
+       0.24,
+       0.27,
+       0.3
+      ]
+     },
+     "formulas": {
+      "Calc_MinimumDamage": "MinimumMinionDamage + 1 × AP",
+      "Calc_HealthDamage": "(HealthDamage + HealthAPRatio × AP) × 0.01  [shown as %]",
+      "Calc_Slow": "SlowAmount  [shown as %]",
+      "Calc_MonsterCapDamage": "MonsterMaxDamage + 1 × AP"
+     }
+    },
+    {
+     "name": "YorickEMissile",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1800,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Eulogy of the Isles",
+   "maxRank": 3,
+   "description": "Yorick summons the Maiden of the Mist that causes Yorick's attacks against the Maiden's target to deal bonus damage. The Maiden will also automatically raise Walkers from dead enemies.",
+   "ddragonCooldown": [
+    160,
+    130,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "YorickR",
+     "cooldown": [
+      160,
+      130,
+      100
+     ],
+     "cost": 100,
+     "castRange": 600,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RGhoulNumbers": [
+       2,
+       3,
+       4
+      ],
+      "RBigGhoulBonusAD": [
+       50,
+       75,
+       100
+      ],
+      "RMarkDamagePercent": [
+       2,
+       2.5,
+       3
+      ],
+      "RMarkMaxDamage": 30,
+      "RRadius": 700,
+      "RSummonDelay": 1,
+      "RControlTime": 25000,
+      "MinionDamageTakenModifier": 0.3,
+      "MaidenHealthRatio": 0.6,
+      "MaidenADRatio": 0.3
+     },
+     "formulas": {
+      "YorickBigGhoulHealth": "levelBreakpoints(L1 1050, +0/lvl; L7:+100/lvl, L11:+200/lvl, L16:+250/lvl) + MaidenHealthRatio × bonus max health",
+      "YorickBigGhoulDamage": "RBigGhoulBonusAD + MaidenADRatio × bonus AD",
+      "YorickMaidenResists": "levelBreakpoints(L1 30, +0/lvl; L7:+5/lvl)"
+     }
+    },
+    {
+     "name": "YorickR2",
+     "cooldown": 5,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

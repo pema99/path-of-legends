@@ -1,0 +1,331 @@
+{
+ "key": "Pyke",
+ "name": "Pyke",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Gift of the Drowned Ones",
+   "maxRank": 1,
+   "description": "When Pyke is hidden from enemies, he regenerates damage that he has recently taken from champions. Pyke also cannot gain extra Maximum Health from any source, and instead gains Bonus AD.",
+   "spells": [
+    {
+     "name": "PykePassive",
+     "cooldown": 0,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "OneEnemy": 0.09,
+      "AdditionalBonus": 0.4,
+      "HPPerBAD": 14,
+      "CooldownPerChamp": 1,
+      "AmmoCooldown": 30,
+      "DamageStoreMaxBonusADRatio": 8
+     },
+     "effects": {
+      "effect1": 14,
+      "effect4": 1,
+      "effect6": 1,
+      "effect7": 30
+     },
+     "formulas": {
+      "DamageStorageMax": "80 + DamageStoreMaxBonusADRatio × bonus AD",
+      "OneEnemyCalc": "OneEnemy + 0.002 × stat#29  [shown as %]",
+      "AdditionalBonusCalc": "AdditionalBonus + 0.004 × stat#29  [shown as %]"
+     }
+    },
+    {
+     "name": "PykePHealOFF"
+    },
+    {
+     "name": "PykePHealON"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bone Skewer",
+   "maxRank": 5,
+   "description": "Pyke either stabs an enemy in front of him or pulls an enemy towards him.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "PykeQ",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "channelDuration": 1,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ManaRefund": 0.75,
+      "BaseDamage": [
+       100,
+       150,
+       200,
+       250,
+       300
+      ],
+      "SlowAmount": 0.9,
+      "SlowDuration": 1,
+      "MinChargeTime": 0.5,
+      "MaxChargeTime": 3,
+      "SelfSlow": 0.2,
+      "PullDistance": 500,
+      "MinRangeDistance": 500,
+      "MaxRangeDistance": 1100,
+      "ChargeTimeToGetMaxRange": 1,
+      "BonusADRatio": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "PykeQMelee",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PykeQRange",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 2000,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Ghostwater Dive",
+   "maxRank": 5,
+   "description": "Pyke enters Camouflage and gains significant Move Speed that decays over time.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    65,
+    65,
+    65,
+    65,
+    65
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "PykeW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 65,
+     "castRange": 600,
+     "values": {
+      "BaseMoveSpeed": 45,
+      "BaseHealCap": 80,
+      "MaxHPHealCap": 0.55,
+      "HealADRatio": 8,
+      "HealRampBase": 0.01,
+      "HealRampPerTick": 1.15,
+      "CamoDuration": 5
+     },
+     "effects": {
+      "effect1": 45,
+      "effect3": 0.3,
+      "effect4": 0.03,
+      "effect5": 80,
+      "effect6": 0.55,
+      "effect7": 8,
+      "effect8": 0.01,
+      "effect9": 1.15,
+      "effect10": 5
+     },
+     "formulas": {
+      "{601654a1}": "levelBreakpoints(L1 0.25, +0.03/lvl; L4:+0.02/lvl, L8:+0.01/lvl)  [shown as %]",
+      "MoveSpeed": "BaseMoveSpeed + 2 × stat#29"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Phantom Undertow",
+   "maxRank": 5,
+   "description": "Pyke dashes and leaves behind a phantom that will return to him, stunning enemy champions along its path.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "PykeE",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": 40,
+     "castTime": 0.275,
+     "castRange": 550,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       150,
+       200,
+       250,
+       300
+      ],
+      "BonusADRatio": 1,
+      "BaseStunDuration": 1.25,
+      "ELethalityRatio": 0.01,
+      "DashDistance": 550,
+      "StunDelay": 1
+     },
+     "effects": {
+      "effect1": [
+       100,
+       150,
+       200,
+       250,
+       300
+      ],
+      "effect2": 1.25,
+      "effect3": 550,
+      "effect4": 1
+     },
+     "formulas": {
+      "StunDuration": "BaseStunDuration + 0.01 × stat#29",
+      "TotalDamage": "BaseDamage + 1 × bonus AD"
+     }
+    },
+    {
+     "name": "PykeEMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000
+    }
+   ]
+  },
+  "R": {
+   "name": "Death From Below",
+   "maxRank": 3,
+   "description": "Pyke blinks to and executes low health enemies, allowing him to cast this spell again and granting additional gold to an ally who assists.",
+   "ddragonCooldown": [
+    100,
+    85,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "PykeR",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": 100,
+     "castRange": 750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RRecastDuration": 20,
+      "ReducedDamage": 0.5,
+      "DamageCap": 0.5
+     },
+     "formulas": {
+      "RDamage": "levelBreakpoints(L1 250, +0/lvl; L7:+40/lvl, L10:+30/lvl, L12:+20/lvl, L17:+10/lvl) + 0.8 × bonus AD + 1.5 × stat#29",
+      "RADDamage": "0.8 × bonus AD",
+      "RLethalityDamage": "1.5 × stat#29",
+      "RBaseDamage": "levelBreakpoints(L1 250, +0/lvl; L7:+40/lvl, L10:+30/lvl, L12:+20/lvl, L17:+10/lvl)",
+      "ReducedDamageFinal": "(RDamage) × ReducedDamage"
+     }
+    },
+    {
+     "name": "PykeRSpellPassive",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    },
+    {
+     "name": "PykeRTrail",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,489 @@
+{
+ "key": "Syndra",
+ "name": "Syndra",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Transcendent",
+   "maxRank": 1,
+   "description": "Syndra collects Splinters of Wrath from gaining levels and damaging enemies which upgrade her abilities.\n\nDark Sphere: Syndra can hold an additional charge\nForce of Will: Bonus true damage.\nScatter the Weak: Increased width and slows all targets\nUnleashed Power: Executes low health targets",
+   "spells": [
+    {
+     "name": "SyndraPassive",
+     "values": {
+      "MarkDuration": 4,
+      "Q1UpgradeThreshold": 40,
+      "WUpgradeThreshold": 60,
+      "EUpgradeThreshold": 80,
+      "RUpgradeThreshold": 100,
+      "CapstoneAPPerc": 0.15,
+      "MaxStackAmount": 120,
+      "StackPerSiege": 1,
+      "PassiveMarkCooldown": 8,
+      "PassiveStacksPerLevel": 5
+     },
+     "formulas": {
+      "StacksPerProc": "levelBreakpoints(L1 1, +0/lvl; L11:+1, L18:+1)",
+      "ManaPerProc": "levelBreakpoints(L1 20, +4/lvl; L7:+6/lvl, L11:+15/lvl, L16:+20/lvl)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Dark Sphere",
+   "maxRank": 5,
+   "description": "Syndra conjures a Dark Sphere dealing magic damage. The sphere remains and can be manipulated by her other powers.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "SyndraQ",
+     "cooldown": 7,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castRange": 800,
+     "missileSpeed": 1750,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Upgrade1MaxAmmo": 2,
+      "Upgrade2MaxAmmo": 3,
+      "SphereDuration": 6,
+      "BaseDamage": [
+       90,
+       125,
+       160,
+       195,
+       230
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.7 × AP"
+     }
+    },
+    {
+     "name": "SyndraQSpell",
+     "cooldown": 0,
+     "channelDuration": 1,
+     "castRange": 1100,
+     "missileSpeed": 1600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Force of Will",
+   "maxRank": 5,
+   "description": "Syndra picks up and throws a Dark Sphere or enemy minion dealing magic damage and slowing the Move Speed of enemies.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "SyndraW",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      100
+     ],
+     "castRange": 925,
+     "missileSpeed": 1450,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseSlow": 25,
+      "SlowDuration": 1.5,
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "ExtraSpherePickupRadius": 450
+     },
+     "formulas": {
+      "ThrowDamage": "BaseDamage + 0.65 × AP",
+      "PassiveBonusDamage": "(ThrowDamage) × (0.12 + (0.02 × AP) × (0.01))",
+      "TotalSlowAmount": "BaseSlow",
+      "TOOLTIPONLYPassiveBonusPercent": "(12 + 0.02 × AP) × 0.01  [shown as %]"
+     }
+    },
+    {
+     "name": "SyndraWCast",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 950,
+     "missileSpeed": 20,
+     "castRadius": 195,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect2": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect3": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ],
+      "effect4": 2,
+      "effect10": 1
+     }
+    },
+    {
+     "name": "SyndraWCDTimer",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 100,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "SyndraWDebuff",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 950,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "effect2": [
+       22,
+       20,
+       18,
+       16,
+       14
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Scatter the Weak",
+   "maxRank": 5,
+   "description": "Syndra knocks enemies and Dark Spheres back dealing magic damage. Enemies hit by Dark Spheres become stunned.",
+   "ddragonCooldown": [
+    17,
+    16.5,
+    16,
+    15.5,
+    15
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "SyndraE",
+     "cooldown": 15,
+     "cost": 50,
+     "castRange": 650,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ConeAngle": 56,
+      "StunDuration": 1.25,
+      "UpgradedSlowDuration": 1.25,
+      "UpgradedSlowAmount": 0.7,
+      "UpgradedConeAngle": 84,
+      "BaseDamage": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "APRatio": 0.6
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "SyndraE5",
+     "cooldown": 15,
+     "cost": 50,
+     "castRange": 650,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "SyndraE5Sound",
+     "cooldown": 0,
+     "castRange": 650,
+     "missileSpeed": 1500,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraEDebuff",
+     "cooldown": 0,
+     "castRange": 650,
+     "missileSpeed": 2000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraEMissile2",
+     "cooldown": 0,
+     "castRange": 700,
+     "missileSpeed": 1600,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraEMissile3",
+     "cooldown": 0,
+     "castRange": 700,
+     "missileSpeed": 1100,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraESound",
+     "cooldown": 0,
+     "castRange": 650,
+     "missileSpeed": 1500,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraESphereMissile",
+     "cooldown": 0,
+     "castRange": 3000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "SyndraEMissile",
+     "cooldown": 0,
+     "castRange": 700,
+     "missileSpeed": 2500,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "R": {
+   "name": "Unleashed Power",
+   "maxRank": 3,
+   "description": "Syndra bombards an enemy Champion with all of her Dark Spheres.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    675,
+    675,
+    675
+   ],
+   "spells": [
+    {
+     "name": "SyndraR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 675,
+     "missileSpeed": 1100,
+     "castRadius": 1010,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerSphere": [
+       80,
+       120,
+       160
+      ],
+      "MaxSpheresToUse": 7,
+      "UpgradeExecuteThreshold": 0.15,
+      "QHastePerRank": 10,
+      "TOOLTIPONLYTotalQHaste": [
+       10,
+       20,
+       30
+      ],
+      "MinSpheresToUse": 3,
+      "APRatio": 0.2
+     },
+     "formulas": {
+      "DamageCalc": "DamagePerSphere + APRatio × AP",
+      "MinDamageCalc": "(DamageCalc) × MinSpheresToUse",
+      "MaxDamageCalc": "(DamageCalc) × MaxSpheresToUse"
+     }
+    },
+    {
+     "name": "SyndraRSpell",
+     "cooldown": 0,
+     "castRange": 4000,
+     "missileSpeed": 1
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "SyndraQUpgrade",
+   "cooldown": 1.25,
+   "cost": [
+    45,
+    50,
+    55,
+    60,
+    60
+   ],
+   "castRange": 800,
+   "missileSpeed": 1750,
+   "castRadius": 180,
+   "maxAmmo": 2,
+   "ammoRechargeTime": 7,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "Upgrade1MaxAmmo": 2,
+    "BaseDamage": [
+     90,
+     125,
+     160,
+     195,
+     230,
+     265
+    ]
+   },
+   "formulas": {
+    "TotalDamage": "BaseDamage + 0.7 × AP"
+   }
+  }
+ ]
+}

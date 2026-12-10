@@ -1,0 +1,314 @@
+{
+ "key": "Nilah",
+ "name": "Nilah",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Joy Unending",
+   "maxRank": 1,
+   "description": "Nilah gains increased experience from last-hitting minions along with the ability to enhance and share nearby healing and shielding from her allies.",
+   "spells": [
+    {
+     "name": "NilahPassive",
+     "castRange": 1000,
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ExperiencePercentage": 0.5,
+      "HealDistance": 1000,
+      "ShieldIncrease": 0.15,
+      "HealingIncrease": 0.075,
+      "ShieldMaxDuration": 4
+     }
+    },
+    {
+     "name": "NilahPMissile",
+     "cooldown": 9,
+     "castTime": 0.25,
+     "castRange": 2000,
+     "missileSpeed": 2500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Formless Blade",
+   "maxRank": 5,
+   "description": "With a snap of her whip-blade, Nilah damages any enemies she hits in a straight line in her chosen direction. This action extends her attack range for a short duration.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "NilahQ",
+     "cooldown": 4,
+     "cost": 30,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       0,
+       10,
+       20,
+       30,
+       40
+      ],
+      "CheatingThreshold": 20,
+      "QADRatio": 1,
+      "CastRange": 600,
+      "CritHealScalar": 0.2,
+      "CritArmorPenScalar": 0.3,
+      "MinionMod": 0.33,
+      "BuffDuration": 4,
+      "RangeIncrease": 125,
+      "MonsterMod": 1,
+      "ShieldDuration": 4,
+      "ActiveCritScaling": 0.7
+     },
+     "formulas": {
+      "DamageCalc": "(BaseDamage + QADRatio × AD) × (1 + (ActiveCritScaling × stat#8) × ((1 × crit damage + -1)))",
+      "AttackTotalDamageTooltip": "1 × AD",
+      "BonusAttackSpeedCalc": "byLevel(10 → 60)",
+      "CritLifesteal": "CritHealScalar × stat#8  [shown as %]",
+      "CritArmorPen": "CritArmorPenScalar × stat#8  [shown as %]"
+     }
+    },
+    {
+     "name": "NilahQWrapper",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 850,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "NilahQAttack",
+     "cooldown": 0,
+     "castRange": 325,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    },
+    {
+     "name": "NilahEQMis",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 2400,
+     "castRadius": 299.3
+    },
+    {
+     "name": "NilahQAttack2",
+     "cooldown": 0,
+     "castRange": 325,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    }
+   ]
+  },
+  "W": {
+   "name": "Jubilant Veil",
+   "maxRank": 5,
+   "description": "Nilah envelops herself in mist, increasing her movement speed and allowing her to gracefully dodge all incoming attacks. Any allies she touches during the mist's duration will also gain this effect.",
+   "ddragonCooldown": [
+    26,
+    25,
+    24,
+    23,
+    22
+   ],
+   "ddragonCost": [
+    60,
+    45,
+    30,
+    15,
+    0
+   ],
+   "range": [
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "spells": [
+    {
+     "name": "NilahW",
+     "cooldown": [
+      26,
+      25,
+      24,
+      23,
+      22
+     ],
+     "cost": [
+      45,
+      30,
+      15,
+      0,
+      0
+     ],
+     "castTime": 0.013,
+     "castRange": 150,
+     "castRadius": 100,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MoveSpeedPercent": [
+       0.15,
+       0.175,
+       0.2,
+       0.225,
+       0.25
+      ],
+      "BaseDuration": 2.25,
+      "ShareBaseDuration": 1.5,
+      "ExtensionBonus": 0.75,
+      "AreaTriggerSize": 150,
+      "MagicDamageReduction": 0.25
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Slipstream",
+   "maxRank": 5,
+   "description": "Nilah enthusiastically dashes toward her target, dealing damage to any enemies she passes through on the way.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "NilahE",
+     "cooldown": 0.5,
+     "cost": 40,
+     "castRange": 550,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      26,
+      22.5,
+      19,
+      15.5,
+      12
+     ],
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       70,
+       80,
+       90,
+       100
+      ],
+      "DashSpeed": 2200,
+      "DashTotalDistance": 600
+     },
+     "formulas": {
+      "DashDamage": "BaseDamage + 0.2 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Apotheosis",
+   "maxRank": 3,
+   "description": "Twirling her whip-blade in joyful exuberance, Nilah deals damage to enemies around her before pulling them closer with her weapon.",
+   "ddragonCooldown": [
+    110,
+    95,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "NilahR",
+     "cooldown": [
+      110,
+      95,
+      80
+     ],
+     "cost": 100,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Duration": 6,
+      "DamageBase": [
+       125,
+       225,
+       325
+      ],
+      "ShieldBase": [
+       65,
+       115,
+       165
+      ],
+      "DamagePerTick": [
+       15,
+       25,
+       35
+      ],
+      "OtherHealingPercent": 0.1,
+      "Microslow": -0.1,
+      "NumTicks": 6,
+      "TickDelay": 0.2
+     },
+     "formulas": {
+      "DamageCalc": "DamageBase + 1 × bonus AD",
+      "ShieldCalc": "ShieldBase + 1 × bonus AD",
+      "DamagePerTickCalc": "DamagePerTick + 0.1 × bonus AD",
+      "DamagePerTickCalcTooltip": "(DamagePerTickCalc) × 4",
+      "ChampHealingPercent": "0.2 + 0.1 × stat#8  [shown as %]"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

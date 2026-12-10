@@ -1,0 +1,417 @@
+{
+ "key": "KogMaw",
+ "name": "Kog'Maw",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Icathian Surprise",
+   "maxRank": 1,
+   "description": "4 seconds after dying, Kogmaw explodes, dealing true damage to surrounding enemies.",
+   "spells": [
+    {
+     "name": "KogMawIcathianSurpriseReady",
+     "values": {
+      "TooltipPassiveMS": 0.5,
+      "TooltipPassiveDuration": 4
+     },
+     "formulas": {
+      "PassiveDamage": "byLevel(140 → 650)"
+     }
+    },
+    {
+     "name": "KogMawIcathianDisplay",
+     "values": {
+      "TooltipPassiveMS": 0.4,
+      "TooltipPassiveDuration": 4
+     },
+     "formulas": {
+      "PassiveDamage": "byLevel(140 → 650)"
+     }
+    },
+    {
+     "name": "KogMawIcathianSurprise",
+     "cooldown": 8,
+     "cost": 70,
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TooltipPassiveMS": 0.4,
+      "TooltipPassiveDuration": 4
+     },
+     "effects": {
+      "effect1": [
+       60,
+       110,
+       160,
+       210,
+       260,
+       310
+      ],
+      "effect2": [
+       12,
+       14,
+       16,
+       18,
+       20,
+       22
+      ]
+     },
+     "formulas": {
+      "PassiveDamage": "byLevel(125 → 550)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Caustic Spittle",
+   "maxRank": 5,
+   "description": "Kog'Maw launches a corrosive projectile which deals magic damage and corrodes the target's armor and magic resist for a short time. Kog'Maw also gains additional attack speed.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    1175,
+    1175,
+    1175,
+    1175,
+    1175
+   ],
+   "spells": [
+    {
+     "name": "KogMawQ",
+     "cooldown": 7,
+     "cost": 40,
+     "castRange": 1200,
+     "missileSpeed": 1650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeed": [
+       0.05,
+       0.1,
+       0.15,
+       0.2,
+       0.25
+      ],
+      "BaseDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "APRatio": 0.9,
+      "ShredAmount": [
+       16,
+       20,
+       24,
+       28,
+       32
+      ],
+      "ShredDuration": 4
+     },
+     "effects": {
+      "effect5": 1,
+      "effect6": 1,
+      "effect7": 100
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "KogMawQMis",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1200,
+     "missileSpeed": 1650,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "KogMawCausticSpittle",
+     "cooldown": 7,
+     "cost": 60,
+     "castRange": 625,
+     "missileSpeed": 1500,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       110,
+       160,
+       210,
+       260
+      ],
+      "effect2": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "effect3": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "effect4": 4
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Bio-Arcane Barrage",
+   "maxRank": 5,
+   "description": "Kog'Maw's attacks gain range and deal a percent of the target's maximum health as magic damage %i:OnHit% On-Hit.",
+   "ddragonCooldown": [
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    530,
+    530,
+    530,
+    530,
+    530
+   ],
+   "spells": [
+    {
+     "name": "KogMawBioArcaneBarrage",
+     "cooldown": 17,
+     "cost": 40,
+     "castRange": 530,
+     "missileSpeed": 7,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MaxHealthDamage": [
+       3,
+       3.75,
+       4.5,
+       5.25,
+       6
+      ],
+      "APRatio": 0.015,
+      "Range": [
+       130,
+       150,
+       170,
+       190,
+       210
+      ],
+      "Duration": 8,
+      "MonsterDamageCap": 100
+     },
+     "formulas": {
+      "TotalHealthDamage": "(MaxHealthDamage + APRatio × AP) × 0.01  [shown as %]"
+     }
+    },
+    {
+     "name": "KogMawBioArcaneBarrageAttack",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "applyAttackDamage": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Void Ooze",
+   "maxRank": 5,
+   "description": "Kog'Maw launches a peculiar ooze which damages all enemies it passes through and leaves a trail which slows enemies who stand on it.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    40,
+    55,
+    70,
+    85,
+    100
+   ],
+   "range": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "KogMawVoidOoze",
+     "cooldown": 12,
+     "cost": [
+      55,
+      70,
+      85,
+      100,
+      110
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "APRatio": 0.65,
+      "SlowAmount": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "TrailDuration": 3,
+      "SlowDuration": 0.25
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "KogMawVoidOozeMissile",
+     "cooldown": 0,
+     "castRange": 1360,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Living Artillery",
+   "maxRank": 3,
+   "description": "Kog'Maw fires an artillery shell at a great distance dealing magic damage (increased significantly on low health enemies) and revealing non-stealthed targets. Additionally, multiple Living Artilleries in a short period of time cause them to cost additional Mana.",
+   "ddragonCooldown": [
+    2,
+    1.5,
+    1
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40
+   ],
+   "range": [
+    1300,
+    1550,
+    1800
+   ],
+   "spells": [
+    {
+     "name": "KogMawLivingArtillery",
+     "cooldown": [
+      2,
+      1.5,
+      1
+     ],
+     "cost": 40,
+     "castRange": [
+      1300,
+      1550,
+      1800
+     ],
+     "missileSpeed": 20,
+     "castRadius": 240,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Damage": [
+       100,
+       140,
+       180
+      ],
+      "ManaCostDuration": 8,
+      "Range": [
+       130,
+       155,
+       180
+      ],
+      "BaseCost": 40,
+      "ManaCostCap": 400,
+      "VisionDebuffDuration": 2,
+      "FinalDamageMult": 2,
+      "MaxExtraCost": 360,
+      "VisionRadius": 400,
+      "MidDamageMult": 1.5,
+      "TooltipMissingHealthDamageAmp": 0.83333,
+      "APRatio": [
+       0.35,
+       0.4,
+       0.45
+      ]
+     },
+     "formulas": {
+      "BaseDamageCalc": "Damage + APRatio × AP + 0.75 × bonus AD",
+      "MidDamageCalc": "(BaseDamageCalc) × MidDamageMult",
+      "MaxDamageCalc": "(BaseDamageCalc) × FinalDamageMult"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

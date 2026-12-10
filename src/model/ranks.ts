@@ -1,35 +1,52 @@
-import type { AbilitySlot } from '../engine/types';
+import type { AbilitySlot, ChampionKit } from '../engine/types';
 
-export const maxBasicRank = (level: number) => Math.min(5, Math.floor((level + 1) / 2));
-export const maxUltRank = (level: number) => (level >= 16 ? 3 : level >= 11 ? 2 : level >= 6 ? 1 : 0);
+/** What rank limits depend on: the kit's rank rules and max ranks. Omitted = standard champion. */
+type RankKit = Pick<ChampionKit, 'ranks' | 'abilities'> | undefined;
+
+const DEFAULT_ULT_LEVELS = [6, 11, 16];
+const maxRankOf = (kit: RankKit, slot: AbilitySlot) => kit?.abilities[slot].maxRank ?? (slot === 'R' ? 3 : 5);
+
+/** Highest rank a basic ability can have at a level: one rank per two levels, up to its max. */
+export const maxBasicRank = (level: number, maxRank = 5) => Math.min(maxRank, Math.floor((level + 1) / 2));
+export const maxUltRank = (level: number, kit?: RankKit) =>
+  Math.min(maxRankOf(kit, 'R'), (kit?.ranks?.ultLevels ?? DEFAULT_ULT_LEVELS).filter((l) => level >= l).length);
+export const maxRank = (level: number, slot: AbilitySlot, kit?: RankKit) =>
+  slot === 'R' ? maxUltRank(level, kit) : maxBasicRank(level, maxRankOf(kit, slot));
+
+/** Skill points spent (R ranks are free for some kits). */
+const points = (ranks: Record<AbilitySlot, number>, kit: RankKit) =>
+  ranks.Q + ranks.W + ranks.E + (kit?.ranks?.freeUlt ? 0 : ranks.R);
 
 /**
- * Standard leveling: one point in each basic ability at 1–3 (in max order),
- * R at 6/11/16, otherwise the highest-priority ability that can take a point.
+ * Standard leveling: one point in each basic ability at 1–3 (in max order), R whenever a
+ * rank unlocks, otherwise the highest-priority ability that can take a point.
  */
-export function autoRanks(level: number, maxOrder: AbilitySlot[]): Record<AbilitySlot, number> {
+export function autoRanks(level: number, maxOrder: AbilitySlot[], kit?: RankKit): Record<AbilitySlot, number> {
   const r: Record<AbilitySlot, number> = { Q: 0, W: 0, E: 0, R: 0 };
+  const freeUlt = !!kit?.ranks?.freeUlt;
   for (let l = 1; l <= level; l++) {
-    if (r.R < maxUltRank(l)) {
+    while (r.R < maxUltRank(l, kit)) {
       r.R++;
-      continue;
+      if (!freeUlt) break;
     }
+    if (!freeUlt && points(r, kit) >= l) continue;
     if (l <= 3) {
       r[maxOrder[l - 1]]++;
       continue;
     }
-    const s = maxOrder.find((s) => r[s] < maxBasicRank(l));
+    const s = maxOrder.find((s) => r[s] < maxBasicRank(l, maxRankOf(kit, s)));
     if (s) r[s]++;
   }
   return r;
 }
 
-export function rankIssues(level: number, ranks: Record<AbilitySlot, number>): string[] {
+export function rankIssues(level: number, ranks: Record<AbilitySlot, number>, kit?: RankKit): string[] {
   const issues: string[] = [];
-  const spent = ranks.Q + ranks.W + ranks.E + ranks.R;
+  const spent = points(ranks, kit);
   if (spent > level) issues.push(`${spent} points spent but only ${level} available.`);
-  for (const s of ['Q', 'W', 'E'] as const)
-    if (ranks[s] > maxBasicRank(level)) issues.push(`${s} rank ${ranks[s]} exceeds max ${maxBasicRank(level)} at level ${level}.`);
-  if (ranks.R > maxUltRank(level)) issues.push(`R rank ${ranks.R} exceeds max ${maxUltRank(level)} at level ${level}.`);
+  for (const s of ['Q', 'W', 'E', 'R'] as const) {
+    const max = maxRank(level, s, kit);
+    if (ranks[s] > max) issues.push(`${s} rank ${ranks[s]} exceeds max ${max} at level ${level}.`);
+  }
   return issues;
 }

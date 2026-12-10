@@ -1,0 +1,461 @@
+{
+ "key": "Annie",
+ "name": "Annie",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Pyromania",
+   "maxRank": 1,
+   "description": "After casting 4 spells, Annie's next offensive spell will stun the target.\n\nAnnie begins the game and respawns with Pyromania available.",
+   "spells": [
+    {
+     "name": "AnniePassive",
+     "values": {
+      "MaxStacks": 4,
+      "StunBaseDuration": 1.25,
+      "StunDurationPerTier": 0.25
+     },
+     "formulas": {
+      "StunDuration": "levelBreakpoints(L1 1.25, +0/lvl; L6:+0.25, L11:+0.25)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Disintegrate",
+   "maxRank": 5,
+   "description": "Annie hurls a Mana infused fireball, dealing damage and refunding the Mana cost if it destroys the target.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "AnnieQ",
+     "cooldown": 4,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 625,
+     "missileSpeed": 1400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "APRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Incinerate",
+   "maxRank": 5,
+   "description": "Annie casts a blazing cone of fire, dealing damage to all enemies in the area.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "AnnieW",
+     "cooldown": 7,
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "castTime": 0.25,
+     "castRange": 600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "APRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Molten Shield",
+   "maxRank": 5,
+   "description": "Grants Annie or an ally a shield, a burst of Move Speed, and damages enemies who strike her with attacks or spells.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "AnnieE",
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 800,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldDuration": 3,
+      "DamageReduction": [
+       13,
+       17,
+       21,
+       25,
+       29
+      ],
+      "DamageReflection": [
+       25,
+       35,
+       45,
+       55,
+       65
+      ],
+      "MovementSpeed": [
+       0.15,
+       0.2,
+       0.25,
+       0.3,
+       0.35
+      ],
+      "MovementSpeedDuration": 1.5,
+      "ShieldAmount": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "CastRangeGenerosity": 225
+     },
+     "formulas": {
+      "DamageReturn": "DamageReflection + 0.4 × AP",
+      "MoveSpeedCalc": "byLevel(0.2 → 0.5)  [shown as %]",
+      "ShieldBlockTotal": "ShieldAmount + 0.4 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Summon: Tibbers",
+   "maxRank": 3,
+   "description": "Annie wills her bear Tibbers to life, dealing damage to units in the area. Tibbers can attack and also burns enemies that stand near him.",
+   "ddragonCooldown": [
+    130,
+    115,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "AnnieR",
+     "cooldown": [
+      130,
+      115,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 600,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "InitialDamage": [
+       150,
+       275,
+       400
+      ],
+      "AuraDamage": [
+       10,
+       15,
+       20
+      ],
+      "TibbersAttackDamage": [
+       30,
+       50,
+       70
+      ],
+      "TibbersAttackSpeedDecay": -0.1,
+      "TibbersAttackAPRatio": 0.1,
+      "MovespeedBurst": 1,
+      "EnrageDuration": 3,
+      "AvengerEnrageDuration": 10,
+      "TibbersLifetime": 45,
+      "TibbersBonusMS": [
+       0,
+       25,
+       50
+      ],
+      "TibbersModeSpecificHPMod": 1,
+      "RPercentPenBuff": [
+       0.1,
+       0.15,
+       0.2
+      ]
+     },
+     "formulas": {
+      "InitialBurstDamage": "InitialDamage + 0.75 × AP",
+      "TibbersAuraDamage": "AuraDamage + 0.04 × AP",
+      "TibbersAADamage": "TibbersAttackDamage + TibbersAttackAPRatio × AP",
+      "TibbersTotalHP": "(levelBreakpoints(L1 1275, +0/lvl; L7:+75/lvl, L11:+275/lvl, L16:+350/lvl)) × (TibbersModeSpecificHPMod) + 0.5 × AP + 1.5 × bonus max health",
+      "TibbersTotalResists": "levelBreakpoints(L1 30, +0/lvl; L7:+5/lvl)"
+     }
+    },
+    {
+     "name": "AnnieRController",
+     "cooldown": 0,
+     "castRange": 20000,
+     "castRadius": 250.3,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "Incinerate",
+   "cooldown": 8,
+   "cost": [
+    80,
+    90,
+    100,
+    110,
+    120
+   ],
+   "castTime": 0.25,
+   "castRange": 600,
+   "castRadius": 210,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "BaseDamage": [
+     70,
+     115,
+     160,
+     205,
+     250,
+     295
+    ]
+   },
+   "effects": {
+    "effect1": [
+     70,
+     115,
+     160,
+     205,
+     250,
+     295
+    ]
+   }
+  },
+  {
+   "name": "InfernalGuardian",
+   "cooldown": [
+    120,
+    100,
+    80,
+    120,
+    120,
+    120
+   ],
+   "cost": [
+    100,
+    100,
+    0,
+    0,
+    0
+   ],
+   "castRange": 600,
+   "castRadius": 250,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "InitialDamage": [
+     150,
+     275,
+     400,
+     0,
+     0,
+     0
+    ],
+    "AuraDamage": [
+     10,
+     15,
+     20,
+     0,
+     0,
+     0
+    ],
+    "AADamage": [
+     50,
+     75,
+     100,
+     0,
+     0,
+     0
+    ],
+    "AttackspeedLossPerAttackWhileEnraged": -0.1,
+    "MovespeedBurst": 1,
+    "EnrageBuffDuration": 3,
+    "BonusArmorAndMR": [
+     30,
+     50,
+     70,
+     0,
+     0,
+     0
+    ],
+    "BonusHP": [
+     0,
+     900,
+     1800,
+     0,
+     0,
+     0
+    ],
+    "AAAPRatio": 0.15
+   },
+   "effects": {
+    "effect1": [
+     150,
+     275,
+     400,
+     0,
+     0,
+     0
+    ],
+    "effect2": [
+     10,
+     15,
+     20,
+     0,
+     0,
+     0
+    ],
+    "effect3": [
+     50,
+     75,
+     100,
+     0,
+     0,
+     0
+    ],
+    "effect4": -0.1,
+    "effect5": 1,
+    "effect6": 3,
+    "effect7": [
+     30,
+     50,
+     70,
+     0,
+     0,
+     0
+    ],
+    "effect8": [
+     0,
+     900,
+     1800,
+     0,
+     0,
+     0
+    ],
+    "effect9": 0.15,
+    "effect10": [
+     1200,
+     2100,
+     3000,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

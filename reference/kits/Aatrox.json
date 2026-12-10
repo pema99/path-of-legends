@@ -1,0 +1,390 @@
+{
+ "key": "Aatrox",
+ "name": "Aatrox",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Deathbringer Stance",
+   "maxRank": 1,
+   "description": "Periodically, Aatrox's next basic attack deals bonus magic damage and heals him, based on the target's max health.",
+   "spells": [
+    {
+     "name": "AatroxPassive",
+     "values": {
+      "PBonusAARange": 50,
+      "PChargeRate": 2,
+      "PDamageTADBonusLevel1": 0.15,
+      "PDamageTADBonusLevel18": 0.25,
+      "PStructureCap": 100,
+      "PHealShieldReduction": 0.4,
+      "PDebuffDuration": 3,
+      "PHealingMinionMod": 0.25,
+      "PHealingRatio": 1
+     },
+     "formulas": {
+      "PDamage": "byLevel(0.04 → 0.1)  [shown as %]",
+      "PCooldown": "byLevel(22 → 10)",
+      "MonsterDamageCap": "byLevel(100 → 320)"
+     }
+    },
+    {
+     "name": "AatroxPassiveAttack",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "The Darkin Blade",
+   "maxRank": 5,
+   "description": "Aatrox slams his greatsword down, dealing physical damage. He can swing three times, each with a different area of effect.",
+   "ddragonCooldown": [
+    14,
+    12,
+    10,
+    8,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "AatroxQ",
+     "cooldown": [
+      14,
+      12,
+      10,
+      8,
+      6
+     ],
+     "castRange": 25000,
+     "values": {
+      "QBaseDamage": [
+       10,
+       25,
+       40,
+       55,
+       70
+      ],
+      "QTotalADRatio": [
+       0.6,
+       0.675,
+       0.75,
+       0.825,
+       0.9
+      ],
+      "QSweetSpotBonus": 0.75,
+      "QKnockupDuration": 0.25,
+      "QRampBonus": 0.25,
+      "QMonsterBonus": 25,
+      "QExtensionTime": 4
+     },
+     "formulas": {
+      "QDamage": "QBaseDamage + QTotalADRatio × AD",
+      "QMinionDamage": "levelBreakpoints(L1 0.55, +0/lvl; L6:+0.05, L11:+0.05, L16:+0.05, L21:+0.05, L26:+0.05)  [shown as %]",
+      "QEdgeDamage": "(QDamage) × (1 + QSweetSpotBonus)"
+     }
+    },
+    {
+     "name": "AatroxQ2",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "castRange": 25000,
+     "effects": {
+      "effect1": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "effect2": [
+       0.85,
+       0.975,
+       1.1,
+       1.125,
+       1.35
+      ]
+     }
+    },
+    {
+     "name": "AatroxQ3",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "castRange": 25000,
+     "effects": {
+      "effect1": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "effect2": [
+       0.85,
+       0.975,
+       1.1,
+       1.125,
+       1.35
+      ]
+     }
+    },
+    {
+     "name": "AatroxQWrapperCast",
+     "castTime": 0.6,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Infernal Chains",
+   "maxRank": 5,
+   "description": "Aatrox smashes the ground, dealing damage to the first enemy hit. Champions and large monsters have to leave the impact area quickly or they will be dragged to the center and take the damage again.",
+   "ddragonCooldown": [
+    18,
+    16.5,
+    15,
+    13.5,
+    12
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "AatroxW",
+     "cooldown": [
+      18,
+      16.5,
+      15,
+      13.5,
+      12
+     ],
+     "castTime": 0.25,
+     "castRange": 825,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "WBaseDamage": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "WBonusADRatio": 0.4,
+      "WSlowPercentage": [
+       -0.25,
+       -0.275,
+       -0.3,
+       -0.325,
+       -0.35
+      ],
+      "WSlowDuration": 1.5,
+      "WTotalADRatio": 0.4
+     },
+     "formulas": {
+      "WDamage": "WBaseDamage + WTotalADRatio × AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Umbral Dash",
+   "maxRank": 5,
+   "description": "Passively, Aatrox heals when damaging enemy champions. On activation, he dashes in a direction.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "AatroxE",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 285,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ESpellVamp": 16,
+      "EBonusAD": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "EResistancePerAD": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "EDashSpeed": 800,
+      "EMaxRange": 300,
+      "EDuration": 1.5,
+      "EBaseRechargeTime": [
+       26,
+       22,
+       18,
+       14,
+       10
+      ],
+      "EMinRange": 75,
+      "ESpellVampEmpowered": 16,
+      "EVampHPRatio": 0.013
+     },
+     "formulas": {
+      "TotalEVamp": "(ESpellVamp + EVampHPRatio × bonus max health) × 0.01  [shown as %]"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "World Ender",
+   "maxRank": 3,
+   "description": "Aatrox unleashes his demonic form, fearing nearby enemy minions and gaining attack damage, increased healing, and Move Speed. If he gets a takedown, this effect is extended.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "AatroxR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 779.9,
+     "castRadius": 550,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RDuration": 10,
+      "RERechargeBonus": 0.5,
+      "RMovementSpeed": [
+       0.15,
+       0.2,
+       0.25
+      ],
+      "RMovementSpeedBonus": [
+       0.6,
+       0.8,
+       1
+      ],
+      "RTotalADAmp": [
+       0.2,
+       0.3,
+       0.4
+      ],
+      "RBonusADRange": 75,
+      "RSpeedMinDuration": 3,
+      "RFXExtraDuration": 0.6,
+      "RPercentBloodWellToBoostToMax": 0.8,
+      "RHealingAmp": [
+       0.5,
+       0.75,
+       1
+      ],
+      "RExtension": 5,
+      "RFearRadius": 600,
+      "RMinionFearDuration": 3,
+      "RChampionFearDuration": 1
+     }
+    },
+    {
+     "name": "AatroxRAttack1",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    },
+    {
+     "name": "AatroxRAttack2",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

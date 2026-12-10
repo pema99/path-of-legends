@@ -1,0 +1,625 @@
+{
+ "key": "Yuumi",
+ "name": "Yuumi",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Feline Friendship",
+   "maxRank": 1,
+   "description": "Periodically, when Yuumi strikes a champion with an attack or ability, she restores health to herself and the next ally she Attaches to.\n\nWhile Attached, Yuumi generates a special bond with her allies. The ally with the strongest bond enhances Yuumi's abilities while she is Attached to them.",
+   "spells": [
+    {
+     "name": "YuumiP",
+     "values": {
+      "TakedownCompanionship": 2,
+      "HealDelayTime": 4,
+      "MinionKillCompanionship": 2,
+      "PityTimer": 6
+     },
+     "formulas": {
+      "PassiveCooldown": "levelBreakpoints(L1 20, +-1/lvl; L14:)",
+      "{656dde8a}": "levelBreakpoints(L1 50, +0/lvl)",
+      "HealAmount": "byLevel(20 → 110) + 0.3 × AP"
+     }
+    },
+    {
+     "name": "YuumiPAttack",
+     "cooldown": 0,
+     "castRange": 1800,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YuumiPHealMis",
+     "cooldown": 0,
+     "castRange": 20000,
+     "missileSpeed": 1500,
+     "castRadius": 225
+    },
+    {
+     "name": "YuumiPMat",
+     "cooldown": 0,
+     "castRange": 1800,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YuumiPShield",
+     "cooldown": 0,
+     "castRange": 1800,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YuumiPShieldBuff",
+     "cooldown": 0,
+     "castRange": 1800,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Prowling Projectile",
+   "maxRank": 6,
+   "description": "Yuumi fires a missile, dealing damage and slowing first target hit. It deals bonus damage and an enchanced slow if it takes at least 1.35 seconds to get to its target. While on her Best Friend, the slow is always enhanced and grants bonus On-Hit damage to her ally.\n\nWhile Attached, the missile can be controlled with your cursor for a brief period.",
+   "ddragonCooldown": [
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70,
+    75
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "YuumiQ",
+     "cooldown": 6.5,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 25000,
+     "missileSpeed": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MissileDamage": [
+       60,
+       95,
+       130,
+       165,
+       200,
+       235
+      ],
+      "SlowAmount": 20,
+      "SlowDuration": 1,
+      "TimeToAfterburners": 1.35,
+      "MissileLifetime": 1.85,
+      "StartingSpeed": 650,
+      "AfterburnerSpeed": 950,
+      "InitialTimeDelay": 0.2,
+      "MissileStartingOffset": 75,
+      "EmpoweredSlowAmount": [
+       50,
+       53,
+       56,
+       59,
+       62,
+       65
+      ],
+      "EmpoweredSlowDuration": 2,
+      "EmpoweredMissileDamage": [
+       80,
+       135,
+       190,
+       245,
+       300,
+       355
+      ],
+      "OnHitBase": [
+       10,
+       12,
+       14,
+       16,
+       18,
+       20
+      ],
+      "AllyCritChanceMaxAmp": 0.75,
+      "BuffDuration": 5,
+      "APRatio": 0.2,
+      "EmpoweredAPRatio": 0.3
+     },
+     "formulas": {
+      "TotalMissileDamage": "MissileDamage + APRatio × AP",
+      "TotalMissileDamageEmpowered": "EmpoweredMissileDamage + EmpoweredAPRatio × AP",
+      "OnHitDamageCalc": "0.05 × AP + OnHitBase"
+     }
+    },
+    {
+     "name": "YuumiQCast",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castRange": 25000,
+     "missileSpeed": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "YuumiQRelease",
+     "cooldown": 0.5,
+     "castRange": 25000,
+     "maxAmmo": 1,
+     "ammoRechargeTime": [
+      14,
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "values": {
+      "MSDuration": 2,
+      "MSAmount": [
+       35,
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "HealAmountMin": [
+       35,
+       45,
+       55,
+       65,
+       75,
+       85
+      ],
+      "HealAmountMultiplier": 2,
+      "MaxHealThreshold": 0.2
+     },
+     "formulas": {
+      "MinAmountToHeal": "HealAmountMin + 0.2 × AP"
+     }
+    },
+    {
+     "name": "YuumiQSkillShot",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castRange": 1150,
+     "missileSpeed": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "YuumiQSpellPassive",
+     "cooldown": [
+      13.5,
+      12,
+      10.5,
+      9,
+      7.5,
+      6
+     ],
+     "cost": 90,
+     "castRange": 1150,
+     "missileSpeed": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "You and Me!",
+   "maxRank": 5,
+   "description": "Yuumi dashes to a target ally, becoming untargetable from everything except turrets. While on her Best Friend, she gains Heal & Shield Power and grants her Ally On-Hit healing.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "YuumiW",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": [
+       1300,
+       1350,
+       1400,
+       1450,
+       1500
+      ],
+      "CastForgivenessRange": 200,
+      "CastRange": 700,
+      "MaxBonusHealShieldPower": 0.15,
+      "BaseHealthOnHit": [
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "HealAndShieldPower": [
+       0.04,
+       0.05,
+       0.06,
+       0.07,
+       0.08
+      ],
+      "MinBonusHealShieldPower": 0.05
+     },
+     "formulas": {
+      "AttachCooldown": "levelBreakpoints(L1 10, +0/lvl; L6:+-5, L11:+-5)",
+      "CCAttachLockout": "5",
+      "HealthOnHit": "BaseHealthOnHit + 0.03 × AP"
+     }
+    },
+    {
+     "name": "YuumiWAttach",
+     "cooldown": 0,
+     "channelDuration": 0.5,
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": [
+       1200,
+       1300,
+       1400,
+       1500,
+       1600
+      ]
+     }
+    },
+    {
+     "name": "YuumiWCast",
+     "cooldown": 0,
+     "channelDuration": 0.25,
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": [
+       1200,
+       1300,
+       1400,
+       1500,
+       1600
+      ]
+     }
+    },
+    {
+     "name": "YuumiWEndWrapper",
+     "cooldown": 0.25,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CastForgivenessRange": 125,
+      "AdaptiveStatSharing": [
+       0.12,
+       0.14,
+       0.16,
+       0.18,
+       0.2
+      ],
+      "FlatAdaptiveStats": [
+       12,
+       14,
+       16,
+       18,
+       20
+      ]
+     }
+    },
+    {
+     "name": "YuumiWSpellPassive",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YuumiWEnd",
+     "cooldown": 0,
+     "castRange": [
+      700,
+      750,
+      800,
+      850,
+      900
+     ]
+    },
+    {
+     "name": "YuumiWAlly",
+     "cooldown": 0,
+     "castRange": [
+      700,
+      750,
+      800,
+      850,
+      900
+     ]
+    }
+   ]
+  },
+  "E": {
+   "name": "Zoomies",
+   "maxRank": 5,
+   "description": "Shields Yuumi and boosts Move Speed and Attack Speed. If she's attached, she passes it to her ally instead.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    80,
+    90,
+    100,
+    110,
+    120
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "YuumiE",
+     "cost": [
+      90,
+      100,
+      110,
+      120,
+      130
+     ],
+     "castRange": 25000,
+     "ammoRechargeTime": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "values": {
+      "MSDuration": 3,
+      "MSAmount": 20,
+      "AttackSpeedAmount": [
+       25,
+       27.5,
+       30,
+       32.5,
+       35
+      ],
+      "BaseShielding": [
+       65,
+       90,
+       115,
+       140,
+       165
+      ],
+      "ManaRestore": [
+       20,
+       24,
+       28,
+       32,
+       36
+      ],
+      "MaxManaPercIncrease": 1,
+      "APRatio": 0.4
+     },
+     "formulas": {
+      "TotalShielding": "BaseShielding + APRatio × AP",
+      "TotalAttackSpeed": "AttackSpeedAmount + 0.08 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Final Chapter",
+   "maxRank": 3,
+   "description": "Yuumi channels five waves that damage enemies and heal allies. Yuumi can move, attach, and cast Zoomies! while channeling. While on her Best Friend, this spell also follows her mouse.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "YuumiR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": 100,
+     "channelDuration": 3.5,
+     "castRange": 1100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "UltLength": 1300,
+      "BaseMissileDamage": [
+       75,
+       125,
+       175
+      ],
+      "MultiMissileReduction": 0.25,
+      "CCDuration": 1.25,
+      "UltDuration": 3.5,
+      "NumberOfWaves": 5,
+      "WavesToRoot": 3,
+      "TimeBetweenWaves": 0.75,
+      "MissileSlowPercent": -0.4,
+      "SpaceBehindWave": 200,
+      "BaseHealPerWave": [
+       30,
+       50,
+       70
+      ],
+      "BaseSlow": -0.1,
+      "BonusSlowPerWave": -0.1,
+      "OvershieldBonusDuration": 1.5,
+      "DegreesPerTick": 10
+     },
+     "formulas": {
+      "TotalMissileDamage": "BaseMissileDamage + 0.25 × AP",
+      "TotalSingleTargetDamage": "(TotalMissileDamage) × (1 + ((NumberOfWaves + -1)) × (MultiMissileReduction))",
+      "MultiMissileTotal": "(TotalMissileDamage) × MultiMissileReduction",
+      "TotalHealPerWave": "BaseHealPerWave + 0.12 × AP",
+      "EnhancedHealPerWave": "(TotalHealPerWave) × {\"mSpellCalculationKey\":\"AllyHealingPerc\",\"__type\":\"{f3cbe7b2}\"}",
+      "AllyHealingPerc": "levelBreakpoints(L1 1.3, +0/lvl; L7:+0.05/lvl, L13:)"
+     }
+    },
+    {
+     "name": "YuumiRMissile",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1100,
+     "missileSpeed": 1900,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YuumiRSpellPassive",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "YuumiEURF",
+   "cooldown": [
+    15,
+    13.75,
+    12.5,
+    11.25,
+    10,
+    10
+   ],
+   "cost": [
+    90,
+    100,
+    110,
+    120,
+    130
+   ],
+   "castRange": 25000,
+   "ammoRechargeTime": [
+    18,
+    17,
+    16,
+    15,
+    14,
+    13
+   ],
+   "values": {
+    "MSDuration": 3,
+    "MSAmount": 20,
+    "AttackSpeedAmount": [
+     25,
+     27.5,
+     30,
+     32.5,
+     35,
+     37.5
+    ],
+    "BaseShielding": [
+     65,
+     90,
+     115,
+     140,
+     165,
+     190
+    ],
+    "ManaRestore": [
+     20,
+     24,
+     28,
+     32,
+     36,
+     40
+    ],
+    "MaxManaPercIncrease": 1,
+    "APRatio": 0.4
+   },
+   "formulas": {
+    "TotalShielding": "BaseShielding + APRatio × AP",
+    "TotalAttackSpeed": "AttackSpeedAmount + 0.08 × AP"
+   }
+  }
+ ]
+}

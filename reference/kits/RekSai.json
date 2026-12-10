@@ -1,0 +1,526 @@
+{
+ "key": "RekSai",
+ "name": "Rek'Sai",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Fury of the Xer'Sai",
+   "maxRank": 1,
+   "description": "Rek'Sai generates Fury by Attacking and hitting with basic Abilities. She consumes this Fury while Burrowed to restore health.",
+   "spells": [
+    {
+     "name": "RekSaiPassive",
+     "cooldown": 0,
+     "values": {
+      "FuryFromAttacks": 25,
+      "FuryFromAbilities": 25,
+      "FuryMinionMod": 0.16,
+      "HealDuration": 3,
+      "PauseDuration": 5,
+      "HealPercentStartValue": 0.09,
+      "HealPercentEndValue": 0.2
+     },
+     "effects": {
+      "effect4": 10,
+      "effect5": 10
+     },
+     "formulas": {
+      "HealAmount": "({\"StartDataValue\":\"HealPercentStartValue\",\"EndDataValue\":\"HealPercentEndValue\",\"__type\":\"{ee18a47b}\"}) × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Queen's Wrath / Prey Seeker",
+   "maxRank": 5,
+   "description": "Rek'Sai's next 3 basic attacks deal bonus Physical Damage to nearby enemies.\n\nWhile Burrowed, Rek'Sai launches a burst of void-charged earth that damages and reveals enemies hit.",
+   "ddragonCooldown": [
+    4,
+    3.5,
+    3,
+    2.5,
+    2
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "RekSaiQ",
+     "cooldown": [
+      4,
+      3.5,
+      3,
+      2.5,
+      2
+     ],
+     "castRange": 300,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BuffDuration": 3,
+      "UnburrowedBaseDamage": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "UnburrowedADRatio": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "AoERange": 300,
+      "AttackSpeed": 0.35,
+      "BurrowedBaseDamage": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "BurrowedBonusADRatio": 0.25,
+      "BurrowedAPRatio": 0.7,
+      "BurrowedCooldown": [
+       12,
+       11.5,
+       11,
+       10.5,
+       10
+      ],
+      "BurrowedAoE": 200,
+      "BurrowedDebuffDuration": 5
+     },
+     "effects": {
+      "effect5": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ],
+      "effect6": 5,
+      "effect7": 3,
+      "effect8": 300
+     },
+     "formulas": {
+      "TotalDamageTooltip": "UnburrowedADRatio × AD",
+      "BurrowDamageTooltip": "BurrowedBaseDamage + BurrowedBonusADRatio × bonus AD + BurrowedAPRatio × AP"
+     }
+    },
+    {
+     "name": "RekSaiQAttack",
+     "cooldown": 0,
+     "castRange": 1000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RekSaiQAttack2",
+     "cooldown": 0,
+     "castRange": 1000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RekSaiQAttack3",
+     "cooldown": 0,
+     "castRange": 1000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RekSaiQSpellPassive",
+     "cooldown": 4,
+     "castRange": 300,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect5": [
+       12,
+       11.5,
+       11,
+       10.5,
+       10
+      ],
+      "effect6": 2.5,
+      "effect7": 5,
+      "effect8": 300
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Burrow / Un-burrow",
+   "maxRank": 5,
+   "description": "Rek'Sai burrows into the ground, gaining new abilities and increased Move Speed. Her vision range is reduced and she cannot use basic attacks.\n\nWhile Burrowed, Rek'Sai may cast Unburrow to knock up and damage nearby enemies.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1650,
+    1650,
+    1650,
+    1650,
+    1650
+   ],
+   "spells": [
+    {
+     "name": "RekSaiW",
+     "cooldown": 4,
+     "castRange": 1500,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "ADRatio": 0.5,
+      "APRatio": 0.8,
+      "KnockupDuration": 1,
+      "KnockupImmunity": [
+       10,
+       9,
+       8,
+       7,
+       6
+      ],
+      "ChampKnockbackRange": 250,
+      "OtherKnockbackRange": 175,
+      "KnockbackDuration": 0.3,
+      "Slow": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "SlowDuration": 1.25,
+      "VisionRadiusMod": -0.65,
+      "KnockupRange": 220,
+      "LockoutTime": 0.15,
+      "SearchRange": 1500,
+      "TremorTickTime": 1,
+      "DistanceCheck": 85,
+      "BurrowedMoveSpeed": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ]
+     },
+     "effects": {
+      "effect1": 1500,
+      "effect5": 1,
+      "effect6": 10,
+      "effect7": 250,
+      "effect8": 175,
+      "effect9": 3,
+      "effect10": 0.3
+     },
+     "formulas": {
+      "UnburrowDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "RekSaiWAttack",
+     "cooldown": 0,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "RekSaiWSpellPassive",
+     "cooldown": 4,
+     "castRange": 1500,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1500,
+      "effect2": [
+       55,
+       70,
+       85,
+       100,
+       115
+      ],
+      "effect5": 1,
+      "effect6": 10,
+      "effect7": 250,
+      "effect8": 175,
+      "effect9": 3,
+      "effect10": 0.3
+     }
+    },
+    {
+     "name": "RekSaiWUnburrowLockout",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castTime": 0.2667,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Furious Bite / Tunnel",
+   "maxRank": 5,
+   "description": "Rek'Sai bites her target, dealing physical damage, or bonus true damage if she has max Fury.\n\nWhile Burrowed, Rek'Sai creates a re-usable, long lasting tunnel. Enemies can destroy it by standing on top of either entrance.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    250,
+    250,
+    250,
+    250,
+    250
+   ],
+   "spells": [
+    {
+     "name": "RekSaiE",
+     "cooldown": 6,
+     "castTime": 0.25,
+     "castRange": 225,
+     "missileSpeed": 4000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "BonusAD": 0.6,
+      "EmpoweredRatio": 1.2,
+      "DashDistance": 850,
+      "MinimumRange": 850,
+      "DashSpeedBase": 500,
+      "DashSpeedMod": 1,
+      "MaximumTunnels": 8,
+      "TunnelDurationMinutes": 10,
+      "TunnelReuseCooldown": [
+       6,
+       5,
+       4,
+       3,
+       2
+      ],
+      "DashCooldown": [
+       18,
+       17,
+       16,
+       15,
+       14
+      ],
+      "TunnelTimeRatio": 0.65
+     },
+     "formulas": {
+      "BaseDamageCalculation": "BaseDamage + BonusAD × bonus AD",
+      "EmpoweredDamageCalculation": "(BaseDamageCalculation) × EmpoweredRatio",
+      "DashSpeed": "DashSpeedBase + DashSpeedMod × move speed",
+      "{009db1c8}": "(TunnelDurationMinutes) × 60",
+      "{438d87f9}": "(DashSpeed) × TunnelTimeRatio"
+     }
+    },
+    {
+     "name": "RekSaiESpellPassive",
+     "cooldown": 12,
+     "castTime": 0.25,
+     "castRange": 225,
+     "missileSpeed": 4000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect6": 8
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Void Rush",
+   "maxRank": 3,
+   "description": "Rek'Sai passively marks targets by damaging them. She can activate this ability to become briefly untargetable and lunge at a marked target for heavy damage based on their maximum health.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1500,
+    1500,
+    1500
+   ],
+   "spells": [
+    {
+     "name": "RekSaiR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "castTime": 0.35,
+     "castRange": 1500,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TravelDistancePercent": 0.4,
+      "ExtraDistance": 125,
+      "LeapMovementSpeed": 1400,
+      "VODistance": 4000,
+      "DamageCheckRadius": 1000,
+      "PreyMarkDuration": 5,
+      "RBaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "PercentHealthDamage": [
+       15,
+       20,
+       25
+      ],
+      "CastBuffDuration": 1.1,
+      "ADRatio": 1
+     },
+     "formulas": {
+      "RBaseDamageCalc": "RBaseDamage + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "RekSaiRWrapper",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "castRange": 1500,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TravelDistancePercent": 0.4,
+      "ExtraDistance": 125,
+      "LeapMovementSpeed": 1400,
+      "VODistance": 4000,
+      "DamageCheckRadius": 1000,
+      "PreyMarkDuration": 5,
+      "RBaseDamage": [
+       150,
+       300,
+       450
+      ],
+      "PercentMissingHealthDamage": [
+       25,
+       30,
+       35
+      ],
+      "CastBuffDuration": 1.1,
+      "ADRatio": 1
+     },
+     "formulas": {
+      "RBaseDamageCalc": "RBaseDamage + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "RekSaiR2",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       50,
+       100,
+       150
+      ],
+      "effect2": 50,
+      "effect3": [
+       1.5,
+       2,
+       2.5
+      ],
+      "effect4": 10,
+      "effect5": 0.85,
+      "effect6": 425,
+      "effect7": 50
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

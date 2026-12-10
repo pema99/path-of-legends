@@ -1,0 +1,303 @@
+{
+ "key": "Illaoi",
+ "name": "Illaoi",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Prophet of an Elder God",
+   "maxRank": 1,
+   "description": "Illaoi and the Vessels she creates spawn Tentacles on nearby impassible terrain. Tentacles swing at spirits, Vessels, and victims of Illaoi's Harsh lesson. Tentacles deal physical damage to enemies hit, and will heal Illaoi if they damage a champion.",
+   "spells": [
+    {
+     "name": "IllaoiPassive",
+     "values": {
+      "MissingHPPercentHeal": 0.05,
+      "TentacleDisabledLifetime": 30,
+      "SpawnRadius": 1200,
+      "SpawnDensity": 1000,
+      "PassiveTentacleLength": 925,
+      "PassiveTentacleWidth": 200
+     },
+     "formulas": {
+      "SpawnCD": "byLevel(18 → 7)"
+     }
+    },
+    {
+     "name": "IllaoiTentacleHeal"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Tentacle Smash",
+   "maxRank": 5,
+   "description": "Increases the damage dealt by Tentacles. When activated, Illaoi smashes down a Tentacle that deals physical damage.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "IllaoiQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.75,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "TentacleDamageAmp": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "TotalADRatio": 1.1,
+      "APRatio": 0.4,
+      "TentacleLength": 800,
+      "TentacleWidth": 200
+     },
+     "formulas": {
+      "TentacleDamageTotal": "(byLevel(9 → 180) + TotalADRatio × AD + APRatio × AP) × (1 + TentacleDamageAmp)",
+      "DamageIncreaseTooltip": "(byLevel(9 → 162) + TotalADRatio × AD + APRatio × AP) × TentacleDamageAmp"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Harsh Lesson",
+   "maxRank": 5,
+   "description": "Illaoi leaps to her target, dealing physical damage and causing nearby Tentacles to also swing at the target.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "IllaoiW",
+     "cooldown": 4,
+     "cost": 30,
+     "castRange": 350,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "WMinDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "HealthPercentDamage": [
+       3,
+       3.5,
+       4,
+       4.5,
+       5
+      ],
+      "HealthDamageADRatio": 0.035,
+      "CooldownDuringR": 2,
+      "MonsterDamageCap": 300,
+      "BuffDuration": 6,
+      "DashSpeedBonus": 600
+     },
+     "effects": {
+      "effect2": 2
+     },
+     "formulas": {
+      "HealthPercentTotal": "(HealthPercentDamage + HealthDamageADRatio × AD) × 0.01  [shown as %]",
+      "DashSpeed": "DashSpeedBonus + 1 × move speed"
+     }
+    },
+    {
+     "name": "IllaoiWAttack",
+     "cooldown": 0,
+     "castRange": 125,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Test of Spirit",
+   "maxRank": 5,
+   "description": "Illaoi rips the spirit from a foe's body, forcing it to stand before her. Spirits echo a percentage of the damage they take to the original target. If killed, or if the target gets too far from the spirit, the target will become a Vessel and begin spawning Tentacles.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    35,
+    40,
+    45,
+    50,
+    55
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "IllaoiE",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": [
+      40,
+      45,
+      50,
+      55,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageTransferPercent": [
+       0.25,
+       0.3,
+       0.35,
+       0.4,
+       0.45
+      ],
+      "VesselDuration": 4,
+      "SpiritDuration": 7,
+      "SlowDuration": 1.5,
+      "SlowAmount": 0.8,
+      "EchoTADScalar": 0.0008,
+      "GraceBeforeDormantAfterELand": 1.5,
+      "Density": 700,
+      "SpiritLeashRange": 1500
+     },
+     "formulas": {
+      "TimeBetweenVesselTentacleSlams": "levelBreakpoints(L1 4, +0/lvl; L7:+-0.5, L13:+-0.5)",
+      "EchoPercent": "BaseDamageTransferPercent + EchoTADScalar × AD  [shown as %]",
+      "{87aff6dd}": "levelBreakpoints(L1 5, +0/lvl; L7:+-1, L13:+-1)"
+     }
+    },
+    {
+     "name": "IllaoiEMis",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 1900
+    },
+    {
+     "name": "IllaoiESpiritMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1700
+    }
+   ]
+  },
+  "R": {
+   "name": "Leap of Faith",
+   "maxRank": 3,
+   "description": "Illaoi smashes her idol into the ground, dealing physical damage to nearby enemies. A Tentacle spawns for each enemy champion hit.",
+   "ddragonCooldown": [
+    120,
+    95,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "IllaoiR",
+     "cooldown": [
+      120,
+      95,
+      70
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.5,
+     "castRange": 450,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "BuffRadius": 500,
+      "Duration": 8
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.5 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

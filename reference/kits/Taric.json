@@ -1,0 +1,325 @@
+{
+ "key": "Taric",
+ "name": "Taric",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Bravado",
+   "maxRank": 1,
+   "description": "Spellcasts empower Taric's next 2 basic attacks to deal bonus magic damage, reduce his spell cooldowns, and attack in quick succession.",
+   "spells": [
+    {
+     "name": "TaricPassive",
+     "values": {
+      "Duration": 5,
+      "BaseDamageMultiplierForModesBalance": 1,
+      "ArmorDamageValue": 0.15
+     },
+     "formulas": {
+      "TotalDamage": "(byLevel(25 → 93)) × (BaseDamageMultiplierForModesBalance) + ArmorDamageValue × bonus armor",
+      "CDR": "(1 + (1 + (cooldownMultiplier) × (-1)))"
+     }
+    },
+    {
+     "name": "TaricPassiveAttack",
+     "cooldown": 0,
+     "castRange": 1000,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "applyAttackEffect": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "TaricPassiveAttack2",
+     "cooldown": 0,
+     "castRange": 1000,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "applyAttackEffect": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Starlight's Touch",
+   "maxRank": 5,
+   "description": "Heals nearby allied champions based on charges stored. Bravado-empowered attacks grant a charge of Starlight's Touch.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "TaricQ",
+     "cooldown": 3,
+     "cost": 60,
+     "castRange": 325,
+     "castRadius": 325,
+     "ammoRechargeTime": 15,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Recharge": 15,
+      "HealingPerStackBase": 25,
+      "HealingAPRatio": 0.15,
+      "HealingHPRatio": 0.01,
+      "BaseHealMax": [
+       25,
+       50,
+       75,
+       100,
+       125
+      ],
+      "MaxCharges": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "effects": {
+      "effect1": 25,
+      "effect2": 1,
+      "effect3": [
+       0.15,
+       0.3,
+       0.45,
+       0.6,
+       0.75
+      ],
+      "effect4": [
+       0.75,
+       1.5,
+       2.25,
+       3,
+       3.75
+      ],
+      "effect5": [
+       25,
+       50,
+       75,
+       100,
+       125
+      ],
+      "effect6": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "formulas": {
+      "StackCooldown": "Recharge",
+      "HealingPerStack": "HealingPerStackBase + HealingAPRatio × AP + HealingHPRatio × max health",
+      "MaxStackHealing": "(HealingPerStackBase + HealingAPRatio × AP + HealingHPRatio × max health) × MaxCharges"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Bastion",
+   "maxRank": 5,
+   "description": "Passively increase the Armor of Taric and any allied champion with Bastion.\n\nActively shields an ally and grants them Bastion for as long as they remain near Taric. Taric's spells also cast off the ally with Bastion.",
+   "ddragonCooldown": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "TaricW",
+     "cooldown": 15,
+     "cost": 60,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 125,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ArmorBonusPercentage": [
+       0.06,
+       0.07,
+       0.08,
+       0.09,
+       0.1
+      ],
+      "ShieldHPRatio": [
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "ShieldDuration": 2.5,
+      "LeashBreakWarningRange": 1000,
+      "LeashBreakActualRange": 1300
+     },
+     "effects": {
+      "effect2": [
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "effect3": 2.5,
+      "effect4": 1000,
+      "effect5": 1300
+     },
+     "formulas": {
+      "BonusArmor": "ArmorBonusPercentage × armor"
+     }
+    },
+    {
+     "name": "TaricWAllyBuffMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500
+    }
+   ]
+  },
+  "E": {
+   "name": "Dazzle",
+   "maxRank": 5,
+   "description": "Taric readies a beam of starlight that, after a brief delay, deals magic damage and stuns enemies.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    610,
+    610,
+    610,
+    610,
+    610
+   ],
+   "spells": [
+    {
+     "name": "TaricE",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "missileSpeed": 1750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "StunDuration": 1.5,
+      "ChargeDuration": 1
+     },
+     "effects": {
+      "effect1": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "effect2": 1.5,
+      "effect3": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AP + 0.5 × bonus armor"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Cosmic Radiance",
+   "maxRank": 3,
+   "description": "Pulses cosmic energy onto nearby allied champions after a delay, making them invulnerable for a short duration.",
+   "ddragonCooldown": [
+    180,
+    150,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "TaricR",
+     "cooldown": [
+      180,
+      150,
+      120
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "InitialDelay": 2.5,
+      "InvulnDuration": 2.5
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

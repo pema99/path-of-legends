@@ -1,0 +1,420 @@
+{
+ "key": "Rumble",
+ "name": "Rumble",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Junkyard Titan",
+   "maxRank": 1,
+   "description": "Every spell Rumble casts gives him Heat. When he reaches 50% Heat he reaches Danger Zone, granting all his basic abilities bonus effects. When he reaches 100% Heat, he starts Overheating, gaining bonus Attack Speed and granting his basic attacks bonus damage, but making him unable to cast spells for a few seconds.",
+   "spells": [
+    {
+     "name": "RumbleHeatSystem",
+     "values": {
+      "OverheatDuration": 4,
+      "DangerZoneHeat": 50,
+      "OverheatingHeat": 150,
+      "OverheatPercBonusDamage": 0.04,
+      "MonsterCap": 80,
+      "HeatDecayPerS": -10
+     },
+     "formulas": {
+      "TotalBaseDamage": "byLevel(5 → 40) + 0.25 × AP",
+      "OverheatAS": "byLevel(0.3 → 1)  [shown as %]",
+      "MonsterCapScaling": "byLevel(90 → 175)"
+     }
+    },
+    {
+     "name": "RumbleOverheat"
+    },
+    {
+     "name": "RumbleOverheatAttack",
+     "cooldown": 0,
+     "castRange": 200,
+     "missileSpeed": 347.8,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Flamespitter",
+   "maxRank": 5,
+   "description": "Rumble torches opponents in front of him, dealing magic damage in a cone for 3 seconds. While in Danger Zone this damage is increased.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "RumbleFlameThrower",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castRange": 600,
+     "missileSpeed": 5000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "MinionMod": 0.7,
+      "HealthDamage": [
+       0.06,
+       0.065,
+       0.07,
+       0.075,
+       0.08
+      ],
+      "APRatio": 1.05,
+      "OverheatMulti": 1.5,
+      "FlamespitterDuration": 3,
+      "DebuffTicks": 3,
+      "TickRate": 0.25,
+      "TotalTicks": 12,
+      "InitialHeatCost": 20,
+      "BurnDuration": 0.6
+     },
+     "formulas": {
+      "FlatDamage": "BaseDamage + APRatio × AP",
+      "MinionDamage": "(FlatDamage) × MinionMod",
+      "EmpoweredDamage": "(FlatDamage) × OverheatMulti",
+      "EmpoweredHealth": "(HealthDamage) × OverheatMulti  [shown as %]",
+      "MonsterCap": "byLevel(65 → 300)"
+     }
+    },
+    {
+     "name": "RumbleFlameThrowerSpray",
+     "cooldown": 0,
+     "castRange": 450,
+     "missileSpeed": 4500,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleFlameThrowerSpraySuper",
+     "cooldown": 0,
+     "castRange": 450,
+     "missileSpeed": 4500,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleFlameThrowerVO",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleFlameThrowerVODangerZone",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Scrap Shield",
+   "maxRank": 5,
+   "description": "Rumble pulls up a shield, protecting him from damage and granting him a quick burst of speed. While in Danger Zone, the shield strength and speed bonus is increased.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "RumbleShield",
+     "cooldown": 6,
+     "castRange": 20,
+     "missileSpeed": 828.5,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "HeatCost": 20,
+      "BaseShield": [
+       25,
+       55,
+       85,
+       115,
+       145
+      ],
+      "HealthShield": 0.04,
+      "MoveSpeed": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "APRatio": 0.3,
+      "ShieldDuration": 1.5,
+      "MoveSpeedDuration": 1
+     },
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "effect3": 20,
+      "effect5": 1.5,
+      "effect6": 1
+     },
+     "formulas": {
+      "TotalShield": "BaseShield + APRatio × AP + HealthShield × max health",
+      "EmpoweredShield": "(TotalShield) × 1.5",
+      "EmpoweredMS": "(MoveSpeed) × 1.5  [shown as %]"
+     }
+    },
+    {
+     "name": "RumbleShieldVO",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleShieldVODangerZone",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Electro Harpoon",
+   "maxRank": 5,
+   "description": "Rumble launches a harpoon, electrocuting his target with magic damage, slowing their Move Speed, and reducing their Magic Resist. Rumble can carry 2 harpoons at a time. While in Danger Zone the damage and slow percentage is increased.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "RumbleGrenade",
+     "cooldown": 0.5,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "maxAmmo": 2,
+     "ammoRechargeTime": 6,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       55,
+       80,
+       105,
+       130,
+       155
+      ],
+      "FirstCastHeatCost": 20,
+      "PercMagicPen": [
+       0.1,
+       0.12,
+       0.14,
+       0.16,
+       0.18
+      ],
+      "EnhancedMagicPen": [
+       0.2,
+       0.24,
+       0.28,
+       0.32,
+       0.36
+      ],
+      "ShredDuration": 4,
+      "SlowDuration": 2,
+      "BaseSlowAmount": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "EmpoweredSlowAmount": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AP",
+      "EmpDamage": "(TotalDamage) × 1.5"
+     }
+    },
+    {
+     "name": "RumbleGrenadeMissile",
+     "cooldown": 3,
+     "castRange": 950,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleGrenadeMissileDangerZone",
+     "cooldown": 3,
+     "castRange": 950,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleGrenadeVO",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleGrenadeVODangerZone",
+     "cooldown": 0,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "The Equalizer",
+   "maxRank": 3,
+   "description": "Rumble fires off a group of rockets, creating a wall of flames that damages and slows enemies.",
+   "ddragonCooldown": [
+    130,
+    105,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1750,
+    1750,
+    1750
+   ],
+   "spells": [
+    {
+     "name": "RumbleCarpetBomb",
+     "cooldown": [
+      130,
+      105,
+      80
+     ],
+     "castRange": 1700,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "NumMissiles": 6,
+      "TrailDuration": 4.5,
+      "TickRate": 0.25,
+      "SlowAmount": 35,
+      "BaseDamagePerSecond": [
+       120,
+       200,
+       280
+      ],
+      "MaxBurnSeconds": 5,
+      "BurnLingerTime": 1
+     },
+     "effects": {
+      "effect6": 6
+     },
+     "formulas": {
+      "DamagePerSecond": "BaseDamagePerSecond + 0.48 × AP",
+      "TotalDamage": "(DamagePerSecond) × TrailDuration"
+     }
+    },
+    {
+     "name": "RumbleCarpetBombMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RumbleCarpetBombDummy",
+     "cooldown": 0,
+     "castTime": 0.5833,
+     "castRange": 1700,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

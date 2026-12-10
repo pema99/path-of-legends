@@ -1,0 +1,350 @@
+{
+ "key": "Skarner",
+ "name": "Skarner",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Threads of Vibration",
+   "maxRank": 1,
+   "description": "Skarner's Attacks, Shattered Earth, Upheaval, and Impale, apply Quaking. At max stacks of Quaking, enemies take max Health magic damage over its duration.",
+   "spells": [
+    {
+     "name": "SkarnerPassive",
+     "values": {
+      "StacksToTriggerPassive": 3,
+      "Duration": 4,
+      "TickFrequency": 0.5
+     },
+     "formulas": {
+      "PercentHealthDamage": "(byLevel(5 → 9)) × 0.01  [shown as %]",
+      "DamageMonsterCap": "byLevel(100 → 300)"
+     }
+    },
+    {
+     "name": "SkarnerPassiveAttack",
+     "castRadius": 385
+    },
+    {
+     "name": "SkarnerPassiveDot"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Shattered Earth / Upheaval",
+   "maxRank": 5,
+   "description": "Skarner rips a boulder from the earth that empowers his attacks and can be thrown as a powerful projectile.",
+   "ddragonCooldown": [
+    8,
+    6.75,
+    5.5,
+    4.25,
+    3
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "SkarnerQ",
+     "cooldown": [
+      8,
+      6.75,
+      5.5,
+      4.25,
+      3
+     ],
+     "cost": 30,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RockHoldDuration": 5,
+      "AttackRadius": 300,
+      "BaseDamage": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "MaxHPPercent": 0.11,
+      "SlowDuration": 1,
+      "SlowPercent": 0.4,
+      "MonsterDamageCap": [
+       150,
+       200,
+       250,
+       300,
+       350
+      ],
+      "AttackRange": 25,
+      "AttackSpeed": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "BonusHealthRatio": 0.03,
+      "ADRatio": 0.9,
+      "TurretDamageMod": 1
+     },
+     "formulas": {
+      "AbilityDamage": "BaseDamage + ADRatio × bonus AD + BonusHealthRatio × bonus max health"
+     }
+    },
+    {
+     "name": "SkarnerQRockThrow",
+     "castTime": 0.25,
+     "castRange": 1050,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "SkarnerQClawAttack",
+     "cooldown": 0,
+     "castRange": 50,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "SkarnerQRockAttack",
+     "cooldown": 0,
+     "castTime": 0.1067,
+     "applyAttackDamage": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Seismic Bastion",
+   "maxRank": 5,
+   "description": "Skarner gains a shield and creates an earthquake whose shockwave damages and slows foes.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "SkarnerW",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castRange": 650,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "DamageAPRatio": 0.8,
+      "InitialShieldRatio": 0.08,
+      "ShieldDuration": 2.5,
+      "SlowEffect": -0.2,
+      "SlowDuration": 1
+     },
+     "formulas": {
+      "InitialShield": "InitialShieldRatio × max health",
+      "Damage": "BaseDamage + DamageAPRatio × AP"
+     }
+    },
+    {
+     "name": "SkarnerWShield"
+    }
+   ]
+  },
+  "E": {
+   "name": "Ixtal's Impact",
+   "maxRank": 5,
+   "description": "Skarner charges forward and passes through terrain. If he collides with a champion or large monster, he'll slam them into the next wall he hits to damage and stun them.",
+   "ddragonCooldown": [
+    22,
+    21,
+    20,
+    19,
+    18
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1700,
+    1700,
+    1700,
+    1700,
+    1700
+   ],
+   "spells": [
+    {
+     "name": "SkarnerE",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 1700,
+     "values": {
+      "ChargeDuration": 2.75,
+      "InitialSpeed": 150,
+      "Acceleration": 100,
+      "MaximumSpeed": 950,
+      "GrabHitboxRadius": 160,
+      "GrabHitboxOffset": 90,
+      "WallRevealRadius": 650,
+      "WallWarningRadius": 1750,
+      "GrabbedMoveSpeedBonus": 200,
+      "MinGrabbedSpeed": 650,
+      "DistancePostGrab": 675,
+      "StunDuration": 1.1,
+      "PinBaseDamage": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "ADRatio": 1.2,
+      "PinDamageRatio": 0.06,
+      "VictimOffsetIncrease": 200,
+      "RefundPercent": 0.65,
+      "MinimumQRenew": 1.5,
+      "InitialHitboxRadius": 160,
+      "InitialHitboxOffset": 90,
+      "SecondHitboxDelay": 0.3,
+      "SecondHitboxRadius": 100,
+      "SecondHitboxOffset": 150,
+      "FinalHitboxDelay": 0.4
+     },
+     "formulas": {
+      "PinDamage": "PinBaseDamage + ADRatio × bonus AD + PinDamageRatio × max health"
+     }
+    },
+    {
+     "name": "SkarnerECancel"
+    },
+    {
+     "name": "SkarnerEStun"
+    },
+    {
+     "name": "SkarnerEGrabbed"
+    }
+   ]
+  },
+  "R": {
+   "name": "Impale",
+   "maxRank": 3,
+   "description": "Skarner's tails lash forward to suppress enemy champions. Once suppressed, the victims will be dragged along by Skarner as he moves around.",
+   "ddragonCooldown": [
+    120,
+    105,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "SkarnerR",
+     "cooldown": [
+      120,
+      105,
+      90
+     ],
+     "cost": 100,
+     "castTime": 0.75,
+     "castRange": 625,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BackwardOffset": 50,
+      "HitboxStartHalfWidth": 175,
+      "HitboxEndHalfWidth": 100,
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "Duration": 1.5,
+      "HoldDistance": 300,
+      "SpeedBoostAmount": 0.4,
+      "SpeedBoostDuration": 1.5,
+      "DropDistance": 200
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AP"
+     }
+    },
+    {
+     "name": "SkarnerRImpale"
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,442 @@
+{
+ "key": "Nidalee",
+ "name": "Nidalee",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Prowl",
+   "maxRank": 1,
+   "description": "Moving through brush increases Nidalee's Move Speed by 10% for 2 seconds, increased to 30% toward visible enemy champions within 1400 range.\n\nHitting champions or monsters with Javelin Toss or Bushwhack triggers a Hunt, granting True Sight of them for 4 seconds. During this time, Nidalee gains 10% Move Speed (increased to 30% toward the Hunted target) and her Takedown and Pounce are enhanced against them.",
+   "spells": [
+    {
+     "name": "NidaleePassiveHunt",
+     "castRange": 1400
+    },
+    {
+     "name": "NidaleePassiveHunted"
+    },
+    {
+     "name": "NidaleePassiveHunting"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Javelin Toss / Takedown",
+   "maxRank": 5,
+   "description": "In human form, Nidalee throws a spiked javelin at her target that gains damage as it flies. As a cougar, her next attack will attempt to fatally wound her target, dealing more damage the less life they have.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1500,
+    1500,
+    1500,
+    1500,
+    1500
+   ],
+   "spells": [
+    {
+     "name": "JavelinToss",
+     "cooldown": 6,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 1500,
+     "missileSpeed": 1300,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "TooltipCougarMinimumDamage": [
+       5,
+       30,
+       55,
+       80,
+       105
+      ],
+      "SpearMinimumAPRatio": 0.5,
+      "SpearMinimumDamage": [
+       70,
+       90,
+       110,
+       130,
+       150
+      ],
+      "SpearMaximumDamage": [
+       227.5,
+       292.5,
+       357.5,
+       422.5,
+       487.5
+      ],
+      "DamageMulti": 3.25,
+      "RangeThreshold": 525
+     },
+     "effects": {
+      "effect1": [
+       70,
+       90,
+       110,
+       130,
+       150
+      ],
+      "effect2": [
+       227.5,
+       292.5,
+       357.5,
+       422.5,
+       487.5
+      ],
+      "effect5": 0.4,
+      "effect6": 1.2,
+      "effect7": 525
+     },
+     "formulas": {
+      "HumanMinimumDamage": "SpearMinimumDamage + SpearMinimumAPRatio × AP",
+      "HumanMaximumDamage": "(HumanMinimumDamage) × DamageMulti",
+      "{38f95809}": "TooltipCougarMinimumDamage"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Bushwhack / Pounce",
+   "maxRank": 5,
+   "description": "In human form, Nidalee lays a trap for unwary opponents that, when sprung, damages and reveals its target. As a cougar, she jumps in a direction, dealing damage in an area where she lands.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "Bushwhack",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      55
+     ],
+     "castRange": 900,
+     "missileSpeed": 1450,
+     "castRadius": 80,
+     "ammoRechargeTime": -1,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DotDuration": 4,
+      "BaseDamagePerTick": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "TrapLifetime": 120,
+      "TotalFlatDamage": [
+       40,
+       80,
+       120,
+       160,
+       200
+      ]
+     },
+     "effects": {
+      "effect3": 4,
+      "effect4": [
+       13,
+       12,
+       11,
+       10,
+       9
+      ],
+      "effect5": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect6": 120,
+      "effect7": [
+       40,
+       80,
+       120,
+       160,
+       200
+      ]
+     },
+     "formulas": {
+      "MaxTraps": "levelBreakpoints(L1 4, +0/lvl; L6:+2, L11:+2, L16:+2) + ModesBonusMaxTraps",
+      "DamagePerSecond": "BaseDamagePerTick + 0.05 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Primal Surge / Swipe",
+   "maxRank": 5,
+   "description": "In human form, Nidalee channels the spirit of the cougar to heal her allies and imbue them with Attack Speed for a short duration. As a cougar, she claws in a direction, dealing damage to enemies in front of her.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "PrimalSurge",
+     "cooldown": 12,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 900,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseHeal": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "MaxHealMult": 1,
+      "MaxHealThreshold": 0.05,
+      "BonusAS": [
+       0.2,
+       0.3,
+       0.4,
+       0.5,
+       0.6
+      ],
+      "ASDuration": 7
+     },
+     "formulas": {
+      "TotalHealing": "BaseHeal + 0.35 × AP",
+      "MaxHealing": "(TotalHealing) × (1 + MaxHealMult)"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Aspect Of The Cougar",
+   "maxRank": 4,
+   "description": "Nidalee transforms into a cougar, gaining new abilities.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "AspectOfTheCougar",
+     "cooldown": 3,
+     "castRange": 20,
+     "missileSpeed": 943.8,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PassivePercentMS": 10,
+      "TakedownBaseDamage": [
+       5,
+       30,
+       55,
+       80
+      ],
+      "TakedownADRatio": 0.75,
+      "TakedownAPRatio": 0.4,
+      "TakedownDamageAmp": [
+       1,
+       1.25,
+       1.5,
+       1.75
+      ],
+      "PounceCooldown": [
+       3,
+       2.5,
+       2,
+       1.5
+      ],
+      "PounceDamage": [
+       50,
+       90,
+       130,
+       170
+      ],
+      "PounceADRatio": 0.5,
+      "PounceAPRatio": 0.3,
+      "SwipeDamage": [
+       70,
+       130,
+       190,
+       250
+      ],
+      "SwipeADRatio": 0.7,
+      "SwipeAPRatio": 0.55
+     },
+     "effects": {
+      "effect6": 6
+     },
+     "formulas": {
+      "TotalPounceDamage": "PounceDamage + PounceADRatio × bonus AD + PounceAPRatio × AP",
+      "TotalSwipeDamage": "SwipeDamage + SwipeADRatio × bonus AD + SwipeAPRatio × AP",
+      "TotalTakedownDamage": "TakedownBaseDamage + TakedownADRatio × AD + TakedownAPRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "Takedown",
+   "cooldown": 6,
+   "castRange": 500,
+   "castRadius": 20,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "TotalADRatio": 0.75,
+    "BuffDuration": 10,
+    "BonusAttackRange": 75
+   },
+   "effects": {
+    "effect1": 10,
+    "effect2": 75,
+    "effect3": [
+     5,
+     30,
+     55,
+     80,
+     80,
+     80
+    ],
+    "effect4": [
+     10,
+     67.5,
+     137.5,
+     220,
+     220,
+     220
+    ],
+    "effect5": 0.3,
+    "effect6": 0.9,
+    "effect7": [
+     1,
+     1.25,
+     1.5,
+     1.75,
+     1.75,
+     1.75
+    ]
+   }
+  },
+  {
+   "name": "Pounce",
+   "cooldown": 6,
+   "castRange": 25000,
+   "castRadius": 235,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "EnhancedPounceRange": 750
+   },
+   "effects": {
+    "effect3": 750,
+    "effect4": [
+     13,
+     12,
+     11,
+     10,
+     9,
+     8
+    ],
+    "effect5": [
+     10,
+     20,
+     30,
+     40,
+     50,
+     60
+    ],
+    "effect7": [
+     40,
+     80,
+     120,
+     160,
+     200,
+     240
+    ]
+   }
+  }
+ ]
+}

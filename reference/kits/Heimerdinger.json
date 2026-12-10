@@ -1,0 +1,664 @@
+{
+ "key": "Heimerdinger",
+ "name": "Heimerdinger",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Hextech Affinity",
+   "maxRank": 1,
+   "description": "Gain Move Speed while near allied towers and turrets deployed by Heimerdinger.",
+   "spells": [
+    {
+     "name": "HeimerdingerPassive",
+     "values": {
+      "MovementSpeed": 0.2
+     },
+     "effects": {
+      "effect1": 0.2
+     }
+    },
+    {
+     "name": "HeimerdingerPassiveSpeed",
+     "values": {
+      "MovementSpeed": 0.2
+     },
+     "effects": {
+      "effect1": 0.2
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "H-28 G Evolution Turret",
+   "maxRank": 5,
+   "description": "Heimerdinger lays down a rapid-fire cannon turret equipped with a secondary pass-through beam attack (turrets deal half damage to towers).",
+   "ddragonCooldown": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "HeimerdingerQ",
+     "cooldown": 1,
+     "cost": 20,
+     "castRange": 350,
+     "missileSpeed": 1450,
+     "castRadius": 400,
+     "maxAmmo": 3,
+     "ammoRechargeTime": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MaxTurrets": 3,
+      "MaxKits": 3,
+      "KitCost": 1,
+      "DistanceToHeimer": 900,
+      "BaseDamage": [
+       7,
+       11,
+       15,
+       19,
+       23
+      ],
+      "BaseDamageBeam": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "TurretAPRatio": 0.35,
+      "BeamAPRatio": 0.55,
+      "TurretHealthMod": 1
+     },
+     "effects": {
+      "effect5": 900
+     },
+     "formulas": {
+      "TurretHealth": "(byLevel(130 → 640) + (levelBreakpoints(L1 0.05, +0.005/lvl; L10:+0.04/lvl)) × AP) × TurretHealthMod",
+      "{f0517331}": "levelBreakpoints(L1 0, +0/lvl; L6:+5, L8:+5, L10:+5/lvl, L14:+10/lvl)",
+      "{8109ae7b}": "levelBreakpoints(L1 0, +0/lvl; L8:+0.5, L10:+0.5, L12:+5/lvl, L18:+10/lvl)",
+      "KitCooldown": "(20) × cooldownMultiplier",
+      "BeamCooldown": "(90) × cooldownMultiplier",
+      "Damage": "BaseDamage + TurretAPRatio × AP",
+      "DamageBeam": "BaseDamageBeam + BeamAPRatio × AP"
+     }
+    },
+    {
+     "name": "HeimerdingerQSpawnDestroyAudio"
+    },
+    {
+     "name": "HeimerdingerQSpell1",
+     "missileSpeed": 1600
+    },
+    {
+     "name": "HeimerdingerQSpell2",
+     "missileSpeed": 1600
+    },
+    {
+     "name": "HeimerdingerQSpell3",
+     "missileSpeed": 1600
+    },
+    {
+     "name": "HeimerdingerRQEngineAudio"
+    }
+   ]
+  },
+  "W": {
+   "name": "Hextech Micro-Rockets",
+   "maxRank": 5,
+   "description": "Heimerdinger fires long-range rockets that converge on his cursor.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    1325,
+    1325,
+    1325,
+    1325,
+    1325
+   ],
+   "spells": [
+    {
+     "name": "HeimerdingerW",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Rockets": 5,
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "ExtraHitBaseDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "TotalBaseDamage": [
+       90,
+       135,
+       180,
+       225,
+       270
+      ],
+      "InitialDamageAPRatio": 0.55
+     },
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       12,
+       18,
+       24,
+       30,
+       36
+      ],
+      "effect3": 25,
+      "effect4": 20,
+      "effect5": 30,
+      "effect6": [
+       108,
+       162,
+       216,
+       270,
+       324
+      ],
+      "effect7": 5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + InitialDamageAPRatio × AP",
+      "ExtraHitDamage": "ExtraHitBaseDamage + 0.12 × AP",
+      "TotalDamage": "TotalBaseDamage + 1.03 × AP",
+      "ExtraHitDamageMinions": "(ExtraHitDamage) × 3"
+     }
+    },
+    {
+     "name": "HeimerdingerWAttack2",
+     "cooldown": 0,
+     "castRange": 1350,
+     "missileSpeed": 750,
+     "castRadius": 299.3
+    },
+    {
+     "name": "HeimerdingerWAttack2_Ult",
+     "cooldown": 0,
+     "castRange": 1350,
+     "missileSpeed": 750,
+     "castRadius": 299.3
+    },
+    {
+     "name": "HeimerdingerWAttack2Ult",
+     "cooldown": 0,
+     "castRange": 1350,
+     "missileSpeed": 750,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "E": {
+   "name": "CH-2 Electron Storm Grenade",
+   "maxRank": 5,
+   "description": "Heimerdinger lobs a grenade at a location, dealing damage to enemy units, as well as stunning anyone directly hit and slowing surrounding units.",
+   "ddragonCooldown": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "ddragonCost": [
+    85,
+    85,
+    85,
+    85,
+    85
+   ],
+   "range": [
+    970,
+    970,
+    970,
+    970,
+    970
+   ],
+   "spells": [
+    {
+     "name": "HeimerdingerE",
+     "cooldown": 11,
+     "cost": 85,
+     "castTime": 0.25,
+     "castRange": 925,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "SlowDuration": 2,
+      "SlowPercent": 0.35,
+      "StunDuration": 1.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "HeimerdingerESpell",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1400,
+     "missileSpeed": 1200,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "HeimerdingerESpell_ult",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "HeimerdingerESpell_ult2",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1000,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "HeimerdingerE_Ult",
+     "cooldown": [
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castRange": 2500,
+     "missileSpeed": 2500,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect2": 2.5,
+      "effect3": 25,
+      "effect4": 1.25
+     }
+    },
+    {
+     "name": "HeimerdingerESpell_ult3",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1000,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "UPGRADE!!!",
+   "maxRank": 3,
+   "description": "Heimerdinger invents an upgrade, causing his next spell to have increased effects.",
+   "ddragonCooldown": [
+    100,
+    85,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "HeimerdingerR",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": 100,
+     "castRange": 280,
+     "missileSpeed": 347.8,
+     "castRadius": 21,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "QUltBaseDamage": [
+       80,
+       100,
+       120
+      ],
+      "QUltBaseDamageBeam": [
+       100,
+       140,
+       180
+      ],
+      "WUltBaseDamage": [
+       135,
+       180,
+       225
+      ],
+      "WUltExtraHitBaseDamage": [
+       32,
+       45,
+       58
+      ],
+      "WUltTotalBaseDamage": [
+       503,
+       697.5,
+       892
+      ],
+      "EUltBaseDamage": [
+       100,
+       200,
+       300
+      ],
+      "WUltSecondaryAPRatio": 0.12,
+      "WUltPrimaryAPRatio": 0.45,
+      "WUltPrimaryBaseDamage": [
+       135,
+       180,
+       225
+      ],
+      "WUltSecondaryBaseDamage": [
+       28,
+       39,
+       49
+      ]
+     },
+     "effects": {
+      "effect1": [
+       100,
+       140,
+       180
+      ],
+      "effect2": 80,
+      "effect3": 1.5,
+      "effect4": 0.12,
+      "effect5": [
+       500,
+       690,
+       865
+      ],
+      "effect6": 0.45,
+      "effect7": [
+       80,
+       100,
+       120
+      ],
+      "effect8": [
+       135,
+       180,
+       225
+      ],
+      "effect9": [
+       28,
+       39,
+       49
+      ],
+      "effect10": [
+       150,
+       250,
+       350
+      ]
+     },
+     "formulas": {
+      "QUltTurretHealth": "levelBreakpoints(L1 725, +0/lvl; L7:+25/lvl, L11:+50/lvl, L16:+150/lvl) + 0.5 × AP",
+      "QUltDamage": "QUltBaseDamage + 0.35 × AP",
+      "QUltDamageBeam": "QUltBaseDamageBeam + 0.7 × AP",
+      "WUltDamage": "WUltBaseDamage + 0.45 × AP",
+      "{a8af07ef}": "WUltExtraHitBaseDamage + 0.12 × AP",
+      "{f058914b}": "({a8af07ef}) × 0.5",
+      "WUltTotalDamage": "WUltTotalBaseDamage + 1.83 × AP",
+      "EUltDamage": "EUltBaseDamage + 0.6 × AP",
+      "{0df0e2e2}": "(WUltTotalDamage) × 20",
+      "RQTurretResists": "levelBreakpoints(L1 30, +0/lvl; L7:+5/lvl)"
+     }
+    },
+    {
+     "name": "HeimerdingerQUlt",
+     "cooldown": 1,
+     "castRange": 450,
+     "missileSpeed": 1450,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "HeimerdingerEUlt",
+     "cooldown": [
+      18,
+      16,
+      14
+     ],
+     "castRange": 2500,
+     "missileSpeed": 2500,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140
+      ],
+      "effect2": 2.5,
+      "effect3": 25,
+      "effect4": 1.25
+     }
+    },
+    {
+     "name": "HeimerdingerWUlt",
+     "cooldown": [
+      11,
+      10,
+      9
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120
+      ],
+      "effect2": [
+       12,
+       18,
+       24
+      ],
+      "effect3": 25,
+      "effect4": 20,
+      "effect5": 30,
+      "effect6": [
+       108,
+       162,
+       216
+      ],
+      "effect7": 5
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{b4cf2b74}",
+   "values": {
+    "ShieldMaxPer": 0.15,
+    "TurretRange": 300
+   }
+  }
+ ]
+}

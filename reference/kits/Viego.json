@@ -1,0 +1,361 @@
+{
+ "key": "Viego",
+ "name": "Viego",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Sovereign's Domination",
+   "maxRank": 1,
+   "description": "Enemies who fall before Viego become wraiths. By attacking a wraith, Viego temporarily seizes control of the dead enemy's body, healing for a percentage of his target's max health and gaining access to their basic abilities and items. He replaces their Ultimate with a free cast of his own.",
+   "spells": [
+    {
+     "name": "ViegoPassive",
+     "values": {
+      "MoveSpeedPercent": 0.1,
+      "TransformDuration": 10,
+      "BaseHealPercent": 2,
+      "TakedownWindow": 3,
+      "InvulnTimeWhileAttackingSoul": 1,
+      "SoulDuration": 8
+     },
+     "formulas": {
+      "PercentHealthHeal": "BaseHealPercent + 0.025 × bonus AD + 0.02 × AP + 5 × bonus attack speed + 0.004 × bonus max health"
+     }
+    },
+    {
+     "name": "ViegoPassiveAttack",
+     "cooldown": 0,
+     "castRange": 20,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Blade of the Ruined King",
+   "maxRank": 5,
+   "description": "Viego's spectral blade passively deals bonus percent current Health damage On-Hit and strikes twice vs. enemies he recently hit with an Ability, stealing Health.\n\nViego can activate this Ability to thrust his zweihander forward, impaling enemies in front of him.",
+   "ddragonCooldown": [
+    5,
+    4.5,
+    4,
+    3.5,
+    3
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "ViegoQ",
+     "cooldown": [
+      5,
+      4.5,
+      4,
+      3.5,
+      3
+     ],
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Damage": [
+       25,
+       40,
+       55,
+       70,
+       85
+      ],
+      "ActiveADRatio": 0.7,
+      "ActiveCritMod": 0.6,
+      "PercentHealthOnHit": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "MinDamageOnHit": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "MonsterCapOnHit": 80,
+      "RectangleRange": 600,
+      "RectangleWidth": 125,
+      "HealModVsMinions": 1,
+      "HealModVsMonsters": 1.25,
+      "HealModVsChamps": 1.5,
+      "MarkDuration": 4,
+      "HealthCritMod": 0.7,
+      "SecondAttackAPRatio": 0.15
+     },
+     "formulas": {
+      "TotalDamage": "(Damage + ActiveADRatio × AD) × (1 + (ActiveCritMod × stat#8) × ((1 × crit damage + -1)))",
+      "SecondAttackDamage": "0.2 × AD + SecondAttackAPRatio × AP",
+      "TotalPercentHealthOnHit": "(PercentHealthOnHit) × 0.01  [shown as %]",
+      "HealthCritDamage": "(1 + (HealthCritMod) × ((1 × crit damage + -1))) × (0.01) × (PercentHealthOnHit)  [shown as %]"
+     }
+    },
+    {
+     "name": "ViegoQDoubleAttack",
+     "cooldown": 0,
+     "castRange": 20,
+     "missileSpeed": 20,
+     "castRadius": 100
+    }
+   ]
+  },
+  "W": {
+   "name": "Spectral Maw",
+   "maxRank": 5,
+   "description": "Viego charges up before dashing forward, releasing a ball of concentrated Black Mist that stuns the first enemy hit.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "ViegoW",
+     "cooldown": 8,
+     "channelDuration": 1,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       80,
+       135,
+       190,
+       245,
+       300
+      ],
+      "StunMultPercent": 4,
+      "StunDuration": 0.25,
+      "MaxStunTT": 1.25,
+      "DashDistance": 300,
+      "DashSpeed": 1000,
+      "MinMissileRange": 500,
+      "MaxBonusMissileRange": 400,
+      "SelfSlowPercent": 0.1,
+      "MaxChargeTime": 3,
+      "CDWheninterrupted": 3,
+      "APRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "Damage + APRatio × AP"
+     }
+    },
+    {
+     "name": "ViegoWMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Harrowed Path",
+   "maxRank": 5,
+   "description": "Viego commands the Black Mist to haunt and surround a piece of terrain. Viego can hide in the Mist as a wraith, gaining camouflage, Move Speed, and Attack Speed.",
+   "ddragonCooldown": [
+    14,
+    12,
+    10,
+    8,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "ViegoE",
+     "cooldown": [
+      14,
+      12,
+      10,
+      8,
+      6
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MistDuration": 8,
+      "MoveSpeed": [
+       0.25,
+       0.275,
+       0.3,
+       0.325,
+       0.35
+      ],
+      "AttackSpeed": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "CamoRadius": 450,
+      "RestealthTime": 0.6,
+      "RestealthTimeAfterHittingLargeMonster": 1.5,
+      "MSAPRatio": 0.0004
+     },
+     "formulas": {
+      "TotalMovespeed": "MoveSpeed + MSAPRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "ViegoEMissile",
+     "cooldown": 0,
+     "castRange": 775,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViegoEWallFollowMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ViegoEWallFollowMisCounterClockwise",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Heartbreaker",
+   "maxRank": 3,
+   "description": "Viego teleports to a nearby location and executes an enemy champion on arrival, piercing their heart and causing a destructive shockwave around them that knocks away their allies.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "ViegoR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "castRange": 25000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MaxHealthDamage": [
+       12,
+       16,
+       20
+      ],
+      "SlowDuration": 0.25,
+      "SlowPercent": 0.99,
+      "LockoutTime": 1.5,
+      "KnockbackBonusRange": 100,
+      "KnockbackSpeed": 1000,
+      "KnockbackGravity": 15,
+      "ADRatio": 1.2,
+      "CritMod": 0.7
+     },
+     "formulas": {
+      "TotalDamage": "(ADRatio × AD) × (1 + (CritMod × stat#8) × ((1 × crit damage + -1)))",
+      "TotalPercentHealth": "MaxHealthDamage + 0.05 × bonus AD"
+     }
+    },
+    {
+     "name": "ViegoRCast",
+     "cooldown": 8,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       75,
+       110
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{6b528185}",
+   "values": {
+    "NumberOfPossessionsToUnlockBPB": 15
+   }
+  }
+ ]
+}

@@ -1,0 +1,296 @@
+{
+ "key": "Amumu",
+ "name": "Amumu",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Cursed Touch",
+   "maxRank": 1,
+   "description": "Amumu's basic attacks Curse his enemies, causing them to take bonus true damage from incoming magic damage.",
+   "spells": [
+    {
+     "name": "AmumuP",
+     "cooldown": 0,
+     "values": {
+      "DebuffDuration": 3,
+      "DamageAmp": 0.1
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bandage Toss",
+   "maxRank": 5,
+   "description": "Amumu tosses a sticky bandage at a target, stunning and damaging the target while he pulls himself to them.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "BandageToss",
+     "cooldown": 3,
+     "cost": 50,
+     "castRange": 1100,
+     "missileSpeed": 2000,
+     "castRadius": 210,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "StunDuration": 1,
+      "DashSpeed": 1800
+     },
+     "effects": {
+      "effect1": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "effect2": 1,
+      "effect3": 1800
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.85 × AP"
+     }
+    },
+    {
+     "name": "SadMummyBandageToss",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       140,
+       200,
+       260,
+       320
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Despair",
+   "maxRank": 5,
+   "description": "Overcome by anguish, nearby enemies lose a percentage of their maximum Health each second and have their Curses refreshed.",
+   "ddragonCooldown": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ddragonCost": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "AuraofDespair",
+     "cooldown": 1,
+     "cost": 8,
+     "castRange": 300,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": 10,
+      "HealthDamage": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "APRatio": 0.005
+     },
+     "formulas": {
+      "{c8e45bc3}": "(BaseDamage) × 0.5",
+      "TotalHealthDamage": "HealthDamage + APRatio × AP",
+      "{8a96509c}": "(TotalHealthDamage) × 0.005"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Tantrum",
+   "maxRank": 5,
+   "description": "Permanently reduces the physical damage Amumu would take. Amumu can unleash his rage, dealing damage to surrounding enemies. Each time Amumu is hit, the cooldown on Tantrum is reduced.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "Tantrum",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": 35,
+     "castRange": 350,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "FlatDamageReductionMax": 0.5,
+      "BaseDamage": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "BaseDamageReduction": [
+       5,
+       7,
+       9,
+       11,
+       13
+      ],
+      "CDROnHit": 0.75,
+      "PassiveScaling": 0.03
+     },
+     "effects": {
+      "effect1": [
+       5,
+       7,
+       9,
+       11,
+       13
+      ],
+      "effect2": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "effect3": 0.75,
+      "effect7": 0.03
+     },
+     "formulas": {
+      "DamageReduction": "BaseDamageReduction + 0.03 × bonus armor + 0.03 × bonus MR",
+      "TantrumDamage": "BaseDamage + 0.5 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Curse of the Sad Mummy",
+   "maxRank": 3,
+   "description": "Amumu entangles surrounding enemy units in bandages, applying his Curse, damaging and stunning them.",
+   "ddragonCooldown": [
+    150,
+    125,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    150,
+    200
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "CurseoftheSadMummy",
+     "cooldown": [
+      150,
+      125,
+      100
+     ],
+     "cost": [
+      150,
+      200,
+      80
+     ],
+     "castRange": 550,
+     "missileSpeed": 20,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RDamage": [
+       200,
+       300,
+       400
+      ],
+      "RDuration": 1.5,
+      "RCoefficient": 0.8
+     },
+     "formulas": {
+      "RCalculatedDamage": "RDamage + RCoefficient × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

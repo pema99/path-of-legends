@@ -1,0 +1,522 @@
+{
+ "key": "Draven",
+ "name": "Draven",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "League of Draven",
+   "maxRank": 1,
+   "description": "Draven gains his fans' Adoration when he catches a Spinning Axe or kills a minion, monster, or tower. Killing enemy champions grants Draven bonus gold based on how much Adoration he has.",
+   "spells": [
+    {
+     "name": "DravenPassive",
+     "values": {
+      "PassiveGoldBase": 25,
+      "PassiveGoldPerStack": 2,
+      "PercentOfStacksLost": 50,
+      "StackGain": 1,
+      "StackGainEnemy": 10,
+      "CherryStacksPerRoundBeforeMultiplier": 10,
+      "CherryStackMultiplier": 5
+     },
+     "formulas": {
+      "DravenPassiveGoldEarned": "1 × stacks(DravenPassiveGoldEarned)",
+      "DravenPassiveHighestBounty": "1 × stacks(DravenPassiveHighestBounty)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Spinning Axe",
+   "maxRank": 5,
+   "description": "Draven's next attack will deal bonus physical damage. This axe will ricochet off the target high up into the air. If Draven catches it, he automatically readies another Spinning Axe. Draven can have two Spinning Axes at once.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    45,
+    45,
+    45,
+    45,
+    45
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "DravenSpinning",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": 45,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "ADScaling": [
+       0.75,
+       0.85,
+       0.95,
+       1.05,
+       1.15
+      ],
+      "DurationTOOLTIP": 6,
+      "AxeDuration": 5.75
+     },
+     "effects": {
+      "effect2": 75,
+      "effect4": 5.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADScaling × bonus AD"
+     }
+    },
+    {
+     "name": "DravenSpinningAttack",
+     "cooldown": 0,
+     "castRange": 387.5,
+     "missileSpeed": 1700,
+     "castRadius": 100
+    },
+    {
+     "name": "DravenSpinningAttack2",
+     "cooldown": 0,
+     "castRange": 387.5,
+     "missileSpeed": 1700,
+     "castRadius": 100
+    },
+    {
+     "name": "DravenSpinningAttack2Crit",
+     "cooldown": 0,
+     "castTime": 0.2333,
+     "castRange": 387.5,
+     "missileSpeed": 1700,
+     "castRadius": 100,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "DravenSpinningAttackCrit",
+     "cooldown": 0,
+     "castTime": 0.2333,
+     "castRange": 387.5,
+     "missileSpeed": 1700,
+     "castRadius": 100,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "DravenSpinningReturn",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 100,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "DravenSpinningReturnCatch",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 100,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "DravenSpinningReturnLeftAxe",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "castRadius": 100,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Blood Rush",
+   "maxRank": 5,
+   "description": "Draven gains increased Move Speed and Attack Speed. The Move Speed bonus decreases rapidly over its duration. Catching a Spinning Axe will refresh the cooldown of Blood Rush.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    40,
+    35,
+    30,
+    25,
+    20
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "DravenFury",
+     "cooldown": 12,
+     "cost": [
+      35,
+      30,
+      25,
+      20,
+      15
+     ],
+     "castTime": 0.2419,
+     "castRange": 1000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "AttackSpeed": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "AttackSpeedDuration": 3,
+      "MoveSpeed": [
+       0.5,
+       0.55,
+       0.6,
+       0.65,
+       0.7
+      ],
+      "MoveSpeedDuration": 1.5,
+      "Temp_MSMod": [
+       50,
+       55,
+       60,
+       65,
+       70
+      ],
+      "Temp_MSDuration": 1.5,
+      "Temp_AS": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "Temp_ASDuration": 3,
+      "Temp_MSDecay": [
+       -0.062,
+       -0.069,
+       -0.075,
+       -0.081,
+       -0.087
+      ]
+     },
+     "effects": {
+      "effect2": [
+       50,
+       55,
+       60,
+       65,
+       70
+      ],
+      "effect3": 1.5,
+      "effect4": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect5": 3,
+      "effect6": [
+       -0.062,
+       -0.069,
+       -0.075,
+       -0.081,
+       -0.087
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Stand Aside",
+   "maxRank": 5,
+   "description": "Draven throws his axes, dealing physical damage to targets hit and knocking them aside. Targets hit are slowed.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    1050,
+    1050,
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "DravenDoubleShot",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 70,
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       110,
+       145,
+       180,
+       215
+      ],
+      "SlowAmount": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SlowDuration": 2,
+      "KnockbackDuration": 0.5
+     },
+     "effects": {
+      "effect1": [
+       75,
+       110,
+       145,
+       180,
+       215
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": 2,
+      "effect4": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × bonus AD"
+     }
+    },
+    {
+     "name": "DravenDoubleShotMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1100,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Whirling Death",
+   "maxRank": 3,
+   "description": "Draven hurls two massive axes to deal physical damage to each unit struck. Whirling Death slowly reverses direction and returns to Draven after striking an enemy champion. Draven may also activate this ability while the axes are in flight to cause it to return early. Deals less damage for each unit hit and resets when the axes reverse direction. Executes enemies who have less health than Draven's number of Adoration stacks.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    20000,
+    20000,
+    20000
+   ],
+   "spells": [
+    {
+     "name": "DravenRCast",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 20000,
+     "missileSpeed": 2000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RBaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "RMinDamagePercent": 50,
+      "RDamageReductionPerHit": 0.05,
+      "RCoefficient": [
+       1.1,
+       1.3,
+       1.5
+      ],
+      "RPassiveStacksCoefficient": 1
+     },
+     "formulas": {
+      "RCalculatedDamage": "RBaseDamage + RCoefficient × bonus AD",
+      "RPassiveTrueDamage": "RPassiveStacksCoefficient × stacks({577427b5})"
+     }
+    },
+    {
+     "name": "DravenRDoublecast",
+     "cooldown": 1,
+     "castRange": 25000,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       325,
+       450
+      ],
+      "effect2": 10,
+      "effect3": [
+       28,
+       23,
+       18
+      ],
+      "effect4": [
+       1,
+       2,
+       3
+      ],
+      "effect5": 1
+     }
+    },
+    {
+     "name": "DravenR",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "castTime": 0.5,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect2": 40,
+      "effect3": 100
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

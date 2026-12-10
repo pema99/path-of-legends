@@ -1,0 +1,421 @@
+{
+ "key": "Gragas",
+ "name": "Gragas",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Happy Hour",
+   "maxRank": 1,
+   "description": "Gragas periodically heals upon using a skill.",
+   "spells": [
+    {
+     "name": "GragasPassive",
+     "cooldown": 12,
+     "values": {
+      "HealRatio": 0.055,
+      "Level1Value": 12,
+      "AdditionalBonusAtThisLevel": -2
+     },
+     "formulas": {
+      "HealAmount": "HealRatio × max health",
+      "HealCooldown": "{\"{91d404a5}\":\"Level1Value\",\"{bbd778a2}\":\"BonusPerLevelAtAndAfter\",\"{9823b29a}\":[{\"level\":6,\"{ae9b464d}\":\"AdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"BonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":11,\"{ae9b464d}\":\"AdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"BonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"},{\"level\":16,\"{ae9b464d}\":\"AdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"BonusPerLevelAtAndAfter\",\"__type\":\"{0333530c}\"}],\"__type\":\"{4ce08984}\"}"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Barrel Roll",
+   "maxRank": 5,
+   "description": "Gragas rolls his cask to a location, which can be activated to explode or will explode on its own after 4 seconds. The potency of the explosion increases over time. Enemies struck by the blast have their Move Speed slowed.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "GragasQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 80,
+     "castTime": 0.25,
+     "castRange": 850,
+     "missileSpeed": 1000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "SlowPercent": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "SlowDuration": 2,
+      "BarrelMaxDuration": 4,
+      "BarrelCookMaxTime": 2,
+      "BarrelCookMaxAmp": 150,
+      "MinionDamageMod": 70
+     },
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect3": 2,
+      "effect4": 4,
+      "effect5": 2,
+      "effect6": 150,
+      "effect7": 70
+     },
+     "formulas": {
+      "MinDamage": "BaseDamage + 0.8 × AP",
+      "MaxDamage": "(MinDamage) × 1.5"
+     }
+    },
+    {
+     "name": "GragasQMissile",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "GragasQSpellPassive",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castTime": 0.25,
+     "castRange": 850,
+     "missileSpeed": 1000,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect3": 2,
+      "effect4": 4,
+      "effect5": 2,
+      "effect6": 150,
+      "effect7": 70
+     }
+    },
+    {
+     "name": "GragasQToggle",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ]
+     },
+     "formulas": {
+      "MinDamage": "BaseDamage + 0.8 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Drunken Rage",
+   "maxRank": 5,
+   "description": "Gragas samples his latest brew for 1 second. After finishing, he becomes boisterous and belligerent, dealing magic damage to all nearby enemies on his next basic attack and reducing damage received.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "GragasW",
+     "cooldown": 5,
+     "cost": 30,
+     "castTime": 0.001,
+     "channelDuration": 0.75,
+     "castRange": 20,
+     "missileSpeed": 828.5,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "AttackRangeBuff": 50,
+      "MaxHPPercentDamage": 7,
+      "BaseDamageReduction": [
+       10,
+       14,
+       18,
+       22,
+       26
+      ],
+      "DamageReductionAP": 0.04,
+      "BaseDamage": [
+       20,
+       50,
+       80,
+       110,
+       140
+      ],
+      "BaseDamageAP": 0.7,
+      "MonsterDamageCap": 300,
+      "DefenseDuration": 2.5,
+      "AttackDuration": 5,
+      "TurretDamageMod": 0.5
+     },
+     "formulas": {
+      "DamageReduction": "(BaseDamageReduction + DamageReductionAP × AP) × 0.01  [shown as %]",
+      "TotalDamage": "BaseDamage + BaseDamageAP × AP"
+     }
+    },
+    {
+     "name": "GragasWAttack",
+     "cooldown": 0,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       75,
+       125,
+       175,
+       225,
+       275
+      ],
+      "effect2": [
+       8,
+       11,
+       14,
+       17,
+       20
+      ],
+      "effect3": 80
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Body Slam",
+   "maxRank": 5,
+   "description": "Gragas charges to a location and collides with the first enemy unit he comes across, dealing damage to all nearby enemy units and stunning them.",
+   "ddragonCooldown": [
+    14,
+    13.5,
+    13,
+    12.5,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "GragasE",
+     "cooldown": [
+      14,
+      13.5,
+      13,
+      12.5,
+      12
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "APRatio": 0.6,
+      "CooldownRefund": 0.4,
+      "StunDuration": 1,
+      "DashSpeed": 900,
+      "HitboxArea": 180,
+      "ForwardHitbox": 40
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Explosive Cask",
+   "maxRank": 3,
+   "description": "Gragas hurls his cask to a location, dealing damage and knocking back enemies caught in the blast radius.",
+   "ddragonCooldown": [
+    100,
+    85,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "GragasR",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 1050,
+     "missileSpeed": 200,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "APRatio": 0.8,
+      "KnockbackDistance": 900
+     },
+     "formulas": {
+      "DamageDone": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "GragasRBoom",
+     "cooldown": [
+      12,
+      11,
+      10
+     ],
+     "castRange": 1300,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140
+      ],
+      "effect2": [
+       12,
+       11,
+       10
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -11,7 +11,8 @@
     "typecheck": "tsc -b",
     "sync-data": "node scripts/sync-data.mjs",
     "bench": "vite-node scripts/bench.ts",
-    "sync-popular": "node scripts/sync-popular.mjs"
+    "sync-popular": "node scripts/sync-popular.mjs",
+    "sync-kits": "node scripts/sync-kits.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

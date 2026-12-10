@@ -1,0 +1,295 @@
+{
+ "key": "Singed",
+ "name": "Singed",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Noxious Slipstream",
+   "maxRank": 1,
+   "description": "Singed drafts off nearby champions, gaining a burst of Move Speed when passing them.",
+   "spells": [
+    {
+     "name": "SingedP",
+     "castRange": 225,
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MSPercent": 0.25,
+      "MSDuration": 2,
+      "PerTargetCD": 8,
+      "TriggerArea": 225
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Poison Trail",
+   "maxRank": 5,
+   "description": "Leaves a trail of poison behind Singed, dealing damage to enemies caught in the path.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "PoisonTrail",
+     "cooldown": 0,
+     "cost": 13,
+     "castRange": 20,
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamagePerSecond": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "APRatioPerSecond": 0.425,
+      "ToggleCooldown": 1,
+      "CloudDuration": 3.25,
+      "PoisonDuration": 2,
+      "TicksPerSecond": 4,
+      "MaxLingerTicks": 8
+     },
+     "formulas": {
+      "DamagePerSecond": "BaseDamagePerSecond + APRatioPerSecond × AP",
+      "ApproximateTotalDamageTooltip": "(DamagePerSecond) × 4.75"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Mega Adhesive",
+   "maxRank": 5,
+   "description": "Throws a vial of mega adhesive on the ground, slowing and grounding enemies who walk on it.",
+   "ddragonCooldown": [
+    17,
+    16,
+    15,
+    14,
+    13
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "MegaAdhesive",
+     "cooldown": [
+      17,
+      16,
+      15,
+      14,
+      13
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      100
+     ],
+     "castRange": 1000,
+     "missileSpeed": 700,
+     "castRadius": 265,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SlowPercent": [
+       50,
+       55,
+       60,
+       65,
+       70
+      ],
+      "WDuration": 3,
+      "WRadius": 265,
+      "DelayExecute": 0.375
+     }
+    },
+    {
+     "name": "SingedWParticleMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 100
+    }
+   ]
+  },
+  "E": {
+   "name": "Fling",
+   "maxRank": 5,
+   "description": "Damages target enemy unit and flings them into the air behind Singed. If the target Singed flings lands in his Mega Adhesive, they are also rooted.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    125,
+    125,
+    125,
+    125,
+    125
+   ],
+   "spells": [
+    {
+     "name": "Fling",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castTime": 0.25,
+     "castRange": 125,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageValue": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "RootDuration": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "MaxHPDamage": [
+       6,
+       6.5,
+       7,
+       7.5,
+       8
+      ],
+      "FlingDistance": 420,
+      "NonChampionDamageCap": 300
+     },
+     "effects": {
+      "effect1": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "effect2": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect3": [
+       6,
+       6.5,
+       7,
+       7.5,
+       8
+      ],
+      "effect4": 420,
+      "effect5": 300
+     },
+     "formulas": {
+      "BaseDamage": "BaseDamageValue + 0.55 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Insanity Potion",
+   "maxRank": 3,
+   "description": "Singed drinks a potent brew of chemicals, granting him increased combat stats, and making his Poison Trail apply Grievous Wounds.",
+   "ddragonCooldown": [
+    100,
+    100,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "InsanityPotion",
+     "cooldown": 100,
+     "cost": 100,
+     "castRange": 20,
+     "missileSpeed": 1450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "StatAmount": [
+       25,
+       55,
+       85
+      ],
+      "Duration": 25,
+      "GrievousAmount": 0.4,
+      "GrievousDuration": 1
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

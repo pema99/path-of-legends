@@ -1,0 +1,550 @@
+{
+ "key": "Ziggs",
+ "name": "Ziggs",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Short Fuse",
+   "maxRank": 1,
+   "description": "Periodically, Ziggs' next basic attack deals bonus magic damage. This cooldown is reduced whenever Ziggs uses an ability.",
+   "spells": [
+    {
+     "name": "ZiggsPassiveBuff",
+     "cooldown": 12,
+     "values": {
+      "APRatio": 0.5,
+      "StructureDamageRatio": 1.75
+     },
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260,
+       305
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "levelBreakpoints(L1 20, +4/lvl; L7:+8/lvl, L13:+12/lvl) + APRatio × AP",
+      "SpellCdr": "levelBreakpoints(L1 4, +0/lvl; L7:+1, L13:+1)",
+      "StructureDamage": "(TotalDamage) × StructureDamageRatio"
+     }
+    },
+    {
+     "name": "ZiggsPassiveAttack",
+     "cooldown": 0,
+     "castRange": 575.1,
+     "missileSpeed": 1500,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bouncing Bomb",
+   "maxRank": 5,
+   "description": "Ziggs throws a bouncing bomb that deals magic damage.",
+   "ddragonCooldown": [
+    6,
+    5.5,
+    5,
+    4.5,
+    4
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "ZiggsQ",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1750,
+     "castRadius": 125,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "APRatio": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ],
+      "MaxRange": 850,
+      "MaxRangeFirstBounce": 325,
+      "MaxRangeSecondBounce": 225,
+      "BombTriggerRange": 180,
+      "ExplosionRadius": 240,
+      "BoundingBoxTrigger": 70
+     },
+     "effects": {
+      "effect2": 850,
+      "effect3": 325,
+      "effect4": 225,
+      "effect5": 180,
+      "effect6": 240,
+      "effect7": 70
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "ZiggsQSpell",
+     "cooldown": 0,
+     "castRange": 1625,
+     "missileSpeed": 1700,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZiggsQSpell2",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 1600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZiggsQSpell3",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 1600,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Satchel Charge",
+   "maxRank": 5,
+   "description": "Ziggs flings an explosive charge that detonates after a delay, or when this ability is activated again. The explosion deals magic damage to enemies, knocking them away. Ziggs is also knocked away, but takes no damage. \n\nZiggs can use the Satchel to hexplode vulnerable enemy turrets.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "ZiggsW",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": 80,
+     "castRange": 1000,
+     "missileSpeed": 1750,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "BombDuration": 4,
+      "TurretDestroyPercent": [
+       0.25,
+       0.275,
+       0.3,
+       0.325,
+       0.35
+      ],
+      "KnockbackSpeed": 600,
+      "KnockbackGravity": 50,
+      "KnockbackDistance": 500,
+      "ExplosionRadius": 325,
+      "KnockbackDistanceAlly": 775,
+      "PerceptionBubbleRadius": 400,
+      "PerceptionBubbleDuration": 6,
+      "CherryBonusHaste": 30
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.5 × AP"
+     }
+    },
+    {
+     "name": "ZiggsWToggle",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "castRange": 1200,
+     "missileSpeed": 1400,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "effect2": 4,
+      "effect3": [
+       0.25,
+       0.275,
+       0.3,
+       0.325,
+       0.35
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Hexplosive Minefield",
+   "maxRank": 5,
+   "description": "Ziggs scatters proximity mines that detonate on enemy contact, dealing magic damage and slowing. Successive mine detonations on the same target deal reduced damage.",
+   "ddragonCooldown": [
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "ddragonCost": [
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "ZiggsE",
+     "cooldown": 16,
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 1750,
+     "castRadius": 235,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "APRatioPerMine": [
+       0.25,
+       0.3,
+       0.35,
+       0.4,
+       0.45
+      ],
+      "Slow": [
+       -0.1,
+       -0.2,
+       -0.3,
+       -0.4,
+       -0.5
+      ],
+      "DamagePerMine": [
+       30,
+       70,
+       110,
+       150,
+       190
+      ],
+      "MineDuration": 10,
+      "SlowDuration": 1.5,
+      "SubsequentMineDamageMod": 0.4,
+      "TriggerRange": 135,
+      "MinePerceptionBubbleSize": 150
+     },
+     "effects": {
+      "effect3": 10,
+      "effect4": 1.5,
+      "effect5": 0.4,
+      "effect7": 135,
+      "effect8": 150
+     },
+     "formulas": {
+      "TotalDamage": "DamagePerMine + APRatioPerMine × AP",
+      "ReducedDamage": "(TotalDamage) × SubsequentMineDamageMod"
+     }
+    },
+    {
+     "name": "ZiggsE2",
+     "cooldown": 0,
+     "castRange": 1675,
+     "missileSpeed": 1550,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZiggsE3",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 1500,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZiggsEMine",
+     "cooldown": [
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "castRange": 500,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       120,
+       160,
+       200,
+       200,
+       200
+      ],
+      "effect2": [
+       150,
+       225,
+       300,
+       200,
+       200
+      ],
+      "effect3": [
+       35,
+       35,
+       35,
+       200,
+       200
+      ],
+      "effect4": [
+       0,
+       0,
+       0,
+       200,
+       200
+      ]
+     }
+    },
+    {
+     "name": "ZiggsESlow",
+     "cooldown": 60,
+     "castRange": 650,
+     "missileSpeed": 1600,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Mega Inferno Bomb",
+   "maxRank": 3,
+   "description": "Ziggs deploys his ultimate creation, the Mega Inferno Bomb, hurling it an enormous distance. Enemies in the primary blast zone take more damage than those farther away.",
+   "ddragonCooldown": [
+    120,
+    95,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    5000,
+    5000,
+    5000
+   ],
+   "spells": [
+    {
+     "name": "ZiggsR",
+     "cooldown": [
+      120,
+      95,
+      70
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 5000,
+     "missileSpeed": 1750,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       300,
+       500,
+       700
+      ],
+      "APRatio": 1,
+      "OuterRingModifier": 0.65,
+      "MaximumRadius": 525,
+      "EmpoweredRadius": 250
+     },
+     "formulas": {
+      "EmpoweredDamage": "BaseDamage + APRatio × AP",
+      "BlastDamage": "(EmpoweredDamage) × OuterRingModifier"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

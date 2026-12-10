@@ -1,0 +1,382 @@
+{
+ "key": "Kennen",
+ "name": "Kennen",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mark of the Storm",
+   "maxRank": 1,
+   "description": "Kennen stuns enemies he hits 3 times with his abilities.",
+   "spells": [
+    {
+     "name": "KennenPassive",
+     "values": {
+      "EnergyRestore": 25,
+      "StunDuration": 1.25,
+      "ReducedStunDuration": 0.5,
+      "MarkDuration": 6,
+      "DiminishingReturnDuration": 6
+     }
+    },
+    {
+     "name": "KennenMoSDiminish"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Thundering Shuriken",
+   "maxRank": 5,
+   "description": "Kennen throws a fast moving shuriken towards a location, causing damage and adding a Mark of the Storm to any opponent that it hits.",
+   "ddragonCooldown": [
+    7,
+    6.25,
+    5.5,
+    4.75,
+    4
+   ],
+   "ddragonCost": [
+    60,
+    55,
+    50,
+    45,
+    40
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "KennenShurikenHurlMissile1",
+     "cooldown": [
+      7,
+      6.25,
+      5.5,
+      4.75,
+      4
+     ],
+     "cost": [
+      55,
+      50,
+      45,
+      40,
+      35
+     ],
+     "castRange": 1050,
+     "missileSpeed": 1700,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       125,
+       175,
+       225,
+       275
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.75 × AP"
+     }
+    },
+    {
+     "name": "KennenShurikenHurl1",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": [
+      60,
+      55,
+      50,
+      45,
+      40
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1700,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       75,
+       115,
+       155,
+       195,
+       235
+      ],
+      "effect2": [
+       900,
+       1000,
+       1100,
+       1200,
+       1300
+      ],
+      "effect3": [
+       20,
+       35,
+       50,
+       65,
+       80
+      ],
+      "effect4": [
+       75,
+       125,
+       175,
+       225,
+       250
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Electrical Surge",
+   "maxRank": 5,
+   "description": "Kennen passively deals extra damage and adds a Mark of the Storm to his target every few attacks, and he can activate this ability to damage and add another Mark of the Storm to targets who are already marked.",
+   "ddragonCooldown": [
+    13,
+    11.25,
+    9.5,
+    7.75,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    725,
+    725,
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "KennenBringTheLight",
+     "cooldown": [
+      13,
+      11.25,
+      9.5,
+      7.75,
+      6
+     ],
+     "cost": 40,
+     "castRange": 725,
+     "missileSpeed": 20,
+     "castRadius": 900,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "bADRatio": [
+       0.8,
+       0.9,
+       1,
+       1.1,
+       1.2
+      ],
+      "BaseOnHitDamage": [
+       35,
+       45,
+       55,
+       65,
+       75
+      ],
+      "BaseDamageActive": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "APRatioActive": 0.8
+     },
+     "effects": {
+      "effect1": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "effect2": 25,
+      "effect3": 0.7
+     },
+     "formulas": {
+      "TotalDamagePassive": "BaseOnHitDamage + 0.35 × AP + (BADRatio) × bonus AD",
+      "TotalDamageActive": "BaseDamageActive + APRatioActive × AP",
+      "TotalDamagePassiveCrit": "(TotalDamagePassive) × (1.4 + 0.4 × bonus crit damage)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Lightning Rush",
+   "maxRank": 5,
+   "description": "Kennen morphs into a lightning form, enabling him to pass through units and apply a Mark of the Storm. Kennen gains Move Speed when entering this form, and attack speed when leaving it.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    170,
+    170,
+    170,
+    170,
+    170
+   ],
+   "spells": [
+    {
+     "name": "KennenLightningRush",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 80,
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "EnergyRefund": 40,
+      "MovementSpeed": 1,
+      "DurationAsBall": 2,
+      "TotalAS": [
+       0.5,
+       0.65,
+       0.8,
+       0.95,
+       1.1
+      ],
+      "DurationAfterBall": 5,
+      "DamageToMinions": 0.65,
+      "DamageRadius": 200,
+      "linger": 0.15,
+      "CritDurationBonus": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.8 × AP"
+     }
+    },
+    {
+     "name": "KennenLightningRushDamage",
+     "cooldown": 210,
+     "cost": 50,
+     "castRange": 200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KennenLRCancel",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castRange": 200,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       85,
+       125,
+       165,
+       205,
+       245
+      ],
+      "effect2": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Slicing Maelstrom",
+   "maxRank": 3,
+   "description": "Kennen summons a storm that strikes at nearby enemy champions for magical damage.",
+   "ddragonCooldown": [
+    120,
+    120,
+    120
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KennenShurikenStorm",
+     "cooldown": 120,
+     "castRange": 550,
+     "missileSpeed": 779.9,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       85,
+       120
+      ],
+      "APRatio": 0.25,
+      "DamageAmp": 0.1,
+      "KennenRTickRate": 0.5,
+      "KennenRDefenses": [
+       25,
+       50,
+       75
+      ],
+      "KennenRDuration": 3
+     },
+     "formulas": {
+      "PerTickDamageCalculated": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

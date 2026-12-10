@@ -1,0 +1,723 @@
+{
+ "key": "Karthus",
+ "name": "Karthus",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Death Defied",
+   "maxRank": 1,
+   "description": "Upon dying, Karthus enters a spirit form that allows him to continue casting spells.",
+   "spells": [
+    {
+     "name": "KarthusDeathDefied",
+     "values": {
+      "PassiveDuration": 7
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Lay Waste",
+   "maxRank": 5,
+   "description": "Karthus unleashes a delayed blast at a location, dealing damage to nearby enemies. Deals increased damage to isolated enemies.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    20,
+    25,
+    30,
+    35,
+    40
+   ],
+   "range": [
+    875,
+    875,
+    875,
+    875,
+    875
+   ],
+   "spells": [
+    {
+     "name": "KarthusLayWasteA1",
+     "cooldown": 0,
+     "cost": [
+      25,
+      30,
+      35,
+      40,
+      45
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "maxAmmo": 2,
+     "ammoRechargeTime": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MonsterMod": 1,
+      "BaseDamage": [
+       40,
+       59,
+       78,
+       97,
+       116
+      ],
+      "APRatio": 0.35
+     },
+     "effects": {
+      "effect1": [
+       45,
+       65,
+       85,
+       105,
+       125
+      ]
+     },
+     "formulas": {
+      "QDamage": "BaseDamage + APRatio × AP",
+      "QSingleTargetDamage": "(QDamage) × 2"
+     }
+    },
+    {
+     "name": "KarthusLayWaste2",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteA2",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteA3",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteDeadA1",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteDeadA2",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteDeadA3",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38,
+      44,
+      50
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWasteExtra",
+     "cooldown": 1,
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       35,
+       55,
+       75,
+       95,
+       115
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Wall of Pain",
+   "maxRank": 5,
+   "description": "Karthus creates a passable screen of leeching energy. Any enemy units that walk through the screen have their Move Speed and Magic Resist reduced for a period.",
+   "ddragonCooldown": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "KarthusWallOfPain",
+     "cooldown": 15,
+     "cost": 70,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MagicResistShred": 25,
+      "TT_WallWidth": [
+       800,
+       900,
+       1000,
+       1100,
+       1200
+      ],
+      "SlowPercent": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "WallDuration": 5,
+      "DebuffDuration": 5
+     },
+     "effects": {
+      "effect1": 25,
+      "effect2": [
+       800,
+       900,
+       1000,
+       1100,
+       1200
+      ],
+      "effect3": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect4": 5,
+      "effect5": 5
+     }
+    },
+    {
+     "name": "KarthusWallOfPain2",
+     "cooldown": 15,
+     "cost": 70,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 25,
+      "effect2": [
+       800,
+       900,
+       1000,
+       1100,
+       1200
+      ],
+      "effect3": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect4": 5,
+      "effect5": 5
+     }
+    },
+    {
+     "name": "KarthusWallofPainExtra",
+     "cooldown": 22,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "effect2": [
+       800,
+       900,
+       1000,
+       1100,
+       1200
+      ],
+      "effect3": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ]
+     }
+    },
+    {
+     "name": "KarthusWallOfPainExtra2",
+     "cooldown": 22,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "effect2": [
+       800,
+       900,
+       1000,
+       1100,
+       1200
+      ],
+      "effect3": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Defile",
+   "maxRank": 5,
+   "description": "Karthus passively steals energy from his victims, gaining Mana on each kill. Alternatively, Karthus can surround himself in the souls of his prey, dealing damage to nearby enemies, but quickly draining his own Mana.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    30,
+    42,
+    54,
+    66,
+    78
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KarthusDefile",
+     "cooldown": 0.5,
+     "cost": [
+      42,
+      54,
+      66,
+      78,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 1000,
+     "castRadius": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerSecond": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "APRatioPerSecond": 0.2,
+      "ManaRestoreOnKill": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ]
+     },
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect3": 0.5
+     },
+     "formulas": {
+      "TotalDPS": "DamagePerSecond + APRatioPerSecond × AP",
+      "{57456bbc}": "(TotalDPS) × 0.25"
+     }
+    },
+    {
+     "name": "KarthusDefileSoundDummy2",
+     "cooldown": 0.5,
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 1000,
+     "castRadius": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": [
+       20,
+       27,
+       34,
+       41,
+       48
+      ],
+      "effect3": 0.5
+     }
+    },
+    {
+     "name": "KarthusDefile2",
+     "cooldown": 0.5,
+     "cost": [
+      42,
+      54,
+      66,
+      78,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 1000,
+     "castRadius": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": [
+       20,
+       27,
+       34,
+       41,
+       48
+      ],
+      "effect3": 0.5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Requiem",
+   "maxRank": 3,
+   "description": "After channeling for 3 seconds, Karthus deals damage to all enemy champions.",
+   "ddragonCooldown": [
+    200,
+    180,
+    160
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    10000,
+    10000,
+    10000
+   ],
+   "spells": [
+    {
+     "name": "KarthusFallenOne",
+     "cooldown": [
+      200,
+      180,
+      160
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 10000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       350,
+       500
+      ],
+      "APRatio": 0.7
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "KarthusFallenOne2",
+     "cooldown": [
+      200,
+      180,
+      160
+     ],
+     "cost": [
+      175,
+      200,
+      0
+     ],
+     "castTime": 0.25,
+     "castRange": 10000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       250,
+       400,
+       550
+      ],
+      "effect2": [
+       200,
+       300,
+       400
+      ]
+     }
+    },
+    {
+     "name": "KarthusFallenOneExtra",
+     "cooldown": [
+      180,
+      150,
+      120
+     ],
+     "castRange": 10000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       400,
+       550
+      ],
+      "effect2": [
+       200,
+       300,
+       400
+      ]
+     }
+    },
+    {
+     "name": "KarthusFallenOneExtra2",
+     "cooldown": [
+      180,
+      150,
+      120
+     ],
+     "castRange": 10000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       400,
+       550
+      ],
+      "effect2": [
+       200,
+       300,
+       400
+      ]
+     }
+    },
+    {
+     "name": "KarthusLayWaste",
+     "cooldown": 1,
+     "cost": [
+      26,
+      32,
+      38
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

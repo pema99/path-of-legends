@@ -1,0 +1,636 @@
+{
+ "key": "Lissandra",
+ "name": "Lissandra",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Iceborn Subjugation",
+   "maxRank": 1,
+   "description": "When an enemy champion dies near Lissandra they become a Frozen Thrall. Frozen Thralls slow nearby enemies and then, after a delay, shatter from the intense cold, dealing magic damage to nearby targets.",
+   "spells": [
+    {
+     "name": "LissandraPassive",
+     "values": {
+      "MoveSpeedMod": -0.25,
+      "ExplosionDelay": 4,
+      "Range": 1350,
+      "Radius": 450
+     },
+     "formulas": {
+      "TotalDamage": "levelBreakpoints(L1 120, +20/lvl; L13:+30/lvl) + 0.5 × AP"
+     }
+    },
+    {
+     "name": "LissandraPassiveAttack",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 2000,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Ice Shard",
+   "maxRank": 5,
+   "description": "Throws a spear of ice that shatters when it hits an enemy, dealing magic damage and slowing Move Speed. Shards pass through the target, dealing the same damage to other enemies hit.",
+   "ddragonCooldown": [
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "ddragonCost": [
+    55,
+    60,
+    65,
+    70,
+    75
+   ],
+   "range": [
+    725,
+    725,
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "LissandraQ",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": [
+      60,
+      65,
+      70,
+      75,
+      80
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "damage": [
+       80,
+       115,
+       150,
+       185,
+       220
+      ],
+      "slowDuration": 1.5,
+      "slowPercentage": [
+       -0.2,
+       -0.24,
+       -0.28,
+       -0.32,
+       -0.36
+      ],
+      "SlowDuration": 1.5,
+      "SlowPercentage": [
+       -0.2,
+       -0.24,
+       -0.28,
+       -0.32,
+       -0.36
+      ]
+     },
+     "effects": {
+      "effect2": 1.5,
+      "effect3": [
+       -0.2,
+       -0.24,
+       -0.28,
+       -0.32,
+       -0.36
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.75 × AP"
+     }
+    },
+    {
+     "name": "LissandraQMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 700,
+     "missileSpeed": 2200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "LissandraQShards",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 2200,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Ring of Frost",
+   "maxRank": 5,
+   "description": "Freezes nearby enemies in ice, dealing magic damage and rooting them.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "LissandraW",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": 40,
+     "castRange": 450,
+     "missileSpeed": 902,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "SnareDuration": [
+       1.25,
+       1.35,
+       1.45,
+       1.55,
+       1.65
+      ],
+      "TargetsToHit": 3,
+      "FreeCastCD": 8
+     },
+     "effects": {
+      "effect1": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "effect2": [
+       1.25,
+       1.35,
+       1.45,
+       1.55,
+       1.65
+      ],
+      "effect3": 3,
+      "effect4": 8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.7 × AP"
+     }
+    },
+    {
+     "name": "LissandraWFrozen",
+     "cooldown": 0,
+     "castRange": 375,
+     "missileSpeed": 2300,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "E": {
+   "name": "Glacial Path",
+   "maxRank": 5,
+   "description": "Lissandra creates an ice claw that deals magic damage. Reactivating this ability transports Lissandra to the claw's current location.",
+   "ddragonCooldown": [
+    24,
+    21,
+    18,
+    15,
+    12
+   ],
+   "ddragonCost": [
+    80,
+    85,
+    90,
+    95,
+    100
+   ],
+   "range": [
+    1050,
+    1050,
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "LissandraE",
+     "cooldown": [
+      24,
+      21,
+      18,
+      15,
+      12
+     ],
+     "cost": [
+      85,
+      90,
+      95,
+      100,
+      105
+     ],
+     "castRange": 25000,
+     "missileSpeed": 850,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ]
+     },
+     "effects": {
+      "effect1": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "effect2": [
+       14,
+       13,
+       12,
+       11,
+       10
+      ],
+      "effect3": 20,
+      "effect4": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "LissandraEBuffer",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castRange": 1100,
+     "missileSpeed": 850,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "effect2": [
+       14,
+       13,
+       12,
+       11,
+       10
+      ],
+      "effect3": 20,
+      "effect4": 1
+     }
+    },
+    {
+     "name": "LissandraEDamage",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1100,
+     "missileSpeed": 850,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "LissandraEMissile",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 1025,
+     "missileSpeed": 1450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Frozen Tomb",
+   "maxRank": 3,
+   "description": "If cast on an enemy champion, the target is frozen solid, stunning it. If cast on Lissandra, she encases herself in dark ice, healing herself while becoming untargetable and invulnerable. Dark ice then emanates from the target dealing magic damage to enemies and slowing Move Speed.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "LissandraR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 550,
+     "missileSpeed": 2000,
+     "castRadius": 690,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "APRatio": 0.75,
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "SlowAmount": [
+       -0.45,
+       -0.6,
+       -0.75
+      ],
+      "SlowDuration": 3,
+      "EnemyCastDuration": 1.5,
+      "SelfCastDuration": 2.5,
+      "SelfCastFlatHeal": [
+       100,
+       150,
+       200
+      ],
+      "SelfCastMissingHPRatio": 1,
+      "SelfCastMissingHPPerAbove": 1,
+      "StartingAoESize": 292,
+      "PercentMissingHPRatio": 0.55
+     },
+     "formulas": {
+      "CalculatedDamage": "BaseDamage + APRatio × AP",
+      "HealAmount": "SelfCastFlatHeal + PercentMissingHPRatio × AP"
+     }
+    },
+    {
+     "name": "LissandraRDamage",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      75
+     ],
+     "castRange": 600,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       200,
+       350,
+       500
+      ],
+      "effect2": 30,
+      "effect3": 3,
+      "effect4": [
+       1.5,
+       1.75,
+       2
+      ]
+     }
+    },
+    {
+     "name": "LissandraREnemy",
+     "cooldown": [
+      9,
+      0,
+      0
+     ],
+     "castRange": 1500,
+     "missileSpeed": 1800,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LissandraREnemy2",
+     "cooldown": [
+      9,
+      0,
+      0
+     ],
+     "castRange": 1500,
+     "missileSpeed": 1800,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LissandraRRemoval",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "castRange": 1050,
+     "missileSpeed": 1600,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       350,
+       500
+      ],
+      "effect2": [
+       30,
+       40,
+       50
+      ],
+      "effect3": 3,
+      "effect4": [
+       1.5,
+       1.75,
+       2
+      ]
+     }
+    },
+    {
+     "name": "LissandraRSelf",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": [
+      100,
+      100,
+      75
+     ],
+     "castRange": 675,
+     "missileSpeed": 1800,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       200,
+       350,
+       500
+      ]
+     }
+    },
+    {
+     "name": "LissandraRSlow",
+     "castRange": 650,
+     "missileSpeed": 2000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       65,
+       110,
+       155
+      ],
+      "effect2": [
+       24,
+       28,
+       32
+      ]
+     }
+    },
+    {
+     "name": "LissandraRSpellShieldCheck",
+     "cooldown": [
+      9,
+      0,
+      0
+     ],
+     "castRange": 1500,
+     "missileSpeed": 1800,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

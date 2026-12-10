@@ -1,11 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { kits } from '../content/champions';
-import { itemInfo, recommendedPool } from '../content/items';
+import { buyableBy, itemInfo, recommendedPool } from '../content/items';
 import { champions } from '../data';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
-import { DEFAULT_CHAMPION, initialInput } from '../model/defaults';
+import { DEFAULT_CHAMPION, initialInput, recommendedRunes } from '../model/defaults';
 import type { EvalMode } from '../model/evaluate';
 import type { MetricId } from '../model/metrics';
 import type { OptimizeResponse } from '../model/optimizer';
@@ -46,6 +46,8 @@ interface State {
   setTab(tab: Tab): void;
   setOptimizeMode(mode: OptimizeMode): void;
   setInput(patch: Partial<CalcInput>): void;
+  /** Switch "my champion": ranks, combo, rotation, runes and item pool reset to its defaults. */
+  setChampion(champion: string): void;
   setLevel(level: number): void;
   setRank(slot: AbilitySlot, rank: number): void;
   setAutoRanks(on: boolean): void;
@@ -78,7 +80,7 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       input: initialInput(),
-      maxOrder: [...kits.TahmKench.defaultMaxOrder],
+      maxOrder: [...kits[DEFAULT_CHAMPION].defaultMaxOrder],
       autoRanks: true,
       optimizer: initialOptimizer(),
       sweep: { enemyFollows: true, from: 1, to: 18 },
@@ -92,13 +94,40 @@ export const useStore = create<State>()(
       setTab: (tab) => set({ tab }),
       setOptimizeMode: (optimizeMode) => set({ optimizeMode }),
       setInput: (patch) => set({ input: { ...get().input, ...patch } }),
+      setChampion: (champion) => {
+        const kit = kits[champion];
+        if (!kit) return;
+        const { input, optimizer } = get();
+        const melee = champions[champion]?.rangeType === 'Melee';
+        const maxOrder = [...kit.defaultMaxOrder];
+        set({
+          maxOrder,
+          autoRanks: true,
+          input: {
+            ...input,
+            champion,
+            ranks: autoRanks(input.level, maxOrder, kit),
+            items: input.items.filter((id) => buyableBy(id, melee)),
+            runes: recommendedRunes(champion) ?? input.runes,
+            scenario: { ...input.scenario, combo: [...kit.defaultCombo], priority: [...kit.defaultPriority] },
+          },
+          optimizer: {
+            ...optimizer,
+            pool: recommendedPool(champion, melee),
+            locked: optimizer.locked.filter((id) => buyableBy(id, melee)),
+          },
+          optResult: null,
+          sweepResult: null,
+          orderResult: null,
+        });
+      },
       setLevel: (level) => {
         const { input, autoRanks: auto, maxOrder } = get();
         set({
           input: {
             ...input,
             level,
-            ranks: auto ? autoRanks(level, maxOrder) : input.ranks,
+            ranks: auto ? autoRanks(level, maxOrder, kits[input.champion]) : input.ranks,
           },
         });
       },
@@ -108,11 +137,11 @@ export const useStore = create<State>()(
       },
       setAutoRanks: (on) => {
         const { input, maxOrder } = get();
-        set({ autoRanks: on, input: on ? { ...input, ranks: autoRanks(input.level, maxOrder) } : input });
+        set({ autoRanks: on, input: on ? { ...input, ranks: autoRanks(input.level, maxOrder, kits[input.champion]) } : input });
       },
       setMaxOrder: (order) => {
         const { input, autoRanks: auto } = get();
-        set({ maxOrder: order, input: auto ? { ...input, ranks: autoRanks(input.level, order) } : input });
+        set({ maxOrder: order, input: auto ? { ...input, ranks: autoRanks(input.level, order, kits[input.champion]) } : input });
       },
       setItems: (items) => set({ input: { ...get().input, items } }),
       setEnemy: (patch) => set({ input: { ...get().input, enemy: { ...get().input.enemy, ...patch } } }),
@@ -138,7 +167,7 @@ export const useStore = create<State>()(
       reset: () =>
         set({
           input: initialInput(),
-          maxOrder: [...kits.TahmKench.defaultMaxOrder],
+          maxOrder: [...kits[DEFAULT_CHAMPION].defaultMaxOrder],
           autoRanks: true,
           optimizer: initialOptimizer(),
           optResult: null,
@@ -170,6 +199,11 @@ export const useStore = create<State>()(
           if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
         }
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
+        // A champion whose kit no longer exists falls back to the default setup.
+        if (s.input && !kits[s.input.champion]) {
+          s.input = initialInput();
+          s.maxOrder = [...kits[DEFAULT_CHAMPION].defaultMaxOrder];
+        }
         return s as State;
       },
       partialize: (s) => ({

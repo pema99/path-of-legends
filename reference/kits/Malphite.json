@@ -1,0 +1,414 @@
+{
+ "key": "Malphite",
+ "name": "Malphite",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Granite Shield",
+   "maxRank": 1,
+   "description": "Malphite is shielded by a layer of rock which absorbs damage up to 10% of his maximum Health. If Malphite has not been hit for a few seconds, this effect recharges.",
+   "spells": [
+    {
+     "name": "MalphiteShield",
+     "formulas": {
+      "PassiveCooldown": "levelBreakpoints(L1 8, +0/lvl; L7:+-1, L13:+-1)",
+      "TotalShield": "0.1 × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Seismic Shard",
+   "maxRank": 5,
+   "description": "Malphite sends a shard of the earth through the ground at his foe, dealing damage upon impact and stealing Move Speed for 3 seconds.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "SeismicShard",
+     "cooldown": 8,
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "castRange": 625,
+     "missileSpeed": 1200,
+     "castRadius": 780,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SpeedSteal": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SlowDuration": 3,
+      "BaseDamage": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ]
+     },
+     "effects": {
+      "effect1": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": 3
+     },
+     "formulas": {
+      "QDamageCalc": "BaseDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "SeismicShardBuff"
+    }
+   ]
+  },
+  "W": {
+   "name": "Thunderclap",
+   "maxRank": 5,
+   "description": "Malphite attacks with such force that it creates a sonic boom. For the next few seconds, his attacks create aftershocks in front of him.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "Obduracy",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      55
+     ],
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ThunderclapBuffDuration": 5,
+      "ThunderclapBaseDamage": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "ThunderclapSlowDamage": 2,
+      "ThunderclapSplashAP": 0.3,
+      "ThunderclapSplashArmor": 0.15,
+      "ThunderclapBaseDamageAPRatio": 0.2,
+      "ThunderclapBaseDamageArmorRatio": 0.15,
+      "ThunderclapSplashDamage": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "BonusArmorPassive": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "BonusArmorPassiveMultiplier": 3,
+      "ThunderClapSplashRange": 400,
+      "MonsterDamageMod": 1.8
+     },
+     "formulas": {
+      "TotalBonusDamage": "ThunderclapBaseDamage + ThunderclapBaseDamageAPRatio × AP + ThunderclapBaseDamageArmorRatio × armor",
+      "{185669f9}": "(TotalBonusDamage) × ThunderclapSlowDamage",
+      "ThunderclapSplash": "ThunderclapSplashDamage + ThunderclapSplashAP × AP + ThunderclapSplashArmor × armor",
+      "{71941255}": "(BonusArmorPassive) × (BonusArmorPassiveMultiplier)"
+     }
+    },
+    {
+     "name": "ObduracyAttack",
+     "cooldown": 0,
+     "castRange": 600,
+     "missileSpeed": 1000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MalphiteThunderclap",
+     "cooldown": 16,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       38,
+       46,
+       54,
+       62
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": 6
+     }
+    },
+    {
+     "name": "MalphiteCleave",
+     "cooldown": 16,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       38,
+       46,
+       54,
+       62
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": 6
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Ground Slam",
+   "maxRank": 5,
+   "description": "Malphite slams the ground, sending out a shockwave that deals magic damage based on his Armor and reduces the Attack Speed of enemies for a short duration.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "Landslide",
+     "cooldown": 7,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.2419,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "ASReduction": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "Duration": 3
+     },
+     "formulas": {
+      "EDamageCalc": "BaseDamage + 0.4 × armor + 0.6 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Unstoppable Force",
+   "maxRank": 3,
+   "description": "Malphite launches himself to a location at high speed, damaging enemies and knocking them into the air.",
+   "ddragonCooldown": [
+    130,
+    115,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "UFSlash",
+     "cooldown": [
+      130,
+      115,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1000,
+     "missileSpeed": 700,
+     "castRadius": 270,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "KnockupDuration": 1.5
+     },
+     "effects": {
+      "effect1": [
+       1.5,
+       1.75,
+       2
+      ],
+      "effect2": [
+       200,
+       300,
+       400
+      ],
+      "effect3": 1.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.9 × AP"
+     }
+    },
+    {
+     "name": "UnstoppableForceStun",
+     "cooldown": 75,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       2,
+       2.5,
+       3
+      ],
+      "effect2": [
+       50,
+       100,
+       150
+      ],
+      "effect3": [
+       200,
+       275,
+       350
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

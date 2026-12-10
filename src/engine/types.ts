@@ -183,6 +183,29 @@ export interface SimApi {
   cooldownRemaining(slot: AbilitySlot): number;
   /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;
+  /**
+   * Put an ability on cooldown now, overriding the one started by its cast: `base` seconds
+   * before haste (its slot's haste applies). For recasts (cooldown starts after the second
+   * cast), forms and stat-dependent cooldowns decided at cast time.
+   */
+  setCooldown(slot: AbilitySlot, base: number): void;
+  /** Set the remaining cooldown directly, in seconds after haste (0 = ready now). */
+  setCooldownRemaining(slot: AbilitySlot, seconds: number): void;
+  /** Reset the basic-attack timer: the next attack can start immediately. */
+  resetAttack(): void;
+  /**
+   * Expected crit multiplier on the current stat sheet (1 + chance × crit damage), for
+   * abilities that can crit. `critDamage` overrides the total crit damage (1.75 = 175%).
+   */
+  critMultiplier(critDamage?: number): number;
+  /**
+   * Damage that applies on-hit effects (Gangplank Q, Ezreal Q, Jayce Hyper Charge...):
+   * runs onAttack hooks (on-hit items, runes, the champion's own on-hit passive), then
+   * deals `inst` and the collected on-hits. `isAttack` (default true) says whether it also
+   * counts as a basic attack for attack counters (Kraken Slayer...); it never touches the
+   * attack timer.
+   */
+  strike(inst: DamageInstance, opts?: { isAttack?: boolean }): number;
 }
 
 /**
@@ -236,6 +259,12 @@ export interface AttackHit {
   /** On-hit instances added so far by this attack's hooks (e.g. for Guinsoo's Phantom Hit). */
   readonly onHits: readonly DamageInstance[];
   readonly isFirstAttack: boolean;
+  /**
+   * The attack's own damage, adjustable by hooks (empowered attacks, Jinx rockets...):
+   * raw = AD × multiplier (× expected crit when canCrit) + flat. Undefined for `sim.strike`
+   * (an ability applying on-hits), whose damage the ability sets itself.
+   */
+  readonly basic?: { multiplier: number; flat: number; type: DamageType; canCrit: boolean; source: string };
 }
 
 export interface SimHooks {
@@ -351,10 +380,10 @@ export interface AbilityDef {
   maxRank: number;
   /** Does it deal damage / need a targetable enemy? */
   targetsEnemy: boolean;
-  /** Base cooldown (before ability haste). */
-  cooldown(rank: number): number;
-  /** Time the champion is locked out after casting. */
-  lockout(rank: number): number;
+  /** Base cooldown (before ability haste). `sheet` is given in simulation (stat-scaled cooldowns). */
+  cooldown(rank: number, sheet?: StatSheet): number;
+  /** Time the champion is locked out after casting. `sheet` is given in simulation (attack-speed-scaled casts). */
+  lockout(rank: number, sheet?: StatSheet): number;
   canCast?(sim: SimApi, rank: number): boolean;
   /** Apply the ability. Return a cooldown override (after haste) if needed. */
   cast(sim: SimApi, rank: number): void;
@@ -362,8 +391,21 @@ export interface AbilityDef {
   describe?(rank: number, sheet: StatSheet, target: TargetProfile): string[];
 }
 
+/**
+ * How ability points work, when not the standard (R at 6/11/16, ranks cost a point each).
+ * Max ranks come from each AbilityDef.maxRank.
+ */
+export interface RankRules {
+  /** Levels at which each R rank unlocks. Default [6, 11, 16]. Karma, Jayce...: [1, 6, 11, 16]. */
+  ultLevels?: number[];
+  /** R ranks are granted automatically and don't spend skill points (Jayce, Elise, Nidalee). */
+  freeUlt?: boolean;
+}
+
 export interface ChampionKit {
   key: string;
+  /** Non-standard ability point rules. */
+  ranks?: RankRules;
   /** The champion's passive and any always-on behavior. */
   effect: Effect;
   abilities: Record<AbilitySlot, AbilityDef>;

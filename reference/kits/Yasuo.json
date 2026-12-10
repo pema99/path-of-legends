@@ -1,0 +1,474 @@
+{
+ "key": "Yasuo",
+ "name": "Yasuo",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Way of the Wanderer",
+   "maxRank": 1,
+   "description": "Yasuo's Critical Strike Chance is increased. Additionally, Yasuo builds toward a shield whenever he is moving. The shield triggers when he takes damage from a champion or monster.",
+   "spells": [
+    {
+     "name": "YasuoPassive",
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "YasuoCritToAD": 50,
+      "CritChanceMultiplier": 1,
+      "CritDamageMod": 0.95
+     },
+     "formulas": {
+      "ShieldValue": "byLevel(125 → 600)",
+      "{74ce5438}": "levelBreakpoints(L1 55, +0/lvl; L7:+-5, L13:+-5, L19:+-5, L25:+-5)",
+      "CurrentCritDamage": "1 × crit damage  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Steel Tempest",
+   "maxRank": 5,
+   "description": "Thrusts forward, damaging all enemies in a line.\n\nOn hit, grants a stack of Gathering Storm for a few seconds. At 2 stacks, Steel Tempest fires a whirlwind that knocks Airborne.\n\nSteel Tempest is treated as a basic attack and scales with all the same things.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "YasuoQ1Wrapper",
+     "cooldown": 4,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 400,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "StabRange": 450,
+      "TornadoRange": 1100,
+      "Cooldown": 4,
+      "StabWidth": 80,
+      "SpinWidth": 260,
+      "GatheringStormDuration": 6,
+      "KnockUpDurationTOOLTIPONLY": 1,
+      "ADRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × AD",
+      "TotalDamageCrit": "BaseDamage + (ADRatio × crit damage) × AD"
+     }
+    },
+    {
+     "name": "YasuoQ",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 520,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YasuoQ1",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 520,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YasuoQ2",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 520,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YasuoQ2Wrapper",
+     "cooldown": 4,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 400,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "YasuoQ3",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 520,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YasuoQ3Mis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YasuoQ3W",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "castRange": 3250,
+     "missileSpeed": 1500,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "YasuoQ3Wrapper",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "YasuoQW",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "castRange": 3250,
+     "missileSpeed": 1500,
+     "castRadius": 400,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "effect2": 100,
+      "effect4": 4
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Wind Wall",
+   "maxRank": 5,
+   "description": "Creates a moving wall that blocks all enemy projectiles for 4 seconds.",
+   "ddragonCooldown": [
+    25,
+    23,
+    21,
+    19,
+    17
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "YasuoW",
+     "cooldown": [
+      25,
+      23,
+      21,
+      19,
+      17
+     ],
+     "castTime": 0.013,
+     "castRange": 5000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "WallLife": 4,
+      "Width": [
+       320,
+       390,
+       460,
+       530,
+       600
+      ],
+      "TravelRange": 450,
+      "BubbleRadius": 300,
+      "Thickness": 100
+     },
+     "effects": {
+      "effect1": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "effect2": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect3": [
+       3,
+       6,
+       9,
+       12,
+       15
+      ],
+      "effect4": [
+       300,
+       350,
+       400,
+       450,
+       500
+      ],
+      "effect5": [
+       320,
+       390,
+       460,
+       530,
+       600
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Sweeping Blade",
+   "maxRank": 5,
+   "description": "Dashes through target enemy, dealing magic damage. Each cast increases subsequent dash's damage, up to a max amount.\n\nCannot be re-cast on the same enemy for a few seconds.\n\nIf Steel Tempest is cast while dashing, it will strike as a circle.",
+   "ddragonCooldown": [
+    0.5,
+    0.4,
+    0.3,
+    0.2,
+    0.1
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "YasuoE",
+     "cooldown": [
+      0.5,
+      0.4,
+      0.3,
+      0.2,
+      0.1
+     ],
+     "castRange": 475,
+     "missileSpeed": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MaxStacks": 4,
+      "StackDuration": 5,
+      "BaseDamage": [
+       70,
+       85,
+       100,
+       115,
+       130
+      ],
+      "APRatio": 0.6,
+      "ADRatio": 0.2,
+      "PerTargetCooldown": [
+       10,
+       9,
+       8,
+       7,
+       6
+      ],
+      "BaseDashSpeed": 750
+     },
+     "effects": {
+      "effect2": [
+       10,
+       9,
+       8,
+       7,
+       6
+      ],
+      "effect3": [
+       0.5,
+       0.4,
+       0.3,
+       0.2,
+       0.1
+      ],
+      "effect6": 750
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × bonus AD + APRatio × AP",
+      "BonusDamagePerStack": "(TotalDamage) × 0.25"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Last Breath",
+   "maxRank": 3,
+   "description": "Blinks to an Airborne enemy champion, dealing physical damage and holding all Airborne enemies in the area in the air. Grants maximum Flow but resets all stacks of Gathering Storm.\n\nFor a moderate time afterwards, Yasuo's critical strikes gain significant Bonus Armor Penetration.",
+   "ddragonCooldown": [
+    70,
+    50,
+    30
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1400,
+    1400,
+    1400
+   ],
+   "spells": [
+    {
+     "name": "YasuoR",
+     "cooldown": [
+      70,
+      50,
+      30
+     ],
+     "castRange": 1400,
+     "missileSpeed": 20,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RBaseDamage": [
+       200,
+       350,
+       500
+      ],
+      "RPercentArmorPen": 60,
+      "RBuffDuration": 15,
+      "RKnockupDuration": 1,
+      "RRadius": 400,
+      "RCastSearchRadius": 1100
+     },
+     "formulas": {
+      "Damage": "RBaseDamage + 1.5 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "YasuoWMovingWall",
+   "cooldown": [
+    26,
+    24,
+    22,
+    20,
+    18,
+    18
+   ],
+   "castTime": 0.0125,
+   "castRange": 6000,
+   "castRadius": 100,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "WallLife": 4
+   },
+   "effects": {
+    "effect1": [
+     15,
+     20,
+     25,
+     30,
+     35,
+     40
+    ],
+    "effect2": [
+     60,
+     90,
+     120,
+     150,
+     180,
+     210
+    ],
+    "effect3": [
+     3,
+     6,
+     9,
+     12,
+     15,
+     18
+    ],
+    "effect4": [
+     300,
+     350,
+     400,
+     450,
+     500,
+     550
+    ],
+    "effect5": [
+     320,
+     390,
+     460,
+     530,
+     600,
+     670
+    ]
+   }
+  }
+ ]
+}

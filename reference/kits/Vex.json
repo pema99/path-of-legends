@@ -1,0 +1,326 @@
+{
+ "key": "Vex",
+ "name": "Vex",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Doom 'n Gloom",
+   "maxRank": 1,
+   "description": "Vex periodically becomes empowered, causing her next basic Ability to fear enemies and interrupt dashes. Whenever a nearby enemy dashes, Vex applies a mark that can be consumed for bonus damage that also reduces the cooldown of her empowered state.",
+   "spells": [
+    {
+     "name": "VexP",
+     "cooldown": 0,
+     "castRange": 1600,
+     "values": {
+      "GloomDuration": 6,
+      "MaxDoomCD": 15,
+      "DashListenerRange": 1600,
+      "DashLockoutTime": 0.5,
+      "GloomCDChamp": 0.25,
+      "GloomCDNonChamp": 0.1,
+      "FearSlowPercentMax": 0.99,
+      "FearedMinionSpeed": 25,
+      "EFearedMinionSpeed": 5,
+      "FearSlowPercentMin": 0.6,
+      "RangeOfMaxFearSlow": 800,
+      "RangeOfMinFearSlow": 250,
+      "APRatio": 0.25
+     },
+     "formulas": {
+      "GloomProcCalc": "byLevel(40 → 150) + APRatio × AP",
+      "FearDuration": "levelBreakpoints(L1 0.75, +0/lvl; L6:+0.25, L9:+0.25, L13:+0.25)",
+      "{c21c264c}": "25000",
+      "DoomCD": "levelBreakpoints(L1 25, +0/lvl; L6:+-3, L11:+-3, L16:+-3)",
+      "GloomMinionMod": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.05, L9:+0.05, L13:+0.05, L16:+0.05)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Mistral Bolt",
+   "maxRank": 5,
+   "description": "Launch a damaging missile that accelerates mid-flight.",
+   "ddragonCooldown": [
+    8,
+    7,
+    6,
+    5,
+    4
+   ],
+   "ddragonCost": [
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "range": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "VexQ",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "cost": [
+      50,
+      55,
+      60,
+      65,
+      65
+     ],
+     "castRange": 1200,
+     "missileSpeed": 700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "APRatio": 0.7
+     },
+     "formulas": {
+      "QDamageCalc": "BaseDamage + APRatio × AP",
+      "{7b4a4737}": "(BaseDamage + 0.5 × AP) × 1.1"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Personal Space",
+   "maxRank": 5,
+   "description": "Gain a shield and damage nearby enemies.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "VexW",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 75,
+     "castTime": 0.25,
+     "castRange": 475,
+     "missileSpeed": 1500,
+     "castRadius": 750,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ShieldAmount": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "ShieldDuration": 2.5,
+      "AOERadius": 475,
+      "BonusAOERadiusVsDashes": 75,
+      "DamageAPRatio": 0.3
+     },
+     "formulas": {
+      "ShieldCalc": "ShieldAmount + 0.75 × AP",
+      "WDamageCalc": "BaseDamage + DamageAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Looming Darkness",
+   "maxRank": 5,
+   "description": "Summon a damaging and slowing zone that applies Gloom to enemies.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "VexE",
+     "cooldown": 13,
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      110
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 1250,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "SlowAmount": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "SlowDuration": 2,
+      "StartingRadius": 200,
+      "RadiusGrowthRate": 13,
+      "APRatio": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "MaxRadius": 300,
+      "GloomCDChampTooltip": 0.25,
+      "GloomCDNonChampTooltip": 0.1
+     },
+     "formulas": {
+      "EDamageCalc": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Shadow Surge",
+   "maxRank": 3,
+   "description": "Fire a missile that marks an enemy champion. Recast to dash to them and deal damage.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2000,
+    2500,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "VexR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castRange": [
+      2000,
+      2500,
+      3000
+     ],
+     "missileSpeed": 1750,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       125,
+       175
+      ],
+      "RecastDamage": [
+       150,
+       250,
+       350
+      ],
+      "R2Duration": 4,
+      "TakedownWindow": 8,
+      "ResetWindow": 12
+     },
+     "formulas": {
+      "RDamageCalc": "BaseDamage + 0.2 × AP",
+      "RecastDamageCalc": "RecastDamage + 0.5 × AP"
+     }
+    },
+    {
+     "name": "VexR2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RecastDamage": [
+       150,
+       250,
+       350
+      ]
+     },
+     "formulas": {
+      "RecastDamageCalc": "RecastDamage + 0.5 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

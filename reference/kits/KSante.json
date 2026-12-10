@@ -1,0 +1,621 @@
+{
+ "key": "KSante",
+ "name": "K'Sante",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Dauntless Instinct",
+   "maxRank": 1,
+   "description": "K'Sante's Abilities mark targets to take more damage on his next Attack.\n\nWhen All Out, K'Sante deals more damage with all Attacks and Abilities.",
+   "spells": [
+    {
+     "name": "KSanteP",
+     "useAnimatorFramerate": true,
+     "values": {
+      "MarkDuration": 4,
+      "RecoveryPercent": 0.8,
+      "ArmorMRMultiplier": 0.002,
+      "PassiveStartingDamage": 0.0035,
+      "MaxHealthDamagePercentBase": 0.01,
+      "MaxHealthDamageResistRatio": 0.0001,
+      "FlatDamage": 12,
+      "MarkDamagePercentMin": 0.01,
+      "MarkDamagePercentMax": 0.02
+     },
+     "formulas": {
+      "{281dd874}": "levelBreakpoints(L1 0.1, +0/lvl; L6:+0.03, L11:+0.03, L16:+0.03)  [shown as %]",
+      "PercentHealthDamage": "{\"StartDataValue\":\"MarkDamagePercentMin\",\"EndDataValue\":\"MarkDamagePercentMax\",\"__type\":\"{ee18a47b}\"}  [shown as %]",
+      "MaxHealthDamagePercent": "MaxHealthDamagePercentBase + MaxHealthDamageResistRatio × bonus armor + MaxHealthDamageResistRatio × bonus MR  [shown as %]"
+     }
+    },
+    {
+     "name": "KSantePDoubleAttack",
+     "cooldown": -100,
+     "castRange": 200,
+     "castRadius": 100
+    },
+    {
+     "name": "KSantePAttack",
+     "cooldown": -100,
+     "castRange": 200,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Ntofo Strikes",
+   "maxRank": 5,
+   "description": "K'Sante strikes, damaging and slowing enemies in a short line.\n\nOn hit, grants a stack of Ntofo Strikes. At 2 stacks, K'Sante fires a shockwave that pulls enemies in.\n\nWhen All Out, cooldown is reduced.",
+   "ddragonCooldown": [
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "KSanteQ",
+     "cooldown": 3.5,
+     "cost": 20,
+     "castTime": 0.35,
+     "castRange": 450,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "FlatDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "RectangleWidth": 100,
+      "RectangleLength": 465,
+      "SlowPercent": 0.8,
+      "SlowDuration": 0.5,
+      "Range": 700,
+      "RecastWindow": 6,
+      "RecastLockoutAO": 1.25,
+      "KnockupDuration": 0.65,
+      "PullSpeed": 500,
+      "PullDistance": 300,
+      "KnockGrav": 30,
+      "StunDuration": 1,
+      "MaxCastTime": 0.45,
+      "MinCastTime": 0.35,
+      "MinCastTimeQ3": 0.35,
+      "BaseCD": 3.5,
+      "MinCD": 2,
+      "RCooldownReduction": 0.33333,
+      "DefenseCapforCooldown": 120,
+      "PullSpeedMin": 110,
+      "PullSpeedMax": 600,
+      "PullDistanceMin": 100,
+      "PullDistanceMax": 400,
+      "LifetimeMax": 0.45
+     },
+     "formulas": {
+      "BaseDamage": "FlatDamage + 0.4 × bonus armor + 0.4 × bonus MR",
+      "{9c9367bc}": "1 × stacks({6244221a}) + 1 × stacks({e3b83f84})"
+     }
+    },
+    {
+     "name": "KSanteQ3",
+     "cooldown": 4,
+     "cost": 20,
+     "castTime": 0.45,
+     "castRange": 450,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RecastWindow": 6,
+      "DamageOneBase": [
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "SlowDuration": 1,
+      "CooldownOneBase": 4,
+      "RectangleWidth": 125,
+      "RectangleLength": 500,
+      "ShieldDuration": 1,
+      "RDamageBase": [
+       35,
+       55,
+       75,
+       95,
+       115
+      ],
+      "PercentHealthDamage": [
+       0.02,
+       0.03,
+       0.04,
+       0.05,
+       0.06
+      ],
+      "CritBonus": 1.5,
+      "ArcRange": 450,
+      "ArcAngle": 80,
+      "ArcSweetSpot": 150,
+      "Range": 700,
+      "DashSpeed": 1600,
+      "AttackRangeExtension": 450,
+      "BetweenCastsCD": 4,
+      "SlowPercent": 0.3,
+      "LeapWindow": 4,
+      "StrikeWidth": 200,
+      "StrikeRange": 600,
+      "EdgeDamagePercent": 0.5,
+      "MinCastTime": 0.2,
+      "MaxCastTime": 0.4,
+      "BonusHPToMinCastTime": 1200,
+      "EmpoweredDashSpeed": 300,
+      "StunDuration": 0.8,
+      "KickoffSpeed": 1200,
+      "KickoffDistance": 350,
+      "DashThroughDistance": 350,
+      "AllOutPercentHealth": [
+       0.06,
+       0.07,
+       0.08,
+       0.09,
+       0.1
+      ],
+      "AllOutPercentHealthValor": 0.001,
+      "SweetSpotWidth": 100,
+      "DefenseCapforCooldown": 250,
+      "HealthCapForCastTime": 1800
+     },
+     "formulas": {
+      "{04324da6}": "DamageOneBase + 1 × AD",
+      "{cdd991ce}": "CooldownOneBase + -0.001 × bonus max health",
+      "RDamage": "RDamageBase + 1 × AD",
+      "EmpoweredAttackDamage": "1 × AD + 20",
+      "BonusPercentHealth": "PercentHealthDamage + AllOutPercentHealthValor × stacks({93574dbd})  [shown as %]",
+      "BonusResistsTooltip": "1 × bonus armor + 1 × bonus MR",
+      "BonusHealthTooltip": "1 × bonus max health"
+     }
+    },
+    {
+     "name": "KSanteQ3Missile",
+     "cooldown": 4,
+     "castRange": 825,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "formulas": {
+      "TotalDamage": "effect2 + 1 × AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Path Maker",
+   "maxRank": 5,
+   "description": "K'Sante charges up, taking reduced damage, then dashes, knocking back and stunning enemies.\n\nWhen All Out, deals increased damage and no longer knocks back or stuns.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    45,
+    45,
+    45,
+    45,
+    45
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "KSanteW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "channelDuration": 1,
+     "castRange": 250,
+     "missileSpeed": 1500,
+     "castRadius": 300,
+     "canMoveWhileChanneling": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       45,
+       85,
+       125,
+       165,
+       205
+      ],
+      "MaxHealthDamage": 0.08,
+      "MaxHealthDamageResistRatio": 0.0002,
+      "MaxDuration": 1,
+      "TimeToFullCharge": 0.9,
+      "DashSpeedBase": 1400,
+      "DashSpeedAO": 1800,
+      "VictimDashMod": 1.3,
+      "MinKnockbackDuration": 0.5,
+      "MaxKnockbackDuration": 1.75,
+      "KnockbackSpeed": 800,
+      "KnockbackDist": 125,
+      "KnockbackDistOnTopOfMod": 0.6,
+      "MinDashBase": 100,
+      "MaxDashBase": 450,
+      "MinDurationTOOLTIP": 0.4,
+      "AOMinDurationTOOLTIP": 0.75,
+      "HexflashBugfixLockout": 0.35,
+      "MinChargeTime": 0.4,
+      "RDamageIncreaseMin": 0.1,
+      "RDamageIncreaseMax": 0.75,
+      "MinimumMinionDamage": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "DamageReduction": 0.25,
+      "RDamageReduction": 0.7,
+      "MaxMonsterDamage": [
+       180,
+       260,
+       340,
+       420,
+       500
+      ]
+     },
+     "formulas": {
+      "TotalMaxHealthDamage": "MaxHealthDamage + MaxHealthDamageResistRatio × bonus armor + MaxHealthDamageResistRatio × bonus MR  [shown as %]"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Footwork",
+   "maxRank": 5,
+   "description": "K'Sante dashes and gains a shield. If targeting an ally, K'Sante dashes to the ally with increased range and both gain a shield.\n\nWhen All Out, cooldown is reduced and speed is increased.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "range": [
+    525,
+    525,
+    525,
+    525,
+    525
+   ],
+   "spells": [
+    {
+     "name": "KSanteE",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      50,
+      55,
+      60,
+      65,
+      70
+     ],
+     "castRange": 25000,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DashDistance": 550,
+      "TargetingForgiveness": 150,
+      "ShieldDuration": 2,
+      "FreeTargetRangeBase": 250,
+      "FreeTargetSpeedBase": 550,
+      "AllySpeedBase": 1100,
+      "FreeTargetRangeAO": 400,
+      "FreeTargetSpeedAO": 1250,
+      "AllySpeedAO": 1400,
+      "ShieldBaseAmountFast": [
+       70,
+       112.5,
+       155,
+       197.5,
+       240
+      ],
+      "DashArrivial": 500,
+      "ShieldHealthRatio": 0.135,
+      "CooldownModAO": 0.5
+     },
+     "formulas": {
+      "TotalShield": "ShieldBaseAmountFast + ShieldHealthRatio × bonus max health"
+     }
+    },
+    {
+     "name": "KSanteEAllyDash",
+     "cooldown": 6,
+     "castRange": 550,
+     "castRadius": 700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DashRange": 700,
+      "DashSpeed": 1400,
+      "KnockbackSpeed": 1600,
+      "KnockupDuration": 0.5,
+      "KnockbackRange": 325,
+      "BaseDamage": 60,
+      "CoolddownRefund": 0.3,
+      "TargetingForgiveness": 150,
+      "SlowLinger": 1,
+      "SlowAmount": 0.8,
+      "ShieldDuration": 1.5,
+      "ShieldAmountBase": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "FreeTargetRange": 250,
+      "FreeTargetSpeed": 1400,
+      "FixedTravelTime": 0.3,
+      "FreeTargetRangeAO": 400,
+      "FreeTargetSpeedAO": 1600,
+      "SlowDecayFactor": 0.75
+     },
+     "formulas": {
+      "TotalShield": "ShieldAmountBase + 0.1 × stacks({7a26bd77})"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "All Out",
+   "maxRank": 3,
+   "description": "K'Sante knocks an enemy back, launching them through any wall in their path. Then, K'Sante goes All Out and dashes after them, gaining increased damage, healing, and transformed abilities at the cost of reduced defenses.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    250,
+    250,
+    250
+   ],
+   "spells": [
+    {
+     "name": "KSanteR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.4,
+     "castRange": 350,
+     "castRadius": 200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "AllOutDuration": 15,
+      "BaseDamage": [
+       80,
+       115,
+       150
+      ],
+      "SlamDownStrikeDamage": [
+       80,
+       115,
+       150
+      ],
+      "WallStunDuration": 0.5,
+      "NoWallStunDuration": 0.25,
+      "MaxSuppressTime": 10,
+      "TackleRange": 300,
+      "TackleSpeed": 2000,
+      "CarrySpeed": 1000,
+      "MaxWallCarry": 25000,
+      "MaxWallCarrySR": 5000,
+      "WallCheckDist": -25,
+      "KSanteLandingOffset": 250,
+      "WallBuffer": 350,
+      "HealthLost": 0.35,
+      "DefensesLost": 0.85,
+      "Omnivamp": 0.2,
+      "AttackSpeed": [
+       0.4,
+       0.6,
+       0.8
+      ],
+      "ArmorPenPercent": 0.5,
+      "KsanteArrivesFirstBySec": 1,
+      "AfterImageArrivesFirstBySec": 0.2,
+      "ManaRegenPercent": 5,
+      "KnockGrav": 14,
+      "TimeToLast": 0.18,
+      "TackleRangeOverstatedNoWall": 3000,
+      "CarrySpeedUnderstatedNoWall": 1600,
+      "CarrySpeedNoWall": 800,
+      "KsanteAnimLockWall": 1,
+      "DistanceTriggerFasterCarrySpeed": 1400,
+      "FasterCarrySpeed": 1500,
+      "AuraOffset": 200,
+      "LingeringPerceptionPostStun": 1.5,
+      "WallLookAhead": 100,
+      "VfxInWallPerDistance": 200,
+      "AnimationDashTime": 0.3,
+      "DistanceRatioMin": 600,
+      "DistanceRatioMax": 2000,
+      "CarrySpeedRatioMin": 900,
+      "CarrySpeedRatioMax": 1700,
+      "CameraHoldRatioMin": 0.2,
+      "CameraHoldRatioMax": 0.7,
+      "InitialAnimHoldMax": 0.27,
+      "CastTime": 0.35,
+      "WallBufferFailCase": 100,
+      "VictimCameraZoomMin": 0.5,
+      "VictimCameraZoomMax": 0.8
+     },
+     "formulas": {
+      "TotalDamageSlamDown": "SlamDownStrikeDamage + 0.05 × bonus max health"
+     }
+    },
+    {
+     "name": "KSanteREndEarly",
+     "cooldown": 1.5,
+     "castRange": 20,
+     "missileSpeed": 943.8,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect6": 6
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "KSanteRMissile1",
+   "cooldown": 4,
+   "castRange": 2000,
+   "missileSpeed": 1800,
+   "castRadius": 210,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "formulas": {
+    "TotalDamage": "effect2 + 1 × AD"
+   }
+  },
+  {
+   "name": "KSanteESelfDash",
+   "cooldown": [
+    9,
+    8.5,
+    8,
+    7.5,
+    7,
+    6.5
+   ],
+   "castRange": 25000,
+   "castRadius": 600,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "DashDistance": 550,
+    "AllyDashSpeed": 1600,
+    "TargetingForgiveness": 150,
+    "ShieldDuration": 2,
+    "ShieldBaseAmount": [
+     45,
+     70,
+     95,
+     120,
+     145,
+     170
+    ],
+    "FreeTargetRangeBase": 250,
+    "FreeTargetSpeedBase": 1500,
+    "FreeTargetRangeAO": 400,
+    "FreeTargetSpeedAO": 2100,
+    "ShieldBaseAmountFast": [
+     45,
+     65,
+     85,
+     105,
+     125,
+     145
+    ]
+   },
+   "formulas": {
+    "TotalShield": "ShieldBaseAmountFast + 0.15 × stacks({5eb30a0d})"
+   }
+  },
+  {
+   "name": "KSanteW_AllOut",
+   "cooldown": [
+    14,
+    13,
+    12,
+    11,
+    10,
+    10
+   ],
+   "cost": 100,
+   "channelDuration": 1,
+   "castRange": 250,
+   "missileSpeed": 1500,
+   "castRadius": 300,
+   "canMoveWhileChanneling": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "MaxDuration": 1,
+    "TimeToFullCharge": 0.95,
+    "DashSpeedBase": 1000,
+    "VictimDashMod": 1.3,
+    "KnockbackSpeed": 800,
+    "KnockbackDist": 125,
+    "KnockbackDistOnTopOfMod": 0.6,
+    "MinDashBase": 100,
+    "MaxDashBase": 450
+   },
+   "formulas": {
+    "{98da435c}": "levelBreakpoints(L1 40, +12/lvl)",
+    "MaxMonsterDamage": "levelBreakpoints(L1 50, +25/lvl)"
+   }
+  }
+ ]
+}

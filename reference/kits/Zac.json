@@ -1,0 +1,386 @@
+{
+ "key": "Zac",
+ "name": "Zac",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Cell Division",
+   "maxRank": 1,
+   "description": "Each time Zac hits an enemy with an ability, he sheds a chunk of himself that can be reabsorbed to restore Health. Upon taking fatal damage, Zac splits into 4 bloblets that attempt to recombine. If any bloblets remain, he will revive with an amount of Health depending on the Health of the surviving bloblets. Each bloblet has a percentage of Zac's maximum Health, Armor and Magic Resistance. This ability has a 5 minute cooldown.",
+   "spells": [
+    {
+     "name": "ZacPassiveChunkDrop",
+     "cooldown": 300,
+     "values": {
+      "ReviveCooldown": 300
+     },
+     "formulas": {
+      "HealPercent": "byLevel(0.04 → 0.08)  [shown as %]",
+      "ReviveBlobletDuration": "levelBreakpoints(L1 8, +0/lvl; L6:+-1, L10:+-1, L13:+-1, L17:+-1)",
+      "TotalHeal": "(HealPercent) × 1 × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Stretching Strikes",
+   "maxRank": 5,
+   "description": "Zac stretches an arm, grabbing an enemy. Attacking a different enemy will cause him to throw both targets towards each other.",
+   "ddragonCooldown": [
+    14,
+    12.5,
+    11,
+    9.5,
+    8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ZacQ",
+     "cooldown": [
+      14,
+      12.5,
+      11,
+      9.5,
+      8
+     ],
+     "castTime": 0.33,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "APRatio": 0.3,
+      "HealthRatio": 0.03,
+      "HPCost": 0.08,
+      "MissileRange": 800,
+      "SlowAmount": -0.4,
+      "SlowDuration": 0.5,
+      "TetherDuration": 2.5,
+      "TetherFalloffDistance": 900,
+      "MaxSlamDistance": 700,
+      "YankDistance": 300,
+      "CollisionAoE": 300
+     },
+     "effects": {
+      "effect2": 0.08,
+      "effect3": 800,
+      "effect4": -0.4,
+      "effect5": 0.5,
+      "effect6": 2.5,
+      "effect7": 900,
+      "effect8": 700,
+      "effect9": 300,
+      "effect10": 300
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP + HealthRatio × bonus max health",
+      "MaxDamageTooltip": "({\"mSpellCalculationKey\":\"TotalDamage\",\"__type\":\"{f3cbe7b2}\"}) × (2)",
+      "HealthCostTooltip": "(HPCost) × ((1 × max health) × (1 × current health))"
+     }
+    },
+    {
+     "name": "ZacQMissile",
+     "cooldown": 0,
+     "castRange": 951,
+     "missileSpeed": 2800,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZacQAttack",
+     "cooldown": 0,
+     "castTime": 0.33,
+     "castRange": 600,
+     "missileSpeed": 1000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Unstable Matter",
+   "maxRank": 5,
+   "description": "Zac explodes outward towards nearby enemies, dealing a percentage of their maximum health as magic damage.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "ZacW",
+     "cooldown": 5,
+     "castRange": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "APRatioToPercentDamage": 0.03,
+      "BaseMaxHealthDamage": [
+       0.04,
+       0.05,
+       0.06,
+       0.07,
+       0.08
+      ],
+      "HealthPercentTooltip": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "HPCost": 0.04,
+      "PercentHealthDamage": [
+       0.04,
+       0.05,
+       0.06,
+       0.07,
+       0.08
+      ],
+      "RefundOnBlobPickup": 1,
+      "MaxMinionDamage": 200
+     },
+     "effects": {
+      "effect1": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect2": 0.04,
+      "effect3": [
+       0.04,
+       0.05,
+       0.06,
+       0.07,
+       0.08
+      ],
+      "effect4": 1,
+      "effect5": 200
+     },
+     "formulas": {
+      "DisplayPercentDamage": "(HealthPercentTooltip + APRatioToPercentDamage × AP) × 0.01  [shown as %]",
+      "TooltipHealthCost": "(HPCost) × ((1 × max health) × (1 × current health))"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Elastic Slingshot",
+   "maxRank": 5,
+   "description": "Zac attaches his arms to the ground and stretches back, launching himself forward.",
+   "ddragonCooldown": [
+    21,
+    18,
+    15,
+    12,
+    9
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "ZacE",
+     "cooldown": [
+      22,
+      19,
+      16,
+      13,
+      10
+     ],
+     "channelDuration": [
+      0.9,
+      1,
+      1.1,
+      1.2,
+      1.3
+     ],
+     "castRange": 300,
+     "missileSpeed": 1500,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "HPCost": 0.04,
+      "MaxRange": [
+       1200,
+       1350,
+       1500,
+       1650,
+       1800
+      ],
+      "ChannelTime": [
+       0.9,
+       1,
+       1.1,
+       1.2,
+       1.3
+      ],
+      "MinimumStun": 0.5,
+      "MinimumSpeed": 500,
+      "MaximumSpeed": 1350,
+      "DistanceToSpeedRatio": 0.6,
+      "KnockupRadius": 265,
+      "VFXWarningTime": 1
+     },
+     "effects": {
+      "effect1": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "effect2": 0.04,
+      "effect3": [
+       1200,
+       1350,
+       1500,
+       1650,
+       1800
+      ],
+      "effect4": [
+       0.9,
+       1,
+       1.1,
+       1.2,
+       1.3
+      ],
+      "effect5": 0.5,
+      "effect6": 500,
+      "effect7": 1350,
+      "effect8": 0.6,
+      "effect9": 265,
+      "effect10": 1
+     },
+     "formulas": {
+      "MaxStun": "(MinimumStun) × (2)",
+      "Damage": "BaseDamage + 0.8 × AP",
+      "HealthCostTooltip": "(HPCost) × ((1 × max health) × (1 × current health))"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Let's Bounce!",
+   "maxRank": 3,
+   "description": "Zac bounces four times, knocking up enemies hit and slowing them.",
+   "ddragonCooldown": [
+    120,
+    105,
+    90
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "ZacR",
+     "cooldown": [
+      120,
+      105,
+      90
+     ],
+     "castTime": 0.3,
+     "channelDuration": 1.1,
+     "castRange": 300,
+     "missileSpeed": 1800,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Bounces": 4,
+      "TimeBetweenBounces": 1,
+      "KnockupDuration": 1,
+      "BaseDamageBounce": [
+       120,
+       190,
+       260
+      ],
+      "DamageReductionBounce": 0.5,
+      "KnockbackDistance": 250,
+      "KnockbackRange": 300,
+      "BeginningMS": 0.2,
+      "EndingMS": 0.5,
+      "SlowAmount": 0.2,
+      "SlowDuration": 1,
+      "BounceAPRatioTooltip": 0.4
+     },
+     "formulas": {
+      "DamagePerBounce": "BaseDamageBounce + BounceAPRatioTooltip × AP",
+      "DamagePerSubsequentBounce": "(DamagePerBounce) × DamageReductionBounce",
+      "DurationTooltip": "(TimeBetweenBounces) × ((Bounces + -1))",
+      "MaxDamageTooltip": "BounceAPRatioTooltip × AP + BaseDamageBounce + (((BaseDamageBounce + BounceAPRatioTooltip × AP)) × (DamageReductionBounce)) × ((Bounces + -1))"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,399 @@
+{
+ "key": "Quinn",
+ "name": "Quinn",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Harrier",
+   "maxRank": 1,
+   "description": "Valor, Quinn's Demacian eagle, periodically marks enemies with Harrier. Quinn's first basic attack against Harrier targets will deal bonus physical damage.",
+   "spells": [
+    {
+     "name": "QuinnPassive",
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RevealDuration": 4,
+      "ModesPassiveDamageMultiplier": 1,
+      "ADRatio": 0.4
+     },
+     "formulas": {
+      "BonusDamage": "(byLevel(15 → 120) + ADRatio × bonus AD) × ModesPassiveDamageMultiplier",
+      "BonusMonsterDmg": "75"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Blinding Assault",
+   "maxRank": 5,
+   "description": "Quinn calls Valor to mark an enemy and hinder its vision before damaging all enemies in the immediate area.",
+   "ddragonCooldown": [
+    11,
+    10.5,
+    10,
+    9.5,
+    9
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1025,
+    1025,
+    1025,
+    1025,
+    1025
+   ],
+   "spells": [
+    {
+     "name": "QuinnQ",
+     "cooldown": [
+      11,
+      10.5,
+      10,
+      9.5,
+      9
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 1050,
+     "missileSpeed": 1550,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       65,
+       100,
+       135,
+       170,
+       205
+      ],
+      "ADRatio": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ],
+      "APRatio": 0.5,
+      "VisionReductionRadius": -1000,
+      "VisionReductionDuration": 1.75,
+      "BonusMonsterDmgMult": 1
+     },
+     "effects": {
+      "effect2": -1000,
+      "effect3": 1.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × bonus AD + APRatio × AP",
+      "TotalDamageMonster": "(TotalDamage) × (1 + BonusMonsterDmgMult)"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Heightened Senses",
+   "maxRank": 5,
+   "description": "Passively grants Quinn Attack Speed and Move Speed after she attacks a Harrier target. Activate to have Valor reveal a large area nearby.",
+   "ddragonCooldown": [
+    50,
+    45,
+    40,
+    35,
+    30
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    2100,
+    2100,
+    2100,
+    2100,
+    2100
+   ],
+   "spells": [
+    {
+     "name": "QuinnW",
+     "cooldown": [
+      50,
+      45,
+      40,
+      35,
+      30
+     ],
+     "castRange": 2500,
+     "missileSpeed": 20,
+     "castRadius": 1200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeedBonus": [
+       0.28,
+       0.41,
+       0.54,
+       0.67,
+       0.8
+      ],
+      "CherryBonusHaste": 100,
+      "BuffDuration": 2,
+      "MovespeedAmount": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "VisionRadius": 2100,
+      "VisionDuration": 2
+     },
+     "effects": {
+      "effect1": 2,
+      "effect3": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "effect4": 2100,
+      "effect5": 2
+     }
+    },
+    {
+     "name": "QuinnWEnhanced",
+     "cooldown": 0,
+     "castRange": 525,
+     "missileSpeed": 2000,
+     "castRadius": 100
+    },
+    {
+     "name": "QuinnWInFlight",
+     "cooldown": 8,
+     "cost": 50,
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "QuinnWTimingMissile",
+     "cooldown": 0,
+     "castRange": 150,
+     "missileSpeed": 1350,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Vault",
+   "maxRank": 5,
+   "description": "Quinn dashes to an enemy, dealing physical damage and slowing the target's Move Speed. Upon reaching the target, she leaps off the target, briefly interrupting it, and lands near her maximum Attack Range away from the target.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    675,
+    675,
+    675,
+    675,
+    675
+   ],
+   "spells": [
+    {
+     "name": "QuinnE",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": 50,
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 20,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowAmount": 0.5,
+      "BaseDamage": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "SlowDecayTime": 1.5
+     },
+     "effects": {
+      "effect1": 0.5,
+      "effect2": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect3": 1.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.2 × bonus AD"
+     }
+    },
+    {
+     "name": "QuinnESecond",
+     "cooldown": [
+      25,
+      20,
+      15,
+      6,
+      6
+     ],
+     "cost": [
+      65,
+      80,
+      0,
+      0,
+      15
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Behind Enemy Lines",
+   "maxRank": 3,
+   "description": "Quinn and Valor team up to fly around at great speed. Ending the ability casts Skystrike, which deals damage to nearby enemies and marks champions with Harrier.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    50,
+    25,
+    0
+   ],
+   "range": [
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "QuinnR",
+     "cooldown": 3,
+     "cost": [
+      25,
+      0,
+      0
+     ],
+     "castTime": 0.25,
+     "castRange": 650,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MovementSpeedMod": [
+       0.7,
+       1,
+       1.3
+      ],
+      "SlowDuration": 3,
+      "HarrierCooldown": 7,
+      "RHarrierMarkDuration": 4.5,
+      "ADRatio": 0.35,
+      "BaseDamage": [
+       60,
+       90,
+       120
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "QuinnRFinale",
+     "cooldown": 1,
+     "castTime": 0.25,
+     "castRange": 400,
+     "castRadius": 700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect3": [
+       0.7,
+       1,
+       1.3
+      ],
+      "effect7": [
+       100,
+       50,
+       0
+      ]
+     }
+    },
+    {
+     "name": "QuinnRReturnToQuinn",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 650,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect3": [
+       0.7,
+       1,
+       1.3
+      ],
+      "effect7": [
+       100,
+       50,
+       0
+      ]
+     }
+    },
+    {
+     "name": "QuinnRChannel",
+     "cooldown": 0,
+     "castRadius": 300
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

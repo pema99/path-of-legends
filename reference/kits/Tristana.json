@@ -1,0 +1,291 @@
+{
+ "key": "Tristana",
+ "name": "Tristana",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Draw a Bead",
+   "maxRank": 1,
+   "description": "Increases Tristana's Attack Range as she levels.",
+   "spells": [
+    {
+     "name": "TristanaPassive",
+     "cooldown": 0,
+     "formulas": {
+      "BonusPassiveRange": "byLevel(0 → 150)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Rapid Fire",
+   "maxRank": 5,
+   "description": "Tristana fires her weapon rapidly, increasing her Attack Speed for a short time.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    15,
+    20,
+    25,
+    30,
+    35
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "TristanaQ",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      50
+     ],
+     "castRange": 20,
+     "missileSpeed": 1450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeedMod": [
+       0.4,
+       0.6,
+       0.8,
+       1,
+       1.2
+      ],
+      "BuffDuration": 7
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Rocket Jump",
+   "maxRank": 5,
+   "description": "Tristana fires at the ground to propel her to a distant location, dealing damage and slowing surrounding units for a brief period where she lands.",
+   "ddragonCooldown": [
+    22,
+    20,
+    18,
+    16,
+    14
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "TristanaW",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      50
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 270,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "SlowDuration": 2,
+      "SlowMod": -0.4,
+      "DamageRadius": 350,
+      "ADRatio": 1,
+      "APRatio": 0.5
+     },
+     "formulas": {
+      "LandingDamage": "BaseDamage + ADRatio × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Explosive Charge",
+   "maxRank": 5,
+   "description": "When Tristana kills a unit, her cannonballs burst into shrapnel, dealing damage to surrounding enemies. Can be activated to place a bomb on a target enemy that explodes after a short duration dealing damage to surrounding units.",
+   "ddragonCooldown": [
+    16,
+    15.5,
+    15,
+    14.5,
+    14
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "TristanaE",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 550,
+     "missileSpeed": 2400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassiveBaseDamage": [
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "PassiveRadius": 300,
+      "ActiveBaseDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "ActiveBADRatio": 0.8,
+      "ActiveRadius": 300,
+      "ActiveTowerRadius": 600,
+      "ActiveMaxStacks": 4,
+      "ActiveDuration": 4,
+      "ActivePerStackAmp": 0.25,
+      "CritChanceModifier": 0.4,
+      "APRatio": 0.5
+     },
+     "formulas": {
+      "PassiveDamage": "PassiveBaseDamage + 0.25 × AP",
+      "ActiveDamage": "(ActiveBaseDamage + (ActiveBADRatio) × bonus AD + APRatio × AP) × (1 + (CritChanceModifier × stat#8) × ((1 × crit damage + -1)))",
+      "ActiveMaxDamage": "(ActiveDamage) × (1 + (ActivePerStackAmp) × (ActiveMaxStacks))"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Buster Shot",
+   "maxRank": 3,
+   "description": "Tristana loads a massive cannonball into her weapon and fires it at an enemy unit. This deals Magic Damage and knocks the target back. If the target is carrying the Explosive Charge bomb, the bomb detonation radius is doubled.",
+   "ddragonCooldown": [
+    100,
+    100,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "TristanaR",
+     "cooldown": 100,
+     "cost": 100,
+     "castRange": 550,
+     "missileSpeed": 2000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       225,
+       275,
+       325
+      ],
+      "KnockbackDistance": [
+       600,
+       800,
+       1000
+      ],
+      "KnockbackArea": 200,
+      "StunDuration": [
+       0.4,
+       0.55,
+       0.7
+      ],
+      "APRatio": 1
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.7 × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "TristanaSkin80Manager",
+   "values": {
+    "GoldToNextForm": 6000,
+    "SecondsOutOfCombatTillTransform": 5,
+    "SecondsOutOfCombatTillEmote": 3,
+    "WEmpoweredFormDuration": 5
+   }
+  }
+ ]
+}

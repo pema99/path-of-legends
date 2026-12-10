@@ -1,0 +1,386 @@
+{
+ "key": "Galio",
+ "name": "Galio",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Colossal Smash",
+   "maxRank": 1,
+   "description": "Every few seconds, Galio's next basic attack deals bonus magic damage in an area.",
+   "spells": [
+    {
+     "name": "GalioPassive",
+     "values": {
+      "ChargeRatePerHit": 3,
+      "PassiveCooldown": 5
+     },
+     "formulas": {
+      "TotalDamage": "byLevel(15 → 115) + 1 × AD + 0.4 × AP + 0.6 × bonus MR",
+      "PassiveCooldownModified": "(cooldownMultiplier) × (PassiveCooldown)"
+     }
+    },
+    {
+     "name": "GalioPassiveAttack",
+     "cooldown": 0,
+     "castRange": 600,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Winds of War",
+   "maxRank": 5,
+   "description": "Galio fires two windblasts that converge into a large tornado that deals damage over time.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "GalioQ",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "SuperQDuration": 2,
+      "SuperQMonsterMaxDamage": 50,
+      "SuperQBasePercentage": 2,
+      "TornadoTicks": 4
+     },
+     "formulas": {
+      "QMissileDamage": "BaseDamage + 0.7 × AP",
+      "{85f4c0e9}": "SuperQBasePercentage + 0.01 × AP",
+      "PercentSuperQDamageTT": "({85f4c0e9}) × TornadoTicks",
+      "SuperQMonsterMaxDamageTotal": "(SuperQMonsterMaxDamage) × (TornadoTicks)"
+     }
+    },
+    {
+     "name": "GalioQMissile",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1400,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GalioQMissileR",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1400,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GalioQSuper",
+     "cooldown": 0,
+     "castRange": 120,
+     "missileSpeed": 60,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Shield of Durand",
+   "maxRank": 5,
+   "description": "Galio charges a defensive stance, moving slowly. Upon releasing the charge, Galio will taunt and damage nearby enemies.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    275,
+    275,
+    275,
+    275,
+    275
+   ],
+   "spells": [
+    {
+     "name": "GalioW",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 50,
+     "channelDuration": 1.25,
+     "castRange": 275,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinimumWBaseDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "MaximumWBaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "PassiveShieldHealthRatio": [
+       0.08,
+       0.11,
+       0.14,
+       0.17,
+       0.2
+      ],
+      "MRRatio": 0.0008,
+      "PhysicalDRPercent": 0.5,
+      "DamageReductionBase": [
+       0.25,
+       0.3,
+       0.35,
+       0.4,
+       0.45
+      ],
+      "MaxChargeDuration": 2,
+      "SelfSlowPercent": 15,
+      "CCDurationMin": 0.5,
+      "HpRatio": 0.0001,
+      "CCDurationMax": 1.5,
+      "DRLingerDuration": 2,
+      "ApRatio": 0.0004
+     },
+     "formulas": {
+      "TotalPassiveShield": "PassiveShieldHealthRatio × max health",
+      "MagicDamageReduction": "(DamageReductionBase + APRatio × AP + MRRatio × bonus MR + HPRatio × bonus max health) × 1  [shown as %]",
+      "PhysicalDamageReduction": "(MagicDamageReduction) × PhysicalDRPercent",
+      "MinTotalDamage": "MinimumWBaseDamage + 0.3 × AP",
+      "MaxTotalDamage": "(MinTotalDamage) × 3",
+      "PassiveShieldOOCTimer": "levelBreakpoints(L1 12, +0/lvl; L6:+-1, L11:+-3)",
+      "{7a7521c1}": "(MagicDamageReduction) × 100",
+      "{c9a870dd}": "(MagicDamageReduction) × 50"
+     }
+    },
+    {
+     "name": "GalioW2",
+     "cooldown": 0,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "BaseApRatio": 0.6
+     },
+     "effects": {
+      "effect3": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect4": 0.6
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Justice Punch",
+   "maxRank": 5,
+   "description": "Galio will briefly step back and charge, knocking up the first enemy champion he encounters.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "GalioE",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "castRadius": 200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       135,
+       170,
+       205,
+       240
+      ],
+      "KnockupDuration": 0.75,
+      "MinRange": 250
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × AP",
+      "PVEDamage": "(TotalDamage) × 0.8"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Hero's Entrance",
+   "maxRank": 3,
+   "description": "Galio designates an ally's position as his landing spot, granting all allies in the area a magic shield. After a delay Galio smashes down location, knocking up nearby enemies.",
+   "ddragonCooldown": [
+    180,
+    160,
+    140
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    4000,
+    4750,
+    5500
+   ],
+   "spells": [
+    {
+     "name": "GalioR",
+     "cooldown": [
+      180,
+      160,
+      140
+     ],
+     "cost": 100,
+     "channelDuration": 2.75,
+     "castRange": [
+      4000,
+      4750,
+      5500
+     ],
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "StunDurationOuter": 0.75,
+      "TemporaryWShieldDuration": 5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.7 × AP + 1 × bonus MR"
+     }
+    },
+    {
+     "name": "GalioRSpellPassive",
+     "cooldown": [
+      200,
+      180,
+      160
+     ],
+     "cost": 100,
+     "channelDuration": 3,
+     "castRange": [
+      4000,
+      4750,
+      5500
+     ],
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350
+      ],
+      "effect2": 1.25,
+      "effect3": 0.75,
+      "effect4": 2.5,
+      "effect5": [
+       20,
+       25,
+       30
+      ],
+      "effect8": [
+       4000,
+       4750,
+       5500
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

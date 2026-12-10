@@ -1,0 +1,450 @@
+{
+ "key": "Ryze",
+ "name": "Ryze",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Arcane Mastery",
+   "maxRank": 1,
+   "description": "Ryze's spells deal extra damage based on his Bonus Mana, and he gains a percentage increase to his maximum Mana based on his Ability Power.",
+   "spells": [
+    {
+     "name": "RyzePassive",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PercentManaIncrease": 10,
+      "APAmount": 100
+     },
+     "effects": {
+      "effect1": [
+       10,
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "effect2": [
+       60,
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     },
+     "formulas": {
+      "{92bc0080}": "0.05 × AP",
+      "PassiveManaCalcTooltip": "(PercentManaIncrease × AP) × 0.01"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Overload",
+   "maxRank": 5,
+   "description": "Passively, Ryze's other basic abilities reset the cooldown of Overload and charge a rune. When Ryze casts Overload with 2 runes charged, he gains a brief burst of Move Speed.\n\nOn cast, Ryze throws a charge of pure energy in a line, dealing damage to the first enemy struck. If the target has Flux on it, Overload deals extra damage and bounces to nearby enemies with Flux.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    40,
+    38,
+    36,
+    34,
+    32
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "RyzeQWrapper",
+     "cooldown": 5,
+     "cost": [
+      38,
+      36,
+      34,
+      32,
+      32
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       95,
+       115,
+       135,
+       155
+      ],
+      "APRatio": 0.6,
+      "DamageAmp": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "MovementSpeedAmount": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "MovementSpeedDuration": 2,
+      "MaximumRunes": 2,
+      "RuneDuration": 4
+     },
+     "formulas": {
+      "QDamageCalc": "BaseDamage + APRatio × AP + 0.02 × resource"
+     }
+    },
+    {
+     "name": "RyzeQ",
+     "cooldown": 6,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "effect2": 4,
+      "effect3": 55,
+      "effect4": [
+       25,
+       28,
+       31,
+       34,
+       37
+      ],
+      "effect5": 2,
+      "effect6": 2,
+      "effect7": 3,
+      "effect8": 3,
+      "effect9": 2
+     }
+    },
+    {
+     "name": "RyzeQMissile",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "effect2": 3,
+      "effect3": 40
+     }
+    },
+    {
+     "name": "RyzeQMS",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect2": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Rune Prison",
+   "maxRank": 5,
+   "description": "Ryze traps a target in a cage of runes, damaging them and slowing their movement. If the target has Flux on it, they are instead rooted.",
+   "ddragonCooldown": [
+    11,
+    10.5,
+    10,
+    9.5,
+    9
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    615,
+    615,
+    615,
+    615,
+    615
+   ],
+   "spells": [
+    {
+     "name": "RyzeW",
+     "cooldown": [
+      11,
+      10.5,
+      10,
+      9.5,
+      9
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowAmount": 0.5,
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "CCDuration": 1.5
+     },
+     "formulas": {
+      "WDamageCalc": "BaseDamage + 0.7 × AP + 0.03 × resource"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Spell Flux",
+   "maxRank": 5,
+   "description": "Ryze releases an orb of pure magical power that damages an enemy and debuffs all nearby enemies. Ryze's spells have additional effects against the debuffed enemy.",
+   "ddragonCooldown": [
+    3.5,
+    3.25,
+    3,
+    2.75,
+    2.5
+   ],
+   "ddragonCost": [
+    40,
+    50,
+    60,
+    70,
+    80
+   ],
+   "range": [
+    615,
+    615,
+    615,
+    615,
+    615
+   ],
+   "spells": [
+    {
+     "name": "RyzeE",
+     "cooldown": [
+      3.5,
+      3.25,
+      3,
+      2.75,
+      2.5
+     ],
+     "cost": [
+      50,
+      60,
+      70,
+      80,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 3500,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "APRatio": 0.6,
+      "DebuffDuration": 4,
+      "BounceRadius": 350,
+      "DamageAmp": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "BounceRadiusLargeUnit": 400,
+      "BounceRadiusQSmallUnit": 350,
+      "BounceRadiusQLargeUnit": 500
+     },
+     "formulas": {
+      "EDamageCalc": "BaseDamage + APRatio × AP + 0.02 × resource"
+     }
+    },
+    {
+     "name": "RyzeEMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500
+    }
+   ]
+  },
+  "R": {
+   "name": "Realm Warp",
+   "maxRank": 3,
+   "description": "Passively, Overload deals even more damage against targets with Flux.\n\nOn cast, Ryze creates a portal to a nearby location. After a few seconds, allies standing near the portal are teleported to the target location.",
+   "ddragonCooldown": [
+    180,
+    160,
+    140
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    3000,
+    3000,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "RyzeR",
+     "cooldown": [
+      180,
+      160,
+      140
+     ],
+     "cost": 100,
+     "castRange": 3000,
+     "missileSpeed": 1700,
+     "castRadius": 365,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ChargeTime": 2.1,
+      "TeleportTime": 0.65,
+      "AllyIndicatorBuffDuration": 0.75,
+      "ChargeTimeTooltip": 2,
+      "OverloadDamageBonus": [
+       40,
+       70,
+       100
+      ],
+      "OverloadHealPercent": [
+       20,
+       25,
+       30
+      ],
+      "HealPercentMinionMod": 0.33,
+      "MinimumCastRange": 1000
+     },
+     "effects": {
+      "effect6": 6
+     }
+    },
+    {
+     "name": "RyzeR2",
+     "cooldown": 0,
+     "castTime": 0.75,
+     "castRange": 2500,
+     "missileSpeed": 4000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 12,
+      "effect2": 100,
+      "effect3": [
+       50,
+       75,
+       100
+      ],
+      "effect4": 1.5,
+      "effect5": [
+       150,
+       250,
+       350
+      ],
+      "effect6": 6
+     }
+    },
+    {
+     "name": "RyzeRChannel",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 1700,
+     "castRadius": 450,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 4,
+      "effect2": 100,
+      "effect3": [
+       25,
+       40,
+       55
+      ],
+      "effect4": 1.5,
+      "effect5": [
+       150,
+       250,
+       350
+      ],
+      "effect6": 6
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

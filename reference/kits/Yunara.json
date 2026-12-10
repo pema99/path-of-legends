@@ -1,0 +1,303 @@
+{
+ "key": "Yunara",
+ "name": "Yunara",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Vow of the First Lands",
+   "maxRank": 1,
+   "description": "Yunara's Critical Strikes deal bonus magic damage.",
+   "spells": [
+    {
+     "name": "YunaraPassive",
+     "cooldown": 0,
+     "formulas": {
+      "Calc_Damage_Amp": "0.1 + 0.001 × AP  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Cultivation of Spirit",
+   "maxRank": 5,
+   "description": "Yunara gains Attack Speed, bonus damage On-Hit, and her Attacks spread to nearby enemies.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "YunaraQ",
+     "cooldown": 0,
+     "cost": 30,
+     "missileSpeed": 2000,
+     "castRadius": 300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Resource_Max": 8,
+      "Resource_Champion": 2,
+      "Resource_Nonchampion": 1,
+      "Resource_Loss": 1,
+      "Resource_Loss_Interval": 0.5,
+      "Resource_Duration": 6,
+      "Buff_Duration": 5,
+      "Spread_Radius": 300,
+      "Spread_AD_Ratio": 0.3,
+      "Spread_Lifesteal_Efficacy": 1,
+      "Spread_Onhit_Efficacy": 0.3,
+      "Attack_Speed": [
+       0.2,
+       0.3,
+       0.4,
+       0.5,
+       0.6
+      ],
+      "Damage": [
+       3,
+       8,
+       13,
+       18,
+       23
+      ],
+      "Damage_Passive": [
+       3,
+       8,
+       13,
+       18,
+       23
+      ]
+     },
+     "formulas": {
+      "Calc_Passive_Damage": "Damage_Passive + 0.2 × AP",
+      "Calc_Attack_Speed": "Attack_Speed  [shown as %]",
+      "Calc_Damage": "Damage + 0.2 × AP",
+      "Calc_Damage_Spread": "Spread_AD_Ratio × AD",
+      "Calc_Minion_Execute_Threshold": "0.3  [shown as %]",
+      "Calc_Minion_Execute_Amp": "2.5  [shown as %]"
+     }
+    },
+    {
+     "name": "YunaraQBounceMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "YunaraQBounceCritMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Arc of Judgment | Arc of Ruin",
+   "maxRank": 5,
+   "description": "Yunara fires a spinning prayer bead that deals damage and slows enemies. While in her Transcendent State she instead fires off a laser that deals damage and slows enemies.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "YunaraW",
+     "cost": 60,
+     "castRange": 1150,
+     "missileSpeed": 2150,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Cast_Time_Base": 0.45,
+      "Cast_Time_Min": 0.225,
+      "Cast_Time_Attack_Speed_Cap": 100,
+      "Cast_Time_Base_Empowered": 0.6,
+      "Cast_Time_Min_Empowered": 0.45,
+      "Cast_Time_Attack_Speed_Cap_Empowered": 100,
+      "Linger_Duration": 1,
+      "Damage": [
+       55,
+       95,
+       135,
+       175,
+       215
+      ],
+      "ADRatio": 0.85,
+      "APRatio": 0.5,
+      "DPS_Modifier": 0.6,
+      "Slow_Duration": 1.5,
+      "Slow_Amount": 0.99,
+      "Minion_Execute_Tick_Count": 6
+     },
+     "formulas": {
+      "Calc_Damage_Initial": "Damage + ADRatio × bonus AD + APRatio × AP",
+      "Calc_Damage_Per_Second": "(Calc_Damage_Initial) × DPS_Modifier",
+      "{669adf33}": "(Calc_Damage_Initial) × {\"mSpellCalculationKey\":\"Calc_Minion_Damage_Mod\",\"__type\":\"{f3cbe7b2}\"}",
+      "Calc_Slow": "Slow_Amount  [shown as %]",
+      "Calc_Minion_Damage_Mod": "levelBreakpoints(L1 0.5, +0/lvl; L9:+0.25, L13:+0.25)  [shown as %]"
+     }
+    },
+    {
+     "name": "YunaraW2",
+     "castRange": 1150,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Kanmei's Steps | Untouchable Shadow",
+   "maxRank": 5,
+   "description": "Yunara gains Move Speed and becomes Ghosted. While in her Transcendent State she instead dashes in a direction.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "YunaraE",
+     "cooldown": 9,
+     "cost": 40,
+     "canMoveWhileChanneling": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Buff_Duration": 1.5,
+      "Move_Speed": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "Move_Speed_Modifier": 1.5
+     },
+     "formulas": {
+      "Calc_Move_Speed": "Move_Speed  [shown as %]",
+      "Calc_Move_Speed_Enhanced": "(Calc_Move_Speed) × Move_Speed_Modifier"
+     }
+    },
+    {
+     "name": "YunaraE2",
+     "cooldown": 9,
+     "castRange": 450,
+     "canMoveWhileChanneling": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Transcend One's Self",
+   "maxRank": 3,
+   "description": "Yunara enters a Transcendent State that upgrades her basic Abilities.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "YunaraR",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": 100,
+     "missileSpeed": 2000,
+     "castRadius": 400,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Buff_Duration": 15,
+      "RW_Damage_Base": [
+       160,
+       320,
+       480
+      ],
+      "RW_ADRatio": 1.2,
+      "RW_APRatio": 0.75,
+      "RW_Slow_Duration": 1,
+      "RW_Slow_Amount": 0.99,
+      "RE_Dash_Speed": [
+       1350,
+       1500,
+       1650
+      ],
+      "RW_CDR": 0.8
+     },
+     "formulas": {
+      "Calc_RW_Damage": "RW_Damage_Base + RW_ADRatio × bonus AD + RW_APRatio × AP",
+      "Calc_RW_Slow_Amount": "RW_Slow_Amount  [shown as %]",
+      "{42964db5}": "RE_Dash_Speed",
+      "Calc_RW_Cooldown_Reduction": "RW_CDR  [shown as %]"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

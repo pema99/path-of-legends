@@ -1,0 +1,370 @@
+{
+ "key": "Twitch",
+ "name": "Twitch",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Deadly Venom",
+   "maxRank": 1,
+   "description": "Twitch's basic attacks infect the target %i:OnHit% On-Hit, dealing true damage each second.",
+   "spells": [
+    {
+     "name": "TwitchDeadlyVenomMarker",
+     "values": {
+      "Duration": 6,
+      "MaxStacks": 6,
+      "APRatio": 0.03
+     },
+     "formulas": {
+      "DamagePerSecond": "levelBreakpoints(L1 1, +0/lvl; L5:+1, L9:+1, L13:+1, L17:+1, L21:+1, L25:+1, L29:+1) + APRatio × AP",
+      "DamagePerSecondMax": "(DamagePerSecond) × MaxStacks",
+      "DamageMaxTotal": "(DamagePerSecond) × (Duration) × (MaxStacks)"
+     }
+    },
+    {
+     "name": "TwitchDeadlyVenom"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Ambush",
+   "maxRank": 5,
+   "description": "Twitch becomes Camouflaged for a short duration and gains Move Speed. When leaving Camouflage, Twitch gains Attack Speed for a short duration.\n\nWhen an enemy champion with Deadly Venom dies, Ambush's cooldown is reset.",
+   "ddragonCooldown": [
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "TwitchHideInShadows",
+     "cooldown": 16,
+     "cost": 40,
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeedMod": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "AttackSpeedDuration": 6,
+      "StealthDuration": [
+       10,
+       11,
+       12,
+       13,
+       14
+      ],
+      "MaxFadeTime": 1,
+      "StealthDetectionRange": 500,
+      "MoveSpeedMod": 10,
+      "HiddenSpeed": 30,
+      "MoveBonusRange": 1000
+     },
+     "effects": {
+      "effect7": 3
+     }
+    },
+    {
+     "name": "TwitchHideInShadowsImproved",
+     "cooldown": 16,
+     "cost": 40,
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "effect2": 5,
+      "effect3": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect4": 1.5,
+      "effect5": 4.5,
+      "effect6": 5,
+      "effect7": 3
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Venom Cask",
+   "maxRank": 5,
+   "description": "Twitch hurls a cask of venom that explodes in an area, slowing targets and applying deadly venom to the target.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "TwitchVenomCask",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": 70,
+     "castRange": 950,
+     "missileSpeed": 1750,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseSlowAmount": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "Duration": 3,
+      "AoERadius": 300,
+      "SlowAPRatio": 0.06
+     },
+     "formulas": {
+      "TotalSlowAmount": "BaseSlowAmount + SlowAPRatio × AP"
+     }
+    },
+    {
+     "name": "TwitchVenomCaskDebuff",
+     "cooldown": 11,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 950,
+     "missileSpeed": 1750,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       75,
+       130,
+       185,
+       240,
+       295
+      ],
+      "effect2": [
+       12,
+       14,
+       16,
+       18,
+       20
+      ],
+      "effect3": 5
+     }
+    },
+    {
+     "name": "TwitchVenomCaskMissile",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Contaminate",
+   "maxRank": 5,
+   "description": "Twitch wreaks further havoc on poisoned enemies with a blast of his vile diseases.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "TwitchExpunge",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castRange": 1200,
+     "missileSpeed": 20,
+     "castRadius": 1200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "BasePhysicalDamagePerStack": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "bADRatioPerStack": 0.35,
+      "APRatioPerStack": 0.35,
+      "MaxStacks": 6
+     },
+     "formulas": {
+      "PhysicalDamagePerStack": "BasePhysicalDamagePerStack + bADRatioPerStack × bonus AD",
+      "MagicDamagePerStack": "APRatioPerStack × AP",
+      "MaxPhysicalDamage": "BaseDamage + (MaxStacks) × (BasePhysicalDamagePerStack) + ((bADRatioPerStack) × (MaxStacks)) × bonus AD",
+      "MaxMagicDamage": "(MagicDamagePerStack) × MaxStacks"
+     }
+    },
+    {
+     "name": "TwitchEParticle",
+     "cooldown": 0,
+     "castRange": 2500,
+     "missileSpeed": 3000
+    }
+   ]
+  },
+  "R": {
+   "name": "Spray and Pray",
+   "maxRank": 3,
+   "description": "Twitch unleashes the full power of his crossbow, shooting bolts over a great distance that pierce all enemies caught in their path.",
+   "ddragonCooldown": [
+    90,
+    90,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "TwitchFullAutomatic",
+     "cooldown": 90,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BonusRange": 300,
+      "FallOffDamage": 0.1,
+      "MinimumFallOffDamage": 0.6,
+      "BonusAD": [
+       30,
+       45,
+       60
+      ],
+      "Duration": 6,
+      "OvershootMult": 0.3,
+      "OvershootMin": 250
+     }
+    },
+    {
+     "name": "TwitchSprayAndPrayAttack",
+     "cooldown": 0,
+     "castRange": 5000,
+     "missileSpeed": 4000,
+     "castRadius": 210
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

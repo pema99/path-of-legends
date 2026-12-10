@@ -1,0 +1,368 @@
+{
+ "key": "Gwen",
+ "name": "Gwen",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "A Thousand Cuts",
+   "maxRank": 1,
+   "description": "Gwen's attacks deal bonus magic damage based on the targets health. She heals for a portion of the damage dealt to champions by this effect.",
+   "spells": [
+    {
+     "name": "GwenP",
+     "cooldown": 0,
+     "values": {
+      "ExecuteThreshold": 0.4
+     },
+     "formulas": {
+      "HealingPercent": "0.67  [shown as %]",
+      "{540bce84}": "1 + 0.006 × AP  [shown as %]",
+      "HealCap": "byLevel(12 → 40) + 0.07 × AP",
+      "PercentHealth1000Cuts": "({540bce84}) × 0.01",
+      "MonsterDamageCap": "3 + 0.05 × AP",
+      "PassiveMaxQTooltip": "({540bce84}) × 0.06",
+      "PassiveMaxRTooltip": "({540bce84}) × 0.09",
+      "{4197830d}": "({540bce84}) × 0.03",
+      "{4097817a}": "({540bce84}) × 0.05",
+      "{5bade13c}": "1 × stacks({9d0c98ec})",
+      "ExecuteDamage": "byLevel(8 → 30)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Snip Snip!",
+   "maxRank": 5,
+   "description": "Gwen snips her scissors in a cone up to 6 times dealing magic damage. Gwen deals true damage to units in the center and applies her passive to them on each snip.",
+   "ddragonCooldown": [
+    6.5,
+    5.75,
+    5,
+    4.25,
+    3.5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "GwenQ",
+     "cooldown": [
+      6.5,
+      5.75,
+      5,
+      4.25,
+      3.5
+     ],
+     "cost": 40,
+     "castTime": 0.5,
+     "castRange": 500,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "InitialArcLength": 475,
+      "SwipeDamageBase": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "MiniDamageRatio": 0.2,
+      "APRatio": 0.35,
+      "BuffDuration": 6,
+      "MiniSwipeBaseDamage": [
+       10,
+       14,
+       18,
+       22,
+       26
+      ],
+      "TrueDamageConversion": 0.5,
+      "ExecuteBonus": 1000,
+      "MinionMod": 0.8,
+      "ExecuteThreshold": 0.2,
+      "MiniSwipeAPRatio": 0.05
+     },
+     "formulas": {
+      "FinalSwipeDamage": "SwipeDamageBase + APRatio × AP",
+      "MiniSwipeDamage": "MiniSwipeBaseDamage + MiniSwipeAPRatio × AP",
+      "MaxDamage": "((SwipeDamageBase + APRatio × AP) + (MiniSwipeAPRatio × AP) × (5) + (MiniSwipeBaseDamage) × (5))"
+     }
+    },
+    {
+     "name": "GwenQStacker"
+    }
+   ]
+  },
+  "W": {
+   "name": "Hallowed Mist",
+   "maxRank": 5,
+   "description": "Gwen summons mist that protects her from enemies outside of it. She can only be targeted by enemies who enter the mist.",
+   "ddragonCooldown": [
+    22,
+    21,
+    20,
+    19,
+    18
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "GwenW",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": 60,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ZoneDuration": 4,
+      "ZoneRadius": 370,
+      "ZonePullSpeed": 2000,
+      "PullOffset": 75,
+      "ZoneWallOffset": -100,
+      "NewDashCooldown": 2,
+      "RecastDelay": 0.5,
+      "BaseResists": [
+       22,
+       24,
+       26,
+       28,
+       30
+      ],
+      "DashTargetForgiveness": 125
+     },
+     "formulas": {
+      "TotalResists": "BaseResists + 0.07 × AP"
+     }
+    },
+    {
+     "name": "GwenWRecast",
+     "cooldown": [
+      30,
+      27,
+      24,
+      21,
+      18
+     ],
+     "castRadius": 425,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Skip 'n Slash",
+   "maxRank": 5,
+   "description": "Gwen dashes a short distance then gains Attack Speed, attack range, and magic damage On-Hit for a few seconds. If she hits an enemy during that time, this Ability's cooldown is partially refunded.",
+   "ddragonCooldown": [
+    13,
+    12.5,
+    12,
+    11.5,
+    11
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "GwenE",
+     "cooldown": [
+      13,
+      12.5,
+      12,
+      11.5,
+      11
+     ],
+     "cost": 35,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashRange": 350,
+      "DashSpeed": 800,
+      "WallCheatDistance": 100,
+      "BuffDuration": 4,
+      "BaseAttackSpeed": [
+       30,
+       42.5,
+       55,
+       67.5,
+       80
+      ],
+      "CDRefund": [
+       0.25,
+       0.35,
+       0.45,
+       0.55,
+       0.65
+      ],
+      "BonusAttackRange": 75,
+      "BaseDamage": 15
+     },
+     "formulas": {
+      "BonusAttackSpeed": "(BaseAttackSpeed) × 0.01  [shown as %]",
+      "OnHitDamage": "BaseDamage + 0.2 × AP"
+     }
+    },
+    {
+     "name": "GwenEAttackBuff",
+     "cooldown": 0
+    },
+    {
+     "name": "GwenEEmpoweredAttack",
+     "cooldown": 0,
+     "castRange": 100,
+     "missileSpeed": 467,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "GwenEEmpoweredAttack_RResetCannotCancel",
+     "cooldown": 0,
+     "castRange": 100,
+     "missileSpeed": 467,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Needlework",
+   "maxRank": 3,
+   "description": "Gwen hurls a needle that slows enemies hit, deals magic damage, and applies A Thousand Cuts to champions hit. \n\nThis ability can be cast up to two more times, with each cast throwing additional needles and dealing more damage.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "GwenR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 1300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DebuffDuration": 1.5,
+      "SlowAmount": 0.15,
+      "BaseDamage": [
+       30,
+       50,
+       70
+      ],
+      "InitialSlow": [
+       -0.4,
+       -0.5,
+       -0.6
+      ],
+      "SubsequentSlow": [
+       -0.15,
+       -0.2,
+       -0.25
+      ],
+      "LockoutTime": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.1 × AP",
+      "MaxDamage": "(TotalDamage) × 9",
+      "TotalDamage3": "(TotalDamage) × 3",
+      "TotalDamage5": "(TotalDamage) × 5"
+     }
+    },
+    {
+     "name": "GwenRMis",
+     "cooldown": 0,
+     "channelDuration": 1,
+     "castRange": 1350,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GwenRMis_VisualOnly",
+     "cooldown": 0,
+     "channelDuration": 1,
+     "castRange": 1300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GwenRMis3_VisualOnly",
+     "cooldown": 0,
+     "channelDuration": 1,
+     "castRange": 1300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "GwenRRecast",
+     "cooldown": 0.1,
+     "castTime": 0.5,
+     "castRange": 1300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

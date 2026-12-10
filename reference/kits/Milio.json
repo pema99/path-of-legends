@@ -1,0 +1,324 @@
+{
+ "key": "Milio",
+ "name": "Milio",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Fired Up!",
+   "maxRank": 1,
+   "description": "Milio's abilities enchant allies on touch, making their next damage deal a burst of extra damage and burn the target.",
+   "spells": [
+    {
+     "name": "MilioPassive",
+     "cooldown": 0,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "MaxMonsterDamage": 100,
+      "BurnDuration": 1.5,
+      "BaseDamageStart": 10,
+      "BaseDamageEnd": 50
+     },
+     "formulas": {
+      "ADBurstRatio": "levelBreakpoints(L1 0.07, +0/lvl; L6:+0.04, L9:+0.04)  [shown as %]",
+      "BurnDamage": "{\"StartDataValue\":\"BaseDamageStart\",\"EndDataValue\":\"BaseDamageEnd\",\"__type\":\"{ee18a47b}\"} + 0.2 × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Ultra Mega Fire Kick",
+   "maxRank": 5,
+   "description": "Kick a ball that knocks back an enemy. The ball launches upward on hit and falls toward the enemy, damaging and slowing enemies in the area upon impact.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1200,
+    1200,
+    1200,
+    1200,
+    1200
+   ],
+   "spells": [
+    {
+     "name": "MilioQ",
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 1200,
+     "castRadius": 50,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowAmount": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "SlowDuration": 1.5,
+      "FallDamage": [
+       80,
+       140,
+       200,
+       260,
+       320
+      ],
+      "FallTime": 0.8,
+      "FallRadius": 250,
+      "KnockbackDistance": 140,
+      "KnockbackMinionDistance": 340,
+      "ImpactAdjustment": 50,
+      "ExtraVisionDuration": 1.25,
+      "MinionFallRadius": 275,
+      "MinionFallTime": 0.9,
+      "RefundRatio": 0.5
+     },
+     "formulas": {
+      "Damage": "FallDamage + 1.2 × AP",
+      "SlowAmountPercent": "SlowAmount + 0.0005 × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "MilioQHit",
+     "cooldown": 0,
+     "castRange": 1000
+    },
+    {
+     "name": "MilioQHitMinion",
+     "cooldown": 0,
+     "castRange": 1000
+    },
+    {
+     "name": "MilioQSlow"
+    }
+   ]
+  },
+  "W": {
+   "name": "Cozy Campfire",
+   "maxRank": 5,
+   "description": "Create an empowering zone that heals allies and increases attack range to those inside. The zone follows the ally nearest to the cast point.",
+   "ddragonCooldown": [
+    29,
+    27,
+    25,
+    23,
+    21
+   ],
+   "ddragonCost": [
+    90,
+    100,
+    110,
+    120,
+    130
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "MilioW",
+     "cooldown": [
+      29,
+      27,
+      25,
+      23,
+      21
+     ],
+     "cost": [
+      100,
+      110,
+      120,
+      130,
+      140
+     ],
+     "castTime": 0.25,
+     "castRange": 650,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ZoneDuration": 6,
+      "Radius": 350,
+      "RangePctIncrease": [
+       0.1,
+       0.125,
+       0.15,
+       0.175,
+       0.2
+      ],
+      "HealFrequencySeconds": 3,
+      "TotalHealingOverTime": [
+       70,
+       90,
+       110,
+       130,
+       150
+      ],
+      "HealAPRatio": 0.15
+     },
+     "formulas": {
+      "RangePercent": "RangePctIncrease  [shown as %]",
+      "HealingOverTime": "TotalHealingOverTime + HealAPRatio × AP"
+     }
+    },
+    {
+     "name": "MilioWRetarget",
+     "cooldown": 0.5,
+     "castRange": 3000,
+     "canMoveWhileChanneling": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Warm Hugs",
+   "maxRank": 5,
+   "description": "Milio tosses a shield to an ally, temporarily increasing their movement speed. This ability has 2 charges.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "MilioE",
+     "cooldown": 0.5,
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castTime": 0.01,
+     "castRange": 650,
+     "castRadius": 171.9,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      17,
+      16,
+      15,
+      14,
+      13
+     ],
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MoveSpeedAmount": [
+       0.12,
+       0.14,
+       0.16,
+       0.18,
+       0.2
+      ],
+      "MoveSpeedDuration": 2.5,
+      "ShieldBase": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "DecayDelay": 0.15
+     },
+     "formulas": {
+      "ShieldCalc": "ShieldBase + 0.45 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Breath of Life",
+   "maxRank": 3,
+   "description": "Milio unleashes a wave of soothing flames that heal and remove crowd control effects from allies in range.",
+   "ddragonCooldown": [
+    160,
+    145,
+    130
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "MilioR",
+     "cooldown": [
+      160,
+      145,
+      130
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.713,
+     "castRange": 700,
+     "castRadius": 800,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "HealBase": [
+       150,
+       250,
+       350
+      ],
+      "TenacityDuration": 3,
+      "TenacityAmount": 0.65,
+      "HealFXDelay": 0.1
+     },
+     "formulas": {
+      "HealCalc": "HealBase + 0.5 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

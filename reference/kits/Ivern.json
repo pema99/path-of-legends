@@ -1,0 +1,497 @@
+{
+ "key": "Ivern",
+ "name": "Ivern",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Friend of the Forest",
+   "maxRank": 1,
+   "description": "Ivern cannot attack or be attacked by non-epic monsters. Ivern can create magical groves on jungle camps which grow over time. When the grove is fully grown, Ivern may free the monsters to receive gold and experience.",
+   "spells": [
+    {
+     "name": "IvernP",
+     "values": {
+      "LevelForBuffShare": 5,
+      "PickupDuration": 60,
+      "KrugExperience": 58,
+      "KrugGold": 84,
+      "ModeSpeedOverride": 1
+     },
+     "effects": {
+      "effect1": 120
+     },
+     "formulas": {
+      "HarvestDuration": "(levelBreakpoints(L1 40, +-2/lvl; L7:+-3/lvl, L12:+-4/lvl, L15:+-2/lvl, L16:)) × ModeSpeedOverride",
+      "HealthCostPercent": "levelBreakpoints(L1 15, +-0.882/lvl)",
+      "{c6433908}": "levelBreakpoints(L1 20, +-1.175/lvl)",
+      "HealthTooltip": "(HealthCostPercent) × 0.01 × base max health",
+      "ManaTooltip": "({c6433908}) × 0.01 × resource"
+     }
+    },
+    {
+     "name": "IvernPApplication",
+     "cooldown": 0,
+     "castTime": 0.01,
+     "channelDuration": 3.5,
+     "castRange": 275,
+     "missileSpeed": 1200,
+     "castRadius": 130,
+     "effects": {
+      "effect1": [
+       20,
+       50,
+       80,
+       110,
+       140,
+       170
+      ]
+     }
+    },
+    {
+     "name": "IvernPCollection",
+     "cooldown": 0,
+     "castTime": 0.5,
+     "castRange": 275,
+     "missileSpeed": 1200,
+     "castRadius": 130,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       20,
+       50,
+       80,
+       110,
+       140,
+       170
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Rootcaller",
+   "maxRank": 5,
+   "description": "Ivern conjures a vine, dealing damage and rooting enemy targets hit. Ivern's allies can dash to the rooted target.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1125,
+    1125,
+    1125,
+    1125,
+    1125
+   ],
+   "spells": [
+    {
+     "name": "IvernQ",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 1150,
+     "missileSpeed": 1300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DashSpeed": 1500,
+      "BaseDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "RootDuration": [
+       1.6,
+       1.7,
+       1.8,
+       1.9,
+       2
+      ],
+      "APRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "IvernQRecast",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       1250,
+       2000,
+       3500,
+       0,
+       0
+      ],
+      "effect2": [
+       20,
+       60,
+       120,
+       0,
+       0
+      ],
+      "effect3": [
+       30,
+       50,
+       70,
+       0,
+       0
+      ],
+      "effect4": [
+       20,
+       25,
+       30,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Brushmaker",
+   "maxRank": 5,
+   "description": "In brush, Ivern and his nearby allies attacks deal bonus magic damage. Ivern can activate this ability to create a patch of brush.",
+   "ddragonCooldown": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "IvernW",
+     "cooldown": 0.5,
+     "cost": 30,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "maxAmmo": 3,
+     "ammoRechargeTime": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BuffDuration": 3,
+      "AllyBuffDuration": 1.5,
+      "BaseDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "AllyBaseDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "RevealDuration": 8,
+      "MaxBrushDuration": 45,
+      "BrushRadius": 190,
+      "BrushSpacing": 90
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.3 × AP",
+      "TotalAllyDamage": "AllyBaseDamage + 0.1 × AP"
+     }
+    },
+    {
+     "name": "IvernWMissile",
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "IvernWMissile1",
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Triggerseed",
+   "maxRank": 5,
+   "description": "Ivern places a shield on an ally which explodes after a short duration slowing and damaging enemies. The shield refreshes if it hits no enemies.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "IvernE",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": 70,
+     "castRange": 750,
+     "missileSpeed": 20,
+     "castRadius": 285,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseShield": [
+       75,
+       110,
+       145,
+       180,
+       215
+      ],
+      "ShieldAPRatio": 0.6,
+      "BaseDamage": [
+       70,
+       90,
+       110,
+       130,
+       150
+      ],
+      "DamageAPRatio": 0.8,
+      "SlowAmount": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "SlowDuration": 2,
+      "ShieldDuration": 2
+     },
+     "formulas": {
+      "TotalShield": "BaseShield + ShieldAPRatio × AP",
+      "TotalDamage": "BaseDamage + DamageAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Daisy!",
+   "maxRank": 3,
+   "description": "Ivern summons his Sentinel friend Daisy to fight with him. Re-cast command Daisy to attack or move.",
+   "ddragonCooldown": [
+    140,
+    130,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "IvernR",
+     "cooldown": [
+      140,
+      130,
+      120
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SpawnBuffDuration": 5,
+      "MSOnSpawn": 40,
+      "DROnSpawn": 25,
+      "DaisyAS": [
+       30,
+       45,
+       60
+      ],
+      "DaisyAD": [
+       70,
+       100,
+       130
+      ],
+      "DaisyAoeDR": 25,
+      "DaisyDuration": 45,
+      "ShockwaveBaseDamage": [
+       90,
+       140,
+       190
+      ],
+      "ShockwaveCCDuration": 1,
+      "ShockwaveCD": 3
+     },
+     "formulas": {
+      "TotalBonusResists": "levelBreakpoints(L1 30, +0/lvl; L7:+5/lvl)",
+      "TotalDaisyHP": "levelBreakpoints(L1 1000, +0/lvl; L7:+50/lvl, L11:+400/lvl) + 0.5 × AP",
+      "TotalDaisyAD": "DaisyAD + 0.15 × AP",
+      "TotalShockwaveDamage": "ShockwaveBaseDamage + 0.5 × AP"
+     }
+    },
+    {
+     "name": "IvernRRecast",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       1250,
+       2500,
+       3750
+      ],
+      "effect2": [
+       15,
+       40,
+       90
+      ],
+      "effect3": [
+       30,
+       50,
+       70
+      ],
+      "effect4": [
+       20,
+       25,
+       30
+      ],
+      "effect5": [
+       150,
+       250,
+       350
+      ],
+      "effect6": [
+       160,
+       140,
+       120
+      ]
+     }
+    },
+    {
+     "name": "IvernRChargeGolem",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.5,
+     "castRange": 1200,
+     "missileSpeed": 1200,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       1250,
+       2000,
+       3500
+      ],
+      "effect2": [
+       30,
+       50,
+       70
+      ],
+      "effect3": [
+       30,
+       50,
+       70
+      ],
+      "effect4": [
+       20,
+       25,
+       30
+      ],
+      "effect5": [
+       150,
+       250,
+       350
+      ]
+     }
+    },
+    {
+     "name": "IvernRMissile",
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 1400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

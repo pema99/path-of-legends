@@ -1,0 +1,344 @@
+{
+ "key": "LeeSin",
+ "name": "Lee Sin",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Flurry",
+   "maxRank": 1,
+   "description": "After Lee Sin uses an ability, his next 2 basic attacks gain Attack Speed and return Energy.",
+   "spells": [
+    {
+     "name": "LeeSinPassive",
+     "values": {
+      "PassiveAS": 40,
+      "FirstHitEnergyMult": 2
+     },
+     "formulas": {
+      "EnergyReturn": "levelBreakpoints(L1 10, +0/lvl; L7:+5, L13:+5)",
+      "TTFirstHitEnergy": "(EnergyReturn) × FirstHitEnergyMult"
+     }
+    },
+    {
+     "name": "LeeSinPassiveBuff"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Sonic Wave / Resonating Strike",
+   "maxRank": 5,
+   "description": "Sonic Wave: Lee Sin projects a discordant wave of sound to locate his enemies, dealing physical damage to the first enemy it encounters. If Sonic Wave hits, Lee Sin can cast Resonating Strike for the next 3 seconds.\nResonating Strike: Lee Sin dashes to the enemy hit by Sonic Wave, dealing physical damage based on the target's missing Health.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "LeeSinQOne",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 50,
+     "castRange": 1200,
+     "missileSpeed": 1800,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Q1BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "Q2BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "Q1ADRatio": 0.9,
+      "Q2ADRatio": 0.9,
+      "Q2MaxMissingHealthMod": 1,
+      "ReactivateTime": 3,
+      "CherryBonusHaste": 30,
+      "DashSpeed": 1350
+     },
+     "formulas": {
+      "InitialDamage": "Q1BaseDamage + Q1ADRatio × bonus AD",
+      "RecastDamage": "Q2BaseDamage + Q2ADRatio × bonus AD",
+      "EmpoweredDamage": "(RecastDamage) × 2"
+     }
+    },
+    {
+     "name": "LeeSinQTwo",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 25,
+     "castRange": 1250,
+     "castRadius": 650,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "LeeSinQTwoDash",
+     "cooldown": [
+      2,
+      1.5,
+      1,
+      1.5,
+      1.5
+     ],
+     "castRange": 800,
+     "missileSpeed": 2200,
+     "castRadius": 300,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Safeguard / Iron Will",
+   "maxRank": 5,
+   "description": "Safeguard: Lee Sin rushes to target ally, shielding himself from damage. If the ally is a champion, they are also shielded. After using Safeguard, Lee Sin can cast Iron Will.\nIron Will: Lee Sin's intense training allows him to thrive in battle. Lee Sin gains Omnivamp.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "LeeSinWOne",
+     "cooldown": 7,
+     "cost": 50,
+     "castRange": 700,
+     "missileSpeed": 1500,
+     "castRadius": 750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "LifestealAndSpellVamp": [
+       10,
+       14,
+       18,
+       22,
+       26
+      ],
+      "ShieldValue": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "ShieldDuration": 2,
+      "DashSpeed": 1350,
+      "W1ReactivateTime": 3,
+      "W1CooldownRecovered": 0.5,
+      "LifestealAndSpellVampTime": 4
+     },
+     "formulas": {
+      "ShieldAmount": "ShieldValue + 0.8 × AP"
+     }
+    },
+    {
+     "name": "LeeSinWOneShield"
+    },
+    {
+     "name": "LeeSinWTwo",
+     "cooldown": 12,
+     "cost": 25,
+     "castRange": 350,
+     "missileSpeed": 1500,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect10": 1350
+     }
+    },
+    {
+     "name": "LeeSinWOneDash"
+    }
+   ]
+  },
+  "E": {
+   "name": "Tempest / Cripple",
+   "maxRank": 5,
+   "description": "Tempest: Lee Sin smashes the ground, sending out a shockwave that deals magic damage and reveals enemy units hit. If Tempest hits an enemy, Lee Sin can cast cripple.\nCripple: Lee Sin cripples nearby enemies damaged by Tempest, reducing their Move Speed. Move Speed recovers gradually over the duration.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "LeeSinEOne",
+     "cooldown": 8,
+     "cost": 50,
+     "castRange": 450,
+     "castRadius": 450,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowAmount": [
+       35,
+       45,
+       55,
+       65,
+       75
+      ],
+      "E1Damage": [
+       35,
+       60,
+       85,
+       110,
+       135
+      ],
+      "ReactivateTime": 3,
+      "SlowDuration": 4
+     },
+     "formulas": {
+      "InitialDamage": "E1Damage + 0.9 × AD"
+     }
+    },
+    {
+     "name": "LeeSinETwo",
+     "cooldown": 8,
+     "cost": 25,
+     "castRange": 575,
+     "missileSpeed": 2000,
+     "castRadius": 575,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "LeeSinETwoDebuff",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Dragon's Rage",
+   "maxRank": 3,
+   "description": "Lee Sin performs a powerful roundhouse kick launching his target back, dealing physical damage to the target and any enemies they collide with. Enemies the target collides with are knocked into the air for a short duration. This technique was taught to him by Jesse Perring, although Lee Sin does not kick players off the map.",
+   "ddragonCooldown": [
+    110,
+    85,
+    60
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    375,
+    375,
+    375
+   ],
+   "spells": [
+    {
+     "name": "LeeSinR",
+     "cooldown": [
+      110,
+      85,
+      60
+     ],
+     "castRange": 375,
+     "missileSpeed": 1500,
+     "castRadius": 375,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       350,
+       550
+      ],
+      "PercentHPCarryThrough": [
+       12,
+       15,
+       18
+      ],
+      "KickDistance": 800
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 2 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

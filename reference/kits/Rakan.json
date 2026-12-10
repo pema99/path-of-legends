@@ -1,0 +1,524 @@
+{
+ "key": "Rakan",
+ "name": "Rakan",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Fey Feathers",
+   "maxRank": 1,
+   "description": "Rakan periodically gains a shield.",
+   "spells": [
+    {
+     "name": "RakanPassive",
+     "cooldown": 0,
+     "values": {
+      "HitCooldown": 1
+     },
+     "formulas": {
+      "TotalShield": "byLevel(30 → 225) + 0.95 × AP",
+      "ShieldCooldown": "levelBreakpoints(L1 40, +-1.5/lvl; L19:+-0.875/lvl)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Gleaming Quill",
+   "maxRank": 5,
+   "description": "Flings a magical feather that deals magic damage. Striking a champion or epic monster enables Rakan to heal his allies.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    45,
+    45,
+    45,
+    45,
+    45
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "RakanQ",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": 45,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1850,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "HealDelay": 3,
+      "BaseCDActual": [
+       11,
+       10,
+       9,
+       8,
+       7
+      ],
+      "DamageAPRatio": 0.7,
+      "HealAPRatio": 0.55
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + DamageAPRatio × AP",
+      "TotalHeal": "byLevel(40 → 210) + HealAPRatio × AP",
+      "{b88e1204}": "(BaseCDActual) × (cooldownMultiplier)"
+     }
+    },
+    {
+     "name": "RakanQMark"
+    },
+    {
+     "name": "RakanQMis",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 1850,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       80,
+       100,
+       120,
+       140
+      ],
+      "effect2": [
+       -0.1,
+       -0.15,
+       -0.2,
+       -0.25,
+       -0.3
+      ]
+     }
+    },
+    {
+     "name": "RakanQReturnMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1850,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       80,
+       100,
+       120,
+       140
+      ],
+      "effect2": [
+       -0.1,
+       -0.15,
+       -0.2,
+       -0.25,
+       -0.3
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Grand Entrance",
+   "maxRank": 5,
+   "description": "Dashes to a location, knocking up nearby enemies on arrival.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "RakanW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castRange": 650,
+     "castRadius": 275,
+     "values": {
+      "BaseDashSpeed": 1700,
+      "BaseDamage": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "KnockupDuration": 1
+     },
+     "effects": {
+      "effect1": [
+       70,
+       120,
+       170,
+       220,
+       270
+      ],
+      "effect3": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.8 × AP"
+     }
+    },
+    {
+     "name": "RakanWCast",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 600,
+     "castRadius": 285,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "effect2": 2.25,
+      "effect3": 5,
+      "effect4": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "effect5": 150
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Battle Dance",
+   "maxRank": 5,
+   "description": "Flies to an allied champion granting them a shield. Can be re-cast for free for a short duration.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "RakanE",
+     "cooldown": 0,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 175,
+     "ammoRechargeTime": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseShield": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "RecastWindow": 5,
+      "Duration": 3,
+      "Cooldown": [
+       20,
+       18,
+       16,
+       14,
+       12
+      ],
+      "BonusDashSpeed": 1150,
+      "XayahBonusDashSpeed": 1250
+     },
+     "effects": {
+      "effect2": 5,
+      "effect3": 3,
+      "effect4": [
+       20,
+       18,
+       16,
+       14,
+       12
+      ],
+      "effect5": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect6": 700,
+      "effect7": 1000,
+      "effect8": 1150,
+      "effect9": 1250
+     },
+     "formulas": {
+      "TotalShield": "BaseShield + 0.7 × AP"
+     }
+    },
+    {
+     "name": "RakanECast",
+     "cooldown": 0,
+     "castRange": 700,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "effect3": 3,
+      "effect4": [
+       16,
+       14,
+       12,
+       10,
+       8
+      ]
+     }
+    },
+    {
+     "name": "RakanECastXaya",
+     "cooldown": 0,
+     "castRange": 1000,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "effect3": 3,
+      "effect4": [
+       16,
+       14,
+       12,
+       10,
+       8
+      ]
+     }
+    },
+    {
+     "name": "RakanERecast",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 175,
+     "ammoRechargeTime": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RakanEShield",
+     "cooldown": 13,
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castRange": 1000,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "effect2": [
+       10,
+       17.5,
+       25,
+       32.5,
+       40
+      ],
+      "effect3": 5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "The Quickness",
+   "maxRank": 3,
+   "description": "Gains Move Speed, charming and dealing magic damage to enemies touched.",
+   "ddragonCooldown": [
+    130,
+    110,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    150,
+    150,
+    150
+   ],
+   "spells": [
+    {
+     "name": "RakanR",
+     "cooldown": [
+      130,
+      110,
+      90
+     ],
+     "cost": 100,
+     "castRange": 150,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       200,
+       300
+      ],
+      "Duration": 4,
+      "CharmDuration": [
+       1,
+       1.25,
+       1.5
+      ],
+      "BuffExtensionDuration": 0.25,
+      "InitialCastSpeed": 75,
+      "TouchSpeed": 150,
+      "TouchRadius": 150
+     },
+     "effects": {
+      "effect1": [
+       100,
+       200,
+       300
+      ],
+      "effect2": 4,
+      "effect3": [
+       1,
+       1.25,
+       1.5
+      ],
+      "effect4": 0.25,
+      "effect5": 75,
+      "effect6": 150,
+      "effect7": 150,
+      "effect8": [
+       130,
+       110,
+       90
+      ]
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.5 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

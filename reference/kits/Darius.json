@@ -1,0 +1,475 @@
+{
+ "key": "Darius",
+ "name": "Darius",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Hemorrhage",
+   "maxRank": 1,
+   "description": "Darius' attacks and damaging abilities cause enemies to bleed for physical damage over 5 seconds, stacking up to 5 times. Darius enrages and gains massive Attack Damage when his target reaches max stacks.",
+   "spells": [
+    {
+     "name": "DariusHemoMarker",
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MonsterMod": 2.5,
+      "SecondsPerTick": 1.26,
+      "BleedDuration": 5,
+      "MaxStacks": 5
+     },
+     "formulas": {
+      "BleedDamagePerStack": "byLevel(13 → 30) + 0.25 × bonus AD",
+      "NoxianMightBonusAD": "levelBreakpoints(L1 30, +5/lvl; L11:+10/lvl, L14:+25/lvl)"
+     }
+    },
+    {
+     "name": "DariusHemo",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4,
+      4
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       18,
+       36,
+       54,
+       72,
+       90,
+       108
+      ],
+      "effect2": [
+       30,
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect3": [
+       5,
+       8,
+       10,
+       13,
+       15,
+       18
+      ],
+      "effect4": [
+       8,
+       7,
+       6,
+       5,
+       4,
+       3
+      ],
+      "effect5": 6
+     }
+    },
+    {
+     "name": "DariusHemoInternal",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6,
+      6
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240,
+       280
+      ]
+     }
+    },
+    {
+     "name": "DariusHemoVisual",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6,
+      6
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240,
+       280
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Decimate",
+   "maxRank": 5,
+   "description": "Darius winds up and swings his axe in a wide circle. Enemies struck by the blade take more damage than those struck by the handle. Darius heals based on enemy champions and large monsters hit by the blade.",
+   "ddragonCooldown": [
+    9,
+    7.75,
+    6.5,
+    5.25,
+    4
+   ],
+   "ddragonCost": [
+    25,
+    30,
+    35,
+    40,
+    45
+   ],
+   "range": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "DariusCleave",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": [
+      30,
+      35,
+      40,
+      45,
+      50
+     ],
+     "castTime": 0.2344,
+     "castRange": 270,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MissingHealthHeal": 17,
+      "TotalADRatio": [
+       100,
+       110,
+       120,
+       130,
+       140
+      ],
+      "BaseDamage": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "InnerCircleDamagePercent": 35,
+      "MissingHealPercent": 51
+     },
+     "effects": {
+      "effect1": [
+       100,
+       110,
+       120,
+       130,
+       140
+      ],
+      "effect2": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "effect3": 99,
+      "effect4": 0.1,
+      "effect5": 17,
+      "effect6": 35,
+      "effect7": 51
+     },
+     "formulas": {
+      "BladeDamage": "BaseDamage + ((TotalADRatio) × (0.01)) × AD",
+      "HandleDamage": "(BladeDamage) × 0.35"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Crippling Strike",
+   "maxRank": 5,
+   "description": "Darius's next attack strikes an enemy's crucial artery. As they bleed out, their Move Speed is slowed.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "DariusNoxianTacticsONH",
+     "cooldown": 5,
+     "cost": 40,
+     "castTime": 0.3667,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowPercent": 90,
+      "PercentCDRefund": 50,
+      "ADRatio": [
+       1.4,
+       1.45,
+       1.5,
+       1.55,
+       1.6
+      ],
+      "SlowDuration": 1
+     },
+     "effects": {
+      "effect2": 90,
+      "effect3": 50,
+      "effect4": [
+       1.4,
+       1.45,
+       1.5,
+       1.55,
+       1.6
+      ],
+      "effect5": 1
+     },
+     "formulas": {
+      "EmpoweredAttackDamage": "(ADRatio) × AD"
+     }
+    },
+    {
+     "name": "DariusNoxianTacticsONHAttack",
+     "cooldown": 0,
+     "missileSpeed": 20,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       75,
+       125,
+       175,
+       225,
+       275
+      ],
+      "effect2": [
+       8,
+       11,
+       14,
+       17,
+       20
+      ],
+      "effect3": 80
+     }
+    },
+    {
+     "name": "DariusNoxianTacticsSlow",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": 80,
+     "castRange": 700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       47,
+       59,
+       71,
+       83,
+       95
+      ],
+      "effect2": 35,
+      "effect3": 5
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Apprehend",
+   "maxRank": 5,
+   "description": "Darius hones his axe, passively causing his physical damage to ignore a percentage of his target's Armor. When activated, Darius sweeps up his enemies with his axe's hook and pulls them to him.",
+   "ddragonCooldown": [
+    26,
+    23.5,
+    21,
+    18.5,
+    16
+   ],
+   "ddragonCost": [
+    70,
+    60,
+    50,
+    40,
+    30
+   ],
+   "range": [
+    535,
+    535,
+    535,
+    535,
+    535
+   ],
+   "spells": [
+    {
+     "name": "DariusAxeGrabCone",
+     "cooldown": [
+      26,
+      23.5,
+      21,
+      18.5,
+      16
+     ],
+     "cost": [
+      60,
+      50,
+      40,
+      30,
+      20
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "missileSpeed": 1500,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassivePercentArmorPen": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SlowPercent": 40,
+      "SlowDuration": 1
+     },
+     "effects": {
+      "effect1": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect2": 40,
+      "effect3": 1
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Noxian Guillotine",
+   "maxRank": 3,
+   "description": "Darius leaps to an enemy champion and strikes a lethal blow, dealing true damage. This damage is increased for each stack of Hemorrhage on the target. If Noxian Guillotine is a killing blow, its cooldown is refreshed for a brief duration.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    0
+   ],
+   "range": [
+    460,
+    460,
+    460
+   ],
+   "spells": [
+    {
+     "name": "DariusExecute",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      0,
+      0
+     ],
+     "castTime": 0.3667,
+     "castRange": 475,
+     "missileSpeed": 20,
+     "castRadius": 475,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RBaseDamage": [
+       125,
+       250,
+       375
+      ],
+      "RDamagePercentPerHemoStack": 0.2,
+      "RRecastDuration": 20
+     },
+     "formulas": {
+      "Damage": "RBaseDamage + 0.75 × bonus AD",
+      "MaximumDamage": "(Damage) × 2"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

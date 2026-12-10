@@ -1,0 +1,389 @@
+{
+ "key": "Cassiopeia",
+ "name": "Cassiopeia",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Serpentine Grace",
+   "maxRank": 1,
+   "description": "All Move Speed bonuses are more effective on Cassiopeia.",
+   "spells": [
+    {
+     "name": "CassiopeiaPassive",
+     "formulas": {
+      "PercentHasteMod": "levelBreakpoints(L1 0.05, +0.018/lvl)  [shown as %]"
+     }
+    },
+    {
+     "name": "CassiopeiaPassive_Feats",
+     "values": {
+      "ModesMSMod": 1
+     },
+     "formulas": {
+      "TotalMovementSpeed": "(levelBreakpoints(L1 4, +4/lvl)) × ModesMSMod",
+      "BonusAbilityPower": "levelBreakpoints(L1 3, +3/lvl)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Noxious Blast",
+   "maxRank": 5,
+   "description": "Cassiopeia blasts an area with Poison after a brief delay, granting her increased Move Speed if she hits an enemy champion.",
+   "ddragonCooldown": [
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "CassiopeiaQ",
+     "cooldown": 3.5,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 850,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       65,
+       100,
+       135,
+       170,
+       205
+      ],
+      "PoisonDuration": 3,
+      "ChampHitMSBonus": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "ChampHitMSDuration": 3,
+      "NumDamageTicks": 7
+     },
+     "effects": {
+      "effect1": [
+       65,
+       100,
+       135,
+       170,
+       205
+      ],
+      "effect2": 3,
+      "effect3": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect4": 3,
+      "effect5": 7
+     },
+     "formulas": {
+      "TooltipTotalDamage": "BaseDamage + 0.75 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Miasma",
+   "maxRank": 5,
+   "description": "Cassiopeia releases several clouds of poison, slowing, grounding, and lightly damaging enemies that pass through them. Grounded enemies cannot use Movement abilities.",
+   "ddragonCooldown": [
+    24,
+    22,
+    20,
+    18,
+    16
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "CassiopeiaW",
+     "cooldown": [
+      24,
+      22,
+      20,
+      18,
+      16
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "SlowPercent": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "PoisonDuration": 1,
+      "CloudDuration": 5
+     },
+     "effects": {
+      "effect1": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       40,
+       50,
+       60,
+       70,
+       80
+      ],
+      "effect3": 1,
+      "effect4": 5
+     },
+     "formulas": {
+      "DamagePerSecond": "BaseDamage + 0.1 × AP"
+     }
+    },
+    {
+     "name": "CassiopeiaWMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 3000,
+     "castRadius": 106,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "CassiopeiaWSlow",
+     "cooldown": [
+      130,
+      120,
+      110,
+      10,
+      10
+     ],
+     "cost": [
+      160,
+      200,
+      0,
+      0,
+      40
+     ],
+     "castRange": 750,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       325,
+       450,
+       0,
+       0
+      ],
+      "effect2": [
+       60,
+       60,
+       60,
+       0,
+       0
+      ],
+      "effect3": 2
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Twin Fang",
+   "maxRank": 5,
+   "description": "Cassiopeia lets loose an attack that deals increased damage to Poisoned targets and heals her for a percentage of the damage dealt. If the target dies from this attack, Cassiopeia regains Mana.",
+   "ddragonCooldown": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "ddragonCost": [
+    45,
+    45,
+    45,
+    45,
+    45
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "CassiopeiaE",
+     "cooldown": 0.75,
+     "cost": 40,
+     "castRange": 700,
+     "missileSpeed": 2500,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BasicAPRatio": 0.2,
+      "BonusDamage": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "BonusAPRatio": 0.45,
+      "HealRatio": [
+       0.1,
+       0.115,
+       0.13,
+       0.145,
+       0.16
+      ],
+      "MinionReductionModifier": 0.25
+     },
+     "formulas": {
+      "HealCalc": "HealRatio × AP",
+      "BonusPoisonedDamage": "BonusDamage + BonusAPRatio × AP",
+      "BasicDamage": "levelBreakpoints(L1 50, +4.1176/lvl) + BasicAPRatio × AP",
+      "HealCalcMinion": "(HealCalc) × MinionReductionModifier"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Petrifying Gaze",
+   "maxRank": 3,
+   "description": "Cassiopeia releases a swirl of magical energy from her eyes, stunning any enemies in front of her that are facing her and slowing any others with their back turned.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "CassiopeiaR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 825,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RCCDuration": 2,
+      "RSlowPercent": 40,
+      "RBaseDamage": [
+       125,
+       225,
+       325
+      ],
+      "APRatio": 0.75
+     },
+     "formulas": {
+      "RDamage": "RBaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "CassiopeiaRStun",
+     "cooldown": [
+      130,
+      120,
+      110
+     ],
+     "cost": [
+      160,
+      200,
+      0
+     ],
+     "castRange": 750,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       325,
+       450
+      ],
+      "effect2": 60,
+      "effect3": 2
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,505 @@
+{
+ "key": "Samira",
+ "name": "Samira",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Daredevil Impulse",
+   "maxRank": 1,
+   "description": "Samira builds a combo by hitting attacks or abilities unique from the previous hit. Samira's attacks in melee range deal additional magic damage. Samira's attacks against enemies affected by Immobilizing effects will dash her to her attack range. If the enemy is Knocked Up, she also keeps them Knocked Up briefly.",
+   "spells": [
+    {
+     "name": "SamiraPassive",
+     "values": {
+      "SwordRange": 200,
+      "VisualBonusRange": 400,
+      "DurationTOOLTIP": 6
+     },
+     "formulas": {
+      "QueenMaxDashRange": "levelBreakpoints(L1 650, +0/lvl; L4:+75, L8:+75, L12:+75, L16:+75)",
+      "BonusMeleeDamage": "levelBreakpoints(L1 2, +1/lvl) + (byLevel(0.035 → 0.105)) × AD",
+      "EmpoweredMeleeDamageTooltip": "(BonusMeleeDamage) × 2",
+      "MSBonusNew": "levelBreakpoints(L1 0.0275, +0/lvl; L6:+0.0025, L11:+0.0025, L16:+0.0025)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Flair",
+   "maxRank": 5,
+   "description": "Samira fires a shot or swings her sword, dealing damage. If cast during Wild Rush, strike all enemies in her path upon completion.",
+   "ddragonCooldown": [
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "SamiraQ",
+     "cooldown": [
+      6,
+      5,
+      4,
+      3,
+      2
+     ],
+     "cost": 30,
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       0,
+       5,
+       10,
+       15,
+       20
+      ],
+      "CheatingThreshold": 20,
+      "CritDamageMod": 0.5,
+      "LifestealMod": 1,
+      "QADRatio": 1.1
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + QADRatio × AD",
+      "CriticalDamageCalc": "(DamageCalc) × (1 + (CritDamageMod) × ((1 × crit damage + -1)))"
+     }
+    },
+    {
+     "name": "SamiraQBufferedSword",
+     "cooldown": [
+      22,
+      19,
+      16,
+      13,
+      10
+     ],
+     "cost": 30,
+     "castTime": 0.05,
+     "castRange": 325,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     },
+     "formulas": {
+      "DamageCalc": "0.5 × bonus AD + BaseDamage"
+     }
+    },
+    {
+     "name": "SamiraQGun",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "castRange": 950,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "CDRefund": 1.5,
+      "CDRefundUrf": 0.5,
+      "AttackSpeed": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ]
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+     }
+    },
+    {
+     "name": "SamiraQSword",
+     "cooldown": [
+      22,
+      19,
+      16,
+      13,
+      10
+     ],
+     "castRange": 325,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ]
+     },
+     "formulas": {
+      "DamageCalc": "0.5 × bonus AD + BaseDamage"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Blade Whirl",
+   "maxRank": 5,
+   "description": "Samira slashes around her, damaging enemies and destroying enemy missiles.",
+   "ddragonCooldown": [
+    30,
+    28,
+    26,
+    24,
+    22
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "SamiraW",
+     "cooldown": [
+      30,
+      28,
+      26,
+      24,
+      22
+     ],
+     "cost": 60,
+     "castTime": 0.01,
+     "castRange": 325,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       35,
+       50,
+       65,
+       80
+      ],
+      "SlashDuration": 0.75
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.5 × bonus AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Wild Rush",
+   "maxRank": 5,
+   "description": "Samira dashes through an enemy (including structures), slashing enemies she passes through and gaining Attack Speed. Killing an enemy champion refreshes this ability's cooldown.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "SamiraE",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": 40,
+     "castRange": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "BonusAttackSpeed": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "DashSpeed": 1600,
+      "DashTotalDistance": 650,
+      "AttackSpeedDuration": 5
+     },
+     "formulas": {
+      "DashDamage": "BaseDamage + 0.2 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Inferno Trigger",
+   "maxRank": 3,
+   "description": "Samira unleashes a torrent of shots from her weapons, wildly shooting all enemies surrounding her.",
+   "ddragonCooldown": [
+    5,
+    5,
+    5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "SamiraR",
+     "cooldown": 5,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       40,
+       60
+      ],
+      "BaseMSBonus": 0.02,
+      "LifestealMod": 1,
+      "MinionDamageMod": 0.25,
+      "ADRatio": 0.3
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + ADRatio × AD",
+      "CriticalDamageCalc": "(DamageCalc) × 1 × crit damage"
+     }
+    },
+    {
+     "name": "SamiraRMissile",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 2800
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "SamiraEBuff",
+   "cooldown": [
+    15,
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "cost": 40,
+   "castRange": 600,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "BaseDamage": [
+     50,
+     60,
+     70,
+     80,
+     90,
+     100
+    ],
+    "BonusAttackSpeed": [
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55
+    ],
+    "DashSpeed": 2050,
+    "DashTotalDistance": 650
+   },
+   "formulas": {
+    "DashDamage": "BaseDamage + 0.2 × bonus AD"
+   }
+  },
+  {
+   "name": "SamiraPassiveCombo",
+   "values": {
+    "SwordRange": 200
+   },
+   "formulas": {
+    "QueenMaxDashRange": "levelBreakpoints(L1 800, +0/lvl; L4:+50, L8:+50, L12:+50, L16:+50)",
+    "BonusMeleeDamage": "0.1 × AD + levelBreakpoints(L1 2, +1/lvl)"
+   }
+  },
+  {
+   "name": "SamiraPJuggle",
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "castTime": 0.01,
+   "castRange": 10000,
+   "canMoveWhileChanneling": true,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "Duration": 0.5,
+    "NumShots": 6,
+    "RecastLockout": 0.75,
+    "RangeCheck": 650,
+    "PercentDamageAmpToMinions": 200,
+    "BaseDamage": [
+     5,
+     10,
+     15,
+     20,
+     25,
+     30
+    ]
+   },
+   "formulas": {
+    "DamagePerBullet": "0.17 × AD",
+    "TotalDamage": "(DamagePerBullet) × NumShots"
+   }
+  },
+  {
+   "name": "SamiraTauntMissile",
+   "cooldown": [
+    8,
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "castTime": 2.87,
+   "castRange": 950,
+   "castRadius": 210,
+   "applyAttackEffect": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "BaseDamage": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55
+    ],
+    "CDRefund": 1.5,
+    "CDRefundUrf": 0.5,
+    "AttackSpeed": [
+     0.45,
+     0.6,
+     0.75,
+     0.9,
+     1.05,
+     1.2
+    ]
+   },
+   "formulas": {
+    "Damage": "BaseDamage + 1 × AD + 0.15 × AP"
+   }
+  },
+  {
+   "name": "SamiraPSwordJuggle",
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "castTime": 0.01,
+   "castRange": 10000,
+   "canMoveWhileChanneling": true,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "Duration": 0.5,
+    "NumShots": 6,
+    "RecastLockout": 0.75,
+    "RangeCheck": 650,
+    "PercentDamageAmpToMinions": 200,
+    "BaseDamage": [
+     5,
+     10,
+     15,
+     20,
+     25,
+     30
+    ]
+   },
+   "formulas": {
+    "DamagePerBullet": "0.1 × AP + 0.2 × AD",
+    "TotalDamage": "(DamagePerBullet) × NumShots"
+   }
+  }
+ ]
+}

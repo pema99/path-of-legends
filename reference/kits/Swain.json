@@ -1,0 +1,340 @@
+{
+ "key": "Swain",
+ "name": "Swain",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Ravenous Flock",
+   "maxRank": 1,
+   "description": "Swain's ravens collect Soul Fragments that heal him and permanently increase his maximum health.",
+   "spells": [
+    {
+     "name": "SwainPassive",
+     "castRange": 1150,
+     "values": {
+      "SoulCollectionRange": 1100,
+      "HealthIncrement": 15
+     },
+     "formulas": {
+      "PassiveHealPercent": "byLevel(0.06 → 0.06)  [shown as %]",
+      "PassiveHealCalculated": "(PassiveHealPercent) × 1 × max health",
+      "MaxHealthGained": "HealthIncrement × stacks({0dc6979e})"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Death's Hand",
+   "maxRank": 5,
+   "description": "Swain unleashes several bolts of eldritch power that pierce through enemies. Enemies hit take more damage for each bolt they are struck by.",
+   "ddragonCooldown": [
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "SwainQ",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1000000000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "FirstBoltAPRatio": 0.45,
+      "ExtraBoltRatio": 0.25,
+      "BoundaryCheckRange": 725,
+      "MaxDamageMultiTOOLTIP": 2
+     },
+     "formulas": {
+      "InitialDamage": "BaseDamage + FirstBoltAPRatio × AP",
+      "ExtraBoltDamage": "(InitialDamage) × ExtraBoltRatio",
+      "MaxDamage": "(InitialDamage) × MaxDamageMultiTOOLTIP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Vision of Empire",
+   "maxRank": 5,
+   "description": "Swain opens a demon eye that deals damage and slows enemies. Champions hit are revealed and also grant Swain a Soul Fragment.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    5500,
+    6000,
+    6500,
+    7000,
+    7500
+   ],
+   "spells": [
+    {
+     "name": "SwainW",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castRange": [
+      5500,
+      6000,
+      6500,
+      7000,
+      7500
+     ],
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "APRatio": 0.6,
+      "MinionMod": 0.5,
+      "Slow": -0.5,
+      "SlowDuration": 1.5,
+      "RevealDuration": 6,
+      "EffectRadius": 325,
+      "VisionRadius": 420
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP",
+      "MinionDamage": "(TotalDamage) × MinionMod"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Nevermove",
+   "maxRank": 5,
+   "description": "Swain launches a wave of demonic power forward. It then returns to Swain and roots enemies it hits. Swain can then choose to pull all rooted champions closer. This ability has a shorter cooldown during Demonic Ascension.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "SwainE",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 850,
+     "missileSpeed": 935,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "E2Damage": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "E2Ratio": 0.7,
+      "RootDuration": 1.5,
+      "PullDistance": 290,
+      "CooldownRefund": 0.2,
+      "ExplosionRadius": 205
+     },
+     "formulas": {
+      "SecondaryDamage": "E2Damage + E2Ratio × AP"
+     }
+    },
+    {
+     "name": "SwainE2",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "castRange": 1150
+    },
+    {
+     "name": "SwainEReturnMissile",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "castTime": 0.05,
+     "castRange": 1600,
+     "missileSpeed": 600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Demonic Ascension",
+   "maxRank": 3,
+   "description": "Swain transforms into a demon and drains health from nearby enemy champions, minions, and neutral monsters. Swain can cast Demonflare to decimate and slow nearby enemies with a nova of soulfire. This form is indefinite as long as Swain drains enemy champions.",
+   "ddragonCooldown": [
+    120,
+    120,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "SwainR",
+     "cooldown": 120,
+     "cost": 100,
+     "castRange": 600,
+     "castRadius": 600,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "DamagePerSecond": [
+       15,
+       25,
+       35
+      ],
+      "DamageAPRatio": 0.04,
+      "HealPerSecond": [
+       15,
+       30,
+       45
+      ],
+      "HealAPRatio": 0.05,
+      "HealHPRatio": 0.015,
+      "MinionMonsterHealReduction": 0.1,
+      "DemonPowerMax": 50,
+      "DemonPowerDegen": 10,
+      "DemonPowerRegen": 20,
+      "DemonflareDamageBase": [
+       150,
+       250,
+       350
+      ],
+      "DemonflareDamageRatio": 0.4,
+      "DemonflareSlowAmount": 0.5,
+      "DemonflareSlowDuration": 1.5,
+      "AmpTime": 5,
+      "DegenAmpAmount": 15,
+      "DemonflareCastDelay": 2,
+      "MaxDemonflareCast": 100,
+      "TimeBetweenTicks": 0.5,
+      "DemonflareCooldownTooltip": 8
+     },
+     "formulas": {
+      "DamageCalc": "DamagePerSecond + DamageAPRatio × AP",
+      "HealingCalc": "HealPerSecond + HealAPRatio × AP + HealHPRatio × bonus max health",
+      "DemonflareDamageTotal": "DemonflareDamageBase + DemonflareDamageRatio × AP",
+      "MinionMonsterHeal": "(HealingCalc) × MinionMonsterHealReduction"
+     }
+    },
+    {
+     "name": "SwainRSoulFlare",
+     "cooldown": 8,
+     "castRange": 1100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

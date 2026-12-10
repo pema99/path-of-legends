@@ -1,0 +1,412 @@
+{
+ "key": "Lucian",
+ "name": "Lucian",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Lightslinger",
+   "maxRank": 1,
+   "description": "Whenever Lucian uses an ability, his next attack becomes a double-shot. When Lucian is healed or shielded by an ally, or when a nearby enemy Champion is immobilized, his next 2 basic attacks will deal bonus magic damage.",
+   "spells": [
+    {
+     "name": "LucianPassive",
+     "values": {
+      "PassiveDuration": 3.5,
+      "PassiveDamageBase": 5,
+      "OnhitPassiveDuration": 6,
+      "NumAuto": 2,
+      "MaxAutos": 4,
+      "CCRange": 1000
+     },
+     "formulas": {
+      "TotalDamage": "(levelBreakpoints(L1 0.5, +0/lvl; L7:+0.05, L13:+0.05, L19:+0.1, L25:+0.1)) × AD",
+      "CritDamage": "(TotalDamage) × (1.75 + 1 × bonus crit damage)",
+      "MinionDamage": "1 × AD",
+      "MinionCritDamage": "(MinionDamage) × (1.75 + 1 × bonus crit damage)",
+      "PassiveTotalDamage": "PassiveDamageBase + 0.15 × AD"
+     }
+    },
+    {
+     "name": "LucianPassiveAttack",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2800,
+     "castRadius": 100,
+     "applyAttackDamage": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "LucianPassiveBuff"
+    },
+    {
+     "name": "LucianPassiveShot",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 2800
+    },
+    {
+     "name": "LucianPassiveShotDummy",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 2800
+    },
+    {
+     "name": "LucianPAttributionMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 900
+    },
+    {
+     "name": "LucianPAttributionMissile2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 900
+    }
+   ]
+  },
+  "Q": {
+   "name": "Piercing Light",
+   "maxRank": 5,
+   "description": "Lucian shoots a bolt of piercing light through a target.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    48,
+    56,
+    64,
+    72,
+    80
+   ],
+   "range": [
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "LucianQ",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": [
+      56,
+      64,
+      72,
+      80,
+      90
+     ],
+     "castTime": 0.35,
+     "castRange": 500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "BonusADRatio": 1,
+      "Range": 1000,
+      "Width": 100
+     },
+     "effects": {
+      "effect4": 0.41
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "LucianQDamage",
+     "cooldown": 1,
+     "castTime": 0.42,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       60,
+       75,
+       90,
+       105,
+       120
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Ardent Blaze",
+   "maxRank": 5,
+   "description": "Lucian shoots a missile that explodes in a star shape, marking and briefly revealing enemies. Lucian gains Move Speed for attacking marked enemies.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "LucianW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       110,
+       145,
+       180,
+       215
+      ],
+      "MoveSpeedAmount": [
+       60,
+       65,
+       70,
+       75,
+       80
+      ],
+      "BuffDuration": 1,
+      "VisionBubbleSize": 200,
+      "VisionBubbleDuration": 1,
+      "DebuffDuration": 6,
+      "DebuffMarkerDuration": 1,
+      "ImpactRangeCheck": 700
+     },
+     "effects": {
+      "effect1": [
+       75,
+       110,
+       145,
+       180,
+       215
+      ],
+      "effect2": [
+       60,
+       65,
+       70,
+       75,
+       80
+      ],
+      "effect3": 900,
+      "effect5": 1,
+      "effect6": 200,
+      "effect7": 1,
+      "effect8": 6,
+      "effect9": 1,
+      "effect10": 700
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.9 × AP"
+     }
+    },
+    {
+     "name": "LucianWDebuff"
+    },
+    {
+     "name": "LucianWMissile",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 1600
+    }
+   ]
+  },
+  "E": {
+   "name": "Relentless Pursuit",
+   "maxRank": 5,
+   "description": "Lucian quickly dashes a short distance. Lightslinger attacks reduce Relentless Pursuit's cooldown.",
+   "ddragonCooldown": [
+    16,
+    15.5,
+    15,
+    14.5,
+    14
+   ],
+   "ddragonCost": [
+    32,
+    24,
+    16,
+    8,
+    0
+   ],
+   "range": [
+    445,
+    445,
+    445,
+    445,
+    445
+   ],
+   "spells": [
+    {
+     "name": "LucianE",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "cost": [
+      24,
+      16,
+      8,
+      0,
+      0
+     ],
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CDRefundBase": 1,
+      "CDRefundChampion": 2,
+      "MaxDistance": 425,
+      "MinDistance": 200,
+      "DashSpeed": 1350
+     },
+     "effects": {
+      "effect1": 1,
+      "effect2": 2,
+      "effect3": 425,
+      "effect4": 200,
+      "effect5": 1350
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "The Culling",
+   "maxRank": 3,
+   "description": "Lucian unleashes a torrent of shots from his weapons.",
+   "ddragonCooldown": [
+    110,
+    100,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1400,
+    1400,
+    1400
+   ],
+   "spells": [
+    {
+     "name": "LucianR",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.01,
+     "castRange": 10000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       15,
+       30,
+       45
+      ],
+      "DamageADRatio": 0.25,
+      "DamageAPRatio": 0.15,
+      "CritValueMod": 1,
+      "PercentDamageAmpToMinions": 200,
+      "NumShots": 22,
+      "Duration": 3,
+      "RecastLockout": 0.75,
+      "RangeCheck": 1050,
+      "VisionBubbleRadius": 100,
+      "VisionBubbleDuration": 1
+     },
+     "formulas": {
+      "DamagePerBullet": "BaseDamage + DamageADRatio × AD + DamageAPRatio × AP",
+      "TotalDamage": "(TotalNumShots) × (BaseDamage + DamageADRatio × AD + DamageAPRatio × AP)",
+      "TotalNumShots": "((1 + (CritValueMod × stat#8) × ((1 × crit damage + -1)))) × NumShots"
+     }
+    },
+    {
+     "name": "LucianRDisable",
+     "cooldown": 0,
+     "castRange": 10000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 3,
+      "effect2": [
+       20,
+       40,
+       60
+      ],
+      "effect3": [
+       2.5,
+       3,
+       3.5
+      ],
+      "effect8": 200
+     }
+    },
+    {
+     "name": "LucianRMissile",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 2800
+    },
+    {
+     "name": "LucianRMissileOffhand",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 2800
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

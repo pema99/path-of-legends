@@ -1,0 +1,446 @@
+{
+ "key": "Lulu",
+ "name": "Lulu",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Pix, Faerie Companion",
+   "maxRank": 1,
+   "description": "Pix fires magical bolts of energy whenever the champion he's following attacks another enemy unit. These bolts are homing, but can be intercepted by other units.",
+   "spells": [
+    {
+     "name": "LuluPassive",
+     "values": {
+      "NumberOfBolts": 3,
+      "APRatioPerHit": 0.05
+     },
+     "formulas": {
+      "TotalDamage": "byLevel(5 → 39) + APRatioPerHit × AP",
+      "CombinedDamage": "(TotalDamage) × NumberOfBolts"
+     }
+    },
+    {
+     "name": "LuluPassiveMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1200,
+     "missileSpeed": 900,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440,
+       565
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5,
+       3.75
+      ]
+     }
+    },
+    {
+     "name": "LuluPassiveMissileController",
+     "cooldown": 0,
+     "castRange": 350,
+     "missileSpeed": 1000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440,
+       565
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5,
+       3.75
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Glitterlance",
+   "maxRank": 5,
+   "description": "Pix and Lulu each fire a bolt of magical energy that damages and heavily slows all enemies it hits.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "LuluQ",
+     "cooldown": 7,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MinionMod": 0.7,
+      "DoubleHitBonus": 0.5,
+      "APRatio": 0.5,
+      "BaseDamage": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "SlowAmount": -0.8,
+      "SlowDuration": 2,
+      "SlowDecayTicks": 8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP",
+      "BonusMissileDamage": "(BaseDamage + APRatio × AP) × DoubleHitBonus"
+     }
+    },
+    {
+     "name": "LuluQMissile",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 1450,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "LuluQMissileTwo",
+     "cooldown": 0,
+     "castRange": 950,
+     "missileSpeed": 1450,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Whimsy",
+   "maxRank": 5,
+   "description": "If cast on an ally, grants them Attack Speed and Move Speed for a short time. If cast on an enemy, turns them into an adorable critter that can't attack or cast spells.",
+   "ddragonCooldown": [
+    18,
+    18,
+    18,
+    18,
+    18
+   ],
+   "ddragonCost": [
+    65,
+    65,
+    65,
+    65,
+    65
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "LuluW",
+     "cooldown": 18,
+     "cost": 65,
+     "castRange": 650,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseMS": 0.25,
+      "CCDuration": [
+       1.2,
+       1.4,
+       1.6,
+       1.8,
+       2
+      ],
+      "SlowAmount": -60,
+      "MSDuration": [
+       3,
+       3.25,
+       3.5,
+       3.75,
+       4
+      ],
+      "AmountToMultiplyCoefficient2ByForPurposesOfCalculatingMovementSpeed": 0.01,
+      "ASBonus": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ]
+     },
+     "effects": {
+      "effect1": 0.25,
+      "effect3": [
+       1.2,
+       1.4,
+       1.6,
+       1.8,
+       2
+      ],
+      "effect4": -60,
+      "effect5": [
+       3,
+       3.25,
+       3.5,
+       3.75,
+       4
+      ],
+      "effect6": 0.01,
+      "effect7": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ]
+     },
+     "formulas": {
+      "TotalMS": "BaseMS + 0.0005 × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "LuluWTwo",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "castTime": 0.2419,
+     "castRange": 25000,
+     "missileSpeed": 2250,
+     "castRadius": 171.9,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 15,
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect3": [
+       1.25,
+       1.5,
+       1.75,
+       2,
+       2.25
+      ],
+      "effect4": 40,
+      "effect5": [
+       15,
+       18,
+       21,
+       24,
+       27
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Help, Pix!",
+   "maxRank": 5,
+   "description": "If cast on an ally, commands Pix to jump to an ally and shield them. He then follows them and aids their attacks. If cast on an enemy, commands Pix to jump to an enemy and damage them. He then follows them and grants you vision of that enemy.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "LuluE",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 650,
+     "castRadius": 171.9,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "DamageAPRatio": 0.5,
+      "BaseShield": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "ShieldAPRatio": 0.5,
+      "ShieldDuration": 2.5,
+      "PixOnAllyDuration": 6,
+      "PixOnEnemyDuration": 4
+     },
+     "effects": {
+      "effect1": 6,
+      "effect3": 50,
+      "effect5": 25,
+      "effect6": 4,
+      "effect7": 2.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + DamageAPRatio × AP",
+      "TotalShield": "BaseShield + ShieldAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Wild Growth",
+   "maxRank": 3,
+   "description": "Lulu enlarges an ally, knocking nearby enemies into the air and granting the ally a large amount of bonus health. For the next few seconds, that ally gains an aura that slows nearby enemies.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "LuluR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 900,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BonusHealth": [
+       275,
+       425,
+       575
+      ],
+      "SlowPercent": [
+       30,
+       45,
+       60
+      ],
+      "BuffDuration": 7,
+      "AoERadius": 400,
+      "KnockbackDuration": 1,
+      "KnockbackDistance": 275
+     },
+     "formulas": {
+      "TotalBonusHealth": "BonusHealth + 0.55 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

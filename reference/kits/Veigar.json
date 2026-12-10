@@ -1,0 +1,317 @@
+{
+ "key": "Veigar",
+ "name": "Veigar",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Phenomenal Evil Power",
+   "maxRank": 1,
+   "description": "Veigar is the greatest Evil to ever strike at the hearts of Runeterra - and he's only getting bigger! Striking an enemy Champion with a spell or scoring a takedown grants Veigar permanently increased Ability Power.",
+   "spells": [
+    {
+     "name": "VeigarPassive",
+     "values": {
+      "dQKillStacks": 1,
+      "dAbilityStacks": 1,
+      "dTakedownStacks": 5,
+      "dQKillStacksLarge": 3,
+      "PStacksPerDarkMatterCDR": 50,
+      "DarkMatterCDRIncrement": 0.1
+     },
+     "formulas": {
+      "APPerStack": "1"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Baleful Strike",
+   "maxRank": 5,
+   "description": "Veigar unleashes a bolt of dark energy that deals magic damage to the first two enemies hit. Units killed by this bolt grant Veigar some ability power permanently.",
+   "ddragonCooldown": [
+    6,
+    5.5,
+    5,
+    4.5,
+    4
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "VeigarBalefulStrike",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      50
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "APRatio": [
+       0.5,
+       0.55,
+       0.6,
+       0.65,
+       0.7
+      ],
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ]
+     },
+     "effects": {
+      "effect2": 1,
+      "effect3": 2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "{5723d947}",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1050,
+     "missileSpeed": 2200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect2": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Dark Matter",
+   "maxRank": 5,
+   "description": "Veigar calls a great mass of dark matter to fall from the sky to the target location, dealing magic damage when it lands. Stacks of Phenomenal Evil reduce Dark Matter's cooldown.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "VeigarDarkMatter",
+     "cooldown": 0,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 950,
+     "missileSpeed": 20,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "APRatio": [
+       0.7,
+       0.8,
+       0.9,
+       1,
+       1.1
+      ],
+      "BaseDamage": [
+       85,
+       140,
+       195,
+       250,
+       305
+      ],
+      "ImpactDelay": 1.2,
+      "BaseCooldown": 8
+     },
+     "effects": {
+      "effect2": 1.2,
+      "effect3": 8
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Event Horizon",
+   "maxRank": 5,
+   "description": "Veigar twists the edges of space, creating a cage that Stuns enemies that pass through.",
+   "ddragonCooldown": [
+    20,
+    18.5,
+    17,
+    15.5,
+    14
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    725,
+    725,
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "VeigarEventHorizon",
+     "cooldown": [
+      20,
+      18.5,
+      17,
+      15.5,
+      14
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "castRange": 700,
+     "missileSpeed": 20,
+     "castRadius": 390,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "StunDuration": [
+       1.5,
+       1.75,
+       2,
+       2.25,
+       2.5
+      ],
+      "CageDelay": 0.5
+     },
+     "effects": {
+      "effect1": [
+       1.5,
+       1.75,
+       2,
+       2.25,
+       2.5
+      ],
+      "effect2": 0.5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Primordial Burst",
+   "maxRank": 3,
+   "description": "Blasts target enemy champion, dealing a large amount of magic damage, increasing based on the target's missing health.",
+   "ddragonCooldown": [
+    120,
+    90,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "VeigarR",
+     "cooldown": [
+      120,
+      90,
+      60
+     ],
+     "cost": 100,
+     "castRange": 650,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "APRatio": [
+       0.65,
+       0.7,
+       0.75
+      ],
+      "BaseDamage": [
+       175,
+       250,
+       325
+      ],
+      "MaxExecuteMult": 2
+     },
+     "formulas": {
+      "MinDamage": "BaseDamage + APRatio × AP",
+      "MaxDamage": "(MinDamage) × 2"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

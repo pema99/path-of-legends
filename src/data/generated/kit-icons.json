@@ -1,4 +1,3728 @@
 {
+ "Aatrox": {
+  "passive": {
+   "name": "Deathbringer Stance",
+   "icon": "passive/Aatrox_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "The Darkin Blade",
+    "icon": "spell/AatroxQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Infernal Chains",
+    "icon": "spell/AatroxW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Umbral Dash",
+    "icon": "spell/AatroxE.png"
+   },
+   {
+    "slot": "R",
+    "name": "World Ender",
+    "icon": "spell/AatroxR.png"
+   }
+  ]
+ },
+ "Ahri": {
+  "passive": {
+   "name": "Essence Theft",
+   "icon": "passive/Ahri_SoulEater2.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Orb of Deception",
+    "icon": "spell/AhriQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Fox-Fire",
+    "icon": "spell/AhriW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Charm",
+    "icon": "spell/AhriE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Spirit Rush",
+    "icon": "spell/AhriR.png"
+   }
+  ]
+ },
+ "Akali": {
+  "passive": {
+   "name": "Assassin's Mark",
+   "icon": "passive/Akali_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Five Point Strike",
+    "icon": "spell/AkaliQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Twilight Shroud",
+    "icon": "spell/AkaliW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shuriken Flip",
+    "icon": "spell/AkaliE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Perfect Execution",
+    "icon": "spell/AkaliR.png"
+   }
+  ]
+ },
+ "Akshan": {
+  "passive": {
+   "name": "Dirty Fighting",
+   "icon": "passive/akshan_p.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Avengerang",
+    "icon": "spell/AkshanQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Going Rogue",
+    "icon": "spell/AkshanW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Heroic Swing",
+    "icon": "spell/AkshanE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Comeuppance",
+    "icon": "spell/AkshanR.png"
+   }
+  ]
+ },
+ "Alistar": {
+  "passive": {
+   "name": "Triumphant Roar",
+   "icon": "passive/Alistar_E.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Pulverize",
+    "icon": "spell/Pulverize.png"
+   },
+   {
+    "slot": "W",
+    "name": "Headbutt",
+    "icon": "spell/Headbutt.png"
+   },
+   {
+    "slot": "E",
+    "name": "Trample",
+    "icon": "spell/AlistarE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Unbreakable Will",
+    "icon": "spell/FerociousHowl.png"
+   }
+  ]
+ },
+ "Ambessa": {
+  "passive": {
+   "name": "Drakehound's Step",
+   "icon": "passive/Icon_Ambessa_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Cunning Sweep / Sundering Slam",
+    "icon": "spell/AmbessaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Repudiation",
+    "icon": "spell/AmbessaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Lacerate",
+    "icon": "spell/AmbessaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Public Execution",
+    "icon": "spell/AmbessaR.png"
+   }
+  ]
+ },
+ "Amumu": {
+  "passive": {
+   "name": "Cursed Touch",
+   "icon": "passive/Amumu_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bandage Toss",
+    "icon": "spell/BandageToss.png"
+   },
+   {
+    "slot": "W",
+    "name": "Despair",
+    "icon": "spell/AuraofDespair.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tantrum",
+    "icon": "spell/Tantrum.png"
+   },
+   {
+    "slot": "R",
+    "name": "Curse of the Sad Mummy",
+    "icon": "spell/CurseoftheSadMummy.png"
+   }
+  ]
+ },
+ "Anivia": {
+  "passive": {
+   "name": "Rebirth",
+   "icon": "passive/Anivia_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Flash Frost",
+    "icon": "spell/FlashFrost.png"
+   },
+   {
+    "slot": "W",
+    "name": "Crystallize",
+    "icon": "spell/Crystallize.png"
+   },
+   {
+    "slot": "E",
+    "name": "Frostbite",
+    "icon": "spell/Frostbite.png"
+   },
+   {
+    "slot": "R",
+    "name": "Glacial Storm",
+    "icon": "spell/GlacialStorm.png"
+   }
+  ]
+ },
+ "Annie": {
+  "passive": {
+   "name": "Pyromania",
+   "icon": "passive/Annie_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Disintegrate",
+    "icon": "spell/AnnieQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Incinerate",
+    "icon": "spell/AnnieW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Molten Shield",
+    "icon": "spell/AnnieE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Summon: Tibbers",
+    "icon": "spell/AnnieR.png"
+   }
+  ]
+ },
+ "Aphelios": {
+  "passive": {
+   "name": "The Hitman and the Seer",
+   "icon": "passive/ApheliosP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Weapon Abilites",
+    "icon": "spell/ApheliosQ_ClientTooltipWrapper.png"
+   },
+   {
+    "slot": "W",
+    "name": "Phase",
+    "icon": "spell/ApheliosW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Weapon Queue System",
+    "icon": "spell/ApheliosE_ClientTooltipWrapper.png"
+   },
+   {
+    "slot": "R",
+    "name": "Moonlight Vigil",
+    "icon": "spell/ApheliosR.png"
+   }
+  ]
+ },
+ "Ashe": {
+  "passive": {
+   "name": "Frost Shot",
+   "icon": "passive/Ashe_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ranger's Focus",
+    "icon": "spell/AsheQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Volley",
+    "icon": "spell/Volley.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hawkshot",
+    "icon": "spell/AsheSpiritOfTheHawk.png"
+   },
+   {
+    "slot": "R",
+    "name": "Enchanted Crystal Arrow",
+    "icon": "spell/EnchantedCrystalArrow.png"
+   }
+  ]
+ },
+ "AurelionSol": {
+  "passive": {
+   "name": "Cosmic Creator",
+   "icon": "passive/AurelionSolP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Breath of Light",
+    "icon": "spell/AurelionSolQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Astral Flight",
+    "icon": "spell/AurelionSolW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Singularity",
+    "icon": "spell/AurelionSolE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Falling Star / The Skies Descend",
+    "icon": "spell/AurelionSolR.png"
+   }
+  ]
+ },
+ "Aurora": {
+  "passive": {
+   "name": "Spirit Abjuration",
+   "icon": "passive/AuroraPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Twofold Hex",
+    "icon": "spell/AuroraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Across the Veil",
+    "icon": "spell/AuroraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "The Weirding",
+    "icon": "spell/AuroraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Between Worlds",
+    "icon": "spell/AuroraR.png"
+   }
+  ]
+ },
+ "Azir": {
+  "passive": {
+   "name": "Shurima's Legacy",
+   "icon": "passive/Azir_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Conquering Sands",
+    "icon": "spell/AzirQWrapper.png"
+   },
+   {
+    "slot": "W",
+    "name": "Arise!",
+    "icon": "spell/AzirW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shifting Sands",
+    "icon": "spell/AzirEWrapper.png"
+   },
+   {
+    "slot": "R",
+    "name": "Emperor's Divide",
+    "icon": "spell/AzirR.png"
+   }
+  ]
+ },
+ "Bard": {
+  "passive": {
+   "name": "Traveler's Call",
+   "icon": "passive/Bard_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Cosmic Binding",
+    "icon": "spell/BardQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Caretaker's Shrine",
+    "icon": "spell/BardW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Magical Journey",
+    "icon": "spell/BardE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Tempered Fate",
+    "icon": "spell/BardR.png"
+   }
+  ]
+ },
+ "Belveth": {
+  "passive": {
+   "name": "Death in Lavender ",
+   "icon": "passive/Belveth_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Void Surge",
+    "icon": "spell/BelvethQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Above and Below",
+    "icon": "spell/BelvethW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Royal Maelstrom",
+    "icon": "spell/BelvethE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Endless Banquet",
+    "icon": "spell/BelvethR.png"
+   }
+  ]
+ },
+ "Blitzcrank": {
+  "passive": {
+   "name": "Mana Barrier",
+   "icon": "passive/Blitzcrank_ManaBarrier.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Rocket Grab",
+    "icon": "spell/RocketGrab.png"
+   },
+   {
+    "slot": "W",
+    "name": "Overdrive",
+    "icon": "spell/Overdrive.png"
+   },
+   {
+    "slot": "E",
+    "name": "Power Fist",
+    "icon": "spell/PowerFist.png"
+   },
+   {
+    "slot": "R",
+    "name": "Static Field",
+    "icon": "spell/StaticField.png"
+   }
+  ]
+ },
+ "Brand": {
+  "passive": {
+   "name": "Blaze",
+   "icon": "passive/BrandP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Sear",
+    "icon": "spell/BrandQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Pillar of Flame",
+    "icon": "spell/BrandW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Conflagration",
+    "icon": "spell/BrandE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Pyroclasm",
+    "icon": "spell/BrandR.png"
+   }
+  ]
+ },
+ "Braum": {
+  "passive": {
+   "name": "Concussive Blows",
+   "icon": "passive/Braum_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Winter's Bite",
+    "icon": "spell/BraumQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Stand Behind Me",
+    "icon": "spell/BraumW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Unbreakable",
+    "icon": "spell/BraumE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Glacial Fissure",
+    "icon": "spell/BraumRWrapper.png"
+   }
+  ]
+ },
+ "Briar": {
+  "passive": {
+   "name": "Crimson Curse",
+   "icon": "passive/BriarP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Head Rush",
+    "icon": "spell/BriarQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blood Frenzy / Snack Attack",
+    "icon": "spell/BriarW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Chilling Scream",
+    "icon": "spell/BriarE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Certain Death",
+    "icon": "spell/BriarR.png"
+   }
+  ]
+ },
+ "Caitlyn": {
+  "passive": {
+   "name": "Headshot",
+   "icon": "passive/Caitlyn_Headshot.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Piltover Peacemaker",
+    "icon": "spell/CaitlynQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Yordle Snap Trap",
+    "icon": "spell/CaitlynW.png"
+   },
+   {
+    "slot": "E",
+    "name": "90 Caliber Net",
+    "icon": "spell/CaitlynE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Ace in the Hole",
+    "icon": "spell/CaitlynR.png"
+   }
+  ]
+ },
+ "Camille": {
+  "passive": {
+   "name": "Adaptive Defenses",
+   "icon": "passive/Camille_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Precision Protocol",
+    "icon": "spell/CamilleQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Tactical Sweep",
+    "icon": "spell/CamilleW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hookshot",
+    "icon": "spell/CamilleE.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Hextech Ultimatum",
+    "icon": "spell/CamilleR.png"
+   }
+  ]
+ },
+ "Cassiopeia": {
+  "passive": {
+   "name": "Serpentine Grace",
+   "icon": "passive/Cassiopeia_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Noxious Blast",
+    "icon": "spell/CassiopeiaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Miasma",
+    "icon": "spell/CassiopeiaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Twin Fang",
+    "icon": "spell/CassiopeiaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Petrifying Gaze",
+    "icon": "spell/CassiopeiaR.png"
+   }
+  ]
+ },
+ "Chogath": {
+  "passive": {
+   "name": "Carnivore",
+   "icon": "passive/GreenTerror_TailSpike.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Rupture",
+    "icon": "spell/Rupture.png"
+   },
+   {
+    "slot": "W",
+    "name": "Feral Scream",
+    "icon": "spell/FeralScream.png"
+   },
+   {
+    "slot": "E",
+    "name": "Vorpal Spikes",
+    "icon": "spell/VorpalSpikes.png"
+   },
+   {
+    "slot": "R",
+    "name": "Feast",
+    "icon": "spell/Feast.png"
+   }
+  ]
+ },
+ "Corki": {
+  "passive": {
+   "name": "Hextech Munitions",
+   "icon": "passive/Corki_RapidReload.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Phosphorus Bomb",
+    "icon": "spell/PhosphorusBomb.png"
+   },
+   {
+    "slot": "W",
+    "name": "Valkyrie",
+    "icon": "spell/CarpetBomb.png"
+   },
+   {
+    "slot": "E",
+    "name": "Gatling Gun",
+    "icon": "spell/GGun.png"
+   },
+   {
+    "slot": "R",
+    "name": "Missile Barrage",
+    "icon": "spell/MissileBarrage.png"
+   }
+  ]
+ },
+ "Darius": {
+  "passive": {
+   "name": "Hemorrhage",
+   "icon": "passive/Darius_Icon_Hemorrhage.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Decimate",
+    "icon": "spell/DariusCleave.png"
+   },
+   {
+    "slot": "W",
+    "name": "Crippling Strike",
+    "icon": "spell/DariusNoxianTacticsONH.png"
+   },
+   {
+    "slot": "E",
+    "name": "Apprehend",
+    "icon": "spell/DariusAxeGrabCone.png"
+   },
+   {
+    "slot": "R",
+    "name": "Noxian Guillotine",
+    "icon": "spell/DariusExecute.png"
+   }
+  ]
+ },
+ "Diana": {
+  "passive": {
+   "name": "Moonsilver Blade",
+   "icon": "passive/Diana_Passive_LunarBlade.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Crescent Strike",
+    "icon": "spell/DianaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Pale Cascade",
+    "icon": "spell/DianaOrbs.png"
+   },
+   {
+    "slot": "E",
+    "name": "Lunar Rush",
+    "icon": "spell/DianaTeleport.png"
+   },
+   {
+    "slot": "R",
+    "name": "Moonfall",
+    "icon": "spell/DianaR.png"
+   }
+  ]
+ },
+ "Draven": {
+  "passive": {
+   "name": "League of Draven",
+   "icon": "passive/Draven_passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Spinning Axe",
+    "icon": "spell/DravenSpinning.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blood Rush",
+    "icon": "spell/DravenFury.png"
+   },
+   {
+    "slot": "E",
+    "name": "Stand Aside",
+    "icon": "spell/DravenDoubleShot.png"
+   },
+   {
+    "slot": "R",
+    "name": "Whirling Death",
+    "icon": "spell/DravenRCast.png"
+   }
+  ]
+ },
+ "DrMundo": {
+  "passive": {
+   "name": "Goes Where He Pleases",
+   "icon": "passive/DrMundo_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Infected Bonesaw",
+    "icon": "spell/DrMundoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Heart Zapper",
+    "icon": "spell/DrMundoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Blunt Force Trauma",
+    "icon": "spell/DrMundoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Maximum Dosage",
+    "icon": "spell/DrMundoR.png"
+   }
+  ]
+ },
+ "Ekko": {
+  "passive": {
+   "name": "Z-Drive Resonance",
+   "icon": "passive/Ekko_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Timewinder",
+    "icon": "spell/EkkoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Parallel Convergence",
+    "icon": "spell/EkkoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Phase Dive",
+    "icon": "spell/EkkoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Chronobreak",
+    "icon": "spell/EkkoR.png"
+   }
+  ]
+ },
+ "Elise": {
+  "passive": {
+   "name": "Spider Queen",
+   "icon": "passive/ElisePassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Neurotoxin / Venomous Bite",
+    "icon": "spell/EliseHumanQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Volatile Spiderling / Skittering Frenzy",
+    "icon": "spell/EliseHumanW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Cocoon / Rappel",
+    "icon": "spell/EliseHumanE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Spider Form",
+    "icon": "spell/EliseR.png"
+   }
+  ]
+ },
+ "Evelynn": {
+  "passive": {
+   "name": "Demon Shade",
+   "icon": "passive/Evelynn_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Hate Spike",
+    "icon": "spell/EvelynnQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Allure",
+    "icon": "spell/EvelynnW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Whiplash",
+    "icon": "spell/EvelynnE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Last Caress",
+    "icon": "spell/EvelynnR.png"
+   }
+  ]
+ },
+ "Ezreal": {
+  "passive": {
+   "name": "Rising Spell Force",
+   "icon": "passive/Ezreal_RisingSpellForce.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Mystic Shot",
+    "icon": "spell/EzrealQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Essence Flux",
+    "icon": "spell/EzrealW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Arcane Shift",
+    "icon": "spell/EzrealE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Trueshot Barrage",
+    "icon": "spell/EzrealR.png"
+   }
+  ]
+ },
+ "Fiddlesticks": {
+  "passive": {
+   "name": "A Harmless Scarecrow",
+   "icon": "passive/FiddlesticksP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Terrify",
+    "icon": "spell/FiddleSticksQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bountiful Harvest",
+    "icon": "spell/FiddleSticksW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Reap",
+    "icon": "spell/FiddleSticksE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Crowstorm",
+    "icon": "spell/FiddleSticksR.png"
+   }
+  ]
+ },
+ "Fiora": {
+  "passive": {
+   "name": "Duelist's Dance",
+   "icon": "passive/Fiora_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Lunge",
+    "icon": "spell/FioraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Riposte",
+    "icon": "spell/FioraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Bladework",
+    "icon": "spell/FioraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Grand Challenge",
+    "icon": "spell/FioraR.png"
+   }
+  ]
+ },
+ "Fizz": {
+  "passive": {
+   "name": "Nimble Fighter",
+   "icon": "passive/Fizz_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Urchin Strike",
+    "icon": "spell/FizzQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Seastone Trident",
+    "icon": "spell/FizzW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Playful / Trickster",
+    "icon": "spell/FizzE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Chum the Waters",
+    "icon": "spell/FizzR.png"
+   }
+  ]
+ },
+ "Galio": {
+  "passive": {
+   "name": "Colossal Smash",
+   "icon": "passive/Galio_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Winds of War",
+    "icon": "spell/GalioQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Shield of Durand",
+    "icon": "spell/GalioW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Justice Punch",
+    "icon": "spell/GalioE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hero's Entrance",
+    "icon": "spell/GalioR.png"
+   }
+  ]
+ },
+ "Gangplank": {
+  "passive": {
+   "name": "Trial by Fire",
+   "icon": "passive/Gangplank_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Parrrley",
+    "icon": "spell/GangplankQWrapper.png"
+   },
+   {
+    "slot": "W",
+    "name": "Remove Scurvy",
+    "icon": "spell/GangplankW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Powder Keg",
+    "icon": "spell/GangplankE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Cannon Barrage",
+    "icon": "spell/GangplankR.png"
+   }
+  ]
+ },
+ "Garen": {
+  "passive": {
+   "name": "Perseverance",
+   "icon": "passive/Garen_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Decisive Strike",
+    "icon": "spell/GarenQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Courage",
+    "icon": "spell/GarenW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Judgment",
+    "icon": "spell/GarenE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Demacian Justice",
+    "icon": "spell/GarenR.png"
+   }
+  ]
+ },
+ "Gnar": {
+  "passive": {
+   "name": "Rage Gene",
+   "icon": "passive/Gnar_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Boomerang Throw / Boulder Toss",
+    "icon": "spell/GnarQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Hyper / Wallop",
+    "icon": "spell/GnarW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hop / Crunch",
+    "icon": "spell/GnarE.png"
+   },
+   {
+    "slot": "R",
+    "name": "GNAR!",
+    "icon": "spell/GnarR.png"
+   }
+  ]
+ },
+ "Gragas": {
+  "passive": {
+   "name": "Happy Hour",
+   "icon": "passive/GragasPassiveHeal.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Barrel Roll",
+    "icon": "spell/GragasQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Drunken Rage",
+    "icon": "spell/GragasW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Body Slam",
+    "icon": "spell/GragasE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Explosive Cask",
+    "icon": "spell/GragasR.png"
+   }
+  ]
+ },
+ "Graves": {
+  "passive": {
+   "name": "New Destiny",
+   "icon": "passive/GravesTrueGrit.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "End of the Line",
+    "icon": "spell/GravesQLineSpell.png"
+   },
+   {
+    "slot": "W",
+    "name": "Smoke Screen",
+    "icon": "spell/GravesSmokeGrenade.png"
+   },
+   {
+    "slot": "E",
+    "name": "Quickdraw",
+    "icon": "spell/GravesMove.png"
+   },
+   {
+    "slot": "R",
+    "name": "Collateral Damage",
+    "icon": "spell/GravesChargeShot.png"
+   }
+  ]
+ },
+ "Gwen": {
+  "passive": {
+   "name": "A Thousand Cuts",
+   "icon": "passive/Gwen_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Snip Snip!",
+    "icon": "spell/GwenQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Hallowed Mist",
+    "icon": "spell/GwenW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Skip 'n Slash",
+    "icon": "spell/GwenE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Needlework",
+    "icon": "spell/GwenR.png"
+   }
+  ]
+ },
+ "Hecarim": {
+  "passive": {
+   "name": "Warpath",
+   "icon": "passive/Hecarim_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Rampage",
+    "icon": "spell/HecarimRapidSlash.png"
+   },
+   {
+    "slot": "W",
+    "name": "Spirit of Dread",
+    "icon": "spell/HecarimW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Devastating Charge",
+    "icon": "spell/HecarimRamp.png"
+   },
+   {
+    "slot": "R",
+    "name": "Onslaught of Shadows",
+    "icon": "spell/HecarimUlt.png"
+   }
+  ]
+ },
+ "Heimerdinger": {
+  "passive": {
+   "name": "Hextech Affinity",
+   "icon": "passive/Heimerdinger_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "H-28 G Evolution Turret",
+    "icon": "spell/HeimerdingerQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Hextech Micro-Rockets",
+    "icon": "spell/HeimerdingerW.png"
+   },
+   {
+    "slot": "E",
+    "name": "CH-2 Electron Storm Grenade",
+    "icon": "spell/HeimerdingerE.png"
+   },
+   {
+    "slot": "R",
+    "name": "UPGRADE!!!",
+    "icon": "spell/HeimerdingerR.png"
+   }
+  ]
+ },
+ "Hwei": {
+  "passive": {
+   "name": "Signature of the Visionary",
+   "icon": "passive/HweiPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Subject: Disaster",
+    "icon": "spell/HweiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Subject: Serenity",
+    "icon": "spell/HweiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Subject: Torment",
+    "icon": "spell/HweiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Spiraling Despair",
+    "icon": "spell/HweiR.png"
+   }
+  ]
+ },
+ "Illaoi": {
+  "passive": {
+   "name": "Prophet of an Elder God",
+   "icon": "passive/Illaoi_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Tentacle Smash",
+    "icon": "spell/IllaoiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Harsh Lesson",
+    "icon": "spell/IllaoiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Test of Spirit",
+    "icon": "spell/IllaoiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Leap of Faith",
+    "icon": "spell/IllaoiR.png"
+   }
+  ]
+ },
+ "Irelia": {
+  "passive": {
+   "name": "Ionian Fervor",
+   "icon": "passive/Irelia_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bladesurge",
+    "icon": "spell/IreliaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Defiant Dance",
+    "icon": "spell/IreliaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Flawless Duet",
+    "icon": "spell/IreliaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Vanguard's Edge",
+    "icon": "spell/IreliaR.png"
+   }
+  ]
+ },
+ "Ivern": {
+  "passive": {
+   "name": "Friend of the Forest",
+   "icon": "passive/IvernP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Rootcaller",
+    "icon": "spell/IvernQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Brushmaker",
+    "icon": "spell/IvernW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Triggerseed",
+    "icon": "spell/IvernE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Daisy!",
+    "icon": "spell/IvernR.png"
+   }
+  ]
+ },
+ "Janna": {
+  "passive": {
+   "name": "Tailwind",
+   "icon": "passive/JannaP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Howling Gale",
+    "icon": "spell/HowlingGale.png"
+   },
+   {
+    "slot": "W",
+    "name": "Zephyr",
+    "icon": "spell/SowTheWind.png"
+   },
+   {
+    "slot": "E",
+    "name": "Eye Of The Storm",
+    "icon": "spell/EyeOfTheStorm.png"
+   },
+   {
+    "slot": "R",
+    "name": "Monsoon",
+    "icon": "spell/ReapTheWhirlwind.png"
+   }
+  ]
+ },
+ "JarvanIV": {
+  "passive": {
+   "name": "Martial Cadence",
+   "icon": "passive/JarvanIVP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dragon Strike",
+    "icon": "spell/JarvanIVDragonStrike.png"
+   },
+   {
+    "slot": "W",
+    "name": "Golden Aegis",
+    "icon": "spell/JarvanIVGoldenAegis.png"
+   },
+   {
+    "slot": "E",
+    "name": "Demacian Standard",
+    "icon": "spell/JarvanIVDemacianStandard.png"
+   },
+   {
+    "slot": "R",
+    "name": "Cataclysm",
+    "icon": "spell/JarvanIVCataclysm.png"
+   }
+  ]
+ },
+ "Jax": {
+  "passive": {
+   "name": "Relentless Assault",
+   "icon": "passive/Armsmaster_MasterOfArms.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Leap Strike",
+    "icon": "spell/JaxQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Empower",
+    "icon": "spell/JaxW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Counter Strike",
+    "icon": "spell/JaxE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Grandmaster-at-Arms",
+    "icon": "spell/JaxR.png"
+   }
+  ]
+ },
+ "Jayce": {
+  "passive": {
+   "name": "Hextech Capacitor",
+   "icon": "passive/Jayce_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "To the Skies! / Shock Blast",
+    "icon": "spell/JayceToTheSkies.png"
+   },
+   {
+    "slot": "W",
+    "name": "Lightning Field / Hyper Charge",
+    "icon": "spell/JayceStaticField.png"
+   },
+   {
+    "slot": "E",
+    "name": "Thundering Blow / Acceleration Gate",
+    "icon": "spell/JayceThunderingBlow.png"
+   },
+   {
+    "slot": "R",
+    "name": "Mercury Cannon / Mercury Hammer",
+    "icon": "spell/JayceStanceHtG.png"
+   }
+  ]
+ },
+ "Jhin": {
+  "passive": {
+   "name": "Whisper",
+   "icon": "passive/Jhin_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dancing Grenade",
+    "icon": "spell/JhinQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Deadly Flourish",
+    "icon": "spell/JhinW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Captive Audience",
+    "icon": "spell/JhinE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Curtain Call",
+    "icon": "spell/JhinR.png"
+   }
+  ]
+ },
+ "Jinx": {
+  "passive": {
+   "name": "Get Excited!",
+   "icon": "passive/Jinx_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Switcheroo!",
+    "icon": "spell/JinxQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Zap!",
+    "icon": "spell/JinxW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Flame Chompers!",
+    "icon": "spell/JinxE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Super Mega Death Rocket!",
+    "icon": "spell/JinxR.png"
+   }
+  ]
+ },
+ "Kaisa": {
+  "passive": {
+   "name": "Second Skin",
+   "icon": "passive/Kaisa_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Icathian Rain",
+    "icon": "spell/KaisaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Void Seeker",
+    "icon": "spell/KaisaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Supercharge",
+    "icon": "spell/KaisaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Killer Instinct",
+    "icon": "spell/KaisaR.png"
+   }
+  ]
+ },
+ "Kalista": {
+  "passive": {
+   "name": "Martial Poise",
+   "icon": "passive/Kalista_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Pierce",
+    "icon": "spell/KalistaMysticShot.png"
+   },
+   {
+    "slot": "W",
+    "name": "Sentinel",
+    "icon": "spell/KalistaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Rend",
+    "icon": "spell/KalistaExpungeWrapper.png"
+   },
+   {
+    "slot": "R",
+    "name": "Fate's Call",
+    "icon": "spell/KalistaRx.png"
+   }
+  ]
+ },
+ "Karma": {
+  "passive": {
+   "name": "Gathering Fire",
+   "icon": "passive/Karma_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Inner Flame",
+    "icon": "spell/KarmaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Focused Resolve",
+    "icon": "spell/KarmaSpiritBind.png"
+   },
+   {
+    "slot": "E",
+    "name": "Inspire",
+    "icon": "spell/KarmaSolKimShield.png"
+   },
+   {
+    "slot": "R",
+    "name": "Mantra",
+    "icon": "spell/KarmaMantra.png"
+   }
+  ]
+ },
+ "Karthus": {
+  "passive": {
+   "name": "Death Defied",
+   "icon": "passive/Karthus_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Lay Waste",
+    "icon": "spell/KarthusLayWasteA1.png"
+   },
+   {
+    "slot": "W",
+    "name": "Wall of Pain",
+    "icon": "spell/KarthusWallOfPain.png"
+   },
+   {
+    "slot": "E",
+    "name": "Defile",
+    "icon": "spell/KarthusDefile.png"
+   },
+   {
+    "slot": "R",
+    "name": "Requiem",
+    "icon": "spell/KarthusFallenOne.png"
+   }
+  ]
+ },
+ "Kassadin": {
+  "passive": {
+   "name": "Void Stone",
+   "icon": "passive/Kassadin_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Null Sphere",
+    "icon": "spell/NullLance.png"
+   },
+   {
+    "slot": "W",
+    "name": "Nether Blade",
+    "icon": "spell/NetherBlade.png"
+   },
+   {
+    "slot": "E",
+    "name": "Force Pulse",
+    "icon": "spell/ForcePulse.png"
+   },
+   {
+    "slot": "R",
+    "name": "Riftwalk",
+    "icon": "spell/RiftWalk.png"
+   }
+  ]
+ },
+ "Katarina": {
+  "passive": {
+   "name": "Voracity",
+   "icon": "passive/Katarina_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bouncing Blade",
+    "icon": "spell/KatarinaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Preparation",
+    "icon": "spell/KatarinaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shunpo",
+    "icon": "spell/KatarinaEWrapper.png"
+   },
+   {
+    "slot": "R",
+    "name": "Death Lotus",
+    "icon": "spell/KatarinaR.png"
+   }
+  ]
+ },
+ "Kayle": {
+  "passive": {
+   "name": "Divine Ascent",
+   "icon": "passive/Kayle_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Radiant Blast",
+    "icon": "spell/KayleQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Celestial Blessing",
+    "icon": "spell/KayleW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Starfire Spellblade",
+    "icon": "spell/KayleE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Divine Judgment",
+    "icon": "spell/KayleR.png"
+   }
+  ]
+ },
+ "Kayn": {
+  "passive": {
+   "name": "The Darkin Scythe",
+   "icon": "passive/Kayn_Passive_Primary.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Reaping Slash",
+    "icon": "spell/KaynQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blade's Reach",
+    "icon": "spell/KaynW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shadow Step",
+    "icon": "spell/KaynE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Umbral Trespass",
+    "icon": "spell/KaynR.png"
+   }
+  ]
+ },
+ "Kennen": {
+  "passive": {
+   "name": "Mark of the Storm",
+   "icon": "passive/Kennen_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Thundering Shuriken",
+    "icon": "spell/KennenShurikenHurlMissile1.png"
+   },
+   {
+    "slot": "W",
+    "name": "Electrical Surge",
+    "icon": "spell/KennenBringTheLight.png"
+   },
+   {
+    "slot": "E",
+    "name": "Lightning Rush",
+    "icon": "spell/KennenLightningRush.png"
+   },
+   {
+    "slot": "R",
+    "name": "Slicing Maelstrom",
+    "icon": "spell/KennenShurikenStorm.png"
+   }
+  ]
+ },
+ "Khazix": {
+  "passive": {
+   "name": "Unseen Threat",
+   "icon": "passive/Khazix_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Taste Their Fear",
+    "icon": "spell/KhazixQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Void Spike",
+    "icon": "spell/KhazixW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Leap",
+    "icon": "spell/KhazixE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Void Assault",
+    "icon": "spell/KhazixR.png"
+   }
+  ]
+ },
+ "Kindred": {
+  "passive": {
+   "name": "Mark of the Kindred",
+   "icon": "passive/Kindred_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dance of Arrows",
+    "icon": "spell/KindredQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Wolf's Frenzy",
+    "icon": "spell/KindredW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Mounting Dread",
+    "icon": "spell/KindredEWrapper.png"
+   },
+   {
+    "slot": "R",
+    "name": "Lamb's Respite",
+    "icon": "spell/KindredR.png"
+   }
+  ]
+ },
+ "Kled": {
+  "passive": {
+   "name": "Skaarl, the Cowardly Lizard",
+   "icon": "passive/Kled_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bear Trap on a Rope",
+    "icon": "spell/KledQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Violent Tendencies",
+    "icon": "spell/KledW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Jousting",
+    "icon": "spell/KledE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Chaaaaaaaarge!!!",
+    "icon": "spell/KledR.png"
+   }
+  ]
+ },
+ "KogMaw": {
+  "passive": {
+   "name": "Icathian Surprise",
+   "icon": "passive/KogMaw_IcathianSurprise.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Caustic Spittle",
+    "icon": "spell/KogMawQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bio-Arcane Barrage",
+    "icon": "spell/KogMawBioArcaneBarrage.png"
+   },
+   {
+    "slot": "E",
+    "name": "Void Ooze",
+    "icon": "spell/KogMawVoidOoze.png"
+   },
+   {
+    "slot": "R",
+    "name": "Living Artillery",
+    "icon": "spell/KogMawLivingArtillery.png"
+   }
+  ]
+ },
+ "KSante": {
+  "passive": {
+   "name": "Dauntless Instinct",
+   "icon": "passive/Icons_KSante_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ntofo Strikes",
+    "icon": "spell/KSanteQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Path Maker",
+    "icon": "spell/KSanteW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Footwork",
+    "icon": "spell/KSanteE.png"
+   },
+   {
+    "slot": "R",
+    "name": "All Out",
+    "icon": "spell/KSanteR.png"
+   }
+  ]
+ },
+ "Leblanc": {
+  "passive": {
+   "name": "Mirror Image",
+   "icon": "passive/LeblancP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Sigil of Malice",
+    "icon": "spell/LeblancQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Distortion",
+    "icon": "spell/LeblancW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Ethereal Chains",
+    "icon": "spell/LeblancE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Mimic",
+    "icon": "spell/LeblancR.png"
+   }
+  ]
+ },
+ "LeeSin": {
+  "passive": {
+   "name": "Flurry",
+   "icon": "passive/LeeSinPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Sonic Wave / Resonating Strike",
+    "icon": "spell/LeeSinQOne.png"
+   },
+   {
+    "slot": "W",
+    "name": "Safeguard / Iron Will",
+    "icon": "spell/LeeSinWOne.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tempest / Cripple",
+    "icon": "spell/LeeSinEOne.png"
+   },
+   {
+    "slot": "R",
+    "name": "Dragon's Rage",
+    "icon": "spell/LeeSinR.png"
+   }
+  ]
+ },
+ "Leona": {
+  "passive": {
+   "name": "Sunlight",
+   "icon": "passive/LeonaSunlight.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Shield of Daybreak",
+    "icon": "spell/LeonaShieldOfDaybreak.png"
+   },
+   {
+    "slot": "W",
+    "name": "Eclipse",
+    "icon": "spell/LeonaSolarBarrier.png"
+   },
+   {
+    "slot": "E",
+    "name": "Zenith Blade",
+    "icon": "spell/LeonaZenithBlade.png"
+   },
+   {
+    "slot": "R",
+    "name": "Solar Flare",
+    "icon": "spell/LeonaSolarFlare.png"
+   }
+  ]
+ },
+ "Lillia": {
+  "passive": {
+   "name": "Dream-Laden Bough",
+   "icon": "passive/Lillia_Icon_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Blooming Blows",
+    "icon": "spell/LilliaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Watch Out! Eep!",
+    "icon": "spell/LilliaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Swirlseed",
+    "icon": "spell/LilliaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Lilting Lullaby",
+    "icon": "spell/LilliaR.png"
+   }
+  ]
+ },
+ "Lissandra": {
+  "passive": {
+   "name": "Iceborn Subjugation",
+   "icon": "passive/Lissandra_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ice Shard",
+    "icon": "spell/LissandraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ring of Frost",
+    "icon": "spell/LissandraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Glacial Path",
+    "icon": "spell/LissandraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Frozen Tomb",
+    "icon": "spell/LissandraR.png"
+   }
+  ]
+ },
+ "Locke": {
+  "passive": {
+   "name": "Silver Stake",
+   "icon": "passive/Locke_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ritual Nails",
+    "icon": "spell/LockeQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Soul Ignition",
+    "icon": "spell/LockeW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Ashen Pursuit",
+    "icon": "spell/LockeE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Purgatory",
+    "icon": "spell/LockeR.png"
+   }
+  ]
+ },
+ "Lucian": {
+  "passive": {
+   "name": "Lightslinger",
+   "icon": "passive/Lucian_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Piercing Light",
+    "icon": "spell/LucianQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ardent Blaze",
+    "icon": "spell/LucianW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Relentless Pursuit",
+    "icon": "spell/LucianE.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Culling",
+    "icon": "spell/LucianR.png"
+   }
+  ]
+ },
+ "Lulu": {
+  "passive": {
+   "name": "Pix, Faerie Companion",
+   "icon": "passive/Lulu_PixFaerieCompanion.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Glitterlance",
+    "icon": "spell/LuluQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Whimsy",
+    "icon": "spell/LuluW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Help, Pix!",
+    "icon": "spell/LuluE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Wild Growth",
+    "icon": "spell/LuluR.png"
+   }
+  ]
+ },
+ "Lux": {
+  "passive": {
+   "name": "Illumination",
+   "icon": "passive/LuxIlluminatingFraulein.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Light Binding",
+    "icon": "spell/LuxLightBinding.png"
+   },
+   {
+    "slot": "W",
+    "name": "Prismatic Barrier",
+    "icon": "spell/LuxPrismaticWave.png"
+   },
+   {
+    "slot": "E",
+    "name": "Lucent Singularity",
+    "icon": "spell/LuxLightStrikeKugel.png"
+   },
+   {
+    "slot": "R",
+    "name": "Final Spark",
+    "icon": "spell/LuxR.png"
+   }
+  ]
+ },
+ "Malphite": {
+  "passive": {
+   "name": "Granite Shield",
+   "icon": "passive/Malphite_GraniteShield.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Seismic Shard",
+    "icon": "spell/SeismicShard.png"
+   },
+   {
+    "slot": "W",
+    "name": "Thunderclap",
+    "icon": "spell/Obduracy.png"
+   },
+   {
+    "slot": "E",
+    "name": "Ground Slam",
+    "icon": "spell/Landslide.png"
+   },
+   {
+    "slot": "R",
+    "name": "Unstoppable Force",
+    "icon": "spell/UFSlash.png"
+   }
+  ]
+ },
+ "Malzahar": {
+  "passive": {
+   "name": "Void Shift",
+   "icon": "passive/Malzahar_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Call of the Void",
+    "icon": "spell/MalzaharQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Void Swarm",
+    "icon": "spell/MalzaharW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Malefic Visions",
+    "icon": "spell/MalzaharE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Nether Grasp",
+    "icon": "spell/MalzaharR.png"
+   }
+  ]
+ },
+ "Maokai": {
+  "passive": {
+   "name": "Sap Magic",
+   "icon": "passive/Maokai_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bramble Smash",
+    "icon": "spell/MaokaiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Twisted Advance",
+    "icon": "spell/MaokaiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Sapling Toss",
+    "icon": "spell/MaokaiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Nature's Grasp",
+    "icon": "spell/MaokaiR.png"
+   }
+  ]
+ },
+ "MasterYi": {
+  "passive": {
+   "name": "Double Strike",
+   "icon": "passive/MasterYi_Passive1.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Alpha Strike",
+    "icon": "spell/AlphaStrike.png"
+   },
+   {
+    "slot": "W",
+    "name": "Meditate",
+    "icon": "spell/Meditate.png"
+   },
+   {
+    "slot": "E",
+    "name": "Wuju Style",
+    "icon": "spell/WujuStyle.png"
+   },
+   {
+    "slot": "R",
+    "name": "Highlander",
+    "icon": "spell/Highlander.png"
+   }
+  ]
+ },
+ "Mel": {
+  "passive": {
+   "name": "Searing Brilliance",
+   "icon": "passive/Mel_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Radiant Barrage",
+    "icon": "spell/MelQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rebuttal",
+    "icon": "spell/MelW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Solar Snare",
+    "icon": "spell/MelE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Golden Eclipse",
+    "icon": "spell/MelR.png"
+   }
+  ]
+ },
+ "Milio": {
+  "passive": {
+   "name": "Fired Up!",
+   "icon": "passive/Milio_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ultra Mega Fire Kick",
+    "icon": "spell/MilioQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Cozy Campfire",
+    "icon": "spell/MilioW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Warm Hugs",
+    "icon": "spell/MilioE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Breath of Life",
+    "icon": "spell/MilioR.png"
+   }
+  ]
+ },
+ "MissFortune": {
+  "passive": {
+   "name": "Love Tap",
+   "icon": "passive/MissFortune_W.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Double Up",
+    "icon": "spell/MissFortuneRicochetShot.png"
+   },
+   {
+    "slot": "W",
+    "name": "Strut",
+    "icon": "spell/MissFortuneViciousStrikes.png"
+   },
+   {
+    "slot": "E",
+    "name": "Make It Rain",
+    "icon": "spell/MissFortuneScattershot.png"
+   },
+   {
+    "slot": "R",
+    "name": "Bullet Time",
+    "icon": "spell/MissFortuneBulletTime.png"
+   }
+  ]
+ },
+ "MonkeyKing": {
+  "passive": {
+   "name": "Stone Skin",
+   "icon": "passive/MonkeyKingStoneSkin.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Crushing Blow",
+    "icon": "spell/MonkeyKingDoubleAttack.png"
+   },
+   {
+    "slot": "W",
+    "name": "Warrior Trickster",
+    "icon": "spell/MonkeyKingDecoy.png"
+   },
+   {
+    "slot": "E",
+    "name": "Nimbus Strike",
+    "icon": "spell/MonkeyKingNimbus.png"
+   },
+   {
+    "slot": "R",
+    "name": "Cyclone",
+    "icon": "spell/MonkeyKingSpinToWin.png"
+   }
+  ]
+ },
+ "Mordekaiser": {
+  "passive": {
+   "name": "Darkness Rise",
+   "icon": "passive/MordekaiserPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Obliterate",
+    "icon": "spell/MordekaiserQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Indestructible",
+    "icon": "spell/MordekaiserW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Death's Grasp",
+    "icon": "spell/MordekaiserE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Realm of Death",
+    "icon": "spell/MordekaiserR.png"
+   }
+  ]
+ },
+ "Morgana": {
+  "passive": {
+   "name": "Soul Siphon",
+   "icon": "passive/FallenAngel_Empathize.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dark Binding",
+    "icon": "spell/MorganaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Tormented Shadow",
+    "icon": "spell/MorganaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Black Shield",
+    "icon": "spell/MorganaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Soul Shackles",
+    "icon": "spell/MorganaR.png"
+   }
+  ]
+ },
+ "Naafiri": {
+  "passive": {
+   "name": "We Are More",
+   "icon": "passive/Icons_Naafiri_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Darkin Daggers",
+    "icon": "spell/NaafiriQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "The Call of the Pack",
+    "icon": "spell/NaafiriR.png"
+   },
+   {
+    "slot": "E",
+    "name": "Eviscerate",
+    "icon": "spell/NaafiriE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hounds' Pursuit",
+    "icon": "spell/NaafiriW.png"
+   }
+  ]
+ },
+ "Nami": {
+  "passive": {
+   "name": "Surging Tides",
+   "icon": "passive/NamiPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Aqua Prison",
+    "icon": "spell/NamiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ebb and Flow",
+    "icon": "spell/NamiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tidecaller's Blessing",
+    "icon": "spell/NamiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Tidal Wave",
+    "icon": "spell/NamiR.png"
+   }
+  ]
+ },
+ "Nasus": {
+  "passive": {
+   "name": "Soul Eater",
+   "icon": "passive/Nasus_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Siphoning Strike",
+    "icon": "spell/NasusQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Wither",
+    "icon": "spell/NasusW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Spirit Fire",
+    "icon": "spell/NasusE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Fury of the Sands",
+    "icon": "spell/NasusR.png"
+   }
+  ]
+ },
+ "Nautilus": {
+  "passive": {
+   "name": "Staggering Blow",
+   "icon": "passive/Nautilus_StaggeringBlow.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dredge Line",
+    "icon": "spell/NautilusAnchorDrag.png"
+   },
+   {
+    "slot": "W",
+    "name": "Titan's Wrath",
+    "icon": "spell/NautilusPiercingGaze.png"
+   },
+   {
+    "slot": "E",
+    "name": "Riptide",
+    "icon": "spell/NautilusSplashZone.png"
+   },
+   {
+    "slot": "R",
+    "name": "Depth Charge",
+    "icon": "spell/NautilusGrandLine.png"
+   }
+  ]
+ },
+ "Neeko": {
+  "passive": {
+   "name": "Inherent Glamour",
+   "icon": "passive/Neeko_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Blooming Burst",
+    "icon": "spell/NeekoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Shapesplitter",
+    "icon": "spell/NeekoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tangle-Barbs",
+    "icon": "spell/NeekoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Pop Blossom",
+    "icon": "spell/NeekoR.png"
+   }
+  ]
+ },
+ "Nidalee": {
+  "passive": {
+   "name": "Prowl",
+   "icon": "passive/Nidalee_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Javelin Toss / Takedown",
+    "icon": "spell/JavelinToss.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bushwhack / Pounce",
+    "icon": "spell/Bushwhack.png"
+   },
+   {
+    "slot": "E",
+    "name": "Primal Surge / Swipe",
+    "icon": "spell/PrimalSurge.png"
+   },
+   {
+    "slot": "R",
+    "name": "Aspect Of The Cougar",
+    "icon": "spell/AspectOfTheCougar.png"
+   }
+  ]
+ },
+ "Nilah": {
+  "passive": {
+   "name": "Joy Unending",
+   "icon": "passive/NIlahP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Formless Blade",
+    "icon": "spell/NilahQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Jubilant Veil",
+    "icon": "spell/NilahW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Slipstream",
+    "icon": "spell/NilahE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Apotheosis",
+    "icon": "spell/NilahR.png"
+   }
+  ]
+ },
+ "Nocturne": {
+  "passive": {
+   "name": "Umbra Blades",
+   "icon": "passive/Nocturne_UmbraBlades.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Duskbringer",
+    "icon": "spell/NocturneDuskbringer.png"
+   },
+   {
+    "slot": "W",
+    "name": "Shroud of Darkness",
+    "icon": "spell/NocturneShroudofDarkness.png"
+   },
+   {
+    "slot": "E",
+    "name": "Unspeakable Horror",
+    "icon": "spell/NocturneUnspeakableHorror.png"
+   },
+   {
+    "slot": "R",
+    "name": "Paranoia",
+    "icon": "spell/NocturneParanoia.png"
+   }
+  ]
+ },
+ "Nunu": {
+  "passive": {
+   "name": "Call of the Freljord",
+   "icon": "passive/NunuPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Consume",
+    "icon": "spell/NunuQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Biggest Snowball Ever!",
+    "icon": "spell/NunuW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Snowball Barrage",
+    "icon": "spell/NunuE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Absolute Zero",
+    "icon": "spell/NunuR.png"
+   }
+  ]
+ },
+ "Olaf": {
+  "passive": {
+   "name": "Berserker Rage",
+   "icon": "passive/Olaf_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Undertow",
+    "icon": "spell/OlafAxeThrowCast.png"
+   },
+   {
+    "slot": "W",
+    "name": "Tough It Out",
+    "icon": "spell/OlafFrenziedStrikes.png"
+   },
+   {
+    "slot": "E",
+    "name": "Reckless Swing",
+    "icon": "spell/OlafRecklessStrike.png"
+   },
+   {
+    "slot": "R",
+    "name": "Ragnarok",
+    "icon": "spell/OlafRagnarok.png"
+   }
+  ]
+ },
+ "Orianna": {
+  "passive": {
+   "name": "Clockwork Windup",
+   "icon": "passive/OriannaPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Command: Attack",
+    "icon": "spell/OrianaIzunaCommand.png"
+   },
+   {
+    "slot": "W",
+    "name": "Command: Dissonance",
+    "icon": "spell/OrianaDissonanceCommand.png"
+   },
+   {
+    "slot": "E",
+    "name": "Command: Protect",
+    "icon": "spell/OrianaRedactCommand.png"
+   },
+   {
+    "slot": "R",
+    "name": "Command: Shockwave",
+    "icon": "spell/OrianaDetonateCommand.png"
+   }
+  ]
+ },
+ "Ornn": {
+  "passive": {
+   "name": "Living Forge",
+   "icon": "passive/OrnnP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Volcanic Rupture",
+    "icon": "spell/OrnnQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bellows Breath",
+    "icon": "spell/OrnnW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Searing Charge",
+    "icon": "spell/OrnnE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Call of the Forge God",
+    "icon": "spell/OrnnR.png"
+   }
+  ]
+ },
+ "Pantheon": {
+  "passive": {
+   "name": "Mortal Will",
+   "icon": "passive/Pantheon_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Comet Spear",
+    "icon": "spell/PantheonQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Shield Vault",
+    "icon": "spell/PantheonW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Aegis Assault",
+    "icon": "spell/PantheonE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Grand Starfall",
+    "icon": "spell/PantheonR.png"
+   }
+  ]
+ },
+ "Poppy": {
+  "passive": {
+   "name": "Iron Ambassador",
+   "icon": "passive/Poppy_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Hammer Shock",
+    "icon": "spell/PoppyQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Steadfast Presence",
+    "icon": "spell/PoppyW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Heroic Charge",
+    "icon": "spell/PoppyE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Keeper's Verdict",
+    "icon": "spell/PoppyR.png"
+   }
+  ]
+ },
+ "Pyke": {
+  "passive": {
+   "name": "Gift of the Drowned Ones",
+   "icon": "passive/PykePassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bone Skewer",
+    "icon": "spell/PykeQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ghostwater Dive",
+    "icon": "spell/PykeW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Phantom Undertow",
+    "icon": "spell/PykeE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Death From Below",
+    "icon": "spell/PykeR.png"
+   }
+  ]
+ },
+ "Qiyana": {
+  "passive": {
+   "name": "Royal Privilege",
+   "icon": "passive/Qiyana_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Elemental Wrath / Edge of Ixtal",
+    "icon": "spell/QiyanaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Terrashape",
+    "icon": "spell/QiyanaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Audacity",
+    "icon": "spell/QiyanaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Supreme Display of Talent",
+    "icon": "spell/QiyanaR.png"
+   }
+  ]
+ },
+ "Quinn": {
+  "passive": {
+   "name": "Harrier",
+   "icon": "passive/Quinn_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Blinding Assault",
+    "icon": "spell/QuinnQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Heightened Senses",
+    "icon": "spell/QuinnW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Vault",
+    "icon": "spell/QuinnE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Behind Enemy Lines",
+    "icon": "spell/QuinnR.png"
+   }
+  ]
+ },
+ "Rakan": {
+  "passive": {
+   "name": "Fey Feathers",
+   "icon": "passive/Rakan_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Gleaming Quill",
+    "icon": "spell/RakanQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Grand Entrance",
+    "icon": "spell/RakanW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Battle Dance",
+    "icon": "spell/RakanE.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Quickness",
+    "icon": "spell/RakanR.png"
+   }
+  ]
+ },
+ "Rammus": {
+  "passive": {
+   "name": "Spiked Shell",
+   "icon": "passive/Armordillo_ScavengeArmor.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Powerball",
+    "icon": "spell/PowerBall.png"
+   },
+   {
+    "slot": "W",
+    "name": "Defensive Ball Curl",
+    "icon": "spell/DefensiveBallCurl.png"
+   },
+   {
+    "slot": "E",
+    "name": "Frenzying Taunt",
+    "icon": "spell/PuncturingTaunt.png"
+   },
+   {
+    "slot": "R",
+    "name": "Soaring Slam",
+    "icon": "spell/Tremors2.png"
+   }
+  ]
+ },
+ "RekSai": {
+  "passive": {
+   "name": "Fury of the Xer'Sai",
+   "icon": "passive/RekSai_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Queen's Wrath / Prey Seeker",
+    "icon": "spell/RekSaiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Burrow / Un-burrow",
+    "icon": "spell/RekSaiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Furious Bite / Tunnel",
+    "icon": "spell/RekSaiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Void Rush",
+    "icon": "spell/RekSaiR.png"
+   }
+  ]
+ },
+ "Rell": {
+  "passive": {
+   "name": "Break the Mold",
+   "icon": "passive/RellP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Shattering Strike",
+    "icon": "spell/RellQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ferromancy: Crash Down",
+    "icon": "spell/RellW_Dismount.png"
+   },
+   {
+    "slot": "E",
+    "name": "Full Tilt",
+    "icon": "spell/RellE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Magnet Storm",
+    "icon": "spell/RellR.png"
+   }
+  ]
+ },
+ "Renata": {
+  "passive": {
+   "name": "Leverage",
+   "icon": "passive/Renata_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Handshake",
+    "icon": "spell/RenataQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bailout",
+    "icon": "spell/RenataW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Loyalty Program",
+    "icon": "spell/RenataE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hostile Takeover",
+    "icon": "spell/RenataR.png"
+   }
+  ]
+ },
+ "Renekton": {
+  "passive": {
+   "name": "Reign of Anger",
+   "icon": "passive/Renekton_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Cull the Meek",
+    "icon": "spell/RenektonCleave.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ruthless Predator",
+    "icon": "spell/RenektonPreExecute.png"
+   },
+   {
+    "slot": "E",
+    "name": "Slice and Dice",
+    "icon": "spell/RenektonSliceAndDice.png"
+   },
+   {
+    "slot": "R",
+    "name": "Dominus",
+    "icon": "spell/RenektonReignOfTheTyrant.png"
+   }
+  ]
+ },
+ "Rengar": {
+  "passive": {
+   "name": "Unseen Predator",
+   "icon": "passive/Rengar_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Savagery",
+    "icon": "spell/RengarQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Battle Roar",
+    "icon": "spell/RengarW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Bola Strike",
+    "icon": "spell/RengarE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Thrill of the Hunt",
+    "icon": "spell/RengarR.png"
+   }
+  ]
+ },
+ "Riven": {
+  "passive": {
+   "name": "Runic Blade",
+   "icon": "passive/RivenRunicBlades.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Broken Wings",
+    "icon": "spell/RivenTriCleave.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ki Burst",
+    "icon": "spell/RivenMartyr.png"
+   },
+   {
+    "slot": "E",
+    "name": "Valor",
+    "icon": "spell/RivenFeint.png"
+   },
+   {
+    "slot": "R",
+    "name": "Blade of the Exile",
+    "icon": "spell/RivenFengShuiEngine.png"
+   }
+  ]
+ },
+ "Rumble": {
+  "passive": {
+   "name": "Junkyard Titan",
+   "icon": "passive/Rumble_JunkyardTitan1.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Flamespitter",
+    "icon": "spell/RumbleFlameThrower.png"
+   },
+   {
+    "slot": "W",
+    "name": "Scrap Shield",
+    "icon": "spell/RumbleShield.png"
+   },
+   {
+    "slot": "E",
+    "name": "Electro Harpoon",
+    "icon": "spell/RumbleGrenade.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Equalizer",
+    "icon": "spell/RumbleCarpetBomb.png"
+   }
+  ]
+ },
+ "Ryze": {
+  "passive": {
+   "name": "Arcane Mastery",
+   "icon": "passive/Ryze_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Overload",
+    "icon": "spell/RyzeQWrapper.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rune Prison",
+    "icon": "spell/RyzeW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Spell Flux",
+    "icon": "spell/RyzeE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Realm Warp",
+    "icon": "spell/RyzeR.png"
+   }
+  ]
+ },
+ "Samira": {
+  "passive": {
+   "name": "Daredevil Impulse",
+   "icon": "passive/SamiraP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Flair",
+    "icon": "spell/SamiraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blade Whirl",
+    "icon": "spell/SamiraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Wild Rush",
+    "icon": "spell/SamiraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Inferno Trigger",
+    "icon": "spell/SamiraR.png"
+   }
+  ]
+ },
+ "Sejuani": {
+  "passive": {
+   "name": "Fury of the North",
+   "icon": "passive/Sejuani_passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Arctic Assault",
+    "icon": "spell/SejuaniQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Winter's Wrath",
+    "icon": "spell/SejuaniW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Permafrost",
+    "icon": "spell/SejuaniE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Glacial Prison",
+    "icon": "spell/SejuaniR.png"
+   }
+  ]
+ },
+ "Senna": {
+  "passive": {
+   "name": "Absolution",
+   "icon": "passive/Senna_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Piercing Darkness",
+    "icon": "spell/SennaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Last Embrace",
+    "icon": "spell/SennaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Curse of the Black Mist",
+    "icon": "spell/SennaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Dawning Shadow",
+    "icon": "spell/SennaR.png"
+   }
+  ]
+ },
+ "Seraphine": {
+  "passive": {
+   "name": "Stage Presence",
+   "icon": "passive/Seraphine_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "High Note",
+    "icon": "spell/SeraphineQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Surround Sound",
+    "icon": "spell/SeraphineW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Beat Drop",
+    "icon": "spell/SeraphineE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Encore",
+    "icon": "spell/SeraphineR.png"
+   }
+  ]
+ },
+ "Sett": {
+  "passive": {
+   "name": "Pit Grit",
+   "icon": "passive/Sett_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Knuckle Down",
+    "icon": "spell/SettQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Haymaker",
+    "icon": "spell/SettW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Facebreaker",
+    "icon": "spell/SettE.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Show Stopper",
+    "icon": "spell/SettR.png"
+   }
+  ]
+ },
+ "Shaco": {
+  "passive": {
+   "name": "Backstab",
+   "icon": "passive/Jester_CarefulStrikes.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Deceive",
+    "icon": "spell/Deceive.png"
+   },
+   {
+    "slot": "W",
+    "name": "Jack In The Box",
+    "icon": "spell/JackInTheBox.png"
+   },
+   {
+    "slot": "E",
+    "name": "Two-Shiv Poison",
+    "icon": "spell/TwoShivPoison.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hallucinate",
+    "icon": "spell/HallucinateFull.png"
+   }
+  ]
+ },
+ "Shen": {
+  "passive": {
+   "name": "Ki Barrier",
+   "icon": "passive/Shen_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Twilight Assault",
+    "icon": "spell/ShenQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Spirit's Refuge",
+    "icon": "spell/ShenW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shadow Dash",
+    "icon": "spell/ShenE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Stand United",
+    "icon": "spell/ShenR.png"
+   }
+  ]
+ },
+ "Shyvana": {
+  "passive": {
+   "name": "Scalemail",
+   "icon": "passive/Shyvana_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Emberstrike",
+    "icon": "spell/ShyvanaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Inferno Aegis",
+    "icon": "spell/ShyvanaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Molten Burst",
+    "icon": "spell/ShyvanaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Dragon's Descent",
+    "icon": "spell/ShyvanaR.png"
+   }
+  ]
+ },
+ "Singed": {
+  "passive": {
+   "name": "Noxious Slipstream",
+   "icon": "passive/Singed_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Poison Trail",
+    "icon": "spell/PoisonTrail.png"
+   },
+   {
+    "slot": "W",
+    "name": "Mega Adhesive",
+    "icon": "spell/MegaAdhesive.png"
+   },
+   {
+    "slot": "E",
+    "name": "Fling",
+    "icon": "spell/Fling.png"
+   },
+   {
+    "slot": "R",
+    "name": "Insanity Potion",
+    "icon": "spell/InsanityPotion.png"
+   }
+  ]
+ },
+ "Sion": {
+  "passive": {
+   "name": "Glory in Death",
+   "icon": "passive/Sion_Passive1.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Decimating Smash",
+    "icon": "spell/SionQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Soul Furnace",
+    "icon": "spell/SionW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Roar of the Slayer",
+    "icon": "spell/SionE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Unstoppable Onslaught",
+    "icon": "spell/SionR.png"
+   }
+  ]
+ },
+ "Sivir": {
+  "passive": {
+   "name": "Fleet of Foot",
+   "icon": "passive/Sivir_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Boomerang Blade",
+    "icon": "spell/SivirQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ricochet",
+    "icon": "spell/SivirW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Spell Shield",
+    "icon": "spell/SivirE.png"
+   },
+   {
+    "slot": "R",
+    "name": "On The Hunt",
+    "icon": "spell/SivirR.png"
+   }
+  ]
+ },
+ "Skarner": {
+  "passive": {
+   "name": "Threads of Vibration",
+   "icon": "passive/Skarner_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Shattered Earth / Upheaval",
+    "icon": "spell/SkarnerQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Seismic Bastion",
+    "icon": "spell/SkarnerW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Ixtal's Impact",
+    "icon": "spell/SkarnerE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Impale",
+    "icon": "spell/SkarnerR.png"
+   }
+  ]
+ },
+ "Smolder": {
+  "passive": {
+   "name": "Dragon Practice",
+   "icon": "passive/Icons_Smolder_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Super Scorcher Breath",
+    "icon": "spell/SmolderQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Achooo!",
+    "icon": "spell/SmolderW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Flap, Flap, Flap",
+    "icon": "spell/SmolderE.png"
+   },
+   {
+    "slot": "R",
+    "name": "MMOOOMMMM!",
+    "icon": "spell/SmolderR.png"
+   }
+  ]
+ },
+ "Sona": {
+  "passive": {
+   "name": "Power Chord",
+   "icon": "passive/Sona_Passive_Charged.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Hymn of Valor",
+    "icon": "spell/SonaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Aria of Perseverance",
+    "icon": "spell/SonaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Song of Celerity",
+    "icon": "spell/SonaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Crescendo",
+    "icon": "spell/SonaR.png"
+   }
+  ]
+ },
+ "Soraka": {
+  "passive": {
+   "name": "Salvation",
+   "icon": "passive/Soraka_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Starcall",
+    "icon": "spell/SorakaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Astral Infusion",
+    "icon": "spell/SorakaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Equinox",
+    "icon": "spell/SorakaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Wish",
+    "icon": "spell/SorakaR.png"
+   }
+  ]
+ },
+ "Swain": {
+  "passive": {
+   "name": "Ravenous Flock",
+   "icon": "passive/Swain_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Death's Hand",
+    "icon": "spell/SwainQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Vision of Empire",
+    "icon": "spell/SwainW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Nevermove",
+    "icon": "spell/SwainE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Demonic Ascension",
+    "icon": "spell/SwainR.png"
+   }
+  ]
+ },
+ "Sylas": {
+  "passive": {
+   "name": "Petricite Burst",
+   "icon": "passive/SylasP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Chain Lash",
+    "icon": "spell/SylasQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Kingslayer",
+    "icon": "spell/SylasW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Abscond / Abduct",
+    "icon": "spell/SylasE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hijack",
+    "icon": "spell/SylasR.png"
+   }
+  ]
+ },
+ "Syndra": {
+  "passive": {
+   "name": "Transcendent",
+   "icon": "passive/SyndraPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Dark Sphere",
+    "icon": "spell/SyndraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Force of Will",
+    "icon": "spell/SyndraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Scatter the Weak",
+    "icon": "spell/SyndraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Unleashed Power",
+    "icon": "spell/SyndraR.png"
+   }
+  ]
+ },
  "TahmKench": {
   "passive": {
    "name": "An Acquired Taste",
@@ -24,6 +3748,1098 @@
     "slot": "R",
     "name": "Devour",
     "icon": "spell/TahmKenchRWrapper.png"
+   }
+  ]
+ },
+ "Taliyah": {
+  "passive": {
+   "name": "Rock Surfing",
+   "icon": "passive/Taliyah_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Threaded Volley",
+    "icon": "spell/TaliyahQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Seismic Shove",
+    "icon": "spell/TaliyahWVC.png"
+   },
+   {
+    "slot": "E",
+    "name": "Unraveled Earth",
+    "icon": "spell/TaliyahE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Weaver's Wall",
+    "icon": "spell/TaliyahR.png"
+   }
+  ]
+ },
+ "Talon": {
+  "passive": {
+   "name": "Blade's End",
+   "icon": "passive/TalonP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Noxian Diplomacy",
+    "icon": "spell/TalonQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rake",
+    "icon": "spell/TalonW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Assassin's Path",
+    "icon": "spell/TalonE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Shadow Assault",
+    "icon": "spell/TalonR.png"
+   }
+  ]
+ },
+ "Taric": {
+  "passive": {
+   "name": "Bravado",
+   "icon": "passive/Taric_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Starlight's Touch",
+    "icon": "spell/TaricQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Bastion",
+    "icon": "spell/TaricW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Dazzle",
+    "icon": "spell/TaricE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Cosmic Radiance",
+    "icon": "spell/TaricR.png"
+   }
+  ]
+ },
+ "Teemo": {
+  "passive": {
+   "name": "Guerrilla Warfare",
+   "icon": "passive/TeemoPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Blinding Dart",
+    "icon": "spell/TeemoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Move Quick",
+    "icon": "spell/TeemoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Toxic Shot",
+    "icon": "spell/TeemoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Noxious Trap",
+    "icon": "spell/TeemoR.png"
+   }
+  ]
+ },
+ "Thresh": {
+  "passive": {
+   "name": "Damnation",
+   "icon": "passive/Thresh_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Death Sentence",
+    "icon": "spell/ThreshQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Dark Passage",
+    "icon": "spell/ThreshW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Flay",
+    "icon": "spell/ThreshE.png"
+   },
+   {
+    "slot": "R",
+    "name": "The Box",
+    "icon": "spell/ThreshRPenta.png"
+   }
+  ]
+ },
+ "Tristana": {
+  "passive": {
+   "name": "Draw a Bead",
+   "icon": "passive/Tristana_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Rapid Fire",
+    "icon": "spell/TristanaQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rocket Jump",
+    "icon": "spell/TristanaW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Explosive Charge",
+    "icon": "spell/TristanaE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Buster Shot",
+    "icon": "spell/TristanaR.png"
+   }
+  ]
+ },
+ "Trundle": {
+  "passive": {
+   "name": "King's Tribute",
+   "icon": "passive/Trundle_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Chomp",
+    "icon": "spell/TrundleTrollSmash.png"
+   },
+   {
+    "slot": "W",
+    "name": "Frozen Domain",
+    "icon": "spell/trundledesecrate.png"
+   },
+   {
+    "slot": "E",
+    "name": "Pillar of Ice",
+    "icon": "spell/TrundleCircle.png"
+   },
+   {
+    "slot": "R",
+    "name": "Subjugate",
+    "icon": "spell/TrundlePain.png"
+   }
+  ]
+ },
+ "Tryndamere": {
+  "passive": {
+   "name": "Battle Fury",
+   "icon": "passive/Tryndamere_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bloodlust",
+    "icon": "spell/TryndamereQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Mocking Shout",
+    "icon": "spell/TryndamereW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Spinning Slash",
+    "icon": "spell/TryndamereE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Undying Rage",
+    "icon": "spell/UndyingRage.png"
+   }
+  ]
+ },
+ "TwistedFate": {
+  "passive": {
+   "name": "Loaded Dice",
+   "icon": "passive/Cardmaster_SealFate.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Wild Cards",
+    "icon": "spell/WildCards.png"
+   },
+   {
+    "slot": "W",
+    "name": "Pick a Card",
+    "icon": "spell/PickACard.png"
+   },
+   {
+    "slot": "E",
+    "name": "Stacked Deck",
+    "icon": "spell/CardmasterStack.png"
+   },
+   {
+    "slot": "R",
+    "name": "Destiny",
+    "icon": "spell/Destiny.png"
+   }
+  ]
+ },
+ "Twitch": {
+  "passive": {
+   "name": "Deadly Venom",
+   "icon": "passive/Twitch_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Ambush",
+    "icon": "spell/TwitchHideInShadows.png"
+   },
+   {
+    "slot": "W",
+    "name": "Venom Cask",
+    "icon": "spell/TwitchVenomCask.png"
+   },
+   {
+    "slot": "E",
+    "name": "Contaminate",
+    "icon": "spell/TwitchExpunge.png"
+   },
+   {
+    "slot": "R",
+    "name": "Spray and Pray",
+    "icon": "spell/TwitchFullAutomatic.png"
+   }
+  ]
+ },
+ "Udyr": {
+  "passive": {
+   "name": "Bridge Between",
+   "icon": "passive/Udyr_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Wilding Claw",
+    "icon": "spell/UdyrQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Iron Mantle",
+    "icon": "spell/UdyrW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Blazing Stampede",
+    "icon": "spell/UdyrE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Wingborne Storm",
+    "icon": "spell/UdyrR.png"
+   }
+  ]
+ },
+ "Urgot": {
+  "passive": {
+   "name": "Echoing Flames",
+   "icon": "passive/Urgot_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Corrosive Charge",
+    "icon": "spell/UrgotQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Purge",
+    "icon": "spell/UrgotW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Disdain",
+    "icon": "spell/UrgotE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Fear Beyond Death",
+    "icon": "spell/UrgotR.png"
+   }
+  ]
+ },
+ "Varus": {
+  "passive": {
+   "name": "Living Vengeance",
+   "icon": "passive/VarusPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Piercing Arrow",
+    "icon": "spell/VarusQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blighted Quiver",
+    "icon": "spell/VarusW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hail of Arrows",
+    "icon": "spell/VarusE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Chain of Corruption",
+    "icon": "spell/VarusR.png"
+   }
+  ]
+ },
+ "Vayne": {
+  "passive": {
+   "name": "Night Hunter",
+   "icon": "passive/Vayne_NightHunter.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Tumble",
+    "icon": "spell/VayneTumble.png"
+   },
+   {
+    "slot": "W",
+    "name": "Silver Bolts",
+    "icon": "spell/VayneSilveredBolts.png"
+   },
+   {
+    "slot": "E",
+    "name": "Condemn",
+    "icon": "spell/VayneCondemn.png"
+   },
+   {
+    "slot": "R",
+    "name": "Final Hour",
+    "icon": "spell/VayneInquisition.png"
+   }
+  ]
+ },
+ "Veigar": {
+  "passive": {
+   "name": "Phenomenal Evil Power",
+   "icon": "passive/VeigarEntropy.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Baleful Strike",
+    "icon": "spell/VeigarBalefulStrike.png"
+   },
+   {
+    "slot": "W",
+    "name": "Dark Matter",
+    "icon": "spell/VeigarDarkMatter.png"
+   },
+   {
+    "slot": "E",
+    "name": "Event Horizon",
+    "icon": "spell/VeigarEventHorizon.png"
+   },
+   {
+    "slot": "R",
+    "name": "Primordial Burst",
+    "icon": "spell/VeigarR.png"
+   }
+  ]
+ },
+ "Velkoz": {
+  "passive": {
+   "name": "Organic Deconstruction",
+   "icon": "passive/VelKoz_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Plasma Fission",
+    "icon": "spell/VelkozQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Void Rift",
+    "icon": "spell/VelkozW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tectonic Disruption",
+    "icon": "spell/VelkozE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Life Form Disintegration Ray",
+    "icon": "spell/VelkozR.png"
+   }
+  ]
+ },
+ "Vex": {
+  "passive": {
+   "name": "Doom 'n Gloom",
+   "icon": "passive/Icons_Vex_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Mistral Bolt",
+    "icon": "spell/VexQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Personal Space",
+    "icon": "spell/VexW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Looming Darkness",
+    "icon": "spell/VexE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Shadow Surge",
+    "icon": "spell/VexR.png"
+   }
+  ]
+ },
+ "Vi": {
+  "passive": {
+   "name": "Blast Shield",
+   "icon": "passive/ViPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Vault Breaker",
+    "icon": "spell/ViQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Denting Blows",
+    "icon": "spell/ViW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Relentless Force",
+    "icon": "spell/ViE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Cease and Desist",
+    "icon": "spell/ViR.png"
+   }
+  ]
+ },
+ "Viego": {
+  "passive": {
+   "name": "Sovereign's Domination",
+   "icon": "passive/Viego_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Blade of the Ruined King",
+    "icon": "spell/ViegoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Spectral Maw",
+    "icon": "spell/ViegoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Harrowed Path",
+    "icon": "spell/ViegoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Heartbreaker",
+    "icon": "spell/ViegoR.png"
+   }
+  ]
+ },
+ "Viktor": {
+  "passive": {
+   "name": "Glorious Evolution",
+   "icon": "passive/Viktor_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Siphon Power",
+    "icon": "spell/ViktorQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Gravity Field",
+    "icon": "spell/ViktorW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hextech Ray",
+    "icon": "spell/ViktorE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Arcane Storm",
+    "icon": "spell/ViktorR.png"
+   }
+  ]
+ },
+ "Vladimir": {
+  "passive": {
+   "name": "Crimson Pact",
+   "icon": "passive/VladimirP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Transfusion",
+    "icon": "spell/VladimirQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Sanguine Pool",
+    "icon": "spell/VladimirSanguinePool.png"
+   },
+   {
+    "slot": "E",
+    "name": "Tides of Blood",
+    "icon": "spell/VladimirE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Hemoplague",
+    "icon": "spell/VladimirHemoplague.png"
+   }
+  ]
+ },
+ "Volibear": {
+  "passive": {
+   "name": "The Relentless Storm",
+   "icon": "passive/Volibear_Icon_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Thundering Smash",
+    "icon": "spell/VolibearQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Frenzied Maul",
+    "icon": "spell/VolibearW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Sky Splitter",
+    "icon": "spell/VolibearE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Stormbringer",
+    "icon": "spell/VolibearR.png"
+   }
+  ]
+ },
+ "Warwick": {
+  "passive": {
+   "name": "Eternal Hunger",
+   "icon": "passive/WarwickP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Jaws of the Beast",
+    "icon": "spell/WarwickQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Blood Hunt",
+    "icon": "spell/WarwickW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Primal Howl",
+    "icon": "spell/WarwickE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Infinite Duress",
+    "icon": "spell/WarwickR.png"
+   }
+  ]
+ },
+ "Xayah": {
+  "passive": {
+   "name": "Clean Cuts",
+   "icon": "passive/XayahPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Double Daggers",
+    "icon": "spell/XayahQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Deadly Plumage",
+    "icon": "spell/XayahW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Bladecaller",
+    "icon": "spell/XayahE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Featherstorm",
+    "icon": "spell/XayahR.png"
+   }
+  ]
+ },
+ "Xerath": {
+  "passive": {
+   "name": "Mana Surge",
+   "icon": "passive/Xerath_Passive1.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Arcanopulse",
+    "icon": "spell/XerathArcanopulseChargeUp.png"
+   },
+   {
+    "slot": "W",
+    "name": "Eye of Destruction",
+    "icon": "spell/XerathArcaneBarrage2.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shocking Orb",
+    "icon": "spell/XerathMageSpear.png"
+   },
+   {
+    "slot": "R",
+    "name": "Rite of the Arcane",
+    "icon": "spell/XerathLocusOfPower2.png"
+   }
+  ]
+ },
+ "XinZhao": {
+  "passive": {
+   "name": "Determination",
+   "icon": "passive/XinZhaoReworkP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Three Talon Strike",
+    "icon": "spell/XinZhaoQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Wind Becomes Lightning",
+    "icon": "spell/XinZhaoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Audacious Charge",
+    "icon": "spell/XinZhaoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Crescent Guard",
+    "icon": "spell/XinZhaoR.png"
+   }
+  ]
+ },
+ "Yasuo": {
+  "passive": {
+   "name": "Way of the Wanderer",
+   "icon": "passive/Yasuo_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Steel Tempest",
+    "icon": "spell/YasuoQ1Wrapper.png"
+   },
+   {
+    "slot": "W",
+    "name": "Wind Wall",
+    "icon": "spell/YasuoW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Sweeping Blade",
+    "icon": "spell/YasuoE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Last Breath",
+    "icon": "spell/YasuoR.png"
+   }
+  ]
+ },
+ "Yone": {
+  "passive": {
+   "name": "Way of the Hunter",
+   "icon": "passive/YonePassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Mortal Steel",
+    "icon": "spell/YoneQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Spirit Cleave",
+    "icon": "spell/YoneW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Soul Unbound",
+    "icon": "spell/YoneE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Fate Sealed",
+    "icon": "spell/YoneR.png"
+   }
+  ]
+ },
+ "Yorick": {
+  "passive": {
+   "name": "Shepherd of Souls",
+   "icon": "passive/Yorick_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Last Rites",
+    "icon": "spell/YorickQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Dark Procession",
+    "icon": "spell/YorickW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Mourning Mist",
+    "icon": "spell/YorickE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Eulogy of the Isles",
+    "icon": "spell/YorickR.png"
+   }
+  ]
+ },
+ "Yunara": {
+  "passive": {
+   "name": "Vow of the First Lands",
+   "icon": "passive/Yunara_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Cultivation of Spirit",
+    "icon": "spell/YunaraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Arc of Judgment | Arc of Ruin",
+    "icon": "spell/YunaraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Kanmei's Steps | Untouchable Shadow",
+    "icon": "spell/YunaraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Transcend One's Self",
+    "icon": "spell/YunaraR.png"
+   }
+  ]
+ },
+ "Yuumi": {
+  "passive": {
+   "name": "Feline Friendship",
+   "icon": "passive/YuumiP2.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Prowling Projectile",
+    "icon": "spell/YuumiQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "You and Me!",
+    "icon": "spell/YuumiW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Zoomies",
+    "icon": "spell/YuumiE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Final Chapter",
+    "icon": "spell/YuumiR.png"
+   }
+  ]
+ },
+ "Zaahen": {
+  "passive": {
+   "name": "Cultivation of War",
+   "icon": "passive/ZaahenP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "The Darkin Glaive",
+    "icon": "spell/ZaahenQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Dreaded Return",
+    "icon": "spell/ZaahenW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Aureate Rush",
+    "icon": "spell/ZaahenE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Grim Deliverance",
+    "icon": "spell/ZaahenR.png"
+   }
+  ]
+ },
+ "Zac": {
+  "passive": {
+   "name": "Cell Division",
+   "icon": "passive/ZacPassive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Stretching Strikes",
+    "icon": "spell/ZacQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Unstable Matter",
+    "icon": "spell/ZacW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Elastic Slingshot",
+    "icon": "spell/ZacE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Let's Bounce!",
+    "icon": "spell/ZacR.png"
+   }
+  ]
+ },
+ "Zed": {
+  "passive": {
+   "name": "Contempt for the Weak",
+   "icon": "passive/ZedP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Razor Shuriken",
+    "icon": "spell/ZedQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Living Shadow",
+    "icon": "spell/ZedW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Shadow Slash",
+    "icon": "spell/ZedE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Death Mark",
+    "icon": "spell/ZedR.png"
+   }
+  ]
+ },
+ "Zeri": {
+  "passive": {
+   "name": "Living Battery",
+   "icon": "passive/ZeriP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Burst Fire",
+    "icon": "spell/ZeriQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Ultrashock Laser",
+    "icon": "spell/ZeriW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Spark Surge",
+    "icon": "spell/ZeriE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Lightning Crash",
+    "icon": "spell/ZeriR.png"
+   }
+  ]
+ },
+ "Ziggs": {
+  "passive": {
+   "name": "Short Fuse",
+   "icon": "passive/ZiggsPassiveReady.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Bouncing Bomb",
+    "icon": "spell/ZiggsQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Satchel Charge",
+    "icon": "spell/ZiggsW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Hexplosive Minefield",
+    "icon": "spell/ZiggsE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Mega Inferno Bomb",
+    "icon": "spell/ZiggsR.png"
+   }
+  ]
+ },
+ "Zilean": {
+  "passive": {
+   "name": "Time In A Bottle",
+   "icon": "passive/Zilean_Passive.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Time Bomb",
+    "icon": "spell/ZileanQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rewind",
+    "icon": "spell/ZileanW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Time Warp",
+    "icon": "spell/TimeWarp.png"
+   },
+   {
+    "slot": "R",
+    "name": "Chronoshift",
+    "icon": "spell/ChronoShift.png"
+   }
+  ]
+ },
+ "Zoe": {
+  "passive": {
+   "name": "More Sparkles!",
+   "icon": "passive/Zoe_P.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Paddle Star!",
+    "icon": "spell/ZoeQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Spell Thief",
+    "icon": "spell/ZoeW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Sleepy Trouble Bubble",
+    "icon": "spell/ZoeE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Portal Jump",
+    "icon": "spell/ZoeR.png"
+   }
+  ]
+ },
+ "Zyra": {
+  "passive": {
+   "name": "Garden of Thorns",
+   "icon": "passive/ZyraP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Deadly Spines",
+    "icon": "spell/ZyraQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Rampant Growth",
+    "icon": "spell/ZyraW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Grasping Roots",
+    "icon": "spell/ZyraE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Stranglethorns",
+    "icon": "spell/ZyraR.png"
    }
   ]
  }

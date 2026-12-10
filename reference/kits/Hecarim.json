@@ -1,0 +1,673 @@
+{
+ "key": "Hecarim",
+ "name": "Hecarim",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Warpath",
+   "maxRank": 1,
+   "description": "Hecarim gains Attack Damage equal to a percentage of his bonus Move Speed.",
+   "spells": [
+    {
+     "name": "HecarimPassive",
+     "formulas": {
+      "BonusAD": "(levelBreakpoints(L1 0.12, +0/lvl; L3:+0.02, L6:+0.02, L9:+0.02, L12:+0.02, L15:+0.02, L18:+0.02)) × bonus move speed"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Rampage",
+   "maxRank": 5,
+   "description": "Hecarim cleaves nearby enemies dealing physical damage. If Hecarim damages at least one enemy, he increases the damage and lowers the cooldown of subsequent Rampages.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    28,
+    26,
+    24,
+    22,
+    20
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "HecarimRapidSlash",
+     "cooldown": 4,
+     "cost": [
+      26,
+      24,
+      22,
+      20,
+      20
+     ],
+     "castRange": 375,
+     "missileSpeed": 1450,
+     "castRadius": 375,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "MinionDamageRatio": 0.6,
+      "RampageBonusRatio": 3,
+      "RampageDuration": 6,
+      "RampageCooldownReduction": 0.75,
+      "BaseDamageBonusAD": 0.9,
+      "MaxStacks": 3,
+      "BuffDuration": 8
+     },
+     "effects": {
+      "effect2": 3,
+      "effect3": 1,
+      "effect4": 3,
+      "effect5": 60,
+      "effect6": 8
+     },
+     "formulas": {
+      "Damage": "BaseDamage + BaseDamageBonusAD × bonus AD",
+      "MinionDamage": "(Damage) × MinionDamageRatio",
+      "RampageBonusDamagePerc": "RampageBonusRatio + 0.03 × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Spirit of Dread",
+   "maxRank": 5,
+   "description": "Hecarim gains Armor and Magic Resist. Hecarim deals magic damage to nearby enemies, and gains Health equal to a percentage of any damage those enemies suffer.",
+   "ddragonCooldown": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    525,
+    525,
+    525,
+    525,
+    525
+   ],
+   "spells": [
+    {
+     "name": "HecarimW",
+     "cooldown": 14,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 525,
+     "missileSpeed": 828.5,
+     "castRadius": 575,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "NonSelfLeechRatio": 0.5,
+      "DamageLeechPerc": 25,
+      "Damage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "BuffDuration": 4,
+      "TickTime": 0.5,
+      "MinionHealCap": [
+       120,
+       150,
+       180,
+       210,
+       240
+      ],
+      "ResistAmount": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "HealBonusADRatio": 0.02,
+      "APRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "Damage + APRatio × AP",
+      "LeechAmount": "DamageLeechPerc",
+      "AllyTooltipLeachValue": "(LeechAmount) × NonSelfLeechRatio"
+     }
+    },
+    {
+     "name": "HecarimWVFX",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1000
+    }
+   ]
+  },
+  "E": {
+   "name": "Devastating Charge",
+   "maxRank": 5,
+   "description": "Hecarim gains increasing Move Speed and can move through units for a short duration. His next attack knocks the target back and deals additional physical damage based on the distance he has traveled since activating the ability.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "HecarimRamp",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "cost": 60,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinMoveSpeed": 0.25,
+      "MaxMoveSpeed": 0.65,
+      "MinBaseDamage": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "BonusADRatio": 0.5,
+      "MaxBaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "MinKnockback": 150,
+      "MaxKnockback": 350,
+      "Duration": 4,
+      "DistanceToMaxDamage": 1200,
+      "TimeToMaxMoveSpeed": 2.5
+     },
+     "effects": {
+      "effect1": 150,
+      "effect2": 350,
+      "effect3": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect4": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect5": 4,
+      "effect6": 0.65,
+      "effect7": 1200,
+      "effect8": 0.25,
+      "effect9": 2.5
+     },
+     "formulas": {
+      "MinDamage": "MinBaseDamage + BonusADRatio × bonus AD",
+      "MaxDamage": "(MinDamage) × 2"
+     }
+    },
+    {
+     "name": "HecarimCharge",
+     "cooldown": [
+      140,
+      120,
+      100,
+      4.5,
+      4
+     ],
+     "cost": [
+      100,
+      100,
+      45,
+      50,
+      50
+     ],
+     "castTime": 0.5,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       150,
+       275,
+       400,
+       0,
+       0
+      ],
+      "effect2": [
+       1.5,
+       1.5,
+       1.5,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "HecarimChargeCharge",
+     "cooldown": 7,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect2": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "effect3": [
+       650,
+       750,
+       850,
+       950,
+       1050
+      ]
+     }
+    },
+    {
+     "name": "HecarimRampAttack",
+     "castRange": 125,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Onslaught of Shadows",
+   "maxRank": 3,
+   "description": "Hecarim summons spectral riders and charges forward, dealing magic damage in a line. Hecarim creates a shockwave when he finishes his charge, causing nearby enemies to flee in terror.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    50000,
+    50000,
+    50000
+   ],
+   "spells": [
+    {
+     "name": "HecarimUlt",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castTime": 0.01,
+     "castRange": 50000,
+     "missileSpeed": 1200,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "FearDurationMin": 0.75,
+      "FearDurationMax": 1.5,
+      "APRatio": 1,
+      "DashSpeed": 1100,
+      "MaxDashRange": 1000,
+      "RangeForMaxFearDuration": 950
+     },
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350
+      ],
+      "effect2": 0.75,
+      "effect3": 1.5,
+      "effect4": 1100,
+      "effect5": 1000,
+      "effect6": 950
+     },
+     "formulas": {
+      "DamageDone": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "HecarimUltCharge",
+     "cooldown": 7,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160
+      ],
+      "effect2": [
+       50,
+       75,
+       100
+      ],
+      "effect3": [
+       650,
+       750,
+       850
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissile",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileGrab",
+     "cooldown": 0,
+     "castRange": 1450,
+     "missileSpeed": 1200,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileGrabEmpty",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 1200,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4Audio",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4C",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4L1",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4L2",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4R1",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    },
+    {
+     "name": "HecarimUltMissileSkn4R2",
+     "cooldown": 0,
+     "castRange": 1650,
+     "missileSpeed": 1100,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40
+      ],
+      "effect2": [
+       15,
+       18,
+       21
+      ],
+      "effect3": [
+       20,
+       35,
+       50
+      ],
+      "effect4": [
+       75,
+       125,
+       175
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

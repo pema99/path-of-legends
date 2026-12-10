@@ -1,0 +1,529 @@
+{
+ "key": "Zed",
+ "name": "Zed",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Contempt for the Weak",
+   "maxRank": 1,
+   "description": "Zed's basic attacks against low health targets deals bonus Magic Damage. This effect can only occur once every few seconds against the same enemy champion.",
+   "spells": [
+    {
+     "name": "ZedPassive",
+     "values": {
+      "CurrentHealthThreshold": 0.5,
+      "PerUnitCD": 10,
+      "MonsterDamageCap": 175,
+      "MonsterDamageMod": 0.75,
+      "ShenZedQuestKillCount": 2,
+      "ShenZedQuestBonus": 0.02
+     },
+     "formulas": {
+      "{6a1a62e9}": "levelBreakpoints(L1 0.05, +0/lvl; L7:+0.025, L17:+0.025, L25:+0.025)  [shown as %]",
+      "{ad3d785f}": "{\"mSpellCalculationKey\":\"{6a1a62e9}\",\"__type\":\"{f3cbe7b2}\"} + ShenZedQuestBonus  [shown as %]",
+      "MaxHPDamage": "if {\"mBuffName\":\"{ecbd8e2e}\",\"__type\":\"HasBuffCastRequirement\"} then {ad3d785f} else {6a1a62e9}",
+      "TotalDamage": "({\"mSpellCalculationKey\":\"MaxHPDamage\",\"__type\":\"{f3cbe7b2}\"}) × max health",
+      "FinalDamage": "if {\"mSubRequirements\":[{\"mInvertResult\":true,\"mBuffName\":\"{0f6b8c16}\",\"__type\":\"HasBuffCastRequirement\"},{\"mInvertResult\":true,\"DataValue\":\"CurrentHealthThreshold\",\"__type\":\"AboveHealthPercentCastRequirement\"}],\"__type\":\"HasAllSubRequirementsCastRequirement\"} then TotalDamage else undefined"
+     }
+    },
+    {
+     "name": "ZedMarker",
+     "cooldown": 6,
+     "castRange": 325,
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       130,
+       180,
+       230,
+       280,
+       330
+      ],
+      "effect2": [
+       30,
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "effect3": 60
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Razor Shuriken",
+   "maxRank": 5,
+   "description": "Zed and his shadows throw their shurikens.\n\nEach shuriken deals damage to every enemy hit.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    75,
+    70,
+    65,
+    60,
+    55
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "ZedQ",
+     "cooldown": 6,
+     "cost": [
+      70,
+      65,
+      60,
+      55,
+      50
+     ],
+     "castRange": 25000,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "BonusADRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD",
+      "PassThroughDamage": "(TotalDamage) × 0.6"
+     }
+    },
+    {
+     "name": "ZedQMissile",
+     "cooldown": 0,
+     "castRange": 925,
+     "missileSpeed": 1700,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "W": {
+   "name": "Living Shadow",
+   "maxRank": 5,
+   "description": "Passive: Zed gains energy whenever he and his shadows strike an enemy with the same ability. Energy can only be gained once per cast ability.\n\nActive: Zed's shadow dashes forward, remaining in place for a few seconds. Reactivating Living Shadow will cause Zed to switch positions with this shadow.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    40,
+    35,
+    30,
+    25,
+    20
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "ZedW",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "cost": [
+      35,
+      30,
+      25,
+      20,
+      15
+     ],
+     "castRange": 700,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RecastRange": 2000,
+      "MimickRange": 25000,
+      "SwapTimeLimit": 5.25,
+      "EnergyRestoreDoubleHit": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "ShadowDuration": 5.25,
+      "ShadowDurationTooltip": 5
+     },
+     "effects": {
+      "effect1": 5.25,
+      "effect3": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect4": 5.25,
+      "effect5": 5
+     }
+    },
+    {
+     "name": "ZedW2",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "castTime": 0.2419,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       35,
+       30,
+       25,
+       20
+      ],
+      "effect2": [
+       4,
+       8,
+       12,
+       16,
+       20
+      ],
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": 3,
+      "effect5": 6
+     }
+    },
+    {
+     "name": "ZedWHandler",
+     "cooldown": [
+      22,
+      20.5,
+      19,
+      17.5,
+      16
+     ],
+     "castTime": 0.2419,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       50,
+       0,
+       75,
+       0,
+       100
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": 3,
+      "effect5": [
+       40,
+       35,
+       30,
+       25,
+       20
+      ]
+     }
+    },
+    {
+     "name": "ZedWMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 750,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Shadow Slash",
+   "maxRank": 5,
+   "description": "Zed and his Shadows slash, dealing damage to nearby enemies. Enemies hit by a Shadow's slash are slowed.",
+   "ddragonCooldown": [
+    5,
+    4.5,
+    4,
+    3.5,
+    3
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    290,
+    290,
+    290,
+    290,
+    290
+   ],
+   "spells": [
+    {
+     "name": "ZedE",
+     "cooldown": [
+      5,
+      4.5,
+      4,
+      3.5,
+      3
+     ],
+     "cost": 40,
+     "castRange": 290,
+     "castRadius": 290,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       92.5,
+       115,
+       137.5,
+       160
+      ],
+      "ADRatio": 0.7,
+      "MoveSpeedMod": [
+       -0.2,
+       -0.25,
+       -0.3,
+       -0.35,
+       -0.4
+      ],
+      "MoveSpeedModBonus": [
+       -0.3,
+       -0.375,
+       -0.45,
+       -0.525,
+       -0.6
+      ],
+      "SlowDuration": 1.5,
+      "ShadowHitCDR": 3,
+      "ZedRadius": 315,
+      "ShadowRadius": 290
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Death Mark",
+   "maxRank": 3,
+   "description": "Zed becomes untargetable and dashes to an enemy champion, marking them. After 3 seconds the mark triggers, repeating a portion of all the damage Zed dealt to the target while they were marked.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "ZedR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "castRange": 625,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RDamageAmp": [
+       0.25,
+       0.4,
+       0.55
+      ],
+      "RReactivateCD": 0.5,
+      "RShadowDurationDisplayed": 7.5,
+      "RDeathMarkDuration": 3,
+      "RCanSwapBuffDuration": 7.5,
+      "RGhostedDuration": 4,
+      "RVisionDuration": 0.5
+     },
+     "formulas": {
+      "{43a019eb}": "RShadowDurationDisplayed + 0.5",
+      "RCalculatedDamage": "1 × AD"
+     }
+    },
+    {
+     "name": "ZedR2",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "castTime": 0.2419,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       50,
+       62.5,
+       75
+      ],
+      "effect2": [
+       20,
+       35,
+       45
+      ],
+      "effect3": [
+       30,
+       40,
+       50
+      ],
+      "effect4": 3,
+      "effect5": [
+       55,
+       50,
+       45
+      ]
+     }
+    },
+    {
+     "name": "ZedRDashEffectShadow"
+    },
+    {
+     "name": "ZedRHandler",
+     "cooldown": [
+      22,
+      20.5,
+      19
+     ],
+     "castTime": 0.2419,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       50,
+       0,
+       75
+      ],
+      "effect2": [
+       20,
+       25,
+       30
+      ],
+      "effect3": [
+       20,
+       25,
+       30
+      ],
+      "effect4": 3,
+      "effect5": [
+       40,
+       35,
+       30
+      ]
+     }
+    },
+    {
+     "name": "ZedRMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 25000,
+     "missileSpeed": 1750,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

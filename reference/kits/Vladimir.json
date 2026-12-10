@@ -1,0 +1,351 @@
+{
+ "key": "Vladimir",
+ "name": "Vladimir",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Crimson Pact",
+   "maxRank": 1,
+   "description": "Every 30 points of bonus Health gives Vladimir 1 Ability Power and every 1 point of Ability Power gives Vladimir 1.6 bonus Health (does not stack with itself).",
+   "spells": [
+    {
+     "name": "VladimirBloodGorged",
+     "values": {
+      "HPforAP": 30,
+      "APRatioBonusHP": 1.6
+     },
+     "effects": {
+      "effect1": 30,
+      "effect2": 1.6
+     },
+     "formulas": {
+      "ApproximateAPBonusAvoidingRecursion": "(((1 × bonus max health + (APRatioBonusHP) × (-1 × AP))) × ((0.01) × (3.333))) × 1.06",
+      "ApproximateHPBonusAvoidingRecursion": "((1 × bonus AP + ((0.01) × (3.333)) × (-1 × bonus max health))) × ((1.06) × (APRatioBonusHP))"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Transfusion",
+   "maxRank": 5,
+   "description": "Vladimir steals life from the target enemy. When Vladimir's resource is full, Transfusion will benefit from massively increased damage and healing for a brief time.",
+   "ddragonCooldown": [
+    9,
+    7.9,
+    6.8,
+    5.7,
+    4.6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "VladimirQ",
+     "cooldown": [
+      9,
+      7.9,
+      6.8,
+      5.7,
+      4.6
+     ],
+     "castRange": 600,
+     "missileSpeed": 1400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "HealAPRatio": 0.35,
+      "BaseDamage": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "BaseHeal": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "Empowered___HealPer100AP_0_1_": 0.04,
+      "DamagePercentAmp": 85,
+      "FrenzyDuration": 2.5,
+      "MinionHealPercent": 35
+     },
+     "effects": {
+      "effect1": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "effect2": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect5": 5,
+      "effect6": 0.04,
+      "effect7": 85,
+      "effect8": 2.5,
+      "effect9": 35
+     },
+     "formulas": {
+      "BaseDamageTooltip": "BaseDamage + 0.6 × AP",
+      "BaseHealTooltip": "BaseHeal + HealAPRatio × AP",
+      "EmpoweredDamageTooltip": "(BaseDamageTooltip) × 1.85",
+      "EmpoweredHealPercentTooltip": "(EmpoweredHealPercent) × 1",
+      "{097cda4f}": "byLevel(30 → 200)",
+      "EmpoweredHealTooltip": "({097cda4f}) × 1",
+      "EmpoweredHealPercent": "(5 + 0.04 × AP) × 0.01  [shown as %]",
+      "MovementSpeedOnQ2": "levelBreakpoints(L1 10, +0/lvl; L6:+10, L11:+10, L16:+10, L21:+10, L26:+10)"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Sanguine Pool",
+   "maxRank": 5,
+   "description": "Vladimir sinks into a pool of blood, becoming untargetable for 2 seconds. Additionally, enemies on the pool are slowed and Vladimir siphons life from them.",
+   "ddragonCooldown": [
+    28,
+    25,
+    22,
+    19,
+    16
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "VladimirSanguinePool",
+     "cooldown": [
+      28,
+      25,
+      22,
+      19,
+      16
+     ],
+     "castRange": 1050,
+     "missileSpeed": 1600,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinionHealingMod": 0.6,
+      "BaseDamage": [
+       80,
+       135,
+       190,
+       245,
+       300
+      ],
+      "HealthCost": 0.15,
+      "BonusHealthRatio": 0.15,
+      "MoveSpeedMod": -0.4,
+      "VampPercent": 0.3,
+      "HasteBoost": 0.375,
+      "HasteDuration": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusHealthRatio × bonus max health",
+      "TotalHeal": "(TotalDamage) × VampPercent"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Tides of Blood",
+   "maxRank": 5,
+   "description": "Vladimir pays his own health to charge up a reservoir of blood which, when released, deals damage in the area around him but can be blocked by enemy units.",
+   "ddragonCooldown": [
+    13,
+    11,
+    9,
+    7,
+    5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "VladimirE",
+     "cooldown": [
+      13,
+      11,
+      9,
+      7,
+      5
+     ],
+     "channelDuration": 1,
+     "castRange": 550,
+     "castRadius": 550,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SlowPercent": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "MaxHealthCost": 8,
+      "BaseDamage": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "TotalMaxHPDamage": 6,
+      "MaxChannelTime": 1.5,
+      "TimetoRampMaxDamage": 1,
+      "BaseMaxDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ]
+     },
+     "effects": {
+      "effect2": 8,
+      "effect3": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ],
+      "effect4": 6,
+      "effect5": 150,
+      "effect7": 1.5,
+      "effect8": 1,
+      "effect9": [
+       40,
+       45,
+       50,
+       55,
+       60
+      ],
+      "effect10": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ]
+     },
+     "formulas": {
+      "MinDamageTooltip": "BaseDamage + 0.015 × max health + 0.35 × AP",
+      "MaxDamageTooltip": "BaseMaxDamage + 0.06 × max health + 0.8 × AP",
+      "ChargeHealthTooltip": "0.08 × max health"
+     }
+    },
+    {
+     "name": "VladimirEMissile",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 4000
+    }
+   ]
+  },
+  "R": {
+   "name": "Hemoplague",
+   "maxRank": 3,
+   "description": "Vladimir infects an area with a virulent plague. Affected enemies take increased damage for the duration. After a few seconds, Hemoplague deals magic damage to infected enemies and heals Vladimir for each enemy Champion hit.",
+   "ddragonCooldown": [
+    120,
+    120,
+    120
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "VladimirHemoplague",
+     "cooldown": 120,
+     "castRange": 625,
+     "missileSpeed": 1200,
+     "castRadius": 375,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "DamageAmp": 10,
+      "VampPercentFirstChamp": 100,
+      "Duration": 4,
+      "VampPercentAdditionalChamp": 40
+     },
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350
+      ],
+      "effect2": 10,
+      "effect3": 100,
+      "effect4": 4,
+      "effect5": 40
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.7 × AP",
+      "SecondaryHealingTooltip": "(Damage) × 0.4"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

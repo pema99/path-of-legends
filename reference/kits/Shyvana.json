@@ -1,0 +1,367 @@
+{
+ "key": "Shyvana",
+ "name": "Shyvana",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Scalemail",
+   "maxRank": 1,
+   "description": "Takedowns on enemy champions, large minions, and large monsters grant Shyvana Scalemail stacks, improving her defenses.",
+   "spells": [
+    {
+     "name": "ShyvanaPassive",
+     "values": {
+      "BonusArmor": 0.3,
+      "BonusMagicResist": 0.3,
+      "PassiveScale": 0.3,
+      "Stacks_Per_Epic_Monster": 3,
+      "Stacks_Per_Champion": 3,
+      "Stacks_Per_Buff_Monster": 1,
+      "Stacks_Per_Large_Monster": 1
+     },
+     "formulas": {
+      "Calc_Bonus_Armor": "BonusArmor × stacks({bba88b2a})",
+      "Calc_Bonus_MR": "BonusMagicResist × stacks({bba88b2a})"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Emberstrike",
+   "maxRank": 5,
+   "description": "Shyvana's next attack strikes both the target and the surrounding area. This Ability can be recast. While in Dragon Form, it gains an additional recast, dealing massive damage to a single target.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "ShyvanaQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castRange": 25000,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "EnhanceDuration": 6,
+      "RecastDuration": 4,
+      "LockoutDuration": 1.5,
+      "Q1Length": 450,
+      "Q2Radius": 275,
+      "Cooldown_Reduction": 0.5,
+      "Max_Health_Damage": 0.01,
+      "Max_Health_AD_Ratio": 0.00011,
+      "Base_Damage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "Damage_AD_Ratio": 1.1,
+      "Bonus_Attack_Range": 50,
+      "Damage_Monster_Bonus": 10
+     },
+     "formulas": {
+      "Calc_Max_Health_Damage": "Max_Health_Damage + Max_Health_AD_Ratio × bonus AD  [shown as %]",
+      "Calc_Damage": "BASE_DAMAGE + Damage_AD_Ratio × AD + 0.3 × AP",
+      "Calc_Dragon_Form_Damage": "(Calc_Damage) × 1.5",
+      "Calc_Max_Health_Monster_Minimum": "10",
+      "Calc_Max_Health_Monster_Maximum": "200",
+      "Calc_Monster_Bonus": "Damage_Monster_Bonus",
+      "{aee2a1e8}": "1  [shown as %]"
+     }
+    },
+    {
+     "name": "ShyvanaQ2"
+    },
+    {
+     "name": "ShyvanaQ3"
+    }
+   ]
+  },
+  "W": {
+   "name": "Inferno Aegis",
+   "maxRank": 5,
+   "description": "Shyvana gains a shield, movement speed, and after a short delay, the area around her detonates. While in Dragon Form, the explosion will heal her if it strikes an enemy champion.",
+   "ddragonCooldown": [
+    13,
+    12.25,
+    11.5,
+    10.75,
+    10
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    350,
+    350,
+    350,
+    350,
+    350
+   ],
+   "spells": [
+    {
+     "name": "ShyvanaW",
+     "cooldown": [
+      13,
+      12.25,
+      11.5,
+      10.75,
+      10
+     ],
+     "castRange": 350,
+     "values": {
+      "Duration": 2.5,
+      "Radius": 350,
+      "Shield": [
+       60,
+       80,
+       100,
+       120,
+       140
+      ],
+      "Shield_Radius": 600,
+      "BaseMoveSpeed": 0.25,
+      "BaseDamage": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "MissingHealthHealMultiplier": 2,
+      "MoveSpeedAmpTowardsEnemies": 1.75,
+      "ShieldMaxHealth": 0.12
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.65 × AP",
+      "MoveSpeed": "BaseMoveSpeed  [shown as %]",
+      "Calc_Shield": "Shield + ShieldMaxHealth × bonus max health",
+      "Calc_Shield_Per_Nearby_Champion": "(Calc_Shield) × 0.3",
+      "Calc_Heal_Min": "byLevel(75 → 200) + 0.1 × bonus AD + 0.05 × AP",
+      "Calc_Heal_Max": "(Calc_Heal_Min) × MissingHealthHealMultiplier",
+      "MoveSpeedTowardsEnemies": "(MoveSpeed) × MoveSpeedAmpTowardsEnemies",
+      "Calc_Missing_Health_Heal": "byLevel(0.04 → 0.08)  [shown as %]",
+      "Calc_Base_Heal": "byLevel(60 → 100)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Molten Burst",
+   "maxRank": 5,
+   "description": "Shyvana launches a fireball that explodes upon striking a large target and slows them. In Dragon Form, it passes through and explodes upon striking large enemies, leaving behind a trail of fire.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ShyvanaE",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       65,
+       80,
+       95,
+       110
+      ],
+      "BaseDamagePerSecond": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "GroundLingerDuration": 2,
+      "GroundRadius": 150,
+      "TrailRadius": 75,
+      "SlowDuration": 2,
+      "SlowAmount": 0.3,
+      "DragonGroundRadius": 300,
+      "DragonTrailRadius": 100,
+      "DragonCastRangeScale": 0.4,
+      "RepeatExplosionDelay": 0.25,
+      "DamageAPRatio": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ],
+      "MaxHealthDamage": 0.05,
+      "DamageDragonMod": 1.25
+     },
+     "formulas": {
+      "Damage": "BaseDamage + DamageAPRatio × AP",
+      "DamagePerSecond": "levelBreakpoints(L1 15, +0/lvl; L11:+5, L16:+5) + 0.05 × AP",
+      "Calc_Multihit_Efficacy": "0.4  [shown as %]",
+      "Calc_Dragon_Damage": "(Damage) × 1.25",
+      "Calc_Slow": "SlowAmount  [shown as %]",
+      "Calc_Slow_Dragon": "(Calc_Slow) × 1",
+      "Calc_Max_Health_Damage": "MaxHealthDamage  [shown as %]",
+      "Calc_Max_Health_Dragon_Damage": "(Calc_Max_Health_Damage) × DamageDragonMod",
+      "Calc_Max_Health_Monster_Minimum": "undefined",
+      "Calc_Max_Health_Monster_Maximum": "200"
+     }
+    },
+    {
+     "name": "ShyvanaEDragon",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ShyvanaESlow"
+    },
+    {
+     "name": "ShyvanaEDragonSlow"
+    }
+   ]
+  },
+  "R": {
+   "name": "Dragon's Descent",
+   "maxRank": 3,
+   "description": "Shyvana transforms into a Dragon and leaps forward causing enemies along her path to flee. While in Dragon form she becomes larger and her basic abilities are empowered.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "ShyvanaR",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1050,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinCastRange": 400,
+      "JumpDelay": 0.15,
+      "JumpDampening": 70,
+      "JumpGravity": 25,
+      "JumpForwardMultiplier": 100,
+      "Width": 225,
+      "FuryGain": [
+       0.5,
+       0.75,
+       1
+      ],
+      "FuryDrainPerSecond": 6.66666,
+      "Fury_Generation": 1.25,
+      "FuryDragonFormMult": 3,
+      "Fury_AoE_Efficacy": 0.25,
+      "FearDuration": 0.75,
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "BonusHealth": [
+       150,
+       250,
+       350
+      ],
+      "SizeScaling": [
+       0.05,
+       0.125,
+       0.2
+      ],
+      "BonusAttackRange": [
+       25,
+       50,
+       75
+      ],
+      "FuryGainPerUltHaste": 0.01
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1 × AP",
+      "Calc_Bonus_Health": "BonusHealth",
+      "{57d26a55}": "1050",
+      "TT_Fury_Mult": "FuryDragonFormMult + -1  [shown as %]",
+      "TT_Fury_AoE_Penalty": "1 + (-1) × (Fury_AoE_Efficacy)  [shown as %]"
+     }
+    },
+    {
+     "name": "ShyvanaRTransform"
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,391 @@
+{
+ "key": "Maokai",
+ "name": "Maokai",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Sap Magic",
+   "maxRank": 1,
+   "description": "Maokai's basic attack also heals him and deals additional damage on a moderate cooldown. Each time Maokai casts a spell or is struck by an enemy's spell, this cooldown is reduced.",
+   "spells": [
+    {
+     "name": "MaokaiPassive",
+     "values": {
+      "PassiveCooldownReduction": 4,
+      "PassiveHealthThreshold": 0.95,
+      "JungPassCooldownReduction": 1.5
+     },
+     "formulas": {
+      "PassiveCooldown": "byLevel(30 → 20)",
+      "PassiveHealingTotal": "(levelBreakpoints(L1 0.04, +0.002/lvl; L7:+0.0065/lvl)) × max health"
+     }
+    },
+    {
+     "name": "MaokaiPassiveAttack",
+     "cooldown": 0,
+     "castRange": 200,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bramble Smash",
+   "maxRank": 5,
+   "description": "Maokai knocks back nearby enemies with a shockwave, dealing magic damage and slowing them.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "MaokaiQ",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       120,
+       165,
+       210,
+       255
+      ],
+      "SlowAmount": 0.99,
+      "SlowDuration": 0.25,
+      "LolipopRadius": 325,
+      "KnockbackSpeed": 950,
+      "KnockbackDistance": 400,
+      "BasePercentHealth": [
+       0.025,
+       0.03,
+       0.035,
+       0.04,
+       0.045
+      ],
+      "NonChampMax": 9999,
+      "BonusMonsterDamage": [
+       150,
+       160,
+       170,
+       180,
+       190
+      ],
+      "APRatio": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP",
+      "TotalPercentHealth": "BasePercentHealth  [shown as %]"
+     }
+    },
+    {
+     "name": "MaokaiQMissile",
+     "cooldown": 0,
+     "castRange": 650,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Twisted Advance",
+   "maxRank": 5,
+   "description": "Maokai contorts into a mass of moving roots, becoming untargetable and dashing to the target. Upon arrival, he roots the target.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    525,
+    525,
+    525,
+    525,
+    525
+   ],
+   "spells": [
+    {
+     "name": "MaokaiW",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 60,
+     "castRange": 525,
+     "missileSpeed": 1500,
+     "castRadius": 125,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "RootDuration": [
+       1,
+       1.1,
+       1.2,
+       1.3,
+       1.4
+      ],
+      "DashSpeed": 1300
+     },
+     "effects": {
+      "effect1": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "effect2": [
+       1,
+       1.1,
+       1.2,
+       1.3,
+       1.4
+      ],
+      "effect5": 1300
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.4 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Sapling Toss",
+   "maxRank": 5,
+   "description": "Maokai flings a sapling to the target area to stand guard. More effective in brush.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "MaokaiE",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SaplingDuration": 30,
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "GrowthDuration": 0.5,
+      "SlowAmount": 0.45,
+      "SlowDuration": 2,
+      "EmpoweredDoTDuration": 2,
+      "EmpoweredBaseDamage": [
+       100,
+       150,
+       200,
+       250,
+       300
+      ],
+      "SaplingDetectionRadius": 550,
+      "BaseEmpoweredSlowAmount": 0.45,
+      "MaxTraps": 25000,
+      "BaseAPRatio": 0.25,
+      "EmpoweredAPRatio": 0.5
+     },
+     "formulas": {
+      "EmpoweredSaplingDuration": "SaplingDuration + 0.015 × bonus max health",
+      "TotalDamage": "BaseDamage + BaseApRatio × AP + 0.05 × bonus max health",
+      "TotalEmpoweredDamage": "EmpoweredBaseDamage + EmpoweredAPRatio × AP + 0.1 × bonus max health",
+      "EmpoweredSlowAmount": "BaseEmpoweredSlowAmount + 0.0001 × AP + ((0.01) × (0.01)) × bonus max health  [shown as %]",
+      "SaplingMoveSpeed": "levelBreakpoints(L1 400, +5/lvl; L14:)"
+     }
+    },
+    {
+     "name": "MaokaiEMissile",
+     "cooldown": 0,
+     "castRange": 20000,
+     "missileSpeed": 1500,
+     "castRadius": 225
+    },
+    {
+     "name": "MaokaiEMissileBrush",
+     "cooldown": 0,
+     "castRange": 20000,
+     "missileSpeed": 1500,
+     "castRadius": 225
+    },
+    {
+     "name": "MaokaiEMissileBrushTiny",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500
+    },
+    {
+     "name": "MaokaiEMissileBrushTiny2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1500
+    }
+   ]
+  },
+  "R": {
+   "name": "Nature's Grasp",
+   "maxRank": 3,
+   "description": "Maokai summons a colossal wall of brambles and thorns that slowly advances forwards, damaging and rooting any enemies in the path.",
+   "ddragonCooldown": [
+    130,
+    110,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    3000,
+    3000,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "MaokaiR",
+     "cooldown": [
+      130,
+      110,
+      90
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 120,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MinRootDuration": 0.75,
+      "MaxRootDuration": 2.25,
+      "BaseDamage": [
+       150,
+       225,
+       300
+      ],
+      "MoveHaste": [
+       0.4,
+       0.5,
+       0.6
+      ],
+      "HasteDuration": 2,
+      "RootDuration": 0.6
+     },
+     "effects": {
+      "effect2": 0.6
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.75 × AP"
+     }
+    },
+    {
+     "name": "MaokaiRMis",
+     "cooldown": 0,
+     "castRange": 3000,
+     "missileSpeed": 50,
+     "castRadius": 50,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MaokaiRMisExtra",
+     "cooldown": 0,
+     "castRange": 3000,
+     "missileSpeed": 50,
+     "castRadius": 50,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MaokaiRSoundMis",
+     "cooldown": 0,
+     "castRange": 2200,
+     "missileSpeed": 150,
+     "castRadius": 50,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "MaokaiRMoveSpeed"
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

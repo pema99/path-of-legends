@@ -1,0 +1,473 @@
+{
+ "key": "AurelionSol",
+ "name": "Aurelion Sol",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Cosmic Creator",
+   "maxRank": 1,
+   "description": "Aurelion Sol's damaging Abilities break down enemies into stacks of Stardust, which permanently improves each of his abilities.",
+   "spells": [
+    {
+     "name": "AurelionSolPassive",
+     "cooldown": 0,
+     "values": {
+      "QMaxHealthTrueDamagePerStack": 0.00031,
+      "BaseExecutionThreshold": 5,
+      "ExecutionGrowthPerBreakpoint": 0.026
+     },
+     "formulas": {
+      "QPassiveScaling": "QMaxHealthTrueDamagePerStack × stacks({c9372c6b})  [shown as %]",
+      "EPassiveScalingExecute": "ExecutionGrowthPerBreakpoint × stacks({c9372c6b})",
+      "ExecuteHealthThreshold": "(((BaseExecutionThreshold) × (0.01) + ({\"mSpellCalculationKey\":\"EPassiveScalingExecute\",\"__type\":\"{f3cbe7b2}\"}) × (0.01))) × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Breath of Light",
+   "maxRank": 5,
+   "description": "Aurelion Sol channels his dragon breath for a few seconds, damaging the first enemy hit and splashing reduced damage onto nearby enemies. Each second the breath is channeled directly at an enemy will deal bonus damage, which is improved by the amount of Stardust that's been collected. This ability collects Stardust if the target is a champion.",
+   "ddragonCooldown": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "AurelionSolQ",
+     "cooldown": 3,
+     "cost": [
+      40,
+      45,
+      50,
+      55,
+      60
+     ],
+     "channelDuration": 3.25,
+     "castRange": 750,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AngularDegreesPerSec": 180,
+      "BeamWidth": 140,
+      "MaxChannelDuration": [
+       3.25,
+       3.25,
+       3.25,
+       3.25,
+       9999
+      ],
+      "BurstAfter": 1,
+      "ManaCostPerSecond": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "RankDamagePerSecond": [
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "APPerSecond": 0.55,
+      "RankBurstDamage": [
+       60,
+       70,
+       80,
+       90,
+       100
+      ],
+      "BurstAPRatio": 0.3,
+      "BeamSegments": 6,
+      "WProcCooldown": 1,
+      "QMassStolen": 2,
+      "DistancePerMass": 0.375,
+      "QMaxHealthTrueDamagePerStack": 0.00031,
+      "MonsterDamageCap": 300,
+      "AOEModifier": 0.5
+     },
+     "formulas": {
+      "DamagePerSecond": "RankDamagePerSecond + APPerSecond × AP",
+      "BurstDamage": "RankBurstDamage + BurstAPRatio × AP",
+      "BurstBonusTrueDamageToChamps": "QMaxHealthTrueDamagePerStack × stacks({c9372c6b})  [shown as %]",
+      "LevelBasedRangeScaling": "levelBreakpoints(L1 750, +10/lvl)"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Astral Flight",
+   "maxRank": 5,
+   "description": "Aurelion Sol flies over terrain in a targeted direction. While in this state, he can cast other abilities. Breath of Light no longer has a cooldown or maximum channel duration and deals increased damage while flying.\n\nAstral Flight's remaining cooldown is reduced whenever an enemy champion dies after being recently damaged by Aurelion Sol.\n\nStardust increases Astral Flight's maximum range.",
+   "ddragonCooldown": [
+    22,
+    20,
+    18,
+    16,
+    14
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1500,
+    1500,
+    1500,
+    1500,
+    1500
+   ],
+   "spells": [
+    {
+     "name": "AurelionSolW",
+     "cooldown": [
+      22,
+      20.5,
+      19,
+      17.5,
+      16
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castRange": 1500,
+     "missileSpeed": 828.5,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TrueDamageBonus": [
+       0.08,
+       0.09,
+       0.1,
+       0.11,
+       0.12
+      ],
+      "BaseMS": 340,
+      "BaseCruiseMS": 340,
+      "DistancePerMass": 7.5,
+      "ResetWindow": 3,
+      "TakedownCooldownMultiplier": 0.1,
+      "TooltipTakedownCooldownMultiplier": 90,
+      "FakeCastTime": 0.375,
+      "OverrideECastRange": 1100,
+      "CD": [
+       22,
+       20.5,
+       19,
+       17.5,
+       16
+      ]
+     },
+     "formulas": {
+      "DashSpeed": "BaseMS + 1 × move speed",
+      "{70212d39}": "({ffd78035}) × 0.5",
+      "{ffd78035}": "BaseMS + 1 × move speed",
+      "{e3ddb2ca}": "byLevel(0.8 → 1.2)"
+     }
+    },
+    {
+     "name": "AurelionSolWToggle",
+     "cooldown": 0,
+     "missileSpeed": 828.5,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "TrueDamageBonus": [
+       0.08,
+       0.09,
+       0.1,
+       0.11,
+       0.12
+      ],
+      "BaseMS": 340,
+      "BaseCruiseMS": 340,
+      "DistancePerMass": 7.5,
+      "ResetWindow": 3,
+      "TakedownCooldownMultiplier": 0.1,
+      "TooltipTakedownCooldownMultiplier": 90,
+      "FakeCastTime": 0.375,
+      "OverrideECastRange": 1100,
+      "CD": [
+       22,
+       20.5,
+       19,
+       17.5,
+       16
+      ]
+     },
+     "formulas": {
+      "DashSpeed": "BaseMS + 1 × move speed",
+      "{70212d39}": "({ffd78035}) × 0.5",
+      "{ffd78035}": "BaseMS + 1 × move speed",
+      "{e3ddb2ca}": "byLevel(0.8 → 1.2)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Singularity",
+   "maxRank": 5,
+   "description": "Aurelion Sol summons a black hole, damaging enemies and slowly pulling them toward its center. This ability grants Stardust each time an enemy dies within the black hole and for each second an enemy champion is caught inside it. The center of the black hole executes enemies who are below a certain percentage of their maximum health. Stardust increases Singularity's area as well as the execution threshold.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "AurelionSolE",
+     "cooldown": 12,
+     "cost": 90,
+     "castTime": 0.2,
+     "castRange": 750,
+     "missileSpeed": 1300,
+     "castRadius": 295,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ChampionMassPerSecond": 1,
+      "MinionMassDeath": 1,
+      "LargeMinionCountBonus": 2,
+      "LargeMonsterCountBonus": 2,
+      "ChampionCountBonus": 2,
+      "EpicMonsterCountBonus": 2,
+      "StartingRadius": 275,
+      "StartingInnerRadius": 120,
+      "GrowthBreakPoint": 1,
+      "StartingGravity": 150,
+      "NonChampGravity": 300,
+      "Duration": 5,
+      "BaseDamagePerSecond": [
+       10,
+       16,
+       22,
+       28,
+       34
+      ],
+      "DamageperSecondAPRatio": [
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ],
+      "BaseExecutionThreshold": 5,
+      "ExecutionGrowthPerBreakpoint": 0.026,
+      "OuterRadiusAreaPerStack": 900,
+      "InnerRadiusAreaPerStack": 180,
+      "PI": 3.14159,
+      "InversePI": 0.31831,
+      "DamageAPRatioTT": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ]
+     },
+     "formulas": {
+      "DamagePerSecond": "BaseDamagePerSecond + DamageperSecondAPRatio × AP",
+      "{b0a79c98}": "StartingRadius + 1 × stacks({c9372c6b})",
+      "CurrentExecutionThreshold": "BaseExecutionThreshold + ExecutionGrowthPerBreakpoint × stacks({c9372c6b})",
+      "{57c521f0}": "StartingGravity + GravityIncPerBreakpoint × stacks({c9372c6b})",
+      "{7741d788}": "levelBreakpoints(L1 120, +0/lvl; L6:+10, L7:+10, L8:+10)",
+      "LevelBasedRangeScaling": "levelBreakpoints(L1 750, +10/lvl)",
+      "{5dfac189}": "((StartingRadius) × ((StartingRadius) × (PI)) + OuterRadiusAreaPerStack × stacks({c9372c6b})) × InversePI",
+      "{94f76880}": "({5dfac189}) × 0.2"
+     }
+    },
+    {
+     "name": "AurelionSolEToggle",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "castRange": 1200,
+     "missileSpeed": 1400,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect2": [
+       60,
+       105,
+       150,
+       195,
+       240
+      ],
+      "effect3": 5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Falling Star / The Skies Descend",
+   "maxRank": 3,
+   "description": "Falling Star: Aurelion Sol crashes a star into the earth. This impact deals magic damage and stuns enemies while also granting Stardust for each enemy champion it hits. Gathering enough Stardust transforms Aurelion Sol's next Falling Star into The Skies Descend.\n\nThe Skies Descend: Aurelion Sol drags a giant star down from the heavens with an increased impact zone and increased damage, knocking up enemies rather than stunning them. A shockwave then spreads from the edge of the impact zone, which damages and slows the enemies it hits. Stardust increases the impact area of both Falling Star and The Skies Descend.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1250,
+    1250,
+    1250
+   ],
+   "spells": [
+    {
+     "name": "AurelionSolR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": 100,
+     "castRange": 1250,
+     "castRadius": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "CalamityStacks": 75,
+      "StartingRadius": 275,
+      "SkiesDescendStartingRadius": 550,
+      "CalamitySizeBonus": 2,
+      "MassStolen": 5,
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "APRatio": 0.75,
+      "StunDuration": 1,
+      "R2DamageRatio": 1.25,
+      "ShockwaveDamageRatio": 0.9,
+      "ShockwaveSlow": 0.5,
+      "AreaPerPassiveStack": 900,
+      "PI": 3.14159,
+      "InversePI": 0.31831
+     },
+     "formulas": {
+      "MaxDamageTooltip": "BaseDamage + APRatio × AP",
+      "R2Damage": "(MaxDamageTooltip) × R2DamageRatio",
+      "ShockwaveDamage": "(MaxDamageTooltip) × ShockwaveDamageRatio",
+      "{1d7ce9ef}": "((StartingRadius) × ((StartingRadius) × (PI)) + AreaPerPassiveStack × stacks({c9372c6b})) × InversePI"
+     }
+    },
+    {
+     "name": "AurelionSolRMissile",
+     "castRange": 400000,
+     "castRadius": 300
+    },
+    {
+     "name": "AurelionSolR2",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": 100,
+     "castRange": 1250,
+     "castRadius": 1,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       275,
+       350
+      ],
+      "APRatio": 0.4,
+      "BaseDamageCenter": [
+       300,
+       500,
+       700
+      ],
+      "APRatioCenter": 0.6,
+      "MinDamageAtEdge": 0.35,
+      "MinStunAtEdge": 0.33333,
+      "CalamityBaseDamage": [
+       250,
+       350,
+       450
+      ],
+      "CalamityAPRatio": 1,
+      "CalamityStacks": 50,
+      "StartingRadius": 275,
+      "AreaPerPassiveStacks": 1500,
+      "PI": 3.14159,
+      "InversePI": 0.31831
+     },
+     "formulas": {
+      "MaxDamageTooltip": "BaseDamageCenter + APRatioCenter × AP",
+      "MinDamageTooltip": "BaseDamage + APRatio × AP",
+      "{047a61eb}": "CalamityBaseDamage + CalamityAPRatio × AP",
+      "{06c03ad2}": "((StartingRadius) × ((StartingRadius) × ((2) × (PI))) + AreaPerPassiveStacks × stacks({c9372c6b})) × InversePI"
+     }
+    },
+    {
+     "name": "AurelionSolR2Missile",
+     "castRange": 400000,
+     "castRadius": 300
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

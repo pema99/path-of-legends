@@ -1,0 +1,421 @@
+{
+ "key": "Urgot",
+ "name": "Urgot",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Echoing Flames",
+   "maxRank": 1,
+   "description": "Urgot's basic attacks and Purge periodically trigger blasts of flame from his legs, dealing physical damage.",
+   "spells": [
+    {
+     "name": "UrgotPassive",
+     "values": {
+      "LegWarningTime": 2.5
+     },
+     "formulas": {
+      "PerLegCD": "levelBreakpoints(L1 30, +0/lvl; L6:+-10, L9:+-10, L11:+-5, L13:+-2.5)",
+      "ADDamage": "(levelBreakpoints(L1 0.4, +0/lvl; L6:+0.12, L9:+0.12, L11:+0.12, L13:+0.12, L15:+0.12)) × AD",
+      "PercentHPRatio": "levelBreakpoints(L1 0.02, +0/lvl; L6:+0.01, L9:+0.01, L11:+0.01, L13:+0.01)  [shown as %]",
+      "MonsterCap": "byLevel(100 → 360)",
+      "TriggerRange": "650 + 1 × bonus stat#31",
+      "CastRange": "700 + 1 × bonus stat#31"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Corrosive Charge",
+   "maxRank": 5,
+   "description": "Fires an explosive charge at the target location, dealing physical damage and slowing enemies caught in the explosion.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "UrgotQ",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "cost": 70,
+     "castRange": 800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SlowDuration": 1.25,
+      "SlowAmount": [
+       0.45,
+       0.5,
+       0.55,
+       0.6,
+       0.65
+      ],
+      "BaseDamage": [
+       25,
+       70,
+       115,
+       160,
+       205
+      ],
+      "ExplosionDelayPostMissile": 0.3,
+      "DelayOnMissileLaunch": 0.1,
+      "WHalterDuration": 0.3,
+      "AoERadius": 210
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.7 × AD"
+     }
+    },
+    {
+     "name": "UrgotQMissile",
+     "cooldown": 0,
+     "castRange": 25000
+    },
+    {
+     "name": "UrgotQMissileExtraSkin03",
+     "cooldown": 0,
+     "castRange": 25000
+    },
+    {
+     "name": "UrgotQMissileSkin03",
+     "cooldown": 0,
+     "castRange": 25000
+    }
+   ]
+  },
+  "W": {
+   "name": "Purge",
+   "maxRank": 5,
+   "description": "Urgot slows himself while he unloads his weapon on nearby enemies. Prioritizes enemy champions Urgot has recently struck with other abilities and triggers Echoing Flames.",
+   "ddragonCooldown": [
+    12,
+    9,
+    6,
+    3,
+    0
+   ],
+   "ddragonCost": [
+    40,
+    30,
+    20,
+    10,
+    0
+   ],
+   "range": [
+    490,
+    490,
+    490,
+    490,
+    490
+   ],
+   "spells": [
+    {
+     "name": "UrgotW",
+     "cooldown": [
+      12,
+      9,
+      6,
+      3,
+      0
+     ],
+     "cost": [
+      30,
+      20,
+      10,
+      0,
+      0
+     ],
+     "castRange": 450,
+     "missileSpeed": 1600,
+     "castRadius": 325,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ADRatioTT": [
+       0.2,
+       0.235,
+       0.27,
+       0.305,
+       0.34
+      ],
+      "OnHitDamageReduction": 0.5,
+      "WAttacksPerSecond": 3,
+      "BaseDamage": 12,
+      "MinionMinimumDamage": 50,
+      "SlowResistance": 40,
+      "Duration": [
+       4,
+       4,
+       4,
+       4,
+       25000
+      ],
+      "MoveSpeedMod": 125,
+      "MoveSpeedDuration": 0.5
+     },
+     "effects": {
+      "effect1": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "effect2": 40,
+      "effect3": [
+       4,
+       4,
+       4,
+       4,
+       25000
+      ],
+      "effect5": 125,
+      "effect6": 0.5,
+      "effect7": [
+       20,
+       23.5,
+       27,
+       30.5,
+       34
+      ],
+      "effect8": 3,
+      "effect9": 12,
+      "effect10": 50
+     },
+     "formulas": {
+      "DamagePerShot": "BaseDamage + ADRatioTT × AD",
+      "RangeCheck": "450 + 1 × bonus stat#31"
+     }
+    },
+    {
+     "name": "UrgotWCancel",
+     "cooldown": 0,
+     "missileSpeed": 1600,
+     "castRadius": 325,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": 25,
+      "effect3": 4,
+      "effect4": 550,
+      "effect5": 30,
+      "effect6": 4,
+      "effect7": [
+       120,
+       140,
+       160,
+       180,
+       200
+      ]
+     }
+    },
+    {
+     "name": "UrgotWMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2500
+    },
+    {
+     "name": "UrgotWMissile2Skin03",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2500,
+     "castRadius": 500,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "UrgotWMissileExtra",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2500,
+     "castRadius": 500,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "UrgotWMissileExtra2Skin03",
+     "cooldown": 0,
+     "castRange": 10000,
+     "missileSpeed": 2500,
+     "castRadius": 500,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Disdain",
+   "maxRank": 5,
+   "description": "Urgot charges in a direction, shielding himself and trampling non-champion enemies. If he catches an enemy champion, he will stop and hurl them out of his way.",
+   "ddragonCooldown": [
+    16,
+    15.5,
+    15,
+    14.5,
+    14
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "UrgotE",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castTime": 0.45,
+     "castRange": 25000,
+     "missileSpeed": 1500,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "EShieldDuration": 4,
+      "EShieldBaseHealth": [
+       55,
+       75,
+       95,
+       115,
+       135
+      ],
+      "EShieldbADRatio": 1.35,
+      "EBaseDamage": [
+       90,
+       120,
+       150,
+       180,
+       210
+      ],
+      "EShieldBonusHealthRatio": 0.135,
+      "StunDuration": 1.5,
+      "BaseDashSpeed": 1200,
+      "MinimumDashRange": 450,
+      "ThrowDistance": 100,
+      "WHalterDuration": 1.5
+     },
+     "formulas": {
+      "ETotalShieldHealth": "EShieldBaseHealth + EShieldbADRatio × bonus AD + EShieldBonusHealthRatio × bonus max health",
+      "EDamage": "EBaseDamage + 1 × bonus AD"
+     }
+    },
+    {
+     "name": "UrgotEDash",
+     "cooldown": 0,
+     "castRange": 450,
+     "missileSpeed": 1500,
+     "castRadius": 300,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Fear Beyond Death",
+   "maxRank": 3,
+   "description": "Urgot fires a chem-drill that impales the first enemy champion hit. If that champion falls below a health threshold, Urgot judges them weak and can execute them.",
+   "ddragonCooldown": [
+    100,
+    85,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2500,
+    2500,
+    2500
+   ],
+   "spells": [
+    {
+     "name": "UrgotR",
+     "cooldown": [
+      100,
+      85,
+      70
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 2500,
+     "missileSpeed": 3200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RBaseDamage": [
+       100,
+       225,
+       350
+      ],
+      "RBonusADRatio": 0.5,
+      "RMoveSpeedMod": 75,
+      "RSlowDuration": 4,
+      "RSlowMultiplier": 1,
+      "RFearDuration": 1.5,
+      "RHealthThreshold": 25,
+      "RChannelTimeReel": 1,
+      "RFearRadius": 600
+     },
+     "formulas": {
+      "RCalculatedDamage": "RBaseDamage + RBonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "UrgotRRecast",
+     "cooldown": 5,
+     "castRange": 25000
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,373 @@
+{
+ "key": "Naafiri",
+ "name": "Naafiri",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "We Are More",
+   "maxRank": 1,
+   "description": "Naafiri spawns packmates that attack the targets of her attacks and abilities.",
+   "spells": [
+    {
+     "name": "NaafiriP",
+     "values": {
+      "CooldownReduceOnKill": 1,
+      "CooldownReduceOnAbilityHit": 4,
+      "PackmateBaseAS": 0.688,
+      "PackmateBaseMS": 340,
+      "PackmateModifierTooltipOnly": 0.08,
+      "LeapSpeed": 1250,
+      "LeapMin": 75,
+      "LeapMax": 1200,
+      "PackmateTowerModifier": 0.5,
+      "PackmateMonsterMod": 1.55,
+      "PackmateTauntDuration": 2,
+      "PackmateLastHitHelpCD": 10,
+      "PackmateCSHelpRadiusMax": 800,
+      "PackmateCSHelpRadiusMin": 300,
+      "PackmateFrenzyDuration": 3,
+      "PackmateFrenzyMaxCounters": 3,
+      "PackmateFrenzyDamageMult": 1.3,
+      "ProcDamageModifier": 0.5,
+      "HealthRegenDelay": 5,
+      "HealthRegenPercent": 0.25,
+      "NonChampDamageModifier": 0.5,
+      "MeleeAttackDamageModifier": 2,
+      "PackmateBonusADRatio": 0.04
+     },
+     "formulas": {
+      "PackmateSpawnCooldown": "levelBreakpoints(L1 30, +0/lvl; L6:+-5, L9:+-5, L12:+-5, L15:+-5)",
+      "PackmateCap": "levelBreakpoints(L1 2, +0/lvl; L9:+1, L12:+1, L15:+1)",
+      "PackmateTotalDamage": "byLevel(10 → 20) + PackmateBonusADRatio × bonus AD",
+      "MinionExecuteThreshold": "levelBreakpoints(L1 25, +3/lvl; L12:)",
+      "FrenzyDamageTooltipOnly": "(PackmateTotalDamage) × PackmateFrenzyDamageMult",
+      "AOEDamageModifier": "levelBreakpoints(L1 0.76, +-0.015/lvl; L16:)  [shown as %]"
+     }
+    },
+    {
+     "name": "NaafiriPackmateTaunt"
+    },
+    {
+     "name": "NaafiriPackmateRecalling"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Darkin Daggers",
+   "maxRank": 5,
+   "description": "Naafiri hurls up to two daggers, each inflicting bleed, or each inflicting bonus damage if the target is already bleeding.\n\nPackmates leap to attack the first champion or monster hit by this skill.",
+   "ddragonCooldown": [
+    9,
+    8.5,
+    8,
+    7.5,
+    7
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "NaafiriQ",
+     "cooldown": [
+      9,
+      8.5,
+      8,
+      7.5,
+      7
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageFirstCast": [
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "BaseDamageSecondCast": [
+       30,
+       42.5,
+       55,
+       67.5,
+       80
+      ],
+      "BleedBaseDamage": [
+       35,
+       60,
+       85,
+       110,
+       135
+      ],
+      "BleedInterval": 0.5,
+      "RecastWindow": 4,
+      "RecastLockout": 0.75,
+      "BaseHealSecondCast": [
+       55,
+       70,
+       85,
+       100,
+       115
+      ],
+      "BleedDuration": 5,
+      "ExecuteMultiplier": 2,
+      "MinionMod": 1,
+      "FirstCastBonusADRatio": 0.2,
+      "SecondCastBonusADRatio": 0.4,
+      "BleedBonusADRatio": 0.8,
+      "HealBonusADRatio": 0.45,
+      "SecondCastMaxADRatio": 0.7
+     },
+     "formulas": {
+      "TotalDamageFirstCast": "BaseDamageFirstCast + FirstCastBonusADRatio × bonus AD",
+      "TotalMinDamageSecondCast": "BaseDamageSecondCast + SecondCastBonusADRatio × bonus AD",
+      "TotalHealSecondCast": "BaseHealSecondCast + HealBonusADRatio × bonus AD",
+      "TotalBleedDamage": "BleedBaseDamage + BleedBonusADRatio × bonus AD",
+      "MinionExecuteThreshold": "levelBreakpoints(L1 30, +4/lvl; L12:)",
+      "TotalMaxDamageSecondCast": "(BaseDamageSecondCast + SecondCastMaxADRatio × bonus AD) × ExecuteMultiplier"
+     }
+    },
+    {
+     "name": "NaafiriQRecast",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "NaafiriQBleed"
+    }
+   ]
+  },
+  "W": {
+   "name": "The Call of the Pack",
+   "maxRank": 5,
+   "description": "Naafiri becomes Untargetable and empowers her pack, spawning additional packmates and gaining increased Move Speed and Attack Damage.",
+   "ddragonCooldown": [
+    26,
+    24,
+    22,
+    20,
+    18
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "NaafiriR",
+     "cooldown": [
+      26,
+      24,
+      22,
+      20,
+      18
+     ],
+     "cost": 60,
+     "castTime": 0.75,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PackmatesToAdd": 2,
+      "Duration": 5,
+      "MoveSpeedAmount": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ],
+      "MoveSpeedDuration": 5,
+      "PackmateSpawnRateIncrease": 0.5,
+      "NaafiriADPercentBoost": 0.22,
+      "UntargetableDuration": 1
+     },
+     "formulas": {
+      "BonusAD": "NaafiriADPercentBoost × AD"
+     }
+    },
+    {
+     "name": "NaafiriRPassive"
+    }
+   ]
+  },
+  "E": {
+   "name": "Eviscerate",
+   "maxRank": 5,
+   "description": "Naafiri dashes and damages enemies in an area around her, recalling her packmates and fully healing them.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    450,
+    450,
+    450,
+    450,
+    450
+   ],
+   "spells": [
+    {
+     "name": "NaafiriE",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": 40,
+     "castRange": 450,
+     "castRadius": 230,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageFirstSlash": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "ADRatioFirstSlash": 0.4,
+      "BaseDamageSecondHit": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "ADRatioSecondHit": 0.8,
+      "RadiusSecondSlash": 230,
+      "DashDistance": 450,
+      "DashSpeed": 900,
+      "MaxDashCheatDistance": 650,
+      "MinDashDistance": 250
+     },
+     "formulas": {
+      "TotalDamageFirstSlash": "BaseDamageFirstSlash + ADRatioFirstSlash × bonus AD",
+      "TotalDamageSecondSlash": "BaseDamageSecondHit + ADRatioSecondHit × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Hounds' Pursuit",
+   "maxRank": 3,
+   "description": "Naafiri and her packmates dash at a champion, dealing damage. Naafiri reveals nearby enemies if she scores a takedown and can recast this Ability once. The second cast grants a shield.",
+   "ddragonCooldown": [
+    110,
+    95,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "NaafiriW",
+     "cooldown": [
+      110,
+      95,
+      80
+     ],
+     "cost": 100,
+     "channelDuration": 0.75,
+     "castRange": 900,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       125,
+       200,
+       275
+      ],
+      "DashSpeed": 1800,
+      "SlowDuration": 0.25,
+      "SlowPercent": -0.99,
+      "PackmateModifier": 0.1,
+      "FailCastCDRefund": 0.5,
+      "ShredDuration": 3,
+      "TakedownWindow": 7,
+      "RecastWindow": 12,
+      "ShieldDuration": 3,
+      "ShieldSize": [
+       100,
+       150,
+       200
+      ],
+      "VisionDuration": 4,
+      "VisionPulseDuration": 1,
+      "VisionRadius": 2100,
+      "WRefreshOnCast": 1.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × bonus AD",
+      "PackmateDamage": "(TotalDamage) × PackmateModifier",
+      "ArmorShred": "levelBreakpoints(L1 6, +2/lvl)",
+      "ShieldTotal": "ShieldSize + 1.5 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -140,9 +140,9 @@ const runes = runeTrees.map((tree) => ({
 }));
 write('runes.json', runes);
 
-// ------------------------------------------- ability icons for supported kits
-// Only champions with a hand-written kit module need ability art.
-const KIT_CHAMPIONS = ['TahmKench'];
+// ------------------------------------------------------- ability icons
+// Every champion (kit modules look their ability art up here).
+const KIT_CHAMPIONS = Object.values(ddChamps).map((c) => c.id);
 const kits = {};
 for (const key of KIT_CHAMPIONS) {
   const c = (await get(`${DD}/cdn/${version}/data/en_US/champion/${key}.json`, 'json')).data[key];

@@ -1,0 +1,410 @@
+{
+ "key": "Nocturne",
+ "name": "Nocturne",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Umbra Blades",
+   "maxRank": 1,
+   "description": "Every few seconds, Nocturne's next attack strikes surrounding enemies for bonus physical damage and heals himself. \n\nNocturne's basic attacks reduce this cooldown.",
+   "spells": [
+    {
+     "name": "NocturneP",
+     "cooldown": 12,
+     "values": {
+      "AACDR": 1,
+      "AAChampMonsterCDR": 3,
+      "Cooldown": 12,
+      "Radius": 360,
+      "DamageMinionMod": 0.5,
+      "HealMinionMod": 0.5,
+      "HealingAPRatio": 0.3,
+      "HealLevel1Value": 13,
+      "HealLevel18Value": 32,
+      "TotalDamageNoCritADRatio": 1.2,
+      "TotalDamageCritADRatio": 1.1
+     },
+     "formulas": {
+      "TotalDamageNoCrit": "TotalDamageNoCritADRatio × AD",
+      "TotalHealing": "{\"StartDataValue\":\"HealLevel1Value\",\"EndDataValue\":\"HealLevel18Value\",\"__type\":\"{ee18a47b}\"} + HealingAPRatio × AP",
+      "TotalDamageCrit": "TotalDamageCritADRatio × AD"
+     }
+    },
+    {
+     "name": "NocturneUmbraBladesAttack",
+     "cooldown": 0,
+     "castRange": 622.7,
+     "missileSpeed": 1500,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Duskbringer",
+   "maxRank": 5,
+   "description": "Nocturne throws a shadow blade that deals damage, leaves a Dusk Trail, and causes champions to leave a Dusk Trail. While on the trail, Nocturne can move through units and has increased Move Speed and Attack Damage.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    1125,
+    1125,
+    1125,
+    1125,
+    1125
+   ],
+   "spells": [
+    {
+     "name": "NocturneDuskbringer",
+     "cooldown": 8,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 1200,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       65,
+       105,
+       145,
+       185,
+       225
+      ],
+      "MoveSpeed": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "BonusTrailAD": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "TrailDuration": 5
+     },
+     "effects": {
+      "effect1": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "effect2": [
+       65,
+       105,
+       145,
+       185,
+       225
+      ],
+      "effect3": 5,
+      "effect4": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.85 × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Shroud of Darkness",
+   "maxRank": 5,
+   "description": "Nocturne empowers his blades, passively gaining Attack Speed. Activating Shroud of Darkness allows Nocturne to fade into the shadows, creating a magical barrier which blocks a single enemy ability and doubles his passive Attack Speed if successful.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "NocturneShroudofDarkness",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": 50,
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ActiveAS": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "PassiveAS": [
+       0.3,
+       0.05,
+       0.05,
+       0.05,
+       0.05
+      ],
+      "ShieldDuration": 1.5,
+      "DoubleASDuration": 5
+     },
+     "effects": {
+      "effect1": [
+       30,
+       35,
+       40,
+       45,
+       50
+      ],
+      "effect2": [
+       0.3,
+       0.05,
+       0.05,
+       0.05,
+       0.05
+      ],
+      "effect3": 1.5,
+      "effect4": 5
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Unspeakable Horror",
+   "maxRank": 5,
+   "description": "Nocturne plants a nightmare into his target's mind, dealing damage each second and applying fear to the target if they do not get out of range by the end of the duration.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    425,
+    425,
+    425,
+    425,
+    425
+   ],
+   "spells": [
+    {
+     "name": "NocturneUnspeakableHorror",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 425,
+     "missileSpeed": 1400,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "TooltipFearMS": 0.9,
+      "DamageToDeal": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "CCDuration": [
+       1.25,
+       1.5,
+       1.75,
+       2,
+       2.25
+      ],
+      "LeashDuration": 2,
+      "LeashBreakRange": 465
+     },
+     "effects": {
+      "effect1": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "effect2": [
+       1.25,
+       1.5,
+       1.75,
+       2,
+       2.25
+      ],
+      "effect3": 2,
+      "effect4": 465
+     },
+     "formulas": {
+      "TotalDamage": "DamageToDeal + 1 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Paranoia",
+   "maxRank": 3,
+   "description": "Nocturne reduces the sight radius of all enemy champions and removes their ally vision in the process. He can then launch himself at a nearby enemy champion.",
+   "ddragonCooldown": [
+    160,
+    130,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2500,
+    3250,
+    4000
+   ],
+   "spells": [
+    {
+     "name": "NocturneParanoia",
+     "cooldown": [
+      140,
+      115,
+      90
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": [
+      2500,
+      3250,
+      4000
+     ],
+     "missileSpeed": 20,
+     "castRadius": 1500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ParanoiaDuration": 6,
+      "TrackDistance": [
+       3500,
+       4250,
+       5000
+      ],
+      "BaseDamage": [
+       150,
+       275,
+       400
+      ],
+      "DashSpeed": 1800
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1.2 × bonus AD"
+     }
+    },
+    {
+     "name": "NocturneParanoia2",
+     "cooldown": [
+      150,
+      125,
+      100
+     ],
+     "castRange": [
+      2500,
+      3250,
+      4000
+     ],
+     "missileSpeed": 20,
+     "castRadius": 1500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       275,
+       400
+      ]
+     },
+     "effects": {
+      "effect1": 250,
+      "effect2": [
+       2500,
+       3250,
+       4000
+      ],
+      "effect3": [
+       150,
+       275,
+       400
+      ],
+      "effect6": 6
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1.2 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

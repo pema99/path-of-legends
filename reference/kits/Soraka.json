@@ -1,0 +1,328 @@
+{
+ "key": "Soraka",
+ "name": "Soraka",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Salvation",
+   "maxRank": 1,
+   "description": "Soraka runs faster towards nearby low health allies.",
+   "spells": [
+    {
+     "name": "Consecration_Self",
+     "castRange": 2500,
+     "values": {
+      "MovementSpeed": 0.9,
+      "HealthThreshold": 0.4
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Starcall",
+   "maxRank": 5,
+   "description": "A star falls from the sky at the target location dealing magic damage and slowing enemies. If an enemy champion is hit by Starcall, Soraka recovers Health.",
+   "ddragonCooldown": [
+    8,
+    7,
+    6,
+    5,
+    4
+   ],
+   "ddragonCost": [
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "range": [
+    810,
+    810,
+    810,
+    810,
+    810
+   ],
+   "spells": [
+    {
+     "name": "SorakaQ",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "cost": [
+      50,
+      55,
+      60,
+      65,
+      65
+     ],
+     "castRange": 800,
+     "missileSpeed": 1750,
+     "castRadius": 230,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       85,
+       120,
+       155,
+       190,
+       225
+      ],
+      "BaseHoT": [
+       60,
+       75,
+       90,
+       105,
+       120
+      ],
+      "HotDuration": 2.5,
+      "MoveSpeedSlow": 0.3,
+      "SlowDuration": 1.5,
+      "MoveSpeedHaste": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ],
+      "MoveSpeedDuration": 2.5,
+      "HealAPRatio": 0.3
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.35 × AP",
+      "TotalHot": "BaseHot + HealAPRatio × AP"
+     }
+    },
+    {
+     "name": "SorakaQMissile",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1100,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "SorakaQReturnMissile",
+     "cooldown": 0,
+     "castRange": 2500,
+     "missileSpeed": 1400
+    }
+   ]
+  },
+  "W": {
+   "name": "Astral Infusion",
+   "maxRank": 5,
+   "description": "Soraka sacrifices a portion of her own health to heal another friendly champion.",
+   "ddragonCooldown": [
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "SorakaW",
+     "cooldown": [
+      6,
+      5,
+      4,
+      3,
+      2
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 550,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseHeal": [
+       90,
+       110,
+       130,
+       150,
+       170
+      ],
+      "PercentHealthCost": 0.1,
+      "MinimumPercentHealth": 0.05,
+      "PercentHealthCostRefund": [
+       0.8,
+       0.85,
+       0.9,
+       0.95,
+       1
+      ]
+     },
+     "formulas": {
+      "TotalHeal": "BaseHeal + 0.5 × AP",
+      "MinimumHealth": "MinimumPercentHealth × max health"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Equinox",
+   "maxRank": 5,
+   "description": "Creates a zone at a location that silences all enemies inside. When the zone expires, all enemies still inside are rooted.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "SorakaE",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 875,
+     "castRadius": 260,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       95,
+       120,
+       145,
+       170
+      ],
+      "RootDuration": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "RootDelay": 1.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.4 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Wish",
+   "maxRank": 3,
+   "description": "Soraka fills her allies with hope, instantly restoring health to herself and all allied champions.",
+   "ddragonCooldown": [
+    150,
+    135,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "SorakaR",
+     "cooldown": [
+      150,
+      135,
+      120
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseHeal": [
+       150,
+       250,
+       350
+      ],
+      "HealingAmpForLowHealthAllies": 0.5
+     },
+     "formulas": {
+      "HealingCalc": "BaseHeal + 0.5 × AP",
+      "AmpedHealing": "(HealingCalc) × (1 + HealingAmpForLowHealthAllies)"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

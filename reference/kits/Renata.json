@@ -1,0 +1,315 @@
+{
+ "key": "Renata",
+ "name": "Renata Glasc",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Leverage",
+   "maxRank": 1,
+   "description": "Renata's Attacks deal bonus damage and mark enemies. Renata's allies can damage marked enemies to deal bonus damage.",
+   "spells": [
+    {
+     "name": "RenataPassive",
+     "cooldown": 0,
+     "values": {
+      "PercentAmp": 0.1,
+      "APToPercentRatio": 0.0002,
+      "MonsterDamageCap": 150,
+      "PassiveDuration": 6
+     },
+     "formulas": {
+      "PercentAmpCalc": "levelBreakpoints(L1 0.01, +0.0012/lvl; L6:+0.0013/lvl, L9:+0.0013) + APToPercentRatio × AP  [shown as %]",
+      "PercentAmpCalcSelf": "levelBreakpoints(L1 0.01, +0.0012/lvl; L6:+0.0013/lvl, L9:+0.0013) + APToPercentRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "RenataPassiveDebuff"
+    },
+    {
+     "name": "RenataPassiveBasicAttack",
+     "missileSpeed": 1800
+    }
+   ]
+  },
+  "Q": {
+   "name": "Handshake",
+   "maxRank": 5,
+   "description": "Renata sends out a missile rooting the first enemy hit, and can recast the ability to throw the unit in a direction.",
+   "ddragonCooldown": [
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "RenataQ",
+     "cooldown": 16,
+     "cost": 80,
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 1450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "RootDuration": 1,
+      "SelfSlow": -0.3,
+      "StunDuration": 0.5,
+      "PullDistance": 275,
+      "APRatio": 0.8
+     },
+     "formulas": {
+      "TotalDamage": "Damage + APRatio × AP"
+     }
+    },
+    {
+     "name": "RenataQRecast",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Bailout",
+   "maxRank": 5,
+   "description": "Renata buffs an allied champion to fight harder, delaying their death and potentially saving them if they get a takedown.",
+   "ddragonCooldown": [
+    28,
+    27,
+    26,
+    25,
+    24
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "RenataW",
+     "cooldown": [
+      28,
+      27,
+      26,
+      25,
+      24
+     ],
+     "cost": 80,
+     "castTime": 0.25,
+     "castRange": 800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Duration": 5,
+      "BonusAttackSpeed": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "BonusMoveSpeed": [
+       10,
+       12.5,
+       15,
+       17.5,
+       20
+      ],
+      "APToPercentRatio": 0.01,
+      "TriumphPercent": 20,
+      "TicksBeforeDeath": 10,
+      "MaxStatMultiplier": 2,
+      "TicksPerSecond": 4,
+      "TagDuration": 6
+     },
+     "formulas": {
+      "ASCalc": "(BonusAttackSpeed + APToPercentRatio × AP) × 0.01  [shown as %]",
+      "MSCalc": "(BonusMoveSpeed + APToPercentRatio × AP) × 0.01  [shown as %]",
+      "{85d7d7f0}": "(TicksBeforeDeath) × 0.25",
+      "FinalASCalc": "(BonusAttackSpeed + APToPercentRatio × AP) × 0.02  [shown as %]",
+      "FinalMSCalc": "(BonusMoveSpeed + APToPercentRatio × AP) × 0.02  [shown as %]"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Loyalty Program",
+   "maxRank": 5,
+   "description": "Renata sends out a pair of chemtech missiles, shielding allies and damaging and slowing enemies hit.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "RenataE",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 1450,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "SlowPercent": 30,
+      "ShieldValue": [
+       50,
+       65,
+       80,
+       95,
+       110
+      ],
+      "ShieldDuration": 3,
+      "SlowDuration": 2,
+      "InitialAoE": 325,
+      "EndAoE": 225,
+      "ShieldAPRatio": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.55 × AP",
+      "{fe737c05}": "(SlowPercent) × 0.01  [shown as %]",
+      "ShieldCalc": "ShieldValue + ShieldAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Hostile Takeover",
+   "maxRank": 3,
+   "description": "Renata sends out a wave of chemicals, causing any enemies hit to go Berserk.",
+   "ddragonCooldown": [
+    150,
+    130,
+    110
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2000,
+    2000,
+    2000
+   ],
+   "spells": [
+    {
+     "name": "RenataR",
+     "cooldown": [
+      150,
+      130,
+      110
+     ],
+     "cost": 100,
+     "castTime": 0.75,
+     "castRange": 2000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BerserkDuration": [
+       1.25,
+       1.75,
+       2.25
+      ],
+      "BonusAttackSpeed": 1
+     }
+    },
+    {
+     "name": "RenataRDebuff"
+    },
+    {
+     "name": "RenataRMissile",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 650,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "RenataRMissileSides",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 650,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

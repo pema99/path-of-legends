@@ -1,0 +1,353 @@
+{
+ "key": "Sett",
+ "name": "Sett",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Pit Grit",
+   "maxRank": 1,
+   "description": "Sett's basic attacks alternate between left and right punch. Right punch is slightly stronger and faster. Sett also hates losing, gaining additional health regeneration based off of his missing health.",
+   "spells": [
+    {
+     "name": "SettPassive",
+     "values": {
+      "NumHits": 2,
+      "LockoutTimer": 10,
+      "MarkerDuration": 3,
+      "GrabDuration": 2,
+      "SelfSlowPercent": 0.5,
+      "MaxHPOnHit": 0.06,
+      "MissingHealthUnit": 0.01,
+      "AttackSpeed": 1.5,
+      "JabDamagePercent": 1,
+      "HookDamagePercentFinal": 1.5,
+      "PassiveHealthThreshold": 0.75,
+      "PassiveHealthThresholdAmp": 0.02
+     },
+     "formulas": {
+      "HealingCalc": "{\"values\":[0.003,0.004,0.005,0.006,0.007,0.008,0.009,0.01,0.011,0.012,0.013,0.014,0.015,0.016,0.017,0.018,0.019,0.02,0.021,0.022,0.023,0.024,0.025,0.026,0.027,0.028,0.029,0.03,0.031,0.032,0.033],\"__type\":\"ByCharLevelFormulaCalculationPart\"}  [shown as %]",
+      "RightPunchBonus": "{\"values\":[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150],\"__type\":\"ByCharLevelFormulaCalculationPart\"} + 0.55 × bonus AD",
+      "{7733e08c}": "(levelBreakpoints(L1 3, +0/lvl; L6:+7, L11:+10, L16:+20, L19:+1/lvl)) × 0.01",
+      "{a156fbdc}": "levelBreakpoints(L1 1.2, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]",
+      "tooltipregenpermissinghealthcalc": "({7733e08c}) × 5"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Knuckle Down",
+   "maxRank": 5,
+   "description": "Sett's next two attacks deal additional damage based off of the target's max health. Sett also gains Move Speed while moving towards enemy champions.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "SettQ",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castTime": 0.33,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Duration": 4,
+      "BaseDamage": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "StackCount": 1,
+      "HealthCost": 0.1,
+      "MSAmount": 0.3,
+      "MSDuration": 1.5,
+      "AdrenalineDecayLockTimer": 1,
+      "BaseHealthCost": 20,
+      "ADRatio": 1.2,
+      "EnemyMaxHealthDamage": 0.01,
+      "QMinimumDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "MaxHealthTADRatio": [
+       0.0001,
+       0.00015,
+       0.0002,
+       0.00025,
+       0.0003
+      ],
+      "MaxHealthTADRatioTOOLTIP": [
+       1,
+       1.5,
+       2,
+       2.5,
+       3
+      ],
+      "MonsterCap": 400
+     },
+     "formulas": {
+      "MaxHealthDamageCalc": "EnemyMaxHealthDamage + MaxHealthTADRatio × AD  [shown as %]",
+      "BonusEnemyMaxHealthDamage": "(MaxHealthTADRatio) × (100)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Haymaker",
+   "maxRank": 5,
+   "description": "Sett passively stores damage he takes as Grit. On cast, Sett expends all stored Grit to gain a shield and punch an area, dealing true damage in the center and physical damage on the sides.",
+   "ddragonCooldown": [
+    18,
+    16.5,
+    15,
+    13.5,
+    12
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "SettW",
+     "cooldown": [
+      18,
+      16.5,
+      15,
+      13.5,
+      12
+     ],
+     "castTime": 0.75,
+     "castRange": 25000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       100,
+       120,
+       140,
+       160
+      ],
+      "DamageAmp": 1,
+      "Duration": 0.75,
+      "MovementSpeed": 0.5,
+      "MSDuration": 2,
+      "GreyHealthDuration": 3,
+      "ShieldConversion": 1,
+      "DamageStored": 1,
+      "StoredHealth": 0.5,
+      "LockTime": 2,
+      "ResourceDecayRate": 0.3,
+      "DamageConversionBase": 0.25,
+      "EnrageDuration": 6,
+      "EnrageHealingMult": 0.5,
+      "EnrageADMult": 0.1,
+      "EnrageArmorPen": 0.5,
+      "ShieldMaxDuration": 3,
+      "ShieldDecayDelay": 0.75,
+      "AdrenalineStorageWindow": 4
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage",
+      "DamageConversion": "DamageConversionBase + 0.0025 × bonus AD  [shown as %]",
+      "MaxGrit": "StoredHealth × max health",
+      "MaxDamage": "(MaxGrit) × (DamageConversionBase + 0.1 × bonus AD)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Facebreaker",
+   "maxRank": 5,
+   "description": "Sett pulls in all enemies on opposite sides of him, dealing damage and stunning them. If enemies were only on one side, they are slowed instead of stunned.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    490,
+    490,
+    490,
+    490,
+    490
+   ],
+   "spells": [
+    {
+     "name": "SettE",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Duration": 0.25,
+      "LeapDistance": 250,
+      "BaseDamage": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "MaxHealthDamage": 0.1,
+      "SlowAmount": 0.7,
+      "SlowDuration": 0.5,
+      "ThrowRange": 500,
+      "SingleBaseDamage": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "StunDuration": 1,
+      "MonsterDamage": [
+       150,
+       175,
+       200,
+       225,
+       250
+      ]
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.6 × AD",
+      "tooltipadratio_e": "0.6 × AD",
+      "MonsterBonus": "byLevel(125 → 250)"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "The Show Stopper",
+   "maxRank": 3,
+   "description": "Sett carries an enemy champion through the air and slams them into the ground, dealing damage and slowing all enemies near where they land.",
+   "ddragonCooldown": [
+    120,
+    100,
+    80
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "SettR",
+     "cooldown": [
+      120,
+      100,
+      80
+     ],
+     "castTime": 0.25,
+     "missileSpeed": 779.9,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "GrabDuration": 1.5,
+      "MoveSpeedBonus": 800,
+      "MaxHealthDamage": [
+       0.4,
+       0.5,
+       0.6
+      ],
+      "BaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "DistanceToFirstHit": 400,
+      "DistancePastFirstHit": 600,
+      "MaxPassiveStacks": 4,
+      "DelayBeforeDecay": 3,
+      "CarryDistancePerStack": 200,
+      "ResistDuration": 6,
+      "SlowAmount": 0.99,
+      "SlowDuration": 1,
+      "CraterDuration": 10,
+      "CraterRadius": 600,
+      "CraterMaxHaste": 0.6,
+      "CraterMaxSlow": 0.99,
+      "CraterEdgeDamageReduction": 0.5,
+      "CraterSweetSpotRadius": 125
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 1.2 × bonus AD",
+      "MaxHealthDamageCalc": "MaxHealthDamage  [shown as %]",
+      "tooltipadratio_r": "1 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "SettSkin66Manager",
+   "values": {
+    "SpentGritThreshold": 500
+   }
+  }
+ ]
+}

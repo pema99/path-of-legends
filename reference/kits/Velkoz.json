@@ -1,0 +1,373 @@
+{
+ "key": "Velkoz",
+ "name": "Vel'Koz",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Organic Deconstruction",
+   "maxRank": 1,
+   "description": "Vel'Koz's abilities apply Organic Deconstruction to enemies on hit. If 3 stacks are accumulated, the enemy will take a burst of true damage.",
+   "spells": [
+    {
+     "name": "VelkozPassive",
+     "values": {
+      "Duration": 7,
+      "MaxStacks": 3
+     },
+     "formulas": {
+      "TotalDamage": "0.65 × AP + byLevel(35 → 205)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Plasma Fission",
+   "maxRank": 5,
+   "description": "Vel'Koz shoots a bolt of plasma that splits in two on reactivation or upon hitting an enemy. The bolt slows and damages on hit.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    1050,
+    1050,
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "VelkozQ",
+     "cooldown": 7,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.251,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PassiveStacksToAdd": 1,
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "SlowAmount": 0.7,
+      "SlowDuration": [
+       1,
+       1.4,
+       1.8,
+       2.2,
+       2.6
+      ],
+      "SplitTelegraphTime": 0.25,
+      "ManaRefund": 0.5,
+      "TooltipManaRefund": [
+       20,
+       22.5,
+       25,
+       27.5,
+       30
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.9 × AP"
+     }
+    },
+    {
+     "name": "VelkozQMissile",
+     "castTime": 0.251,
+     "castRange": 1100,
+     "missileSpeed": 1300,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "VelkozQMissileSplit",
+     "castRange": 1100,
+     "missileSpeed": 2100,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "VelkozQSplitActivate",
+     "cooldown": 0,
+     "castRange": 300,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Void Rift",
+   "maxRank": 5,
+   "description": "Vel'Koz opens a rift to the void that deals an initial burst of damage, then explodes for a second burst of damage after a delay.",
+   "ddragonCooldown": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1050,
+    1050,
+    1050,
+    1050,
+    1050
+   ],
+   "spells": [
+    {
+     "name": "VelkozW",
+     "cooldown": 1.5,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PassiveStacksToAdd": 1,
+      "BaseInitialDamage": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "BaseSecondaryDamage": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ]
+     },
+     "effects": {
+      "effect1": [
+       30,
+       50,
+       70,
+       90,
+       110
+      ],
+      "effect2": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "effect3": 100,
+      "effect5": 0.25,
+      "effect6": 0.5,
+      "effect7": 88,
+      "effect8": 500
+     },
+     "formulas": {
+      "InitialDamage": "BaseInitialDamage + 0.2 × AP",
+      "SecondaryDamage": "BaseSecondaryDamage + 0.25 × AP"
+     }
+    },
+    {
+     "name": "VelkozWMissile",
+     "castTime": 0.251,
+     "castRange": 1200,
+     "missileSpeed": 1700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Tectonic Disruption",
+   "maxRank": 5,
+   "description": "Vel'Koz causes an area to explode, knocking up enemies, and knocking close enemies slightly away.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    810,
+    810,
+    810,
+    810,
+    810
+   ],
+   "spells": [
+    {
+     "name": "VelkozE",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PassiveStacksToAdd": 1,
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "StunDuration": 0.75,
+      "MoveDistance": 225,
+      "APRatio": 0.3,
+      "MaxDetonationTime": 0.55,
+      "MinDetonationTime": 0.25
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "VelkozEMissile",
+     "castRange": 25000,
+     "missileSpeed": 1500
+    }
+   ]
+  },
+  "R": {
+   "name": "Life Form Disintegration Ray",
+   "maxRank": 3,
+   "description": "Vel'Koz unleashes a channelled beam that follows the cursor for 2.5 seconds that deals magic damage. Organic Deconstruction Researches enemy champions causing them to take true damage instead.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1575,
+    1575,
+    1575
+   ],
+   "spells": [
+    {
+     "name": "VelkozR",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.25,
+     "channelDuration": 2.6,
+     "castRange": 1550,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassiveStacksToAddPerTick": 1
+     },
+     "effects": {
+      "effect1": [
+       450,
+       700,
+       950
+      ],
+      "effect2": 7,
+      "effect3": 20,
+      "effect4": 40,
+      "effect5": 175,
+      "effect6": 7
+     },
+     "formulas": {
+      "TotalDamage": "effect2 + 1.25 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

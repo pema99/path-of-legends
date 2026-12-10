@@ -1,0 +1,299 @@
+{
+ "key": "Blitzcrank",
+ "name": "Blitzcrank",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mana Barrier",
+   "maxRank": 1,
+   "description": "Blitzcrank gains a shield based on their mana when dropping to low health.",
+   "spells": [
+    {
+     "name": "ManaBarrierIcon",
+     "values": {
+      "HealthThreshold": 0.3,
+      "ManaPercent": 0.35,
+      "ShieldDuration": 10,
+      "Cooldown": 90,
+      "ManaRatio": 1
+     },
+     "effects": {
+      "effect1": 0.35,
+      "effect2": 0.3
+     },
+     "formulas": {
+      "ShieldAmount": "0.35 × resource"
+     }
+    },
+    {
+     "name": "ManaBarrierCooldown"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Rocket Grab",
+   "maxRank": 5,
+   "description": "Blitzcrank fires their right hand to grab an opponent on its path, dealing damage and dragging it back to them.",
+   "ddragonCooldown": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1079,
+    1079,
+    1079,
+    1079,
+    1079
+   ],
+   "spells": [
+    {
+     "name": "RocketGrab",
+     "cooldown": [
+      20,
+      19,
+      18,
+      17,
+      16
+     ],
+     "cost": 100,
+     "castRange": 10000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       110,
+       160,
+       210,
+       260,
+       310
+      ],
+      "LolipopLength": 70,
+      "APRatio": 1.2
+     },
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "RocketGrabMissile",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "castRange": 1080,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Overdrive",
+   "maxRank": 5,
+   "description": "Blitzcrank super charges themself to get dramatically increased Move and Attack Speed. They are temporarily slowed after the effect ends.",
+   "ddragonCooldown": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "ddragonCost": [
+    75,
+    75,
+    75,
+    75,
+    75
+   ],
+   "range": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "Overdrive",
+     "cooldown": 15,
+     "cost": 75,
+     "castRange": 1,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MoveSpeedMod": [
+       0.6,
+       0.65,
+       0.7,
+       0.75,
+       0.8
+      ],
+      "AttackSpeedMod": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "Duration": 5,
+      "MoveSpeedModReduction": 0.3,
+      "SlowDuration": 1.5,
+      "MoveSpeedModMin": 0.1,
+      "MoveSpeedModMinTime": 2.5,
+      "PercentHealthDamage": 0.01
+     },
+     "formulas": {
+      "{c01903c1}": "levelBreakpoints(L1 60, +20/lvl; L7:+5/lvl)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Power Fist",
+   "maxRank": 5,
+   "description": "Blitzcrank charges up their fist to make the next attack deal double damage and pop their target up in the air.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "PowerFist",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": 25,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CCDuration": 1
+     },
+     "formulas": {
+      "TotalDamage": "2 × AD + 0.25 × AP",
+      "{a9d6b924}": "1.75 × AD + 1.25 × AP"
+     }
+    },
+    {
+     "name": "PowerFistAttack",
+     "cooldown": 0,
+     "castRange": 49.4,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Static Field",
+   "maxRank": 3,
+   "description": "Enemies attacked by Blitzcrank are marked and take lightning damage after 1 second. Additionally, Blitzcrank can activate this ability to remove nearby enemies' shields, damage them, and silence them briefly.",
+   "ddragonCooldown": [
+    60,
+    40,
+    20
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "StaticField",
+     "cooldown": [
+      60,
+      40,
+      20
+     ],
+     "cost": [
+      100,
+      100,
+      150
+     ],
+     "castRange": 600,
+     "missileSpeed": 347.8,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PassiveBaseDamage": [
+       50,
+       100,
+       150
+      ],
+      "ZapCountdown": 1,
+      "ActiveRange": 600,
+      "ActiveBaseDamage": [
+       275,
+       400,
+       525
+      ],
+      "SilenceDuration": 0.5,
+      "PassiveAPRatio": [
+       0.3,
+       0.4,
+       0.5
+      ],
+      "ActiveAPRatio": 1,
+      "PassiveManaRatio": 0.05
+     },
+     "formulas": {
+      "ActiveDamage": "ActiveBaseDamage + ActiveAPRatio × AP",
+      "PassiveDamage": "PassiveBaseDamage + PassiveAPRatio × AP + 0.02 × resource"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

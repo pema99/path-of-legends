@@ -1,0 +1,386 @@
+{
+ "key": "Leblanc",
+ "name": "LeBlanc",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mirror Image",
+   "maxRank": 1,
+   "description": "When LeBlanc drops below 40% Health, she becomes invisible for 1 second and creates a Mirror Image that deals no damage and lasts for up to 8 seconds.",
+   "spells": []
+  },
+  "Q": {
+   "name": "Sigil of Malice",
+   "maxRank": 5,
+   "description": "LeBlanc projects a sigil, dealing damage and marking the target for 3.5 seconds. Damaging the marked target with an ability detonates the sigil, dealing additional damage. If either part kills the target, Leblanc refunds the Mana cost and part of this spell's remaining Cooldown.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "LeblancQ",
+     "cooldown": 6,
+     "cost": 50,
+     "castRange": 700,
+     "missileSpeed": 2000,
+     "castRadius": 800,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       65,
+       90,
+       115,
+       140,
+       165
+      ],
+      "BaseMarkDamage": [
+       65,
+       90,
+       115,
+       140,
+       165
+      ],
+      "MarkDuration": 3.5,
+      "CooldownRefund": 0.3,
+      "ManaRefund": 1,
+      "APRatio": 0.35
+     },
+     "formulas": {
+      "Damage": "BaseDamage + APRatio × AP",
+      "MarkDamage": "BaseMarkDamage + APRatio × AP",
+      "BonusMinionDamage": "levelBreakpoints(L1 10, +8/lvl)"
+     }
+    },
+    {
+     "name": "LeblancQMark"
+    }
+   ]
+  },
+  "W": {
+   "name": "Distortion",
+   "maxRank": 5,
+   "description": "LeBlanc dashes to a location, dealing damage to enemies near her destination. For the next 4 seconds, activate Distortion again to return LeBlanc to her starting location.",
+   "ddragonCooldown": [
+    15,
+    13.75,
+    12.5,
+    11.25,
+    10
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "LeblancW",
+     "cooldown": [
+      15,
+      13.75,
+      12.5,
+      11.25,
+      10
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      120
+     ],
+     "castRange": 25000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "WAPRatio": 0.9,
+      "BaseDamage": [
+       75,
+       115,
+       155,
+       195,
+       235
+      ],
+      "SnapbackTimeAllowed": 4,
+      "SnapbackDelay": 0.2,
+      "SnapbackQueueWindow": 0.2,
+      "SpellMaxRange": 600
+     },
+     "effects": {
+      "effect2": 2,
+      "effect3": 4,
+      "effect4": 600,
+      "effect5": 0.2,
+      "effect6": 0.2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + WAPRatio × AP"
+     }
+    },
+    {
+     "name": "LeblancWMove",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": [
+      90,
+      100,
+      110,
+      120,
+      130
+     ],
+     "castRange": 25000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       85,
+       125,
+       165,
+       205,
+       245
+      ],
+      "effect2": 2
+     }
+    },
+    {
+     "name": "LeblancWReturn",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 200,
+     "effects": {
+      "effect1": [
+       85,
+       125,
+       165,
+       205,
+       245
+      ],
+      "effect2": 2
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Ethereal Chains",
+   "maxRank": 5,
+   "description": "LeBlanc launches a chain that shackles the first enemy hit. If the target remains shackled for 1.5 seconds, LeBlanc roots them and deals additional damage.",
+   "ddragonCooldown": [
+    14,
+    13.25,
+    12.5,
+    11.75,
+    11
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "LeblancE",
+     "cooldown": [
+      14,
+      13.25,
+      12.5,
+      11.75,
+      11
+     ],
+     "cost": 50,
+     "castRange": 10000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseInitialDamage": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "BaseDelayedDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "InitialAPRatio": 0.4,
+      "DelayedAPRatio": 0.85,
+      "TetherDuration": 1.5,
+      "RootDuration": 1.5,
+      "TetherDistance": 865
+     },
+     "effects": {
+      "effect3": 1.5,
+      "effect4": 1.5,
+      "effect5": 865,
+      "effect6": [
+       14,
+       13.25,
+       12.5,
+       11.75,
+       11
+      ]
+     },
+     "formulas": {
+      "InitialDamage": "BaseInitialDamage + InitialAPRatio × AP",
+      "DelayedDamage": "BaseDelayedDamage + DelayedAPRatio × AP"
+     }
+    },
+    {
+     "name": "LeblancEMissile",
+     "cooldown": [
+      10,
+      9.5,
+      9,
+      8.5,
+      8
+     ],
+     "castRange": 950,
+     "missileSpeed": 1750,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect2": 1.5,
+      "effect3": 1.5,
+      "effect4": 25
+     }
+    },
+    {
+     "name": "LeblancERoot"
+    }
+   ]
+  },
+  "R": {
+   "name": "Mimic",
+   "maxRank": 3,
+   "description": "LeBlanc casts a mimicked version of one of her basic spells.",
+   "ddragonCooldown": [
+    45,
+    35,
+    25
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "LeblancR",
+     "cooldown": [
+      45,
+      35,
+      25
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "maxAmmo": 2,
+     "ammoRechargeTime": 5,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RQ1Base": [
+       70,
+       150,
+       230
+      ],
+      "RQ2Base": [
+       140,
+       300,
+       460
+      ],
+      "RWBase": [
+       150,
+       315,
+       480
+      ],
+      "RE1Base": [
+       70,
+       150,
+       230
+      ],
+      "RE2Base": [
+       140,
+       300,
+       460
+      ],
+      "RQMarkDuration": 3.5,
+      "RQ1RE1BaseAPRatio": 0.4
+     },
+     "formulas": {
+      "RQ1Damage": "RQ1Base + RQ1RE1BaseAPRatio × AP",
+      "RQ2Damage": "RQ2Base + 0.8 × AP",
+      "RWDamage": "RWBase + 0.9 × AP",
+      "RE1Damage": "RE1Base + RQ1RE1BaseAPRatio × AP",
+      "RE2Damage": "RE2Base + 0.85 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "LeblancP",
+   "cooldown": 60,
+   "values": {
+    "TooltipCooldown": 60,
+    "Cooldown": 60
+   }
+  }
+ ]
+}

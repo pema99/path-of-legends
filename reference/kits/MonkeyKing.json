@@ -1,0 +1,326 @@
+{
+ "key": "MonkeyKing",
+ "name": "Wukong",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Stone Skin",
+   "maxRank": 1,
+   "description": "Wukong gains stacking armor and max health regeneration while fighting champions and monsters.",
+   "spells": [
+    {
+     "name": "MonkeyKingPassive",
+     "cooldown": 20,
+     "values": {
+      "CombatDuration": 3,
+      "StackDuration": 5,
+      "MaxStacks": 5,
+      "StackMultiplier": 1,
+      "HealthPercentPer5": 0.0035,
+      "TooltipMult": 6,
+      "TooltipMaxHealthPercentPer5": 2.1,
+      "FallOffRate": 1
+     },
+     "formulas": {
+      "BonusArmor": "byLevel(4.5 → 10)",
+      "TooltipMaxArmor": "(BonusArmor) × TooltipMult"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Crushing Blow",
+   "maxRank": 5,
+   "description": "Wukong's next attack gains attack range, deals bonus damage, and reduces the target's armor for a few seconds.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    250,
+    275,
+    300,
+    325,
+    350
+   ],
+   "spells": [
+    {
+     "name": "MonkeyKingDoubleAttack",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": 20,
+     "castTime": 0.5,
+     "castRange": 10000,
+     "missileSpeed": 20,
+     "castRadius": 400,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       45,
+       70,
+       95,
+       120
+      ],
+      "ADRatio": 0.5,
+      "ArmorShredPercent": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "ShredDuration": 3,
+      "BuffDuration": 6,
+      "AttackRangeBonus": [
+       135,
+       145,
+       155,
+       165,
+       175
+      ],
+      "CooldownDecrease": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × bonus AD",
+      "BonusDamageTT": "BaseDamage + ADRatio × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Warrior Trickster",
+   "maxRank": 5,
+   "description": "Wukong becomes Invisible and dashes in a direction, leaving behind a clone that will attack nearby enemies.",
+   "ddragonCooldown": [
+    22,
+    21,
+    20,
+    19,
+    18
+   ],
+   "ddragonCost": [
+    60,
+    55,
+    50,
+    45,
+    40
+   ],
+   "range": [
+    275,
+    275,
+    275,
+    275,
+    275
+   ],
+   "spells": [
+    {
+     "name": "MonkeyKingDecoy",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": [
+      55,
+      50,
+      45,
+      40,
+      40
+     ],
+     "castRange": 10000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "CloneDamageMod": [
+       0.35,
+       0.4,
+       0.45,
+       0.5,
+       0.55
+      ],
+      "StealthDuration": 1,
+      "CloneDuration": 4,
+      "DashSpeed": 900,
+      "RangeClamp": 300,
+      "MinRange": 100
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Nimbus Strike",
+   "maxRank": 5,
+   "description": "Wukong dashes to a targeted enemy and sends out images to attack enemies near his target, dealing damage to each enemy struck.",
+   "ddragonCooldown": [
+    10,
+    9.25,
+    8.5,
+    7.75,
+    7
+   ],
+   "ddragonCost": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "MonkeyKingNimbus",
+     "cooldown": [
+      10,
+      9.25,
+      8.5,
+      7.75,
+      7
+     ],
+     "cost": [
+      35,
+      40,
+      45,
+      50,
+      50
+     ],
+     "castRange": 650,
+     "missileSpeed": 2200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "AttackSpeed": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "AttackSpeedDuration": 5,
+      "DashSpeed": 1050,
+      "EndPointOffsetDistance": 75,
+      "ExtraTargets": 2,
+      "ExtraTargetRange": 700,
+      "MonsterDamageRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × AP",
+      "TotalDamageMonsters": "(TotalDamage) × MonsterDamageRatio"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Cyclone",
+   "maxRank": 3,
+   "description": "Wukong's extends his staff and spins it around repeatedly, gaining Move Speed.\n\nEnemies struck take damage and are knocked up.",
+   "ddragonCooldown": [
+    130,
+    120,
+    110
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    315,
+    315,
+    315
+   ],
+   "spells": [
+    {
+     "name": "MonkeyKingSpinToWin",
+     "cooldown": [
+      130,
+      110,
+      90
+     ],
+     "cost": 100,
+     "castRange": 660,
+     "missileSpeed": 700,
+     "castRadius": 35,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "KnockupDuration": 0.6,
+      "SpinDuration": 2,
+      "MoveSpeed": 0.2,
+      "BasePercentMaxHPDmgPerSec": [
+       0.04,
+       0.06,
+       0.08
+      ],
+      "SecondsPerTick": 0.25,
+      "RecastWindow": 8,
+      "LockoutTimeBetweenCasts": 1,
+      "ADRatioPerSecond": 1.375
+     },
+     "formulas": {
+      "DamagePerSecondTotal": "ADRatioPerSecond × AD",
+      "{26c20668}": "BasePercentMaxHPDmgPerSec  [shown as %]",
+      "MonsterCap": "levelBreakpoints(L1 200, +0/lvl; L11:+200, L16:+200)",
+      "TotalDamageTT": "(DamagePerSecondTotal) × SpinDuration",
+      "PercentHPDamageTT": "({26c20668}) × SpinDuration",
+      "MonsterCapTT": "(MonsterCap) × SpinDuration"
+     }
+    },
+    {
+     "name": "MonkeyKingSpinToWinLeave",
+     "cooldown": [
+      120,
+      105,
+      90
+     ],
+     "castRange": 700,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       20,
+       110,
+       200
+      ],
+      "effect2": [
+       10,
+       12.5,
+       15
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

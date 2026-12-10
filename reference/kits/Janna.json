@@ -1,0 +1,392 @@
+{
+ "key": "Janna",
+ "name": "Janna",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Tailwind",
+   "maxRank": 1,
+   "description": "Janna's allies gain Move Speed moving towards her.\n\nJanna deals a portion of bonus Move Speed as bonus magic damage on hit and with Zephyr.",
+   "spells": [
+    {
+     "name": "TailwindSelf",
+     "castRange": 1200,
+     "values": {
+      "MSPercentAlly": 0.06,
+      "MSBonusMagicDamage": 0.3
+     },
+     "formulas": {
+      "MSToOnHitConversionRate": "MSBonusMagicDamage  [shown as %]",
+      "BonusDamage": "MSBonusMagicDamage × bonus move speed"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Howling Gale",
+   "maxRank": 5,
+   "description": "By creating a localized change in pressure and temperature, Janna is able to create a small storm that grows in size with time. She can activate the spell again to release the storm. On release this storm will fly towards the direction it was cast in, dealing damage and knocking away any enemies in its path.",
+   "ddragonCooldown": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "ddragonCost": [
+    90,
+    95,
+    100,
+    105,
+    110
+   ],
+   "range": [
+    1075,
+    1075,
+    1075,
+    1075,
+    1075
+   ],
+   "spells": [
+    {
+     "name": "HowlingGale",
+     "cooldown": 14,
+     "cost": [
+      95,
+      100,
+      105,
+      110,
+      110
+     ],
+     "castRange": 25000,
+     "castRadius": 100,
+     "values": {
+      "MissileTravelTime": 1.25,
+      "MinionMod": 1,
+      "BaseRange": 1100,
+      "MinDamage": [
+       55,
+       90,
+       125,
+       160,
+       195
+      ],
+      "MinimumRatio": 0.5,
+      "BonusDamage": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "BonusRatio": 0.1,
+      "ChargeDistancePercent": 20,
+      "BaseKnockup": 0.5,
+      "ChargeKnockup": 0.25,
+      "MaxDuration": 3
+     },
+     "formulas": {
+      "MinimumDamage": "MinDamage + MinimumRatio × AP",
+      "ExtraDamagePerSecondCharged": "BonusDamage + BonusRatio × AP",
+      "MaxDamage": "MinDamage + MinimumRatio × AP + (MaxDuration) × ((BonusDamage + BonusRatio × AP))",
+      "MaxKnockup": "BaseKnockup + (MaxDuration) × (ChargeKnockup)"
+     }
+    },
+    {
+     "name": "HowlingGale_URF",
+     "cooldown": [
+      28,
+      26,
+      24,
+      22,
+      20
+     ],
+     "cost": [
+      105,
+      120,
+      135,
+      150,
+      165
+     ],
+     "castRange": 25000,
+     "castRadius": 100,
+     "effects": {
+      "effect1": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "effect2": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "effect3": 20,
+      "effect4": 0.5,
+      "effect5": 0.25
+     }
+    },
+    {
+     "name": "HowlingGaleSpell",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 667.667,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       66,
+       132,
+       231,
+       308,
+       440
+      ],
+      "effect2": [
+       3,
+       3.25,
+       3.5,
+       3.75,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Zephyr",
+   "maxRank": 5,
+   "description": "Janna summons an air elemental that passively increases her Move Speed and enables her to pass through units. She may also activate this ability to deal damage and slow an enemy's Move Speed.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295
+   ],
+   "spells": [
+    {
+     "name": "SowTheWind",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      70
+     ],
+     "castTime": 0.245,
+     "castRange": 550,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MSPercent": [
+       0.06,
+       0.07,
+       0.08,
+       0.09,
+       0.1
+      ],
+      "BaseDamage": [
+       55,
+       85,
+       115,
+       145,
+       175
+      ],
+      "APRatio": 0.5,
+      "SlowDuration": 2,
+      "SlowPercent": [
+       20,
+       24,
+       28,
+       32,
+       36
+      ],
+      "MSAPRatio": 0.0002,
+      "SlowAPRatio": 0.06
+     },
+     "formulas": {
+      "TotalMS": "MSPercent + MSAPRatio × AP  [shown as %]",
+      "TotalDamage": "BaseDamage + APRatio × AP",
+      "TotalSlow": "(SlowPercent + SlowAPRatio × AP) × 0.01  [shown as %]"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Eye Of The Storm",
+   "maxRank": 5,
+   "description": "Janna conjures a defensive gale that shields an ally champion or turret from incoming damage and increases their Attack Damage.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "EyeOfTheStorm",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "castRange": 800,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ECDRefundforCC": 0.2,
+      "EmpowerDuration": 5,
+      "DecayGracePeriod": 4,
+      "BaseShield": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "ShieldAPRatio": 0.55,
+      "BonusAD": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "ADAPRatio": 0.1,
+      "ShieldDuration": 4
+     },
+     "formulas": {
+      "TotalShield": "BaseShield + ShieldAPRatio × AP",
+      "TotalAD": "BonusAD + ADAPRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Monsoon",
+   "maxRank": 3,
+   "description": "Janna surrounds herself in a magical storm, throwing enemies back. After the storm has settled, soothing winds heal nearby allies while the ability is active.",
+   "ddragonCooldown": [
+    130,
+    115,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    725,
+    725,
+    725
+   ],
+   "spells": [
+    {
+     "name": "ReapTheWhirlwind",
+     "cooldown": [
+      130,
+      115,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castTime": 0.001,
+     "castRange": 725,
+     "missileSpeed": 828.5,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "HealBasePerSecond": [
+       100,
+       150,
+       200
+      ],
+      "Duration": 3,
+      "Range": 700,
+      "MaxKnockback": 875,
+      "KnockbackBaseRange": 875,
+      "KnockbackSpeed": 1200,
+      "KnockbackGravity": 10,
+      "KnockbackDuration": 0.5
+     },
+     "effects": {
+      "effect2": [
+       300,
+       450,
+       600
+      ],
+      "effect3": 3,
+      "effect4": 700,
+      "effect5": 875,
+      "effect6": 875,
+      "effect7": 1200,
+      "effect8": 10,
+      "effect9": 0.5
+     },
+     "formulas": {
+      "HealPerSecond": "HealBasePerSecond + 0.5 × AP",
+      "TotalHeal": "(HealPerSecond) × Duration"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

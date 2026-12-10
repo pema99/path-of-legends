@@ -1,0 +1,489 @@
+{
+ "key": "Graves",
+ "name": "Graves",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "New Destiny",
+   "maxRank": 1,
+   "description": "Graves' shotgun has some unique properties. He must reload when he runs out of ammo. Attacks fire 4 bullets, which cannot pass through units. Non-champions struck by multiple bullets are knocked back.",
+   "spells": [
+    {
+     "name": "GravesPassive",
+     "values": {
+      "CritDamageRatio": 0.5,
+      "StructureDamageReduction": 0.25
+     },
+     "formulas": {
+      "SingleBulletDamage": "({\"values\":[0,0.700002,0.711298,0.723388,0.736273,0.749951,0.764424,0.779692,0.795753,0.812609,0.830259,0.848703,0.867941,0.887974,0.908801,0.930422,0.952838,0.976048,1.00005,1.02485,1.05044,1.07683,1.10401,1.13199,1.16076,1.19032,1.22068,1.25183,1.28378,1.31652,1.35005],\"__type\":\"ByCharLevelFormulaCalculationPart\"}) × AD",
+      "MultiBulletDamage": "(SingleBulletDamage) × 0.333",
+      "CritDamageMult": "(CritDamageRatio) × ((-1 + 1 × crit damage))  [shown as %]",
+      "{549cda4d}": "1 × crit damage"
+     }
+    },
+    {
+     "name": "GravesPassiveShotAttack"
+    }
+   ]
+  },
+  "Q": {
+   "name": "End of the Line",
+   "maxRank": 5,
+   "description": "Graves fires an explosive shell that detonates after 1 second, or after colliding with terrain.",
+   "ddragonCooldown": [
+    13,
+    11.25,
+    9.5,
+    7.75,
+    6
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "GravesQLineSpell",
+     "cooldown": [
+      13,
+      11.25,
+      9.5,
+      7.75,
+      6
+     ],
+     "cost": 80,
+     "castRange": 800,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "FirstADRatio": 0.55,
+      "BaseDetonationDamage": [
+       80,
+       125,
+       170,
+       215,
+       260
+      ],
+      "bADDetonationRatio": [
+       0.45,
+       0.6,
+       0.75,
+       0.9,
+       1.05
+      ],
+      "TerrainCollisionDelay": 0.2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + FirstADRatio × bonus AD",
+      "TotalDetonationDamage": "BaseDetonationDamage + bADDetonationRatio × bonus AD"
+     }
+    },
+    {
+     "name": "GravesQLineMis",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "GravesQZoneSpell",
+     "cooldown": 9,
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 700,
+     "missileSpeed": 902,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       70,
+       140,
+       210,
+       280,
+       350
+      ],
+      "effect3": [
+       0.4,
+       0.6,
+       0.8,
+       1,
+       1.2
+      ],
+      "effect4": 50
+     }
+    },
+    {
+     "name": "GravesQReturn",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "GravesQZoneMis",
+     "cooldown": 0,
+     "castRange": 1200,
+     "missileSpeed": 3000,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "W": {
+   "name": "Smoke Screen",
+   "maxRank": 5,
+   "description": "Graves fires a smoke canister at the target area creating a cloud of smoke that reduces sight range. Enemies caught in the initial impact are dealt magic damage and have their Move Speed reduced briefly.",
+   "ddragonCooldown": [
+    26,
+    24,
+    22,
+    20,
+    18
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    950,
+    950,
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "GravesSmokeGrenade",
+     "cooldown": [
+      26,
+      24,
+      22,
+      20,
+      18
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "castRange": 950,
+     "missileSpeed": 1650,
+     "castRadius": 225,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       110,
+       160,
+       210,
+       260
+      ],
+      "SlowAmount": 50,
+      "SmokeRadius": 200,
+      "SmokeDuration": 4,
+      "SlowDuration": 0.5
+     },
+     "effects": {
+      "effect1": [
+       60,
+       110,
+       160,
+       210,
+       260
+      ],
+      "effect2": 50,
+      "effect3": 200,
+      "effect4": 4,
+      "effect5": 0.5
+     },
+     "formulas": {
+      "ImpactDamage": "BaseDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "GravesSmokeGrenadeBoom",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Quickdraw",
+   "maxRank": 5,
+   "description": "Graves dashes forward gaining an Armor and Magic Resist boost for several seconds. If Graves dashes towards an enemy champion, gain two stacks of True Grit instead. Hitting enemies with basic attacks lowers the cooldown of this skill and refreshes the resistance boost.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    425,
+    425,
+    425,
+    425,
+    425
+   ],
+   "spells": [
+    {
+     "name": "GravesMove",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 40,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ArmorPerStack": [
+       7,
+       10,
+       13,
+       16,
+       19
+      ],
+      "MRGrantPercent": 0.5,
+      "BuffDuration": 4,
+      "CooldownPerHit": 0.5,
+      "MaxStacks": 8,
+      "DashSpeed": 750,
+      "DashMaxDistance": 375,
+      "DashMinDistance": 275,
+      "DashAngle": 60
+     },
+     "effects": {
+      "effect1": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "effect2": 4,
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": 0.5,
+      "effect6": 750,
+      "effect7": 375,
+      "effect8": 275,
+      "effect9": 60,
+      "effect10": 8
+     },
+     "formulas": {
+      "MRGrant": "(ArmorPerStack) × MRGrantPercent"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Collateral Damage",
+   "maxRank": 3,
+   "description": "Graves fires an explosive shell dealing heavy damage to the first champion it hits. After hitting a champion or reaching the end of its range, the shell explodes dealing damage in a cone.",
+   "ddragonCooldown": [
+    100,
+    80,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "GravesChargeShot",
+     "cooldown": [
+      100,
+      80,
+      60
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RBaseDamage": [
+       275,
+       425,
+       575
+      ],
+      "RFalloffDamage": [
+       200,
+       320,
+       440
+      ],
+      "RKnockbackDistance": 400
+     },
+     "formulas": {
+      "Damage": "RBaseDamage + 1.5 × bonus AD",
+      "FalloffDamage": "RFalloffDamage + 1.2 × bonus AD"
+     }
+    },
+    {
+     "name": "GravesChargeShotFxMissile",
+     "cooldown": 7,
+     "castRange": 650,
+     "missileSpeed": 2000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       95,
+       140
+      ]
+     }
+    },
+    {
+     "name": "GravesChargeShotFxMissile2",
+     "cooldown": 7,
+     "castRange": 700,
+     "missileSpeed": 2000,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       95,
+       140
+      ]
+     }
+    },
+    {
+     "name": "GravesChargeShotShot",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1100,
+     "missileSpeed": 2100,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       20,
+       45,
+       70
+      ]
+     }
+    },
+    {
+     "name": "GravesChargeShotXplode",
+     "cooldown": 6,
+     "castRadius": 700,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       115,
+       170
+      ],
+      "effect2": [
+       30,
+       35,
+       40
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

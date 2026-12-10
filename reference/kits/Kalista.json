@@ -1,0 +1,826 @@
+{
+ "key": "Kalista",
+ "name": "Kalista",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Martial Poise",
+   "maxRank": 1,
+   "description": "Enter a movement command while winding up Kalista's basic attack or Pierce to lunge a short distance when she launches her attack.",
+   "spells": [
+    {
+     "name": "KalistaPassiveBuff",
+     "values": {
+      "DashSpeedDivisor": 1.5,
+      "GameModeInteger": 1,
+      "ModesASCap": 6,
+      "ModesAStoADRatio": 0.7
+     },
+     "formulas": {
+      "MoveSpeedMultiplier": "(280 + 2 × move speed) × 0.001",
+      "{c3169619}": "(1 × bonus attack speed + 1) × DashSpeedDivisor",
+      "{091295b4}": "1 × attack speed",
+      "{5728f7e1}": "(clamp((ModesASCap) × (-1) + 1 × attack speed, undefined, null)) × ModesAStoADRatio  [shown as %]"
+     }
+    },
+    {
+     "name": "KalistaAltarOut",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 800,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200,
+       230
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8,
+       7
+      ]
+     }
+    },
+    {
+     "name": "KalistaPAltarBuff",
+     "cooldown": 0,
+     "castRange": 1100,
+     "missileSpeed": 800,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200,
+       230
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8,
+       7
+      ]
+     }
+    },
+    {
+     "name": "KalistaPAltarChannel",
+     "cooldown": 2,
+     "channelDuration": 2,
+     "castRange": 250,
+     "missileSpeed": 828.5,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       625,
+       875,
+       1125,
+       0,
+       0,
+       250
+      ],
+      "effect2": [
+       150,
+       225,
+       300,
+       0,
+       0,
+       75
+      ],
+      "effect3": [
+       150,
+       120,
+       90,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "KalistaPassiveChannel",
+     "cooldown": 0,
+     "channelDuration": 4,
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       50,
+       75,
+       100,
+       130,
+       160,
+       185
+      ],
+      "effect2": [
+       100,
+       120,
+       140,
+       160,
+       180,
+       200
+      ]
+     }
+    },
+    {
+     "name": "KalistaPassiveDashSpell",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 40,
+      "effect3": 50,
+      "effect4": [
+       50,
+       85,
+       120,
+       155,
+       190,
+       225
+      ],
+      "effect5": 50
+     }
+    },
+    {
+     "name": "KalistaPassiveDashSpellActual",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 40,
+      "effect3": 50,
+      "effect4": [
+       50,
+       85,
+       120,
+       155,
+       190,
+       225
+      ],
+      "effect5": 50
+     }
+    },
+    {
+     "name": "KalistaPassiveDashTargeter",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 40,
+      "effect3": 50,
+      "effect4": [
+       50,
+       85,
+       120,
+       155,
+       190,
+       225
+      ],
+      "effect5": 50
+     }
+    },
+    {
+     "name": "KalistaPChannel",
+     "cooldown": 0,
+     "channelDuration": 2,
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       50,
+       75,
+       100,
+       130,
+       160,
+       185
+      ],
+      "effect2": [
+       100,
+       120,
+       140,
+       160,
+       180,
+       200
+      ]
+     }
+    },
+    {
+     "name": "KalistaPInvocation",
+     "cooldown": 0,
+     "castTime": 3.5,
+     "castRange": 1200,
+     "missileSpeed": 2000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440,
+       565
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5,
+       3.75
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Pierce",
+   "maxRank": 5,
+   "description": "Throw a fast moving spear that passes through enemies it kills.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    1150,
+    1150,
+    1150,
+    1150,
+    1150
+   ],
+   "spells": [
+    {
+     "name": "KalistaMysticShot",
+     "cooldown": 9,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       10,
+       75,
+       140,
+       205,
+       270
+      ],
+      "TotalADRatio": 1.05
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + TotalADRatio × AD"
+     }
+    },
+    {
+     "name": "KalistaMysticShotMis",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 1200,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "KalistaMysticShotMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1200,
+     "missileSpeed": 3000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "KalistaMysticShotMisTrue",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 1200,
+     "missileSpeed": 2400,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Sentinel",
+   "maxRank": 5,
+   "description": "Gain bonus damage when Kalista and her Oathsworn strike the same target. \n\nActivate to send a soul to scout out the path, revealing the area in front of it.",
+   "ddragonCooldown": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    5000,
+    5000,
+    5000,
+    5000,
+    5000
+   ],
+   "spells": [
+    {
+     "name": "KalistaW",
+     "cooldown": 30,
+     "castTime": 0.5,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      90,
+      80,
+      70,
+      60,
+      50
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MarkDuration": 4,
+      "MaximumMonsterDamage": [
+       100,
+       125,
+       150,
+       175,
+       200
+      ],
+      "MaxHealthDamage": [
+       0.1,
+       0.12,
+       0.14,
+       0.16,
+       0.18
+      ],
+      "PerTargetCooldown": 10,
+      "AmmoRechargeTooltip": [
+       90,
+       80,
+       70,
+       60,
+       50
+      ]
+     },
+     "effects": {
+      "effect1": 80,
+      "effect3": [
+       125,
+       150,
+       175,
+       200,
+       225
+      ],
+      "effect4": [
+       90,
+       80,
+       70,
+       60,
+       50
+      ],
+      "effect6": [
+       75,
+       100,
+       125,
+       150,
+       175
+      ],
+      "effect7": 10
+     }
+    },
+    {
+     "name": "KalistaWAllyPassive",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 160,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 50
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Rend",
+   "maxRank": 5,
+   "description": "Attacks impale their targets with spears. Activate to rip the spears out, slowing and dealing escalating damage.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "KalistaExpungeWrapper",
+     "cooldown": 0,
+     "cost": 30,
+     "castRange": 1000,
+     "missileSpeed": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "EpicMonsterDamageMod": 0.5,
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "MaxSpears": 254,
+      "AdditionalBaseDamage": [
+       7,
+       14,
+       21,
+       28,
+       35
+      ],
+      "ManaRefund": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "SlowAmount": [
+       0.1,
+       0.18,
+       0.26,
+       0.34,
+       0.42
+      ],
+      "SlowDuration": 2,
+      "AdditionalADRatio": [
+       0.2,
+       0.275,
+       0.35,
+       0.425,
+       0.5
+      ],
+      "FakedCooldown": [
+       10,
+       9.5,
+       9,
+       8.5,
+       8
+      ],
+      "APRatio": 0.65,
+      "SlowAPRatio": 0.0005,
+      "BaseADRatio": 0.7,
+      "AdditionalAPRatio": 0.5
+     },
+     "effects": {
+      "effect7": 2
+     },
+     "formulas": {
+      "NormalDamage": "BaseDamage + BaseADRatio × AD + APRatio × AP",
+      "AdditionalDamage": "AdditionalBaseDamage + AdditionalADRatio × AD + AdditionalAPRatio × AP",
+      "TotalSlowAmount": "SlowAmount + SlowAPRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "KalistaExpunge",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1200,
+     "missileSpeed": 20,
+     "castRadius": 1200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "effect2": 40,
+      "effect3": [
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "effect4": [
+       20,
+       22,
+       25,
+       27,
+       30
+      ]
+     }
+    },
+    {
+     "name": "KalistaExpungeParticle",
+     "cooldown": 0,
+     "castRange": 2500,
+     "missileSpeed": 3000
+    }
+   ]
+  },
+  "R": {
+   "name": "Fate's Call",
+   "maxRank": 3,
+   "description": "Kalista teleports the Oathsworn ally to herself. They gain the ability to dash toward a position, knocking enemy champions back.",
+   "ddragonCooldown": [
+    160,
+    140,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "KalistaRx",
+     "cooldown": [
+      160,
+      140,
+      120
+     ],
+     "cost": 100,
+     "castRange": 1000,
+     "castRadius": 1100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "KnockupDuration": [
+       1,
+       1.5,
+       2
+      ]
+     },
+     "effects": {
+      "effect2": [
+       1,
+       1.5,
+       2
+      ],
+      "effect3": [
+       40,
+       60,
+       80
+      ]
+     }
+    },
+    {
+     "name": "KalistaRAlly",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 700,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1.25,
+      "effect2": [
+       200,
+       300,
+       400
+      ],
+      "effect3": 1.5
+     }
+    },
+    {
+     "name": "KalistaRAllyDash",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 200,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 40,
+      "effect3": 50,
+      "effect4": [
+       50,
+       85,
+       120
+      ],
+      "effect5": 50
+     }
+    },
+    {
+     "name": "KalistaRAllyStun",
+     "cooldown": 75,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       2,
+       2.5,
+       3
+      ],
+      "effect2": [
+       50,
+       100,
+       150
+      ],
+      "effect3": [
+       200,
+       275,
+       350
+      ]
+     }
+    },
+    {
+     "name": "KalistaRAllyStunBuffer",
+     "cooldown": 75,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       2,
+       2.5,
+       3
+      ],
+      "effect2": [
+       50,
+       100,
+       150
+      ],
+      "effect3": [
+       200,
+       275,
+       350
+      ]
+     }
+    },
+    {
+     "name": "KalistaRAllyStunMarker",
+     "cooldown": 75,
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 1200,
+     "missileSpeed": 700,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       2,
+       2.5,
+       3
+      ],
+      "effect2": [
+       50,
+       100,
+       150
+      ],
+      "effect3": [
+       200,
+       275,
+       350
+      ]
+     }
+    },
+    {
+     "name": "KalistaRMis",
+     "cooldown": 0,
+     "castRange": 1450,
+     "missileSpeed": 1500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

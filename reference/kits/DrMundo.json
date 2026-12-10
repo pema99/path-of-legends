@@ -1,0 +1,398 @@
+{
+ "key": "DrMundo",
+ "name": "Dr. Mundo",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Goes Where He Pleases",
+   "maxRank": 1,
+   "description": "Dr. Mundo resists the first Immobilizing effect that hits him, instead losing Health and dropping a chemical cannister nearby. Dr. Mundo can pick it up by walking over it, restoring Health and reducing this Ability's Cooldown.\n\nDr. Mundo also has significantly increased Health regeneration.",
+   "spells": [
+    {
+     "name": "DrMundoP",
+     "cooldown": 0,
+     "values": {
+      "CannisterGroundDuration": 7,
+      "CannisterPickupRadius": 115,
+      "CannisterDistanceAway": 525,
+      "CannisterMaxAngle": 70,
+      "VFXLineIndicatorRange": 1000,
+      "PassiveCooldownRefund": 15,
+      "CurrentHealthLoss": 0.04,
+      "MaxHealthGain": 0.04
+     },
+     "formulas": {
+      "PassiveCooldown": "levelBreakpoints(L1 60, +0/lvl; L3:+-9, L6:+-9, L9:+-9, L12:+-9, L15:+-9, L21:+-9)",
+      "MaxHealthRegen": "levelBreakpoints(L1 0.004, +0.0005/lvl; L7:+0.001/lvl, L13:+0.0015/lvl, L16:+0.002/lvl)  [shown as %]"
+     }
+    },
+    {
+     "name": "DrMundoPImmunity"
+    },
+    {
+     "name": "DrMundoPObjectMissile",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4,
+      4
+     ],
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Infected Bonesaw",
+   "maxRank": 5,
+   "description": "Dr. Mundo throws an infected bonesaw, dealing damage to the first enemy hit based on their current health and slowing them.",
+   "ddragonCooldown": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    975,
+    975,
+    975,
+    975,
+    975
+   ],
+   "spells": [
+    {
+     "name": "DrMundoQ",
+     "cooldown": 4,
+     "castRange": 1050,
+     "missileSpeed": 1500,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowDuration": 2,
+      "SlowAmount": 0.4,
+      "CurrentHealthDamage": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ],
+      "MinimumDamage": [
+       80,
+       130,
+       180,
+       230,
+       280
+      ],
+      "MaximumMonsterDamage": [
+       250,
+       325,
+       400,
+       475,
+       550
+      ],
+      "HealthCost": [
+       50,
+       60,
+       70,
+       80,
+       90
+      ],
+      "HealthRefundOnHitChampionMonsterPercent": 1,
+      "HealthRefundOnHitMinionPercent": 0.5
+     },
+     "formulas": {
+      "HealthRestoreOnHitChampionMonster": "(HealthRefundOnHitChampionMonsterPercent) × (HealthCost)",
+      "HealthRestoreOnHitMinion": "(HealthRefundOnHitMinionPercent) × (HealthCost)"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Heart Zapper",
+   "maxRank": 5,
+   "description": "Dr. Mundo electrocutes himself, dealing persistent damage to nearby enemies and storing a portion of damage he takes. At the end of the duration or on Recast, Dr. Mundo deals a burst of damage to nearby enemies. If the burst hit an enemy, he heals a percentage of the stored damage.",
+   "ddragonCooldown": [
+    17,
+    16.5,
+    16,
+    15.5,
+    15
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "DrMundoW",
+     "cooldown": [
+      17,
+      16.5,
+      16,
+      15.5,
+      15
+     ],
+     "castRange": 325,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "Duration": 3,
+      "CurrentHealthCost": 0.08,
+      "GrayHealthStorage": 0.25,
+      "GrayHealthInitialDuration": 0.75,
+      "GrayHealthBigMod": 1,
+      "GrayHealthSmallMod": 0.5,
+      "SecondCastRange": 325,
+      "SecondCastLockout": 0.5,
+      "DamagePerTick": [
+       5,
+       8.75,
+       12.5,
+       16.25,
+       20
+      ],
+      "RecastBaseDamage": [
+       20,
+       35,
+       50,
+       65,
+       80
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "RecastBaseDamage + 0.07 × bonus max health",
+      "GrayHealthStorageInitial": "byLevel(0.8 → 0.95)  [shown as %]"
+     }
+    },
+    {
+     "name": "DrMundoWRecast",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "castTime": 0.25,
+     "castRange": 325,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "FlatHeal": [
+       60,
+       70,
+       80,
+       90,
+       100
+      ],
+      "BaseDamage": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "CastRange": 200,
+      "Duration": 5,
+      "MaxStacks": 5,
+      "HealOverTime": 0.01,
+      "HealAmpPerStack": 0.2
+     },
+     "formulas": {
+      "TotalDamage": "1 × AD + BaseDamage + 0.05 × max health"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Blunt Force Trauma",
+   "maxRank": 5,
+   "description": "Passive - Dr. Mundo gains bonus Attack Damage, increasing based on his max Health.\n\nActive - Dr. Mundo slams his “medical” bag into an enemy, dealing additional damage based on his missing Health. If the enemy dies they are swatted away, dealing damage to enemies they pass through.",
+   "ddragonCooldown": [
+    9,
+    8.25,
+    7.5,
+    6.75,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "DrMundoE",
+     "cooldown": [
+      9,
+      8.25,
+      7.5,
+      6.75,
+      6
+     ],
+     "castTime": 1,
+     "missileSpeed": 20,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "AttackOverrideDuration": 4,
+      "FlatHealthCost": [
+       10,
+       25,
+       40,
+       55,
+       70
+      ],
+      "BaseDamage": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "BonusHealthRatio": 0.05,
+      "MaxMissingHealthThreshold": 0.7,
+      "MaxDamageAmp": 1.4,
+      "MinionMod": 1.4,
+      "MissileDistance": 800,
+      "MonsterMod": 1.4,
+      "HealthToADRatio": [
+       2,
+       2.3,
+       2.6,
+       2.9,
+       3.2
+      ]
+     },
+     "formulas": {
+      "AdditionalDamage": "BaseDamage + BonusHealthRatio × bonus max health",
+      "MaxDamageAmpTooltip": "MaxDamageAmp + -1  [shown as %]",
+      "PassiveBonusAD": "(HealthToADRatio × max health) × 0.01"
+     }
+    },
+    {
+     "name": "DrMundoEAttack",
+     "cooldown": [
+      6,
+      5.5,
+      5,
+      4.5,
+      4
+     ],
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "DrMundoEPassive",
+     "cooldown": [
+      30,
+      28,
+      26,
+      24,
+      22
+     ],
+     "castTime": 0.75,
+     "castRange": 300,
+     "missileSpeed": 20,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Maximum Dosage",
+   "maxRank": 3,
+   "description": "Dr. Mundo pumps himself with chemicals, instantly healing a percent of his missing Health. He then gains Move Speed and regenerates a portion of his maximum Health over a long duration.",
+   "ddragonCooldown": [
+    120,
+    120,
+    120
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "DrMundoR",
+     "cooldown": 120,
+     "castRange": 20,
+     "missileSpeed": 828.5,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Duration": 10,
+      "SpeedBoostAmount": [
+       0.15,
+       0.25,
+       0.35
+      ],
+      "MissingHealthHeal": [
+       0.15,
+       0.2,
+       0.25
+      ],
+      "MaxHealthHoT": [
+       0.2,
+       0.4,
+       0.6
+      ],
+      "TakedownDurationExtension": 2,
+      "BonusPerNearbyChampion": 0.05
+     }
+    },
+    {
+     "name": "DrMundoRHeal",
+     "cooldown": [
+      30,
+      28,
+      26
+     ],
+     "castTime": 0.75,
+     "castRange": 300,
+     "missileSpeed": 20,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,295 @@
+{
+ "key": "Morgana",
+ "name": "Morgana",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Soul Siphon",
+   "maxRank": 1,
+   "description": "Morgana drains spirit from her enemies, healing as she deals damage to champions, large minions, and medium and larger jungler monsters.",
+   "spells": [
+    {
+     "name": "MorganaPassive",
+     "cooldown": 0,
+     "values": {
+      "HealPercent": 18
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Dark Binding",
+   "maxRank": 5,
+   "description": "Morgana binds an enemy in place with dark magic, forcing them to feel the pain they've caused and dealing magic damage.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    1250,
+    1250,
+    1250,
+    1250,
+    1250
+   ],
+   "spells": [
+    {
+     "name": "MorganaQ",
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castTime": 0.25,
+     "castRange": 1300,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       80,
+       135,
+       190,
+       245,
+       300
+      ],
+      "RootDuration": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.9 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Tormented Shadow",
+   "maxRank": 5,
+   "description": "Morgana casts a cursed shadow on an area, damaging enemies who dare stand in her dark circle. They receive magic damage over time, which increases the lower health they are.",
+   "ddragonCooldown": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "MorganaW",
+     "cooldown": 12,
+     "cost": [
+      80,
+      90,
+      100,
+      110,
+      120
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 280,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       18,
+       31,
+       44,
+       57,
+       70
+      ],
+      "BaseAPRatio": 0.2,
+      "TickRate": 0.5,
+      "MissingHealthAmpPercent": 1,
+      "WDuration": 5,
+      "CDRefundPercent": 0.05,
+      "MonsterMod": 170
+     },
+     "formulas": {
+      "TotalMinDamage": "BaseDamage + BaseApRatio × AP",
+      "TotalMaxDamage": "(TotalMinDamage) × (1 + MissingHealthAmpPercent)"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Black Shield",
+   "maxRank": 5,
+   "description": "Morgana anoints an ally with a protective barrier of starfire, which absorbs magical damage and disabling effects until it is broken.",
+   "ddragonCooldown": [
+    26,
+    23.5,
+    21,
+    18.5,
+    16
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "MorganaE",
+     "cooldown": [
+      26,
+      23.5,
+      21,
+      18.5,
+      16
+     ],
+     "cost": 80,
+     "castRange": 800,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldStrength": [
+       100,
+       155,
+       210,
+       265,
+       320
+      ],
+      "ShieldDuration": 5
+     },
+     "formulas": {
+      "TotalShieldStrength": "ShieldStrength + 0.7 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Soul Shackles",
+   "maxRank": 3,
+   "description": "Morgana unleashes the full force of her Celestial power as she unbinds her wings and hovers above the ground. She lashes chains of dark pain onto nearby enemy champions, gaining Move Speed. The chains slow and deal initial damage and, after a delay, stun those who are unable to break them.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "MorganaR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "castRange": 625,
+     "missileSpeed": 20,
+     "castRadius": 625,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       200,
+       275,
+       350
+      ],
+      "ChainDuration": 3,
+      "StunDuration": [
+       1.5,
+       1.75,
+       2
+      ],
+      "SlowPercent": 20,
+      "HastePercent": [
+       20,
+       40,
+       60
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.8 × AP"
+     }
+    },
+    {
+     "name": "MorganaRVFXMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 600,
+     "castRadius": 20
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{0fd25b11}",
+   "values": {
+    "TotalCCDurationThreshold": 15,
+    "SecondsOutOfCombatTillTransform": 1.25,
+    "DeathVFXDuration": 10,
+    "QCCValue": 1,
+    "RSlowCCValue": 2,
+    "RStunCCValue": 2,
+    "RDebuffKillCCValue": 2
+   }
+  },
+  {
+   "name": "{8e93b47b}",
+   "values": {
+    "TriggerRadius": 2400,
+    "MaxNumberButterflies": 20,
+    "DetectRadius": 200
+   }
+  }
+ ]
+}

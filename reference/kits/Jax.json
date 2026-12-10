@@ -1,0 +1,294 @@
+{
+ "key": "Jax",
+ "name": "Jax",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Relentless Assault",
+   "maxRank": 1,
+   "description": "Jax's consecutive basic attacks continuously increase his Attack Speed.",
+   "spells": [
+    {
+     "name": "JaxPassive",
+     "useAnimatorFramerate": true,
+     "values": {
+      "BuffDuration": 2.5,
+      "MaxStacks": 8,
+      "FallOffRate": 0.35,
+      "BelvethVsJaxQuestRewardStacks": 5
+     },
+     "formulas": {
+      "AttackSpeedPerStack": "levelBreakpoints(L1 0.05, +0/lvl; L4:+0.015, L7:+0.015, L10:+0.015, L13:+0.015, L16:+0.015, L19:+0.015)  [shown as %]",
+      "MaxBonusAttackSpeed": "(AttackSpeedPerStack) × MaxStacks",
+      "BelvethVsJaxQuestRewardAttackSpeedPerStack": "levelBreakpoints(L1 0.0028, +0.0006/lvl; L14:)  [shown as %]",
+      "BelvethVsJaxQuestRewardAttackSpeed": "(BelvethVsJaxQuestRewardAttackSpeedPerStack) × 1 × stacks({a8a3dd7a})"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Leap Strike",
+   "maxRank": 5,
+   "description": "Jax leaps toward a unit. If they are an enemy, he strikes them with his weapon.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "JaxQ",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": 65,
+     "castRange": 700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Damage": [
+       65,
+       105,
+       145,
+       185,
+       225
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 1 × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Empower",
+   "maxRank": 5,
+   "description": "Jax charges his weapon with energy, causing his next attack to deal additional damage.",
+   "ddragonCooldown": [
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "JaxW",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": 30,
+     "castRange": 300,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       50,
+       85,
+       120,
+       155,
+       190
+      ],
+      "StructureMod": 0.5
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.6 × AP",
+      "FinalDamage": "if {\"mBuffName\":\"{12395d09}\",\"__type\":\"HasBuffCastRequirement\"} then TotalDamage else undefined"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Counter Strike",
+   "maxRank": 5,
+   "description": "Jax's combat prowess allows him to dodge all incoming attacks for a short duration and then quickly counterattack, stunning all surrounding enemies.",
+   "ddragonCooldown": [
+    17,
+    15,
+    13,
+    11,
+    9
+   ],
+   "ddragonCost": [
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "range": [
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "spells": [
+    {
+     "name": "JaxE",
+     "cooldown": [
+      17,
+      15,
+      13,
+      11,
+      9
+     ],
+     "cost": [
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "castRange": 20,
+     "missileSpeed": 1450,
+     "castRadius": 375,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       40,
+       70,
+       100,
+       130,
+       160
+      ],
+      "StunDuration": 1,
+      "PercentIncreasedPerDodge": 0.2,
+      "MaxDodgesForDamageIncrease": 5,
+      "PercentHealthDamage": 4,
+      "DodgeDuration": 2,
+      "AoEDamageReduction": 25,
+      "APRatio": 0.7
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × bonus AP",
+      "MaxDamage": "(TotalDamage) × 2",
+      "MaxPercentHealthDamage": "(PercentHealthDamage) × 2",
+      "MonsterDamageCap": "byLevel(9000 → 9000)"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Grandmaster-at-Arms",
+   "maxRank": 3,
+   "description": "Every third consecutive attack deals additional Magic Damage. Additionally, Jax can activate this ability to deal damage around himself and strengthen his resolve, increasing his Armor and Magic Resist for a short duration.",
+   "ddragonCooldown": [
+    110,
+    100,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    260,
+    260,
+    260
+   ],
+   "spells": [
+    {
+     "name": "JaxR",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "missileSpeed": 1500,
+     "castRadius": 250,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Duration": 8,
+      "PassiveBaseDamage": [
+       75,
+       130,
+       185
+      ],
+      "PassiveFallOffTime": 2.5,
+      "BaseResists": [
+       45,
+       60,
+       75
+      ],
+      "ResistsPerExtraTarget": [
+       20,
+       25,
+       30
+      ],
+      "MRMult": 0.6,
+      "SwingDamageBase": [
+       100,
+       175,
+       250
+      ],
+      "AoESize": 375,
+      "StructureMod": 0.5
+     },
+     "formulas": {
+      "OnHitDamage": "PassiveBaseDamage + 0.6 × AP",
+      "BaseArmor": "BaseResists + 0.4 × bonus AD",
+      "BonusArmor": "ResistsPerExtraTarget + 0.1 × bonus AD",
+      "SwingDamageTotal": "SwingDamageBase + 1 × bonus AP",
+      "BaseMR": "(BaseArmor) × MRMult",
+      "BonusMR": "(BonusArmor) × MRMult",
+      "FinalDamage": "if {\"mBuffName\":\"{1e75ffdf}\",\"__type\":\"HasBuffCastRequirement\"} then OnHitDamage else undefined"
+     }
+    },
+    {
+     "name": "JaxRPassiveAttack",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,330 @@
+{
+ "key": "Irelia",
+ "name": "Irelia",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Ionian Fervor",
+   "maxRank": 1,
+   "description": "When Irelia strikes enemies with spells she gains stacking bonus Attack Speed. At maximum stacks she also gains bonus damage on hit.",
+   "spells": [
+    {
+     "name": "IreliaPassive",
+     "cooldown": 0,
+     "values": {
+      "BuffDuration": 6,
+      "MaxStacks": 4,
+      "OnHitStructureMod": 0.5,
+      "OnHitBaseDamage": 10,
+      "OnHitPerLevel": 3
+     },
+     "formulas": {
+      "SingleStackAS": "byLevel(10 → 25)",
+      "OnHitBonus": "{\"{91d404a5}\":\"OnHitBaseDamage\",\"{b2cd0eb0}\":\"OnHitPerLevel\",\"__type\":\"{b22609db}\"} + 0.2 × bonus AD"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bladesurge",
+   "maxRank": 5,
+   "description": "Irelia dashes forward to strike her target, healing herself. If the target is Marked or dies to Bladesurge, its cooldown refreshes.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "IreliaQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 15,
+     "castRange": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       5,
+       25,
+       45,
+       65,
+       85
+      ],
+      "DashSpeedBonus": 1400,
+      "HealTADCoefficient": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13
+      ]
+     },
+     "formulas": {
+      "ChampionDamage": "BaseDamage + 0.8 × AD",
+      "MinionDamage": "BaseDamage + levelBreakpoints(L1 50, +11/lvl) + 0.8 × AD",
+      "HealAmount": "HealTADCoefficient × AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Defiant Dance",
+   "maxRank": 5,
+   "description": "Irelia charges a strike that deals more damage as she charges. She takes reduced physical damage during the charge.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "IreliaW",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "channelDuration": 1.5,
+     "castRange": 775,
+     "castRadius": 300,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BasePhysicalDR": 50,
+      "MaxDuration": 1.5,
+      "MinDamage": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "MaxDamage": [
+       30,
+       60,
+       90,
+       120,
+       150
+      ],
+      "MaxBonusRatio": 2,
+      "ChargeTimeForMax": 0.75,
+      "MRReductionAmount": 0.5
+     },
+     "formulas": {
+      "FinalPhysicalDR": "byLevel(40 → 70) + 0.08 × AP",
+      "MinDamageCalc": "MinDamage + 0.4 × AD + 0.5 × AP",
+      "MaxDamageCalc": "MaxDamage + 1.2 × AD + 1.5 × AP",
+      "FinalMagicDR": "(FinalPhysicalDR) × MRReductionAmount"
+     }
+    },
+    {
+     "name": "IreliaW2",
+     "cooldown": 3,
+     "castRange": 775,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Flawless Duet",
+   "maxRank": 5,
+   "description": "Irelia sends out two blades which converge on each other. Enemies caught in between are damaged, stunned and Marked.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "IreliaE",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "StunDuration": 0.75,
+      "RevTime": 0.35,
+      "BuffDuration": 3.5,
+      "CDBetweenCast": 0.25,
+      "MaxRange": 775,
+      "MinRange": 50,
+      "MarkDuration": 5,
+      "APRatio": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "IreliaE2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "IreliaEMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "IreliaEParticleMissile",
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "canMoveWhileChanneling": true
+    },
+    {
+     "name": "IreliaESecondary",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Vanguard's Edge",
+   "maxRank": 3,
+   "description": "Irelia fires a massive number of blades that explode outward upon hitting an enemy champion. Enemies hit by the blades are damaged and Marked. Afterwards the blades form a wall that will damage and slow enemies that walk through it.",
+   "ddragonCooldown": [
+    125,
+    105,
+    85
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "IreliaR",
+     "cooldown": [
+      125,
+      105,
+      85
+     ],
+     "cost": 100,
+     "castRange": 1000,
+     "missileSpeed": 2000,
+     "ammoRechargeTime": -1,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseMissileDamage": [
+       125,
+       200,
+       275
+      ],
+      "BaseZoneDamage": [
+       125,
+       200,
+       275
+      ],
+      "CCDuration": 1.5,
+      "SlowAmount": 90,
+      "MarkDuration": 5,
+      "ZoneDuration": 2.5,
+      "CooldownAmount": [
+       0.5,
+       1,
+       1.5
+      ],
+      "APRatio": 1
+     },
+     "formulas": {
+      "MissileDamage": "BaseMissileDamage + APRatio × AP",
+      "ZoneDamage": "BaseZoneDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "IreliaR2",
+     "cooldown": 5,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

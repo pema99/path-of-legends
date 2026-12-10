@@ -1,5 +1,6 @@
 import type { AbilitySlot } from '../engine/types';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, type BuildResult, type OptimizeRequest, type OptimizeResponse, type Shard } from './optimizer';
+import { kits } from '../content/champions';
 import { autoRanks } from './ranks';
 import type { WorkerTask } from './worker';
 
@@ -119,7 +120,7 @@ export async function levelSweep(
   const report = () => onProgress?.([...progress.values()].reduce((a, b) => a + b, 0) / levels.length);
   return Promise.all(
     levels.map(async (level) => {
-      const ranks = autoRanks(level, opts.maxOrder);
+      const ranks = autoRanks(level, opts.maxOrder, kits[req.input.champion]);
       const input = {
         ...req.input,
         level,

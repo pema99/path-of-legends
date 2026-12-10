@@ -1,0 +1,452 @@
+{
+ "key": "Zyra",
+ "name": "Zyra",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Garden of Thorns",
+   "maxRank": 1,
+   "description": "Seeds spawn around Zyra periodically, becoming faster with level. Zyra can cast Deadly Spines or Grasping Roots near seeds to grow plants, who fight for Zyra.",
+   "spells": [
+    {
+     "name": "ZyraP",
+     "cooldown": 8,
+     "cost": 70,
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 1200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "PlantDuration": 8,
+      "PlantBaseDmg": 12,
+      "PlantLvlScaling": 4,
+      "APRatio": 0.2
+     },
+     "effects": {
+      "effect1": 50
+     },
+     "formulas": {
+      "SeedCooldown": "byLevel(13.6 → 9.05)",
+      "PlantDamage": "byLevel(15 → 75) + APRatio × AP",
+      "monstermod": "byLevel(50 → 100)",
+      "{c951f1e1}": "levelBreakpoints(L1 50, +-1/lvl)"
+     }
+    },
+    {
+     "name": "ZyraPSeedMis",
+     "castRange": 4000,
+     "missileSpeed": 7500
+    }
+   ]
+  },
+  "Q": {
+   "name": "Deadly Spines",
+   "maxRank": 5,
+   "description": "Thick vines spread through the ground and explode into spines, dealing magic damage to enemies within the area. If cast near a seed, Deadly Spines grows a Thorn Spitter plant, which fires at enemies from afar.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ZyraQ",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": 55,
+     "castRange": 800,
+     "missileSpeed": 1400,
+     "castRadius": 140,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ]
+     },
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ]
+     },
+     "formulas": {
+      "InitialDamage": "BaseDamage + 0.65 × AP"
+     }
+    },
+    {
+     "name": "ZyraQPlant",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "missileSpeed": 1800,
+     "castRadius": 810,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZyraQPlantMissile",
+     "cooldown": 0,
+     "castRange": 675,
+     "missileSpeed": 1200,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZyraQPlantMissileOnSpawn",
+     "cooldown": 0,
+     "castRange": 675,
+     "missileSpeed": 1200,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Rampant Growth",
+   "maxRank": 5,
+   "description": "Zyra plants a seed, lasting up to 60 seconds. Deadly Spines and Grasping Roots cast near seeds will turn them into plants who fight for Zyra. Zyra can store multiple seeds at once, and killing enemies reduces Rampant Growth's recharge time.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    850,
+    850,
+    850,
+    850,
+    850
+   ],
+   "spells": [
+    {
+     "name": "ZyraW",
+     "cooldown": 0,
+     "castTime": 0.2432,
+     "castRange": 850,
+     "missileSpeed": 2200,
+     "castRadius": 45,
+     "maxAmmo": 2,
+     "ammoRechargeTime": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "KillAmmoRefundMinion": 0.35,
+      "KillAmmoRefundChamp": 1,
+      "VisionGranted": 2,
+      "SeedDuration": 60
+     },
+     "effects": {
+      "effect1": 0.35,
+      "effect2": 1,
+      "effect3": 2,
+      "effect6": 60,
+      "effect8": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect9": [
+       0.4,
+       0.8,
+       1.2,
+       1.6,
+       2
+      ]
+     }
+    },
+    {
+     "name": "ZyraWSeedMis",
+     "castRange": 4000,
+     "missileSpeed": 7500
+    },
+    {
+     "name": "ZyraSeedTrapVision",
+     "cooldown": 6,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castTime": 0.25,
+     "castRange": 675,
+     "missileSpeed": 1800,
+     "castRadius": 810,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "effect2": [
+       30,
+       45,
+       60,
+       75,
+       90
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Grasping Roots",
+   "maxRank": 5,
+   "description": "Zyra sends forth vines through the ground to ensnare her target, dealing damage and rooting enemies they come across. If cast near a seed, Grasping Roots grows a Vine Lasher, whose short range attacks reduce enemy Move Speed.",
+   "ddragonCooldown": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "ZyraE",
+     "cooldown": 11,
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "castRange": 1150,
+     "missileSpeed": 1150,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MaxSlowStacks": 2,
+      "PheromoneDuration": 4,
+      "RootDuration": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "BaseDamage": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "SlowAmountPlantAttack": 30,
+      "SlowDurationPlantAttack": 2
+     },
+     "effects": {
+      "effect1": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "effect2": 30,
+      "effect3": 2,
+      "effect4": [
+       4,
+       4,
+       4,
+       0,
+       0
+      ],
+      "effect5": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.6 × AP"
+     }
+    },
+    {
+     "name": "ZyraEPlant",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "missileSpeed": 1800,
+     "castRadius": 810,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZyraEPlantAttack",
+     "cooldown": 0,
+     "castRange": 675,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZyraEPlantAttack2",
+     "cooldown": 0,
+     "castRange": 675,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Stranglethorns",
+   "maxRank": 3,
+   "description": "Zyra summons a twisted thicket at her target location, dealing damage to enemies as it expands and knocking them airborne as it contracts. Plants within the thicket are enraged.",
+   "ddragonCooldown": [
+    110,
+    100,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "ZyraR",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 700,
+     "missileSpeed": 20,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PlantDamageBonus": 50,
+      "KnockupDuration": 1,
+      "EnragedBonusHealthPercent": 0.5,
+      "BaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "EnragePlantsBonusDamage": 150
+     },
+     "effects": {
+      "effect1": 1,
+      "effect2": 0.5,
+      "effect3": [
+       200,
+       300,
+       400
+      ],
+      "effect7": 150
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.7 × AP"
+     }
+    },
+    {
+     "name": "ZyraRSplash",
+     "castTime": 0.2419,
+     "castRange": 1170,
+     "missileSpeed": 650,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90
+      ],
+      "effect2": [
+       1,
+       1.3,
+       1.6
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

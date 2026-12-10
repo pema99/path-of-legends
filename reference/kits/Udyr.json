@@ -1,0 +1,520 @@
+{
+ "key": "Udyr",
+ "name": "Udyr",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Bridge Between",
+   "maxRank": 1,
+   "description": "Udyr has four basic Abilities that swap between Stances and can Recast an Ability to renew it with Ultimate benefits. Additionally, after using an Ability, Udyr's next two Attacks gain Attack Speed.",
+   "spells": []
+  },
+  "Q": {
+   "name": "Wilding Claw",
+   "maxRank": 6,
+   "description": "Udyr gains attack speed and his next two attacks deal bonus physical damage. Recast: Gain even more attack speed, and the next two attacks call lightning to strike the target.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "UdyrQ",
+     "cooldown": 6,
+     "cost": 20,
+     "castRange": 600,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "AttackSpeedBase": [
+       0.2,
+       0.32,
+       0.44,
+       0.56,
+       0.68,
+       0.8
+      ],
+      "AttackSpeedDurationBase": 4,
+      "AttackSpeedDurationEmpowered": 4,
+      "MaxHPOnHitBase": [
+       0.03,
+       0.04,
+       0.05,
+       0.06,
+       0.07,
+       0.08
+      ],
+      "RepeatBouncePenalty": 1,
+      "LightningAPRatio": 0.00006,
+      "Bounces": 6,
+      "BounceRange": 450,
+      "BaseDamage": [
+       6,
+       12,
+       18,
+       24,
+       30,
+       36
+      ],
+      "MaxHPADRatio": 0.00035,
+      "Q2MaxHPADRatio": 0.0005,
+      "AttackRange": 50,
+      "LightningDamageLevel1": 0.015,
+      "LightningDamageLevel18": 0.03,
+      "EmpoweredBonusASLevel1": 0.2,
+      "EmpoweredBonusASLevel18": 0.7,
+      "OnHitBonusHPRatio": [
+       0.01,
+       0.012,
+       0.014,
+       0.016,
+       0.018,
+       0.02
+      ]
+     },
+     "formulas": {
+      "EmpoweredTotalAS": "AttackSpeedBase + {\"StartDataValue\":\"EmpoweredBonusASLevel1\",\"EndDataValue\":\"EmpoweredBonusASLevel18\",\"__type\":\"{ee18a47b}\"}  [shown as %]",
+      "MonsterCap": "15 + 0.5 × AP + 1 × bonus AD",
+      "{af259c48}": "byLevel(5 → 35)",
+      "MaxHPOnHit1": "MaxHPOnHitBase + MaxHPADRatio × bonus AD  [shown as %]",
+      "EmpoweredLightningBonus": "{\"StartDataValue\":\"LightningDamageLevel1\",\"EndDataValue\":\"LightningDamageLevel18\",\"__type\":\"{ee18a47b}\"} + LightningAPRatio × AP  [shown as %]",
+      "{ec11b8c6}": "byLevel(0.5 → 1)  [shown as %]",
+      "{f18e2661}": "(EmpoweredLightningBonus) × RepeatBouncePenalty",
+      "{ba540e22}": "(MonsterCap) × RepeatBouncePenalty",
+      "EmpoweredLightningBonusMax": "((LightningAPRatio × AP + {\"StartDataValue\":\"LightningDamageLevel1\",\"EndDataValue\":\"LightningDamageLevel18\",\"__type\":\"{ee18a47b}\"})) × ((1 + ((Bounces + -1)) × (RepeatBouncePenalty)))  [shown as %]",
+      "MonsterNukeMinRCalc": "({af259c48}) × 8",
+      "OnHitDamage": "BaseDamage + 0.2 × bonus AD + OnHitBonusHPRatio × bonus max health",
+      "Q2TotalOnHitHPDamage": "MaxHPOnHitBase + byLevel(0.02 → 0.04) + Q2MaxHPADRatio × bonus AD + 0.00001 × bonus max health  [shown as %]",
+      "LightningDamageToMinionsMin": "byLevel(40 → 160)"
+     }
+    },
+    {
+     "name": "UdyrQActivation"
+    },
+    {
+     "name": "UdyrQBounceMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 600,
+     "castRadius": 20
+    },
+    {
+     "name": "UdyrQBounceMis2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 600,
+     "castRadius": 20
+    },
+    {
+     "name": "UdyrQAttack1",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    },
+    {
+     "name": "UdyrQAttack2",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    }
+   ]
+  },
+  "W": {
+   "name": "Iron Mantle",
+   "maxRank": 6,
+   "description": "Udyr gains a shield and his next two attacks heal him. Recast: Gain an even bigger shield and heal based on max health over the next couple seconds.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "UdyrW",
+     "cooldown": 6,
+     "cost": 40,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ShieldDuration": 4,
+      "ShieldBase": [
+       45,
+       65,
+       85,
+       105,
+       125,
+       145
+      ],
+      "LifeOnHitHPRatio": 0.012,
+      "ShieldPercentHealth": [
+       0.02,
+       0.023,
+       0.026,
+       0.029,
+       0.032,
+       0.035
+      ],
+      "LifeSteal": [
+       0.15,
+       0.16,
+       0.17,
+       0.18,
+       0.19,
+       0.2
+      ],
+      "HealOnHitMinionPenalty": 0.4,
+      "HealAttackMult": 2,
+      "ShieldAPRatio": 0.4,
+      "OnHitHealAPRatio": 0.08,
+      "PercentOfShieldHealAmount": 0.5
+     },
+     "formulas": {
+      "TotalShield": "ShieldBase + ShieldPercentHealth × max health + ShieldAPRatio × AP + 0.5 × bonus AD",
+      "LifeOnHit": "LifeOnHitHPRatio × max health + OnHitHealAPRatio × AP",
+      "{bbb9794b}": "byLevel(0.1 → 0.2)  [shown as %]",
+      "{b038be53}": "({bbb9794b}) × undefined",
+      "HealPerSecond": "0.05 × max health",
+      "Omnivamp": "0.25  [shown as %]",
+      "RecastShield": "byLevel(20 → 150) + ShieldBase + 0.65 × AP + 0.08 × max health + 1 × bonus AD",
+      "RecastHeal": "(RecastShield) × PercentOfShieldHealAmount",
+      "LifeOnHitAwakened": "(LifeOnHit) × HealAttackMult",
+      "{5fcd3b84}": "(LifeSteal) × (HealAttackMult)"
+     }
+    },
+    {
+     "name": "UdyrWActivation"
+    },
+    {
+     "name": "UdyrWAttack1",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    },
+    {
+     "name": "UdyrWAttack2",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    }
+   ]
+  },
+  "E": {
+   "name": "Blazing Stampede",
+   "maxRank": 6,
+   "description": "Udyr gains movement speed and his first attack against each target will Stun them. Recast: Gain even more movement speed and immunity to immobilizing effects for a couple seconds.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "UdyrE",
+     "cooldown": 6,
+     "cost": 40,
+     "castRange": 600,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ICD": [
+       6,
+       5.6,
+       5.2,
+       4.8,
+       4.4,
+       4
+      ],
+      "BaseMoveSpeed": [
+       0.25,
+       0.31,
+       0.37,
+       0.43,
+       0.49,
+       0.55
+      ],
+      "MoveSpeedDuration": 4,
+      "StunDuration": 0.75,
+      "EmpoweredBonusRange": 75,
+      "UnstoppableDuration": 1.5
+     },
+     "formulas": {
+      "MoveSpeedBonus": "byLevel(0.3 → 0.4) + 0.001 × bonus AD  [shown as %]",
+      "{aedeb4cc}": "clamp((1 + (-1) × ({\"buffName\":\"{c295b00e}\",\"Coefficient\":2,\"__type\":\"PercentageOfBuffNameElapsed\"})), 0.3, 1)",
+      "MoveSpeed": "BaseMoveSpeed + 0.0005 × bonus AD  [shown as %]"
+     }
+    },
+    {
+     "name": "UdyrEActivation"
+    },
+    {
+     "name": "UdyrEAttack",
+     "cooldown": 0,
+     "castRange": 625,
+     "missileSpeed": 467,
+     "castRadius": 125,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "UdyrEStunCheck"
+    }
+   ]
+  },
+  "R": {
+   "name": "Wingborne Storm",
+   "maxRank": 6,
+   "description": "Udyr surrounds himself in a glacial storm, damaging and slowing nearby enemies. Recast: Empower and unleash the storm, causing it to track enemies and deal additional damage.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    370,
+    370,
+    370,
+    370,
+    370,
+    370
+   ],
+   "spells": [
+    {
+     "name": "UdyrR",
+     "cooldown": 6,
+     "cost": 40,
+     "castTime": 0.1,
+     "castRange": 370,
+     "castRadius": 370,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BuffDuration": 4,
+      "SlowPotency": [
+       0.15,
+       0.18,
+       0.21,
+       0.24,
+       0.27,
+       0.3
+      ],
+      "SlowDuration": 2,
+      "StormBaseDamage": [
+       20,
+       36,
+       52,
+       68,
+       84,
+       100
+      ],
+      "StormAPRatio": 0.00035
+     },
+     "formulas": {
+      "PercentHPBlast": "byLevel(0.08 → 0.14) + StormAPRatio × AP  [shown as %]",
+      "StormDamage": "StormBaseDamage + 0.35 × AP",
+      "EmpoweredSlow": "0.05  [shown as %]",
+      "PulseDamage": "byLevel(10 → 40) + 0.35 × AP",
+      "{817f8a73}": "byLevel(-400 → -100)",
+      "DamageToMinions_Scaling": "levelBreakpoints(L1 0.5, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1, L21:+0.1, L26:+0.1)  [shown as %]",
+      "{af259c48}": "byLevel(5 → 35)",
+      "MonsterCap": "byLevel(10 → 50)"
+     }
+    },
+    {
+     "name": "UdyrRActivation",
+     "cooldown": 6,
+     "cost": [
+      50,
+      45,
+      40,
+      35,
+      30
+     ],
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       15,
+       25,
+       35,
+       45,
+       55,
+       65
+      ],
+      "effect2": [
+       40,
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect3": [
+       16,
+       24,
+       32,
+       40,
+       48,
+       56
+      ]
+     }
+    },
+    {
+     "name": "UdyrR2Activation",
+     "cooldown": 6,
+     "cost": [
+      50,
+      45,
+      40,
+      35,
+      30
+     ],
+     "castRange": 600,
+     "missileSpeed": 1500,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       15,
+       25,
+       35,
+       45,
+       55,
+       65
+      ],
+      "effect2": [
+       40,
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect3": [
+       16,
+       24,
+       32,
+       40,
+       48,
+       56
+      ]
+     }
+    },
+    {
+     "name": "UdyrRAttack1",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    },
+    {
+     "name": "UdyrRAttack2",
+     "cooldown": 0,
+     "castRange": 125,
+     "missileSpeed": 467,
+     "castRadius": 125
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "UdyrPassive",
+   "values": {
+    "UdyrAHAmountPerCloudDragon": 6,
+    "GlobalCD": 1.5,
+    "GlobalCDEmpowered": 0.5,
+    "SwapChargeBonus": 1,
+    "MaxCharge": 1000,
+    "UltCDReduction": 0.05,
+    "AttackSpeedDuration": 4,
+    "UltCDMultiplier": 1
+   },
+   "formulas": {
+    "{6a8aaac9}": "byLevel(15 → 15)",
+    "AttackSpeed": "0.3  [shown as %]",
+    "{1cfcbfbe}": "byLevel(0.3 → 0.8)  [shown as %]",
+    "{1800f4cb}": "byLevel(0.2 → 0.3)  [shown as %]",
+    "UltCD": "(levelBreakpoints(L1 50, +0/lvl; L6:+-10, L11:+-10, L16:+-10)) × UltCDMultiplier",
+    "LightningDamage": "undefined + 0.1 × AD + 0.2 × AP",
+    "{73fab8fe}": "10 + 0.3 × AD + 0.4 × AP",
+    "{5e1424c3}": "20 + 0.05 × max health",
+    "{01dc7936}": "byLevel(5 → 40) + 0.4 × AD"
+   }
+  }
+ ]
+}

@@ -1,0 +1,420 @@
+{
+ "key": "Diana",
+ "name": "Diana",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Moonsilver Blade",
+   "maxRank": 1,
+   "description": "Every third strike cleaves nearby enemies for an additional magic damage. After casting a spell, Diana gains Attack Speed for 5 seconds.",
+   "spells": [
+    {
+     "name": "DianaPassive",
+     "cooldown": [
+      28,
+      24,
+      20,
+      16,
+      12,
+      12
+     ],
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "APRatio": 0.5,
+      "BuffDuration": 5,
+      "AttackSpeedValue": 0.3,
+      "AttackCount": 3,
+      "MonsterMod": 2.7
+     },
+     "formulas": {
+      "CleaveDamage": "levelBreakpoints(L1 20, +5/lvl; L7:+10/lvl, L12:+15/lvl, L17:+25/lvl) + APRatio × AP",
+      "BonusAS": "byLevel(0.15 → 0.35)  [shown as %]",
+      "EmpoweredAS": "(BonusAS) × 3"
+     }
+    },
+    {
+     "name": "DianaAttackSpeed"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Crescent Strike",
+   "maxRank": 5,
+   "description": "Unleashes a bolt of lunar energy in an arc dealing magic damage.\n\nAfflicts enemies struck with Moonlight, revealing them if they are not stealthed for 3 seconds.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "DianaQ",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": 50,
+     "castRange": 25000,
+     "missileSpeed": 1300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MoonlightDuration": 3,
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "APRatio": 0.7
+     },
+     "effects": {
+      "effect2": 1,
+      "effect3": 1.5,
+      "effect4": 3
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    },
+    {
+     "name": "DianaQInnerMissile",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "DianaQOuterMissile",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 1700,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Pale Cascade",
+   "maxRank": 5,
+   "description": "Diana creates three orbiting spheres that detonate on contact with enemies to deal damage in an area. She also gains a temporary shield that absorbs damage. If her third sphere detonates, the shield gains additional strength.",
+   "ddragonCooldown": [
+    15,
+    13.5,
+    12,
+    10.5,
+    9
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "DianaOrbs",
+     "cooldown": [
+      15,
+      13.5,
+      12,
+      10.5,
+      9
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castTime": 0.25,
+     "castRange": 750,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ShieldBase": [
+       45,
+       60,
+       75,
+       90,
+       105
+      ],
+      "OrbDamage": [
+       20,
+       32,
+       44,
+       56,
+       68
+      ],
+      "ShieldAPRatio": 0.3,
+      "ShieldDuration": 5,
+      "OrbAPRatio": 0.18,
+      "ShieldBHPRatio": 0.14
+     },
+     "effects": {
+      "effect1": 5,
+      "effect4": 1,
+      "effect5": 4
+     },
+     "formulas": {
+      "ShieldValue": "ShieldBase + ShieldAPRatio × AP + ShieldBHPRatio × bonus max health",
+      "TotalDamage": "OrbDamage + OrbAPRatio × AP",
+      "TotalMaxDamage": "(TotalDamage) × 3"
+     }
+    },
+    {
+     "name": "DianaShield",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       70,
+       115,
+       160,
+       205,
+       250
+      ],
+      "effect2": 10,
+      "effect3": 6,
+      "effect4": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect5": 2
+     }
+    },
+    {
+     "name": "DianaOrbsMissile",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "missileSpeed": 900,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Lunar Rush",
+   "maxRank": 5,
+   "description": "Becomes the living embodiment of the vengeful moon, dashing to an enemy and dealing magic damage.\n\nLunar Rush has no cooldown when used to dash to an enemy afflicted with Moonlight. All other enemies will have the Moonlight debuff removed regardless of whether they were the target of Lunar Rush.",
+   "ddragonCooldown": [
+    22,
+    20,
+    18,
+    16,
+    14
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "DianaTeleport",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 825,
+     "missileSpeed": 20,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       70,
+       90,
+       110,
+       130
+      ],
+      "APRatio": 0.6,
+      "CDResetTime": 0.25
+     },
+     "effects": {
+      "effect1": [
+       4,
+       4,
+       4,
+       0,
+       0
+      ],
+      "effect2": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect3": [
+       50,
+       75,
+       100,
+       0,
+       0
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Moonfall",
+   "maxRank": 3,
+   "description": "Diana reveals and draws in all nearby enemies and slows them.\n\nIf Diana pulls in one or more enemy champions, the moonlight crashes down onto her after a short delay, dealing magic damage in an area around her, increased for each target beyond the first pulled.",
+   "ddragonCooldown": [
+    100,
+    90,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "DianaR",
+     "cooldown": [
+      100,
+      90,
+      80
+     ],
+     "cost": 100,
+     "castRange": 475,
+     "castRadius": 475,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       200,
+       300,
+       400
+      ],
+      "Delay": 1,
+      "SlowPotency": [
+       -0.4,
+       -0.5,
+       -0.6
+      ],
+      "SlowDuration": 2,
+      "SlowTooltip": [
+       40,
+       50,
+       60
+      ],
+      "MultihitAmp": [
+       35,
+       60,
+       85
+      ]
+     },
+     "effects": {
+      "effect1": [
+       -0.35,
+       -0.4,
+       -0.45
+      ],
+      "effect2": 2,
+      "effect3": 0.5,
+      "effect4": 3,
+      "effect5": 4
+     },
+     "formulas": {
+      "RExplosionDamage": "Damage + 0.6 × AP",
+      "RMultiHitAmplification": "MultiHitAmp + 0.15 × AP",
+      "MaxDamage": "(RMultiHitAmplification) × 5"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

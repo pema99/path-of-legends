@@ -1,0 +1,424 @@
+{
+ "key": "Kled",
+ "name": "Kled",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Skaarl, the Cowardly Lizard",
+   "maxRank": 1,
+   "description": "Kled rides his trusty steed, Skaarl, who takes damage for him. When Skaarl's health depletes, Kled dismounts.\n\nWhile dismounted, Kled's abilities change and he deals less damage to champions. Kled can restore Skaarl's courage by fighting enemies. At maximum courage, Kled remounts with a portion of Skaarl's health.",
+   "spells": [
+    {
+     "name": "KledPassive",
+     "cooldown": 0,
+     "values": {
+      "CourageVsChamps": 15,
+      "CourageVsOther": 5,
+      "CourageLastHit": 5,
+      "DismountedResistRatio": 0.01,
+      "DismountedMSPenalty": 40,
+      "RemountDashDuration": 0.25,
+      "MountReturnTime": 0.25,
+      "DismountInvulnWindow": 0.5,
+      "DismountDistanceBase": 200,
+      "DismountSpeedRadius": 1200,
+      "ResistBonusPerEnemy": 0.3,
+      "ResistBonusRange": 1400,
+      "MountCD": 30
+     },
+     "formulas": {
+      "DismountedMS": "levelBreakpoints(L1 70, +5/lvl)",
+      "SkaarlHealth": "byLevel(400 → 1400)",
+      "SkaarlRemountHealth": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]",
+      "DismountedResistBonus": "4 + DismountedResistRatio × bonus max health",
+      "MountCooldown": "MountCD",
+      "DismountedResistBonusMax": "(DismountedResistBonus) × 2.5",
+      "DismountedAttackPenalty": "levelBreakpoints(L1 0.15, +0/lvl; L6:+-0.05, L11:+-0.05, L16:+-0.05)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Bear Trap on a Rope",
+   "maxRank": 5,
+   "description": "Kled throws a bear trap that damages and hooks an enemy champion. If shackled for a short duration, the target takes additional physical damage and is yanked toward Kled.\n\nWhen dismounted, this ability is replaced by Pocket Pistol, a ranged gun blast that knocks back Kled and restores courage.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "KledQ",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "castTime": 0.25,
+     "castRange": 800,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "GrievousAmount": 0.4,
+      "GrievousDuration": 5,
+      "SlowAmount": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "SlowDuration": 2.5,
+      "CouragePerPellet": 5,
+      "DismountedBaseDamage": [
+       35,
+       50,
+       65,
+       80,
+       95
+      ],
+      "FirstHitBaseDamage": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "TetherPopTime": 1.75,
+      "TetherPopDamageMultiplier": 2,
+      "MinionDamageMultiplier": 1.5,
+      "MissileSpawnCheckRadius": 60
+     },
+     "formulas": {
+      "TotalDamage": "FirstHitBaseDamage + 0.6 × bonus AD",
+      "TotalYankDamage": "(TotalDamage) × TetherPopDamageMultiplier",
+      "DismountedQDamage": "DismountedBaseDamage + 0.65 × bonus AD"
+     }
+    },
+    {
+     "name": "KledQMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 2000,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Violent Tendencies",
+   "maxRank": 5,
+   "description": "Kled gains massive attack speed for four attacks. The fourth attack deals more damage.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "KledW",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "values": {
+      "WCooldown": [
+       13,
+       12,
+       11,
+       10,
+       9
+      ],
+      "ChampCooldownRefund": 1.5,
+      "NonChampCooldownRefund": 0.5,
+      "AttackSpeed": 1.5,
+      "4HitMaxHealthDamage": [
+       4.5,
+       5,
+       5.5,
+       6,
+       6.5
+      ],
+      "BaseFlatDamage": [
+       20,
+       30,
+       40,
+       50,
+       60
+      ],
+      "ActiveDuration": 4,
+      "MonsterCap": 200
+     },
+     "formulas": {
+      "PercentDamage": "(4HitMaxHealthDamage + 0.02 × bonus AD + 0.004 × bonus max health) × 0.01  [shown as %]"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Jousting",
+   "maxRank": 5,
+   "description": "Kled dashes, dealing physical damage and gaining a short burst of speed. Kled can cast this ability again to dash back through his initial target, dealing the same damage.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KledE",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "castRange": 550,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DashSpeed": 600,
+      "BaseDamage": [
+       35,
+       60,
+       85,
+       110,
+       135
+      ],
+      "MoveSpeed": 0.5,
+      "MoveSpeedDuration": 1,
+      "RecastWindow": 3,
+      "PassthroughDistance": 350,
+      "TetherRange": 700
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.55 × bonus AD"
+     }
+    },
+    {
+     "name": "KledE2",
+     "cooldown": 0,
+     "castRange": 625,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KledEDash",
+     "cooldown": 0,
+     "castRange": 1000,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Chaaaaaaaarge!!!",
+   "maxRank": 3,
+   "description": "Kled and Skaarl charge to a location, leaving a speed-granting trail behind them and gaining a shield. Skaarl locks onto and rams the first enemy champion encountered.",
+   "ddragonCooldown": [
+    140,
+    125,
+    110
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    3500,
+    4000,
+    4500
+   ],
+   "spells": [
+    {
+     "name": "KledR",
+     "cooldown": [
+      140,
+      125,
+      110
+     ],
+     "castRange": [
+      3500,
+      4000,
+      4500
+     ],
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldCapBase": [
+       200,
+       300,
+       400
+      ],
+      "PercentHPBase": [
+       4,
+       6,
+       8
+      ],
+      "DashAreaRange": 700,
+      "BackwardsCheckRange": 150,
+      "AreaTriggerRadius": 500,
+      "TOOLTIPRange": [
+       3500,
+       4000,
+       4500
+      ],
+      "SecondsToMaxPower": 3
+     },
+     "formulas": {
+      "{31b91b32}": "3 × bonus AD",
+      "{598e3ed3}": "PercentHPBase + 0.03 × bonus AD",
+      "MaximumShield": "ShieldCapBase + 3 × bonus AD",
+      "MaximumChargeDamage": "(PercentHPBase + 0.03 × bonus AD) × 0.03  [shown as %]",
+      "MinimumDamageTooltip": "(PercentHPBase + 0.03 × bonus AD) × 0.01  [shown as %]"
+     }
+    },
+    {
+     "name": "KledRChargeAllySpeedBuff"
+    },
+    {
+     "name": "KledRDash",
+     "cooldown": [
+      160,
+      140,
+      120
+     ],
+     "castRange": 5000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       4,
+       5,
+       6
+      ],
+      "effect2": 4,
+      "effect3": [
+       50,
+       60,
+       70
+      ],
+      "effect4": [
+       200,
+       300,
+       400
+      ],
+      "effect5": 3,
+      "effect6": [
+       100,
+       150,
+       0
+      ],
+      "effect7": 30,
+      "effect8": [
+       100,
+       225,
+       300
+      ],
+      "effect9": 3
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "KledRiderQ",
+   "cooldown": 3,
+   "castTime": 0.25,
+   "castRange": 10000,
+   "missileSpeed": 1200,
+   "castRadius": 210,
+   "maxAmmo": 2,
+   "ammoRechargeTime": 20,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "CouragePerPellet": 5,
+    "MountedBaseDamage": [
+     30,
+     55,
+     80,
+     105,
+     130,
+     155
+    ],
+    "DismountedBaseDamage": [
+     35,
+     50,
+     65,
+     80,
+     95,
+     110
+    ],
+    "RechargeTime": [
+     18,
+     16,
+     14,
+     12,
+     10,
+     8
+    ],
+    "FalloffPerMissile": 0.2,
+    "KnockbackDistance": 300,
+    "MissileSpawnCheckRadius": 55
+   },
+   "formulas": {
+    "TotalDamage": "DismountedBaseDamage + 0.65 × bonus AD",
+    "MountedQCalc": "MountedBaseDamage + 0.6 × bonus AD",
+    "TOOLTIPAmmoRecharge": "(RechargeTime) × cooldownMultiplier"
+   }
+  }
+ ]
+}

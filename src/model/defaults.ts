@@ -59,7 +59,7 @@ export function defaultInput(): CalcInput {
   return {
     champion: DEFAULT_CHAMPION,
     level,
-    ranks: autoRanks(level, kit.defaultMaxOrder),
+    ranks: autoRanks(level, kit.defaultMaxOrder, kit),
     items: [3047, 3084, 3068],
     runes: {
       primaryTree: 8400,

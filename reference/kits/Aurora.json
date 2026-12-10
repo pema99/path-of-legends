@@ -1,0 +1,346 @@
+{
+ "key": "Aurora",
+ "name": "Aurora",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Spirit Abjuration",
+   "maxRank": 1,
+   "description": "Aurora's spells and attacks exorcise spirits from the enemies she damages. Exorcised spirits follow Aurora around and heal her.",
+   "spells": [
+    {
+     "name": "AuroraPassive",
+     "values": {
+      "DebuffDuration": 4,
+      "SpiritModeDuration": 4,
+      "BaseHPDamage": 0.01,
+      "MonsterMaxDamage": 90,
+      "MSIncrease": 5,
+      "BonusMsIncrease": 0.02
+     },
+     "formulas": {
+      "ProcDamage": "BaseHPDamage + 0.00027 × AP  [shown as %]",
+      "MoveSpeedCalc": "levelBreakpoints(L1 0.05, +0/lvl; L2:+0.002 +0.002/lvl) + 0.0003 × AP  [shown as %]",
+      "HealCalc": "byLevel(3 → 20) + 0.02 × AP",
+      "{394d1781}": "levelBreakpoints(L1 10, +10/lvl) + MonsterMaxDamage",
+      "BonusMSCalc": "BonusMsIncrease + 0.00015 × AP  [shown as %]",
+      "CooldownDuration": "byLevel(5 → 5)",
+      "{406b6e3e}": "({\"mSpellCalculationKey\":\"ProcDamage\",\"__type\":\"{f3cbe7b2}\"}) × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Twofold Hex",
+   "maxRank": 5,
+   "description": "Aurora sends out a missile that curses any enemies it hits. She can then recast the ability to draw active curses back toward herself, damaging foes who are hit along the way.",
+   "ddragonCooldown": [
+    9,
+    8.5,
+    8,
+    7.5,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "AuroraQ",
+     "cooldown": [
+      9,
+      8.5,
+      8,
+      7.5,
+      7
+     ],
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 1600,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       45,
+       70,
+       95,
+       120,
+       145
+      ],
+      "DamageReduction": 0.2,
+      "Q2BaseDamage": [
+       45,
+       70,
+       95,
+       120,
+       145
+      ],
+      "MarkDuration": 3.5,
+      "MinionDamageReduction": 0.1,
+      "MissingHealthPercentMod": 0.5,
+      "Q2MinionMod": 0.4
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.4 × AP",
+      "{f7c018c7}": "Q2BaseDamage + 0.4 × AP",
+      "Q2DamageMax": "(Q2BaseDamage + 0.4 × AP) × 1.5"
+     }
+    },
+    {
+     "name": "AuroraQRecast",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1000,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AuroraQReturnMissile",
+     "cooldown": 0,
+     "castTime": 0.35,
+     "castRange": 25000,
+     "castRadius": 210,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "CDRefund": 1.5,
+      "CD": 4
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.65 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Across the Veil",
+   "maxRank": 5,
+   "description": "Aurora leaps in a direction of her choosing, entering the spirit realm upon landing, becoming invisible, and gaining Move Speed for a short duration of time.",
+   "ddragonCooldown": [
+    22,
+    21,
+    20,
+    19,
+    18
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    700,
+    700,
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "AuroraW",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": 80,
+     "castTime": 0.25,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "InvisDuration": [
+       1,
+       1.15,
+       1.3,
+       1.45,
+       1.6
+      ],
+      "DashBonusSpeed": 350,
+      "JumpDistance": 300,
+      "WallCheatDistance": 450,
+      "MoveSpeedBonus": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "The Weirding",
+   "maxRank": 5,
+   "description": "Aurora converges the realms, sending out a blast of spirit magic that damages and slows enemies before Aurora hops backward to safety.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    825,
+    825,
+    825,
+    825,
+    825
+   ],
+   "spells": [
+    {
+     "name": "AuroraE",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": 80,
+     "castTime": 0.35,
+     "castRange": 825,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "SlowPercent": -0.8,
+      "SelfKnockBackDistance": 250,
+      "AoELength": 825,
+      "AoEWidth": 175,
+      "SlowDecay": 0.85,
+      "SlowDuration": 1
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.7 × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Between Worlds",
+   "maxRank": 3,
+   "description": "Aurora leaps in a direction of her choosing, releasing a shockwave that damages and slows any enemies it hits. Afterward, she creates an area that slows enemies within it and allows Aurora to teleport from one side of the area to the other.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    250,
+    250,
+    250
+   ],
+   "spells": [
+    {
+     "name": "AuroraR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": 100,
+     "castRange": 700,
+     "castRadius": 750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       175,
+       275,
+       375
+      ],
+      "SlowPercent": -0.3,
+      "ExitBaseDamage": [
+       50,
+       100,
+       150
+      ],
+      "ExitSlowPercent": -0.5,
+      "AreaDuration": [
+       3,
+       3.5,
+       4
+      ],
+      "AoESize": 700,
+      "StunDuration": [
+       1.5,
+       1.75,
+       2
+      ],
+      "MSMultiplier": 2,
+      "JumpMaxDistance": 250,
+      "JumpMinDistance": 25
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 0.7 × AP"
+     }
+    },
+    {
+     "name": "AuroraRMissile",
+     "cooldown": 0,
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "AuroraRRecast",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

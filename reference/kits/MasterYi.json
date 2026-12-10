@@ -1,0 +1,337 @@
+{
+ "key": "MasterYi",
+ "name": "Master Yi",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Double Strike",
+   "maxRank": 1,
+   "description": "Every few consecutive basic attack, Master Yi strikes twice.",
+   "spells": [
+    {
+     "name": "MasterYiPassive",
+     "values": {
+      "StackDuration": 4,
+      "AttackCount": 4
+     },
+     "formulas": {
+      "TotalDamage": "0.5 × AD"
+     }
+    },
+    {
+     "name": "MasterYiDoubleStrike",
+     "cooldown": 0,
+     "castRange": 20,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Alpha Strike",
+   "maxRank": 5,
+   "description": "Master Yi teleports across the battlefield with blinding speed, dealing physical damage to multiple units in his path, while simultaneously becoming untargetable. Alpha Strike can critically strike and deals bonus physical damage to monsters. Basic attacks reduce Alpha Strike's cooldown.",
+   "ddragonCooldown": [
+    20,
+    19.5,
+    19,
+    18.5,
+    18
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "AlphaStrike",
+     "cooldown": [
+      20,
+      19.5,
+      19,
+      18.5,
+      18
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 600,
+     "missileSpeed": 4000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "SubsequentHitMultiplier": 0.25,
+      "BaseDamage": [
+       20,
+       40,
+       60,
+       80,
+       100
+      ],
+      "BonusMonsterDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "AttackDamageRatio": 0.6,
+      "BonusCritDamageRatio": 1,
+      "BasicAttackCDR": 1,
+      "AlphaStrikeBounces": 4,
+      "BaseOnHitMultiplier": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + AttackDamageRatio × AD",
+      "SubesquentDamage": "((BaseDamage + AttackDamageRatio × AD)) × SubsequentHitMultiplier",
+      "CritBonus": "(TotalDamage) × (BonusCritDamageRatio) × ((1 × crit damage + -1))",
+      "{b0f66055}": "(SubesquentDamage) × (BonusCritDamageRatio) × ((1 × crit damage + -1))",
+      "SingleTotalDamage": "(TotalDamage) × (1 + (SubsequentHitMultiplier) × ((-1 + AlphaStrikeBounces)))",
+      "SingleCritTotalDamage": "(((BaseDamage + AttackDamageRatio × AD)) × ((1 + (SubsequentHitMultiplier) × ((-1 + AlphaStrikeBounces))))) × (BonusCritDamageRatio) × (1 × crit damage)"
+     }
+    },
+    {
+     "name": "AlphaStrikeBounce",
+     "cooldown": [
+      18,
+      16.5,
+      15,
+      13.5,
+      12
+     ],
+     "castTime": 0.1,
+     "castRange": 3000,
+     "missileSpeed": 4000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       10,
+       45,
+       80,
+       115,
+       150
+      ],
+      "effect2": 50,
+      "effect3": [
+       75,
+       100,
+       125,
+       150,
+       175
+      ],
+      "effect4": 1,
+      "effect5": 0.25
+     }
+    },
+    {
+     "name": "AlphaStrikeMissile",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 2000,
+     "missileSpeed": 4000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "AlphaStrikeMissileReturn",
+     "cooldown": 0,
+     "castTime": 0.1,
+     "castRange": 2000,
+     "missileSpeed": 4000,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "AlphaStrikeTeleport",
+     "cooldown": 210,
+     "castRange": 10000,
+     "castRadius": 100
+    }
+   ]
+  },
+  "W": {
+   "name": "Meditate",
+   "maxRank": 5,
+   "description": "Master Yi rejuvenates his body by focus of mind, restoring Health and taking reduced damage for a short time. In addition, Master Yi will gain stacks of Double Strike and pause the remaining duration on Wuju Style and Highlander for each second he channels.",
+   "ddragonCooldown": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "Meditate",
+     "cost": 40,
+     "castRange": 20,
+     "missileSpeed": 828.5,
+     "castRadius": 550,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseHeal": [
+       120,
+       200,
+       280,
+       360,
+       440
+      ],
+      "HealDuration": 4,
+      "MaxMissingHealthPercent": 1,
+      "TickFrequency": 0.5,
+      "DamageReduction": [
+       0.45,
+       0.475,
+       0.5,
+       0.525,
+       0.55
+      ],
+      "DamageReductionTowerMod": 0.5,
+      "BaseManaCost": 40,
+      "PercentManaCostPerSecond": 0.06,
+      "InitialExtraDR": [
+       0.25,
+       0.225,
+       0.2,
+       0.175,
+       0.15
+      ],
+      "InitialExtraDRDuration": 0.5,
+      "DRLinger": 0.5
+     },
+     "formulas": {
+      "TotalHeal": "BaseHeal + 1 × AP",
+      "InitialDR": "(DamageReduction + InitialExtraDR)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Wuju Style",
+   "maxRank": 5,
+   "description": "Grants bonus true damage on basic attacks.",
+   "ddragonCooldown": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "spells": [
+    {
+     "name": "WujuStyle",
+     "cooldown": 14,
+     "castRange": 20,
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "ADRatio": 0.35,
+      "Duration": 5,
+      "LegacySwordVFXDuration": 3
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + ADRatio × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Highlander",
+   "maxRank": 3,
+   "description": "Master Yi moves with unparalleled agility, temporarily increasing his Move Speed and Attack Speed as well as making him immune to all slowing effects. While active, Champion kills or assists extend Highlander's duration. Passively reduces cooldown for his other abilities on a kill or assist.",
+   "ddragonCooldown": [
+    85,
+    85,
+    85
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "Highlander",
+     "cooldown": 85,
+     "cost": 100,
+     "castRange": 1,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RDuration": 7,
+      "RASBonus": [
+       25,
+       45,
+       65
+      ],
+      "RMSBonus": [
+       40,
+       50,
+       60
+      ],
+      "RKillAssistExtension": 7,
+      "RCooldownRefund": 0.7
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

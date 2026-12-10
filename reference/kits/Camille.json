@@ -1,0 +1,475 @@
+{
+ "key": "Camille",
+ "name": "Camille",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Adaptive Defenses",
+   "maxRank": 1,
+   "description": "Basic attacks on champions grant a shield equal to a percentage of Camille's maximum health against their damage type (Physical or Magic) for a brief duration.",
+   "spells": [
+    {
+     "name": "CamillePassive",
+     "values": {
+      "ShieldDuration": 2
+     },
+     "formulas": {
+      "PassiveCooldown": "levelBreakpoints(L1 14, +0/lvl; L7:+-3, L13:+-3)",
+      "ShieldAmount": "(levelBreakpoints(L1 0.1, +0/lvl; L7:+0.05, L13:+0.05, L19:+0.05)) × max health"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Precision Protocol",
+   "maxRank": 5,
+   "description": "Camille's next attack deals bonus damage and grants bonus Move Speed. This spell can be recast for a short period of time, doing significantly increased bonus damage if Camille delays a period of time between the two attacks.",
+   "ddragonCooldown": [
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "ddragonCost": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "CamilleQ",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "cost": 25,
+     "castTime": 0.25,
+     "castRange": 325,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "QRampUpTime": 1.5,
+      "BonusAARange": 50,
+      "TADRatio": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "MSBonus": [
+       0.25,
+       0.3,
+       0.35,
+       0.4,
+       0.45
+      ],
+      "MSDuration": 1,
+      "QEmpoweredAmp": 2,
+      "Q2Duration": 2,
+      "QTotalRecastTime": 3.5
+     },
+     "formulas": {
+      "DamageConversionPercentage": "levelBreakpoints(L1 0.4, +0.04/lvl; L17:)  [shown as %]",
+      "BonusDamage": "tADRatio × AD",
+      "EmpoweredBonusDamage": "(BonusDamage) × QEmpoweredAmp"
+     }
+    },
+    {
+     "name": "CamilleQ2",
+     "cooldown": [
+      9,
+      8.25,
+      7.5,
+      6.75,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 325,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 1.5,
+      "effect2": 50,
+      "effect3": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "effect4": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "effect5": 1,
+      "effect6": 0.55,
+      "effect7": 0.03,
+      "effect8": 0.8
+     }
+    },
+    {
+     "name": "CamilleQAttack",
+     "cooldown": 0,
+     "castRange": 100,
+     "missileSpeed": 467,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "CamilleQAttackEmpowered",
+     "cooldown": 0,
+     "castRange": 100,
+     "missileSpeed": 467,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Tactical Sweep",
+   "maxRank": 5,
+   "description": "Camille blasts in a cone after a delay, dealing damage. Enemies in the outer half are slowed and take extra damage, while also healing Camille.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    610,
+    610,
+    610,
+    610,
+    610
+   ],
+   "spells": [
+    {
+     "name": "CamilleW",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1750,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "BADRatio": 0.6,
+      "SlowDuration": 2,
+      "ChargeDuration": 0.75,
+      "SlowPercentage": 80,
+      "OuterConeMaxHPDamage": [
+       0.07,
+       0.075,
+       0.08,
+       0.085,
+       0.09
+      ],
+      "ADRequiredFor1PercentDamage": 40,
+      "ADRequiredTooltipOnly": 0.00025,
+      "MonsterDamageReduction": 50,
+      "OuterConeHealingRatio": 100,
+      "BlastLength": 650,
+      "ConeAngle": 35
+     },
+     "formulas": {
+      "OuterEdgeTooltip": "OuterConeMaxHPDamage + ADRequiredTooltipOnly × bonus AD  [shown as %]",
+      "BaseDamageTotal": "BaseDamage + BADRatio × bonus AD",
+      "MonsterHealthDamageCap": "300"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Hookshot",
+   "maxRank": 5,
+   "description": "Camille pulls herself to a wall, leaping off and knocking up enemy champions upon landing.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "CamilleE",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": 70,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "EMinionMonsterGhostDuration": 3,
+      "KnockupDuration": 0.75,
+      "ASBuff": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "DashSpeed": 1050,
+      "ASDuration": 5,
+      "WallHangDuration": 1,
+      "E2LongDashRange": 800,
+      "E2ShortDashRange": 400,
+      "ECollisionRange": 130,
+      "BADRatio": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "CamilleEDash2",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "castRange": 800,
+     "castRadius": 800,
+     "effects": {
+      "effect1": 0.75,
+      "effect2": [
+       0.4,
+       0.5,
+       0.6,
+       0.7,
+       0.8
+      ],
+      "effect3": [
+       60,
+       95,
+       130,
+       165,
+       200
+      ],
+      "effect4": 1050,
+      "effect5": 5,
+      "effect6": 1,
+      "effect7": 800,
+      "effect8": 400,
+      "effect9": 130
+     }
+    },
+    {
+     "name": "CamilleELeftMissile",
+     "cooldown": [
+      14,
+      12.5,
+      11,
+      9.5,
+      8
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect2": 1.5
+     }
+    },
+    {
+     "name": "CamilleEMissile",
+     "cooldown": [
+      14,
+      12.5,
+      11,
+      9.5,
+      8
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect2": 1.5
+     }
+    },
+    {
+     "name": "CamilleERightMissile",
+     "cooldown": [
+      14,
+      12.5,
+      11,
+      9.5,
+      8
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       40,
+       65,
+       90,
+       115,
+       140
+      ],
+      "effect2": 1.5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "The Hextech Ultimatum",
+   "maxRank": 3,
+   "description": "Camille dashes to target champion, anchoring them to the area. She also deals bonus magic damage to the target with her basic attacks.",
+   "ddragonCooldown": [
+    140,
+    115,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "CamilleR",
+     "cooldown": [
+      140,
+      115,
+      90
+     ],
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 475,
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RPercentCurrentHPDamage": [
+       4,
+       6,
+       8
+      ],
+      "RDuration": [
+       2.5,
+       3.25,
+       4
+      ],
+      "RCircleRadius": 425
+     }
+    },
+    {
+     "name": "CamilleRTether",
+     "cooldown": [
+      110,
+      100,
+      90
+     ],
+     "cost": 100,
+     "castRange": 1150,
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       200,
+       325,
+       450
+      ],
+      "effect2": 70
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

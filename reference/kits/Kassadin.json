@@ -1,0 +1,348 @@
+{
+ "key": "Kassadin",
+ "name": "Kassadin",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Void Stone",
+   "maxRank": 1,
+   "description": "Kassadin takes reduced magic damage and ignores unit collision.",
+   "spells": [
+    {
+     "name": "VoidStone",
+     "values": {
+      "DamageReductionPercent": 0.1
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Null Sphere",
+   "maxRank": 5,
+   "description": "Kassadin fires an orb of void energy at a target, dealing damage and interrupting channels. The excess energy forms around himself, granting a temporary shield that absorbs magic damage.",
+   "ddragonCooldown": [
+    9,
+    8.5,
+    8,
+    7.5,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "NullLance",
+     "cooldown": [
+      9,
+      8.5,
+      8,
+      7.5,
+      7
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castTime": 0.25,
+     "castRange": 650,
+     "missileSpeed": 1400,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "ShieldAmount": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "ShieldDuration": 1.5
+     },
+     "effects": {
+      "effect1": [
+       65,
+       95,
+       125,
+       155,
+       185
+      ],
+      "effect3": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect4": 1.5
+     },
+     "formulas": {
+      "TotalShield": "ShieldAmount + 0.3 × AP",
+      "TotalDamage": "BaseDamage + 0.8 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Nether Blade",
+   "maxRank": 5,
+   "description": "Passive: Kassadin's basic attacks deal bonus magic damage. Active: Kassadin's next basic attack deals significant bonus magic damage and restores Mana.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "NetherBlade",
+     "cooldown": 7,
+     "cost": 1,
+     "castRange": 1,
+     "castRadius": 100,
+     "values": {
+      "ActiveBaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "PassiveBaseDamage": 25,
+      "MissingManaRatio": [
+       4,
+       4.5,
+       5,
+       5.5,
+       6
+      ],
+      "ChampionMissingManaRatio": [
+       20,
+       22.5,
+       25,
+       27.5,
+       30
+      ]
+     },
+     "effects": {
+      "effect1": [
+       4,
+       4.5,
+       5,
+       5.5,
+       6
+      ],
+      "effect2": 25,
+      "effect3": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "effect4": [
+       20,
+       22.5,
+       25,
+       27.5,
+       30
+      ]
+     },
+     "formulas": {
+      "ActiveDamage": "ActiveBaseDamage + 0.8 × AP",
+      "OnHitDamage": "PassiveBaseDamage + 0.1 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Force Pulse",
+   "maxRank": 5,
+   "description": "Kassadin draws energy from spells cast in his vicinity. Upon charging up, Kassadin can use Force Pulse to damage and slow enemies in a cone in front of him.",
+   "ddragonCooldown": [
+    21,
+    20,
+    19,
+    18,
+    17
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "ForcePulse",
+     "cooldown": [
+      21,
+      20,
+      19,
+      18,
+      17
+     ],
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castTime": 0.25,
+     "castRadius": 350,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ReductionPerSpellCast": 0.75,
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "APRatio": 0.7,
+      "SlowAmount": [
+       50,
+       55,
+       60,
+       65,
+       70
+      ],
+      "SlowDuration": 1
+     },
+     "effects": {
+      "effect2": [
+       50,
+       55,
+       60,
+       65,
+       70
+      ],
+      "effect3": 1
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Riftwalk",
+   "maxRank": 3,
+   "description": "Kassadin teleports to a nearby location dealing damage to nearby enemy units. Multiple Riftwalks in a short period of time cost additional Mana but also deal additional damage.",
+   "ddragonCooldown": [
+    5,
+    3.5,
+    2
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40
+   ],
+   "range": [
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "RiftWalk",
+     "cooldown": [
+      5,
+      3.5,
+      2
+     ],
+     "cost": 40,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 270,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseCD": [
+       5,
+       3.5,
+       2
+      ],
+      "RBaseCost": 40,
+      "RBaseDamage": [
+       80,
+       95,
+       110
+      ],
+      "StackDamage": [
+       35,
+       45,
+       55
+      ],
+      "APRatio": 0.5,
+      "APStackRatio": 0.07,
+      "RStackDuration": 15,
+      "MaxStacks": 4,
+      "RManaRatio": 2,
+      "RStackManaRatio": 1,
+      "RiftWalkBaseDamage": [
+       70,
+       90,
+       110
+      ],
+      "CastRange": 500
+     },
+     "formulas": {
+      "BaseDamage": "RBaseDamage + APRatio × AP + 0.02 × resource",
+      "BonusDamage": "StackDamage + APStackRatio × AP + 0.01 × resource"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,412 @@
+{
+ "key": "Gnar",
+ "name": "Gnar",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Rage Gene",
+   "maxRank": 1,
+   "description": "While in combat Gnar generates Rage. At maximum Rage his next ability will transform him into Mega Gnar, granting increased survivability and access to new spells.",
+   "spells": [
+    {
+     "name": "GnarPassive",
+     "values": {
+      "MegaHealthStartingValue": 100,
+      "MegaHealthEndingValue": 831,
+      "TiredDuration": 15
+     },
+     "formulas": {
+      "TotalAttackRange": "byLevel(0 → 100)",
+      "TotalMS": "levelBreakpoints(L1 0, +1/lvl; L16:+2/lvl)",
+      "TotalAS": "byLevel(0.055 → 0.99)  [shown as %]",
+      "TotalMegaGnarHealth": "{\"StartDataValue\":\"MegaHealthStartingValue\",\"EndDataValue\":\"MegaHealthEndingValue\",\"__type\":\"{ee18a47b}\"}",
+      "TotalMegaGnarArmor": "byLevel(3.5 → 54.5)",
+      "TotalMegaGnarMR": "byLevel(3.5 → 63)",
+      "TotalMegaGnarAD": "byLevel(6 → 48.5)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Boomerang Throw / Boulder Toss",
+   "maxRank": 5,
+   "description": "Gnar throws a boomerang that damages and slows enemies it hits before returning to him. If he catches the boomerang its cooldown is reduced.\n\nMega Gnar instead throws a boulder that stops on the first unit hit, damaging and slowing everything nearby. It can then be picked up to reduce the cooldown.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "GnarQ",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MiniBaseDamage": [
+       5,
+       45,
+       85,
+       125,
+       165
+      ],
+      "SlowAmount": [
+       0.15,
+       0.2,
+       0.25,
+       0.3,
+       0.35
+      ],
+      "MiniSubsequentMult": 0.5,
+      "MiniCDRefund": 0.4,
+      "SlowDuration": 2,
+      "MiniReturnRange": 3000,
+      "MegaBaseDamage": [
+       45,
+       90,
+       135,
+       180,
+       225
+      ],
+      "MegaPickupAndLolipopRadius": 200,
+      "MegaBoulderLifetime": 6,
+      "MegaCDRefund": 0.7,
+      "MegaAoERadius": 280,
+      "MegaSlowAmount": [
+       0.3,
+       0.35,
+       0.4,
+       0.45,
+       0.5
+      ],
+      "MegaSlowDuration": 2
+     },
+     "formulas": {
+      "MiniTotalDamage": "MiniBaseDamage + 1.35 × AD",
+      "{4b371c72}": "(MiniTotalDamage) × MiniSubsequentMult",
+      "MegaTotalDamage": "MegaBaseDamage + 1.5 × AD"
+     }
+    },
+    {
+     "name": "GnarQMissile",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1125,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "GnarQMissileReturn",
+     "cooldown": 11,
+     "castRange": 25000,
+     "missileSpeed": 60,
+     "castRadius": 275,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       55,
+       75,
+       95,
+       115,
+       135
+      ],
+      "effect2": 1.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Hyper / Wallop",
+   "maxRank": 5,
+   "description": "Gnar's attacks and spells hype him up, dealing bonus damage and granting him Move Speed.\n\nMega Gnar is too enraged to be hyper and instead can rear up on his hind legs and smash down on the area in front of him, stunning enemies in an area.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "spells": [
+    {
+     "name": "GnarW",
+     "cooldown": 7,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MiniBaseDamage": [
+       0,
+       10,
+       20,
+       30,
+       40
+      ],
+      "MiniPercentHPDamage": [
+       0.06,
+       0.08,
+       0.1,
+       0.12,
+       0.14
+      ],
+      "MiniHasteDuration": 3,
+      "MiniMarkDuration": 3.5,
+      "MiniMonsterCap": 300,
+      "MegaBaseDamage": [
+       45,
+       75,
+       105,
+       135,
+       165
+      ],
+      "MegaStunDuration": 1.25,
+      "MegaLength": 550,
+      "MegaWidth": 200,
+      "MiniMaxStacks": 2
+     },
+     "formulas": {
+      "MiniTotalDamage": "MiniBaseDamage + 1 × AP",
+      "MegaTotalDamage": "MegaBaseDamage + 1 × AD"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Hop / Crunch",
+   "maxRank": 5,
+   "description": "Gnar leaps to a location and bounces off the head of any unit he lands on, traveling further.\n\nMega Gnar is too large to bounce and instead lands with earth-shattering force, dealing damage in an area around him.",
+   "ddragonCooldown": [
+    22,
+    19.5,
+    17,
+    14.5,
+    12
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "GnarE",
+     "cooldown": [
+      22,
+      19.5,
+      17,
+      14.5,
+      12
+     ],
+     "castRange": 25000,
+     "castRadius": 150,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "MinibAS": [
+       0.4,
+       0.45,
+       0.5,
+       0.55,
+       0.6
+      ],
+      "MiniASDuration": 6,
+      "MiniDamage": [
+       50,
+       85,
+       120,
+       155,
+       190
+      ],
+      "MiniRange": 475,
+      "MiniBounceRange": 525,
+      "MoveSpeedMod": -0.8,
+      "SlowDuration": 0.5,
+      "MegaDamage": [
+       80,
+       115,
+       150,
+       185,
+       220
+      ],
+      "MegaRange": 675,
+      "MegaSlowAoE": 200,
+      "MegaDamageAoE": 375,
+      "TravelTime": 0.6,
+      "MiniTotalDamageHPRatio": 0.06,
+      "MegaTotalDamageHPRatio": 0.06
+     },
+     "formulas": {
+      "MiniTotalDamage": "MiniDamage + MiniTotalDamageHPRatio × max health",
+      "MegaTotalDamage": "MegaDamage + MegaTotalDamageHPRatio × max health"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "GNAR!",
+   "maxRank": 3,
+   "description": "Mega Gnar throws everything around him in a chosen direction, dealing damage and slowing them. Any enemy that hits a wall is stunned and takes bonus damage.",
+   "ddragonCooldown": [
+    90,
+    60,
+    30
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    590,
+    590,
+    590
+   ],
+   "spells": [
+    {
+     "name": "GnarR",
+     "cooldown": [
+      90,
+      60,
+      30
+     ],
+     "castTime": 0.25,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "RBaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "RHyperMovementSpeedPercent": [
+       40,
+       60,
+       80
+      ],
+      "RCCDuration": [
+       1.25,
+       1.5,
+       1.75
+      ],
+      "RAoESize": 475,
+      "RKnockbackDistance": 500,
+      "RSlowPercent": 45,
+      "RWallHitDamageMultiplier": 150
+     },
+     "formulas": {
+      "Damage": "RBaseDamage + 1 × AP + 0.5 × bonus AD",
+      "WallDamage": "(Damage) × (RWallHitDamageMultiplier) × (0.01)"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "GnarBigQ",
+   "cooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10,
+    10
+   ],
+   "castRange": 10000,
+   "missileSpeed": 1200,
+   "castRadius": 210,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "MegaBaseDamage": [
+     45,
+     90,
+     135,
+     180,
+     225,
+     270
+    ],
+    "MegaPickupAndLolipopRadius": 200,
+    "MegaBoulderLifetime": 6,
+    "MegaCDRefund": 0.7,
+    "MegaAoERadius": 280,
+    "MegaSlowAmount": [
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55
+    ],
+    "SlowDuration": 2
+   },
+   "formulas": {
+    "MegaTotalDamage": "MegaBaseDamage + 1.5 × AD"
+   }
+  }
+ ]
+}

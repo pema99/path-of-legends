@@ -1,0 +1,305 @@
+{
+ "key": "XinZhao",
+ "name": "Xin Zhao",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Determination",
+   "maxRank": 1,
+   "description": "Every third attack deals bonus damage and heals Xin Zhao.",
+   "spells": [
+    {
+     "name": "XinZhaoP",
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "formulas": {
+      "TotalDamage": "(levelBreakpoints(L1 0.15, +0/lvl; L6:+0.15, L11:+0.15, L16:+0.15, L21:+0.15, L26:+0.15)) × AD + (levelBreakpoints(L1 0.05, +0/lvl; L6:+0.05, L11:+0.05, L16:+0.05, L21:+0.05, L26:+0.05)) × AP",
+      "TotalHealing": "({\"mSpellCalculationKey\":\"HealHPRatio\",\"__type\":\"{f3cbe7b2}\"}) × max health + ({\"mSpellCalculationKey\":\"HealAPRatio\",\"__type\":\"{f3cbe7b2}\"}) × AP",
+      "HealHPRatio": "levelBreakpoints(L1 0.02, +0/lvl; L6:+0.015, L11:+0.015)",
+      "HealAPRatio": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.2)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Three Talon Strike",
+   "maxRank": 5,
+   "description": "Xin Zhao's next 3 standard attacks deal increased damage with the third attack knocking an opponent into the air.",
+   "ddragonCooldown": [
+    7,
+    6.5,
+    6,
+    5.5,
+    5
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    375,
+    375,
+    375,
+    375,
+    375
+   ],
+   "spells": [
+    {
+     "name": "XinZhaoQ",
+     "cooldown": [
+      7,
+      6.5,
+      6,
+      5.5,
+      5
+     ],
+     "cost": 30,
+     "castRange": 375,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BADRatio": 0.45,
+      "BaseDamage": [
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "KnockUpDuration": 0.75
+     },
+     "formulas": {
+      "BonusDamage": "BaseDamage + BADRatio × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Wind Becomes Lightning",
+   "maxRank": 5,
+   "description": "Xin Zhao slashes in front of himself with his spear, then thrusts it forward, slowing affected enemies and marking them as Challenged.",
+   "ddragonCooldown": [
+    12,
+    11,
+    10,
+    9,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "XinZhaoW",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      55,
+      50,
+      45,
+      40,
+      40
+     ],
+     "castTime": 0.6,
+     "castRange": 1000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlashBaseDamage": [
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      "ThrustBaseDamage": [
+       50,
+       85,
+       120,
+       155,
+       190
+      ],
+      "CritChanceAmp": 0.333,
+      "MarkDuration": 3,
+      "HitNum": 4,
+      "DelayTime": 0.05,
+      "BaseSlowDuration": 1.5
+     },
+     "effects": {
+      "effect3": 0.5,
+      "effect4": 0.5,
+      "effect5": 0.5,
+      "effect6": -0.5,
+      "effect8": 140,
+      "effect9": 200
+     },
+     "formulas": {
+      "SlashDamage": "SlashBaseDamage + 0.3 × AD",
+      "ThrustDamage": "(ThrustBaseDamage + 0.9 × AD + 0.65 × AP) × (1 + CritChanceAmp × stat#8)",
+      "MinionMod": "levelBreakpoints(L1 50, +3.333/lvl; L16:+3.34)",
+      "TotalSlowDuration": "BaseSlowDuration + 0.005 × AP"
+     }
+    },
+    {
+     "name": "XinZhaoWMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 7500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Audacious Charge",
+   "maxRank": 5,
+   "description": "Xin Zhao charges to an enemy, gaining increased Attack Speed and dealing damage to all enemies in the area, slowing them briefly. This Ability gains increased range against Challenged targets.",
+   "ddragonCooldown": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "XinZhaoE",
+     "cooldown": 11,
+     "cost": 50,
+     "castRange": 650,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "APRatio": 1.2,
+      "ASMod": [
+       0.38,
+       0.46,
+       0.54,
+       0.62,
+       0.7
+      ],
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "ASDuration": 5,
+      "SlowDuration": 0.5,
+      "SlowAmount": 30,
+      "APToASRatio": 0.001,
+      "PermanentASToASRatio": 4,
+      "AoERadius": 250
+     },
+     "formulas": {
+      "ChargeDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Crescent Guard",
+   "maxRank": 3,
+   "description": "Xin Zhao passively challenges an enemy he damaged recently. When activated, Xin Zhao deals damage to nearby enemies based on their current Health and knocks non-challenged targets back, becoming impervious to damage dealt by champions outside of the circle created.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "XinZhaoR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": 100,
+     "castRange": 500,
+     "missileSpeed": 347.8,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       75,
+       175,
+       275
+      ],
+      "PercentCurrentHealthDamage": 0.15,
+      "MissileDefenseBaseDuration": 4,
+      "MissileDefenseRadius": 450,
+      "MarkDuration": 3
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × bonus AD + 1.1 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

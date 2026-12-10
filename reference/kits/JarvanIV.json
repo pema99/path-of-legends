@@ -1,0 +1,319 @@
+{
+ "key": "JarvanIV",
+ "name": "Jarvan IV",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Martial Cadence",
+   "maxRank": 1,
+   "description": "Jarvan's first basic attack on an enemy deals bonus physical damage based on their current Health. This effect cannot occur again on the same enemy for a few seconds.",
+   "spells": [
+    {
+     "name": "JarvanIVMartialCadence",
+     "values": {
+      "MaximumCadenceDamage": 400,
+      "MinimumCadenceDamage": 20,
+      "TooltipCurrentHealthDamage": 0.08
+     },
+     "formulas": {
+      "TooltipCooldown": "levelBreakpoints(L1 6, +0/lvl; L6:+-1, L11:+-1, L16:+-1)"
+     }
+    },
+    {
+     "name": "JarvanIVMartialCadenceAttack",
+     "cooldown": 0,
+     "castRange": 20,
+     "castRadius": 100
+    }
+   ]
+  },
+  "Q": {
+   "name": "Dragon Strike",
+   "maxRank": 5,
+   "description": "Jarvan IV extends his lance, dealing physical damage and lowering the Armor of enemies in its path. Additionally, this will pull Jarvan to his Demacian Standard, knocking up enemies in his path.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "range": [
+    770,
+    770,
+    770,
+    770,
+    770
+   ],
+   "spells": [
+    {
+     "name": "JarvanIVDragonStrike",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": [
+      50,
+      55,
+      60,
+      65,
+      70
+     ],
+     "castRange": 770,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       90,
+       130,
+       170,
+       210,
+       250
+      ],
+      "BaseARShred": [
+       0.1,
+       0.14,
+       0.18,
+       0.22,
+       0.26
+      ]
+     },
+     "effects": {
+      "effect1": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect3": 3
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1.45 × bonus AD"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Golden Aegis",
+   "maxRank": 5,
+   "description": "Jarvan IV calls upon the ancient kings of Demacia to shield him from harm and slow surrounding enemies.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    625,
+    625,
+    625,
+    625,
+    625
+   ],
+   "spells": [
+    {
+     "name": "JarvanIVGoldenAegis",
+     "cooldown": 9,
+     "cost": 30,
+     "castRange": 625,
+     "missileSpeed": 1500,
+     "castRadius": 400,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseSlowAmount": [
+       0.15,
+       0.2,
+       0.25,
+       0.3,
+       0.35
+      ]
+     },
+     "effects": {
+      "effect1": [
+       60,
+       80,
+       100,
+       120,
+       140
+      ],
+      "effect3": [
+       10,
+       20,
+       30,
+       40,
+       50
+      ],
+      "effect4": 4,
+      "effect5": 2,
+      "effect6": 0.013
+     },
+     "formulas": {
+      "TotalShield": "effect2 + 0.7 × bonus AD",
+      "BonusShield": "0.013 × max health"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Demacian Standard",
+   "maxRank": 5,
+   "description": "Jarvan IV carries the pride of Demacia, passively granting him bonus Attack Speed. Activating Demacian Standard allows Jarvan IV to place a Demacian flag that deals magic damage on impact and grants Attack Speed to nearby allied champions.",
+   "ddragonCooldown": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    860,
+    860,
+    860,
+    860,
+    860
+   ],
+   "spells": [
+    {
+     "name": "JarvanIVDemacianStandard",
+     "cooldown": [
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+     ],
+     "cost": 55,
+     "castRange": 25000,
+     "missileSpeed": 1450,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "EDashSpeed": 1400,
+      "EBehindJarvanCheck": 400,
+      "EKnockUpAoE": 180,
+      "PermanentAttackSpeed": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ],
+      "APRatio": 0.8,
+      "BaseAuraAS": [
+       0.2,
+       0.225,
+       0.25,
+       0.275,
+       0.3
+      ]
+     },
+     "effects": {
+      "effect1": [
+       10,
+       13,
+       16,
+       19,
+       22
+      ],
+      "effect2": [
+       80,
+       120,
+       160,
+       200,
+       240
+      ],
+      "effect4": 8
+     },
+     "formulas": {
+      "TotalDamage": "effect3 + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Cataclysm",
+   "maxRank": 3,
+   "description": "Jarvan IV heroically leaps into battle at a target with such force that he terraforms the surrounding area to create an arena around them. Nearby enemies are damaged at the moment of impact.",
+   "ddragonCooldown": [
+    120,
+    105,
+    90
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "JarvanIVCataclysm",
+     "cooldown": [
+      120,
+      105,
+      90
+     ],
+     "cost": 100,
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       325,
+       450
+      ],
+      "WallDuration": 3.5
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 1.8 × bonus AD"
+     }
+    },
+    {
+     "name": "JarvanIVCataclysmAttack",
+     "cooldown": 0,
+     "castRange": 800,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

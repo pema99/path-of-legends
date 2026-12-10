@@ -1,0 +1,392 @@
+{
+ "key": "Kayle",
+ "name": "Kayle",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Divine Ascent",
+   "maxRank": 1,
+   "description": "Kayle's attacks are empowered by the heavens as she levels up and spends skill points. Her wings are lit aflame as she progressively gains Attack Speed, Move Speed, Attack Range, and waves of fire on her attacks.",
+   "spells": [
+    {
+     "name": "KaylePassive",
+     "cooldown": 0,
+     "canMoveWhileChanneling": true,
+     "values": {
+      "LevelForPassiveRank0": 1,
+      "LevelForPassiveRank1": 6,
+      "LevelForPassiveRank2": 11,
+      "LevelForPassiveRank3": 16,
+      "UpgradedAttackRange": 525,
+      "FinalAttackRange": 625,
+      "MSTowardsEnemy": 0.1,
+      "MSTowardsEnemyRadius": 2000,
+      "EnrageMaxStacks": 5,
+      "EnrageDuration": 5,
+      "EnrageASPerStack": 6,
+      "PassiveWaveAPRatio": 0.25,
+      "PassiveWaveBonusADRatio": 0.1
+     },
+     "formulas": {
+      "EnrageTotalASPerStack": "EnrageASPerStack",
+      "PassiveWaveDamage": "levelBreakpoints(L1 20, +0/lvl; L12:+3/lvl) + PassiveWaveAPRatio × AP + PassiveWaveBonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "KayleEnrageConeMisVFX2",
+     "cooldown": 0,
+     "castRange": 850,
+     "missileSpeed": 2800,
+     "castRadius": 299.3
+    },
+    {
+     "name": "KayleEnrageConeMisVFX",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2800,
+     "castRadius": 299.3
+    },
+    {
+     "name": "KayleEnrageConeMisUpgrade",
+     "cooldown": 0,
+     "castRange": 850,
+     "missileSpeed": 2800,
+     "castRadius": 299.3
+    },
+    {
+     "name": "KayleEnrageConeMis",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2800,
+     "castRadius": 299.3
+    }
+   ]
+  },
+  "Q": {
+   "name": "Radiant Blast",
+   "maxRank": 5,
+   "description": "Kayle conjures a portal, summoning a celestial sword that pierces through enemies, slowing, damaging, and reducing the resistances of all hit.",
+   "ddragonCooldown": [
+    10,
+    9.5,
+    9,
+    8.5,
+    8
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "KayleQ",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      100
+     ],
+     "castTime": 0.25,
+     "castRange": 900,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ManaRefundPercent": 0.5,
+      "CastDelay": 0.25,
+      "Damage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "SlowPercent": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "SlowDuration": 2,
+      "ShredPercent": 15,
+      "ShredDuration": 4,
+      "ExplosionLeftRightDist": 150,
+      "ExplosionLeftRightWidth": 125,
+      "ExplosionForwardDist": 400,
+      "ExplosionBackwardDist": 100,
+      "ExplosionForwardBackWidth": 90,
+      "ExplosionCenterAoERadius": 100,
+      "ExplosionForwardOffset": 100
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.5 × AP + 0.6 × bonus AD"
+     }
+    },
+    {
+     "name": "KayleQMis",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 2000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "KayleQMisVFX",
+     "cooldown": 0,
+     "castRange": 900,
+     "missileSpeed": 2000,
+     "castRadius": 299.3
+    },
+    {
+     "name": "KayleQShred"
+    }
+   ]
+  },
+  "W": {
+   "name": "Celestial Blessing",
+   "maxRank": 5,
+   "description": "Blessed by the divine, Kayle heals and grants Move Speed to herself and the nearest ally.",
+   "ddragonCooldown": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "ddragonCost": [
+    70,
+    75,
+    80,
+    85,
+    90
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "KayleW",
+     "cooldown": 15,
+     "cost": [
+      75,
+      80,
+      85,
+      90,
+      90
+     ],
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 902,
+     "castRadius": 600,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Heal": [
+       55,
+       80,
+       105,
+       130,
+       155
+      ],
+      "Haste": [
+       0.24,
+       0.28,
+       0.32,
+       0.36,
+       0.4
+      ],
+      "HasteDuration": 2
+     },
+     "formulas": {
+      "TotalHeal": "Heal + 0.25 × AP",
+      "TotalHaste": "Haste + 0.0008 × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "KayleWHeal",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 900,
+     "missileSpeed": 2000,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Starfire Spellblade",
+   "maxRank": 5,
+   "description": "Passive: Kayle's celestial sword, Virtue, deals bonus magic damage to enemies she attacks.\n\nActive: Kayle's next attack smites her target with celestial fire, dealing bonus damage proportionate to their missing health.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    550,
+    550,
+    550,
+    550,
+    550
+   ],
+   "spells": [
+    {
+     "name": "KayleE",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "castRange": 550,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassiveDamage": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "ActiveExecutePercent": [
+       8,
+       8.5,
+       9,
+       9.5,
+       10
+      ],
+      "MaxExecuteVsMonsters": 400,
+      "ExplosionRadius": 350,
+      "BuffDuration": 5,
+      "PassiveAPRatio": 0.2,
+      "PassiveBonusADRatio": 0.1
+     },
+     "formulas": {
+      "{266027bf}": "1 × AD",
+      "EPassiveTotalDamage": "PassiveDamage + PassiveAPRatio × AP + PassiveBonusADRatio × bonus AD",
+      "ActiveTotalExecuteDamage": "(ActiveExecutePercent + 0.015 × AP) × 0.01  [shown as %]"
+     }
+    },
+    {
+     "name": "KayleEAttack",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1750,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KayleEAttackMelee",
+     "cooldown": 0,
+     "castRange": 25000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "KayleEAttackUpgrade",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1750,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Divine Judgment",
+   "maxRank": 3,
+   "description": "Kayle makes an ally invulnerable and calls upon former Aspects of Justice to purify the area around her target with a holy rain of swords.",
+   "ddragonCooldown": [
+    140,
+    110,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    50,
+    0
+   ],
+   "range": [
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "KayleR",
+     "cooldown": [
+      160,
+      120,
+      80
+     ],
+     "cost": [
+      50,
+      0,
+      0
+     ],
+     "castTime": 0.5,
+     "castRange": 900,
+     "castRadius": [
+      675,
+      675,
+      775
+     ],
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       200,
+       300,
+       400
+      ],
+      "InvulnDuration": 2.5,
+      "AoERadius": [
+       675,
+       675,
+       775
+      ]
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 0.7 × AP + 1 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,378 @@
+{
+ "key": "Malzahar",
+ "name": "Malzahar",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Void Shift",
+   "maxRank": 1,
+   "description": "When he hasn't recently taken damage or been crowd controlled, Malzahar gains massive damage reduction and crowd control immunity, lingering for a short period after taking damage.",
+   "spells": [
+    {
+     "name": "MalzaharPassive",
+     "values": {
+      "DRPercent": 90,
+      "LingerDuration": 0.25
+     },
+     "formulas": {
+      "ShieldCooldown": "levelBreakpoints(L1 30, +0/lvl; L6:+-6, L11:+-6, L16:+-6)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Call of the Void",
+   "maxRank": 5,
+   "description": "Malzahar opens up two portals to the Void. After a short delay, they fire projectiles that deal Magic Damage and silence enemy champions.",
+   "ddragonCooldown": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    900,
+    900,
+    900,
+    900,
+    900
+   ],
+   "spells": [
+    {
+     "name": "MalzaharQ",
+     "cooldown": 6,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      80
+     ],
+     "castRange": 900,
+     "missileSpeed": 1600,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "SilenceDuration": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "DelayPostCast": 0.4
+     },
+     "effects": {
+      "effect1": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ],
+      "effect2": [
+       1,
+       1.25,
+       1.5,
+       1.75,
+       2
+      ],
+      "effect3": 0.4
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.55 × AP"
+     }
+    },
+    {
+     "name": "MalzaharQMissile",
+     "cooldown": 0,
+     "castTime": 0.6,
+     "castRange": 750,
+     "missileSpeed": 1600,
+     "castRadius": 120,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Void Swarm",
+   "maxRank": 5,
+   "description": "Malzahar summons Voidlings to attack nearby enemies.",
+   "ddragonCooldown": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "spells": [
+    {
+     "name": "MalzaharW",
+     "cooldown": 8,
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 60,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "VoidlingDuration": [
+       8,
+       8,
+       9,
+       9,
+       10
+      ],
+      "VoidlingBaseDamage": [
+       12,
+       14,
+       16,
+       18,
+       20
+      ],
+      "LaneMinionMod": 3,
+      "EpicMonsterMod": 0.5,
+      "StackCap": 2,
+      "ADRatio": 0.4,
+      "SummonDelay": 0.5,
+      "APRatio": 0.2,
+      "StackDuration": 25000,
+      "MaxStacks": 2
+     },
+     "effects": {
+      "effect5": 25000,
+      "effect6": 2
+     },
+     "formulas": {
+      "{c2505620}": "byLevel(5 → 64.5)",
+      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevel(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
+     }
+    },
+    {
+     "name": "MalzaharWCancel",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 60,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "VoidlingDuration": [
+       8,
+       8,
+       9,
+       9,
+       10
+      ],
+      "VoidlingBaseDamage": [
+       12,
+       14,
+       16,
+       18,
+       20
+      ],
+      "LaneMinionMod": 3,
+      "EpicMonsterMod": 0.5,
+      "StackCap": 2,
+      "ADRatio": 0.4,
+      "SummonDelay": 0.5,
+      "APRatio": 0.2,
+      "StackDuration": 25000,
+      "MaxStacks": 2
+     },
+     "effects": {
+      "effect1": [
+       8,
+       8,
+       9,
+       9,
+       10
+      ],
+      "effect5": 25000,
+      "effect6": 2
+     },
+     "formulas": {
+      "{c2505620}": "byLevel(5 → 64.5)",
+      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevel(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Malefic Visions",
+   "maxRank": 5,
+   "description": "Malzahar infects his target's mind with cruel visions of their demise, dealing damage over time. Using Malzahar's other spells on the target will refresh the visions.\n\nIf the target dies while afflicted by the visions, they pass on to a nearby enemy unit and Malzahar gains Mana. Malzahar's Voidlings are attracted to affected units.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "MalzaharE",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": [
+      70,
+      80,
+      90,
+      100,
+      110
+     ],
+     "castRange": 650,
+     "missileSpeed": 1400,
+     "castRadius": 500,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       80,
+       115,
+       150,
+       185,
+       220
+      ],
+      "SecondsPerTick": 0.25,
+      "Duration": 4
+     },
+     "effects": {
+      "effect4": 8,
+      "effect5": 2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.8 × AP",
+      "ManaRestore": "0.02 × resource",
+      "MinionExecuteThreshold": "levelBreakpoints(L1 10, +2/lvl; L12:)"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Nether Grasp",
+   "maxRank": 3,
+   "description": "Malzahar channels the essence of the Void to suppress an enemy champion over a zone of damaging negative energy.",
+   "ddragonCooldown": [
+    140,
+    110,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    700,
+    700,
+    700
+   ],
+   "spells": [
+    {
+     "name": "MalzaharR",
+     "cooldown": [
+      140,
+      110,
+      80
+     ],
+     "cost": 100,
+     "castRange": 700,
+     "castRadius": 280,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BeamDamage": [
+       125,
+       200,
+       275
+      ],
+      "BeamAPRatio": 0.8,
+      "BeamDamageTicks": 10,
+      "SuppressDuration": 2.5,
+      "NeutralMonsterDamageCap": 120,
+      "ZoneDuration": 5,
+      "MaxHealthDamage": [
+       2,
+       3,
+       4
+      ],
+      "MaxHealthRatio": 0.005,
+      "BeamTetherRange": 1250,
+      "PoolDuration": 5,
+      "CCDuration": 2.5
+     },
+     "effects": {
+      "effect3": 5,
+      "effect4": 2.5
+     },
+     "formulas": {
+      "ZoneDamageTooltip": "(MaxHealthDamage + MaxHealthRatio × AP) × 0.05  [shown as %]",
+      "TotalDamageTooltip": "BeamDamage + BeamAPRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

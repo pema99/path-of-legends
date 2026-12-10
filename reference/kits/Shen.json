@@ -1,0 +1,340 @@
+{
+ "key": "Shen",
+ "name": "Shen",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Ki Barrier",
+   "maxRank": 1,
+   "description": "After casting a spell, Shen gets a shield. Affecting other champions reduces the cooldown of this effect.",
+   "spells": [
+    {
+     "name": "ShenPassive",
+     "cooldown": 11,
+     "values": {
+      "ShieldDuration": 2.5,
+      "LeashDistanceThreshold": 3500,
+      "LeashPreferredResultDistance": 2250,
+      "DirectionIndicatorMinimumDistance": 150,
+      "PassiveCDFlexAmount": 0.125,
+      "ShieldCooldown": 11,
+      "ShenZedQuestShieldMultiplier": 1.3
+     },
+     "formulas": {
+      "{58a09e24}": "byLevel(47 → 120) + 0.13 × bonus max health",
+      "ShieldCooldownReduction": "levelBreakpoints(L1 4, +0.235/lvl; L19:+0.125/lvl)",
+      "{87290189}": "byLevel(47 → 101) + 0.07 × bonus max health",
+      "{7e912bc4}": "({\"mSpellCalculationKey\":\"{58a09e24}\",\"__type\":\"{f3cbe7b2}\"}) × ShenZedQuestShieldMultiplier",
+      "ShieldValue": "if {\"mBuffName\":\"{7dfdcd99}\",\"__type\":\"HasBuffCastRequirement\"} then {7e912bc4} else {58a09e24}",
+      "{a7305d7f}": "({\"mSpellCalculationKey\":\"{87290189}\",\"__type\":\"{f3cbe7b2}\"}) × ShenZedQuestShieldMultiplier",
+      "{ff986284}": "if {\"mBuffName\":\"{7dfdcd99}\",\"__type\":\"HasBuffCastRequirement\"} then {a7305d7f} else {87290189}"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Twilight Assault",
+   "maxRank": 5,
+   "description": "Shen recalls his spirit blade to attack with it, dealing damage based on the target's max health. The attacks are greatly empowered if it collides with an enemy champion, and all collided enemies are slowed while running away from Shen.",
+   "ddragonCooldown": [
+    8,
+    7.25,
+    6.5,
+    5.75,
+    5
+   ],
+   "ddragonCost": [
+    140,
+    130,
+    120,
+    110,
+    100
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "ShenQ",
+     "cooldown": [
+      8,
+      7.25,
+      6.5,
+      5.75,
+      5
+     ],
+     "cost": [
+      130,
+      120,
+      110,
+      100,
+      90
+     ],
+     "castRadius": 35000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "QBaseOnHitDamage": 10,
+      "QPerLevelOnHitDamage": 6,
+      "QTowerDamageModifier": 1,
+      "QCollisionRadiusStart": 110,
+      "QCollisionRadiusEnd": 130,
+      "MonsterAmp": 1,
+      "BasePercentDamage": [
+       2,
+       2.5,
+       3,
+       3.5,
+       4
+      ],
+      "NumEnhancedAttacks": 3,
+      "SlowPercent": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "SlowDuration": 2,
+      "EnhancedPercentDamage": [
+       5,
+       5.5,
+       6,
+       6.5,
+       7
+      ],
+      "MinionDamageCap": [
+       120,
+       140,
+       160,
+       180,
+       200
+      ],
+      "AttackBuffDuration": 8,
+      "SteroidAS": 50,
+      "SteroidDuration": 75
+     },
+     "effects": {
+      "effect1": 1,
+      "effect2": [
+       2,
+       2.5,
+       3,
+       3.5,
+       4
+      ],
+      "effect3": 3,
+      "effect4": [
+       25,
+       30,
+       35,
+       40,
+       45
+      ],
+      "effect5": 2,
+      "effect6": [
+       5,
+       5.5,
+       6,
+       6.5,
+       7
+      ],
+      "effect7": [
+       100,
+       125,
+       150,
+       175,
+       200
+      ],
+      "effect8": 8,
+      "effect9": 50,
+      "effect10": 75
+     },
+     "formulas": {
+      "BaseFlatDamage": "levelBreakpoints(L1 10, +0/lvl; L4:+6, L7:+6, L10:+6, L13:+6, L16:+6)",
+      "BasePercentHealth": "(BasePercentDamage + 0.015 × AP) × 0.01  [shown as %]",
+      "EmpPercentHealth": "(EnhancedPercentDamage + 0.02 × AP) × 0.01  [shown as %]",
+      "TowerDamageCalc": "(BaseFlatDamage) × QTowerDamageModifier"
+     }
+    },
+    {
+     "name": "ShenQMissile",
+     "cooldown": 0,
+     "castRange": 35000,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ShenQAttack",
+     "cooldown": 0
+    }
+   ]
+  },
+  "W": {
+   "name": "Spirit's Refuge",
+   "maxRank": 5,
+   "description": "Attacks that would hit Shen or his allies near his spirit blade are blocked.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "ShenW",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cost": 40,
+     "castRadius": 35000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ZoneDuration": 1.75,
+      "ZoneDelay": 2
+     },
+     "effects": {
+      "effect1": 1.75,
+      "effect2": 2
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Shadow Dash",
+   "maxRank": 5,
+   "description": "Shen dashes in a direction, taunting enemies in his path.",
+   "ddragonCooldown": [
+    18,
+    16,
+    14,
+    12,
+    10
+   ],
+   "ddragonCost": [
+    150,
+    150,
+    150,
+    150,
+    150
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "ShenE",
+     "cooldown": [
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "cost": 150,
+     "castRange": 35000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       85,
+       110,
+       135,
+       160
+      ],
+      "BonusHPRatio": 0.11,
+      "CCDuration": 1.5,
+      "CollisionPadding": 25,
+      "DepartureCollisionRadius": 125,
+      "ArrivalCollisionRadius": 150,
+      "DashBonusSpeed": 800,
+      "MinimumDistance": 300
+     },
+     "formulas": {
+      "energyrefund": "levelBreakpoints(L1 30, +0/lvl; L4:+10, L12:+10)",
+      "TauntDamage": "BaseDamage + BonusHPRatio × bonus max health"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Stand United",
+   "maxRank": 3,
+   "description": "Shen shields target allied champion from incoming damage, and soon after teleports to their location.",
+   "ddragonCooldown": [
+    200,
+    180,
+    160
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    35000,
+    35000,
+    35000
+   ],
+   "spells": [
+    {
+     "name": "ShenR",
+     "cooldown": [
+      200,
+      180,
+      160
+     ],
+     "channelDuration": 3,
+     "castRange": 35000,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ArrivalPersonalSpace": 175,
+      "ArrivalCheckRadiusVisible": 2000,
+      "ArrivalCheckRadiusInvisible": 600,
+      "BaseShieldAmount": [
+       120,
+       220,
+       320
+      ],
+      "ShieldAPRatio": 1.35,
+      "MaxShieldThreshold": 0.4,
+      "MaxShieldMult": 1.6,
+      "ShieldDuration": 5,
+      "ChannelDuration": 3
+     },
+     "formulas": {
+      "Shield": "BaseShieldAmount + 0.15 × bonus max health + ShieldAPRatio × AP",
+      "MaxShield": "(Shield) × MaxShieldMult"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

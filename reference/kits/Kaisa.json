@@ -1,0 +1,901 @@
+{
+ "key": "Kaisa",
+ "name": "Kai'Sa",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Second Skin",
+   "maxRank": 1,
+   "description": "Kai'Sa's basic attacks stack Plasma, dealing increasing bonus magic damage. Allies' immobilizing effects help stack Plasma. Additionally, Kai'Sa's item purchases upgrade her basic spells to have more powerful properties.",
+   "spells": [
+    {
+     "name": "KaisaPassive",
+     "values": {
+      "PCoefficient": 0.25,
+      "PMaxStacks": 4,
+      "PDuration": 4,
+      "PDamageCap": 400,
+      "PAPRatioBase": 0.12,
+      "PAPRatioPerStack": 0.03,
+      "PExecuteRatio": 0.15,
+      "PAllyStacks": 1,
+      "PExecuteAPRatio": 0.0006,
+      "PTotalDamageMultiplier_ForModesBalance": 1
+     },
+     "formulas": {
+      "PBaseDamage": "(byLevel(4 → 30) + PAPRatioBase × AP) × PTotalDamageMultiplier_ForModesBalance",
+      "PCurrentPerStackDamage": "(byLevel(1 → 8) + PAPRatioPerStack × AP) × PTotalDamageMultiplier_ForModesBalance",
+      "PExecutePercentage": "PExecuteRatio + PExecuteAPRatio × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "KaisaPAttack",
+     "cooldown": 0,
+     "castRange": [
+      552.1,
+      552.1,
+      552.1,
+      552.1,
+      552.1,
+      554.1
+     ],
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Icathian Rain",
+   "maxRank": 5,
+   "description": "Kai'Sa shoots a swarm of missiles that seek out nearby targets.\n\nLiving Weapon: Icathian Rain is upgraded to shoot more missiles.",
+   "ddragonCooldown": [
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "KaisaQ",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "cost": 55,
+     "castTime": 0.25,
+     "castRange": 600,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MaxDamage": [
+       78.75,
+       112.5,
+       146.25,
+       180,
+       213.75
+      ],
+      "MaxDamageNL": [
+       112.5,
+       146.25,
+       180,
+       213.75,
+       247.5
+      ],
+      "MaxDamageEvolved": [
+       131.25,
+       187.5,
+       243.75,
+       300,
+       356.25
+      ],
+      "MaxDamageEvolvedNL": [
+       187.5,
+       243.75,
+       300,
+       356.25,
+       412.5
+      ],
+      "BonusADRatio": 0.55,
+      "APRatio": 0.15,
+      "BaseDamage": [
+       35,
+       50,
+       65,
+       80,
+       95
+      ],
+      "ExtraHitReduction": 0.25,
+      "MinionDamageMultiplier": 2,
+      "MinionHPThreshold": 0.35
+     },
+     "effects": {
+      "effect1": [
+       35,
+       40,
+       65,
+       80,
+       95
+      ],
+      "effect2": 6,
+      "effect3": 0.25,
+      "effect4": 2,
+      "effect5": 0.35,
+      "effect6": 100,
+      "effect7": 12
+     },
+     "formulas": {
+      "MaxDamageTotal": "(((BaseDamage + BonusADRatio × bonus AD + APRatio × AP)) + (((BaseDamage + BonusADRatio × bonus AD + APRatio × AP)) × (5)) × (ExtraHitReduction))",
+      "{b2bd0d2f}": "(((BaseDamage + BonusADRatio × bonus AD + APRatio × AP)) + (((BaseDamage + BonusADRatio × bonus AD + APRatio × AP)) × (11)) × (ExtraHitReduction))",
+      "MaxDamageDisplay": "if {\"mBuffName\":\"{89ae79fa}\",\"__type\":\"HasBuffCastRequirement\"} then {b2bd0d2f} else MaxDamageTotal",
+      "TotalIndividualMissileDamage": "BaseDamage + BonusADRatio × bonus AD + APRatio × AP"
+     }
+    },
+    {
+     "name": "KaisaQEvolved",
+     "cooldown": 0,
+     "castTime": 2,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 40,
+      "effect2": 8,
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": [
+       20,
+       22,
+       24,
+       26,
+       28
+      ],
+      "effect5": [
+       24,
+       36,
+       48,
+       60,
+       72
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile1",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile2",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile3",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile4",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile5",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQLeftMissile6",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile1",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile2",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile3",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile4",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile5",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "KaisaQRightMissile6",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1800,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Void Seeker",
+   "maxRank": 5,
+   "description": "Kai'Sa shoots a long range missile, marking enemies with her passive.\n\nLiving Weapon: Void Seeker is upgraded to apply more passive marks and reduce cooldown on champion hit.",
+   "ddragonCooldown": [
+    20,
+    18.5,
+    17,
+    15.5,
+    14
+   ],
+   "ddragonCost": [
+    55,
+    60,
+    65,
+    70,
+    75
+   ],
+   "range": [
+    3000,
+    3000,
+    3000,
+    3000,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "KaisaW",
+     "cooldown": [
+      22,
+      20,
+      18,
+      16,
+      14
+     ],
+     "cost": [
+      60,
+      65,
+      70,
+      75,
+      85
+     ],
+     "castTime": 0.4,
+     "castRange": 3000,
+     "missileSpeed": 1750,
+     "castRadius": 299.3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "effect2": 100,
+      "effect3": 75,
+      "effect4": 2,
+      "effect5": 3
+     },
+     "formulas": {
+      "TotalDamage": "effect2 + 1.3 × AD + 0.45 × AP"
+     }
+    },
+    {
+     "name": "KaisaWEvolved",
+     "cooldown": 0,
+     "castTime": 2,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 40,
+      "effect2": 8,
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": [
+       20,
+       22,
+       24,
+       26,
+       28
+      ],
+      "effect5": [
+       24,
+       36,
+       48,
+       60,
+       72
+      ]
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Supercharge",
+   "maxRank": 5,
+   "description": "Kai'Sa briefly increases her Move Speed, then increases her Attack Speed.\n\nLiving Weapon: Supercharge is upgraded to briefly grant Invisibility.",
+   "ddragonCooldown": [
+    16,
+    14.5,
+    13,
+    11.5,
+    10
+   ],
+   "ddragonCost": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "range": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "spells": [
+    {
+     "name": "KaisaE",
+     "cooldown": [
+      16,
+      14.5,
+      13,
+      11.5,
+      10
+     ],
+     "cost": 30,
+     "castTime": 1.5,
+     "castRange": 1,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       0.55,
+       0.6,
+       0.65,
+       0.7,
+       0.75
+      ],
+      "effect2": 4,
+      "effect3": 1.2,
+      "effect4": 0.5,
+      "effect5": [
+       0.4,
+       0.5,
+       0.6,
+       0.7,
+       0.8
+      ],
+      "effect6": 100,
+      "effect7": 0.5,
+      "effect8": 0.6
+     },
+     "formulas": {
+      "TotalMovespeed": "(clamp(1 × bonus attack speed + 1, 1, 2)) × effect2  [shown as %]",
+      "TotalCastTime": "clamp(effect4 + -0.4 × attack speed, 0.6, null)"
+     }
+    },
+    {
+     "name": "KaisaEAttack",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "KaisaEAttack2",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "KaisaEAttack3",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "KaisaEAttack4",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "KaisaEAttack5",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    },
+    {
+     "name": "KaisaECritAttack",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    },
+    {
+     "name": "KaisaECritAttack2",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    },
+    {
+     "name": "KaisaECritAttack3",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    },
+    {
+     "name": "KaisaECritAttack4",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 3000,
+     "castRadius": 100
+    },
+    {
+     "name": "KaisaECritAttack5",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 3000,
+     "castRadius": 100,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "KaisaEEvolved",
+     "cooldown": 0,
+     "castTime": 2,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": 40,
+      "effect2": 8,
+      "effect3": [
+       20,
+       25,
+       30,
+       35,
+       40
+      ],
+      "effect4": [
+       20,
+       22,
+       24,
+       26,
+       28
+      ],
+      "effect5": [
+       24,
+       36,
+       48,
+       60,
+       72
+      ]
+     }
+    },
+    {
+     "name": "KaisaEPAttack",
+     "cooldown": 0,
+     "castRange": 552.1,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "applyAttackDamage": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Killer Instinct",
+   "maxRank": 3,
+   "description": "Kai'Sa dashes near an enemy champion.",
+   "ddragonCooldown": [
+    130,
+    100,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    2000,
+    2500,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "KaisaR",
+     "cooldown": [
+      130,
+      100,
+      70
+     ],
+     "cost": 100,
+     "castRange": 25000,
+     "castRadius": 525,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RBaseValue": [
+       100,
+       150,
+       200
+      ],
+      "RRange": [
+       2000,
+       2500,
+       3000
+      ],
+      "RShieldDuration": 2,
+      "RTotalADRatio": [
+       0.9,
+       1.35,
+       1.8
+      ],
+      "RAPRatio": 1.2
+     },
+     "formulas": {
+      "RCalculatedShieldValue": "RBaseValue + RTotalADRatio × AD + RAPRatio × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "KaisaSkin71Manager",
+   "values": {
+    "GoldToNextForm": 6000,
+    "SecondsOutOfCombatTillTransform": 5
+   }
+  }
+ ]
+}

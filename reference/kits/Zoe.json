@@ -1,0 +1,1241 @@
+{
+ "key": "Zoe",
+ "name": "Zoe",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "More Sparkles!",
+   "maxRank": 1,
+   "description": "Zoe's next basic attack after casting a spell deals bonus magic damage.",
+   "spells": [
+    {
+     "name": "ZoePassive",
+     "values": {
+      "APRatio": 0.2,
+      "WPickupDurationMinion": 20,
+      "WPickupDurationChampion": 40
+     },
+     "effects": {
+      "effect1": 20,
+      "effect2": 4,
+      "effect3": 0.2,
+      "effect9": 20,
+      "effect10": 40
+     },
+     "formulas": {
+      "PassiveDamage": "levelBreakpoints(L1 16, +4/lvl; L7:+6/lvl, L12:+8/lvl, L15:+10/lvl) + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Paddle Star!",
+   "maxRank": 5,
+   "description": "Zoe fires a missile that she can redirect in flight. Deals more damage the longer it flies in a straight line.",
+   "ddragonCooldown": [
+    8.5,
+    8,
+    7.5,
+    7,
+    6.5
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ZoeQ",
+     "cooldown": [
+      8.5,
+      8,
+      7.5,
+      7,
+      6.5
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      65
+     ],
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       80,
+       110,
+       140,
+       170
+      ],
+      "APRatio": 0.6,
+      "MinionDamageMod": 1
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + levelBreakpoints(L1 2, +2/lvl; L10:+3/lvl, L14:+4/lvl) + APRatio × AP",
+      "MaxDamageTooltip": "(TotalDamageTooltip) × 2.5"
+     }
+    },
+    {
+     "name": "ZoeQInterstitial",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZoeQMis2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "ZoeQMis2SleepCombo",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2800,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "ZoeQMis2Warning",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "ZoeQMis2Warning2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2500,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "ZoeQMis2WarningSleepCombo",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2800,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       90,
+       150,
+       245,
+       315,
+       440
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ]
+     }
+    },
+    {
+     "name": "ZoeQMissile",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZoeQRecast",
+     "cooldown": 1,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       40,
+       75,
+       110,
+       145,
+       180
+      ],
+      "effect2": 1.5
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Spell Thief",
+   "maxRank": 5,
+   "description": "Zoe can pick up the remnants of enemy summoner spell and active item casts and cast them once herself. Whenever she casts a summoner spell, she gains 3 missiles that fire at the nearest target.",
+   "ddragonCooldown": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    3000,
+    4500,
+    6000,
+    3000,
+    3000
+   ],
+   "spells": [
+    {
+     "name": "ZoeW",
+     "cooldown": 0.25,
+     "castTime": 0.01,
+     "channelDuration": 1,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "TotalBaseDamage": [
+       15,
+       25,
+       35,
+       45,
+       55
+      ],
+      "TotalAPRatio": 0.1,
+      "MoveSpeedMod": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "MoveSpeedDuration": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ],
+      "DurationOfSummonerCanCast": 60,
+      "MovementSpeed": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "MSDuration": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ]
+     },
+     "effects": {
+      "effect2": [
+       3000,
+       4500,
+       6000,
+       0,
+       0
+      ],
+      "effect3": 0.1,
+      "effect4": 2500,
+      "effect5": 60,
+      "effect6": [
+       20,
+       50,
+       80,
+       110,
+       140
+      ],
+      "effect7": 0.2,
+      "effect9": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "effect10": [
+       2,
+       2.25,
+       2.5,
+       2.75,
+       3
+      ]
+     },
+     "formulas": {
+      "MissileDamageTooltip": "TotalBaseDamage + TotalAPRatio × AP"
+     }
+    },
+    {
+     "name": "ZoeW_S5_SummonerSmiteDuel",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 500,
+     "missileSpeed": 20,
+     "castRadius": 210
+    },
+    {
+     "name": "ZoeW_S5_SummonerSmitePlayerGanker",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 500,
+     "missileSpeed": 20,
+     "castRadius": 210
+    },
+    {
+     "name": "ZoeW_SummonerBarrier",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 1200,
+     "castRadius": 600,
+     "effects": {
+      "effect1": 95,
+      "effect2": 20
+     }
+    },
+    {
+     "name": "ZoeW_SummonerDot",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 600,
+     "missileSpeed": 828.5,
+     "castRadius": 550,
+     "effects": {
+      "effect1": 5,
+      "effect2": 10,
+      "effect3": 4,
+      "effect4": 100
+     }
+    },
+    {
+     "name": "ZoeW_SummonerBoost",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 200,
+     "castRadius": 100,
+     "effects": {
+      "effect1": 0.65,
+      "effect2": 3
+     }
+    },
+    {
+     "name": "ZoeW_SummonerExhaust",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 650,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "effects": {
+      "effect1": 3,
+      "effect2": 40,
+      "effect5": 30
+     }
+    },
+    {
+     "name": "ZoeW_SummonerFlash",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 25000,
+     "castRadius": 100,
+     "effects": {
+      "effect1": 400
+     }
+    },
+    {
+     "name": "ZoeW_SummonerHaste",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 200,
+     "castRadius": 100,
+     "effects": {
+      "effect1": 27,
+      "effect3": 2
+     }
+    },
+    {
+     "name": "ZoeW_SummonerHeal",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 25000,
+     "effects": {
+      "effect1": 0.3,
+      "effect2": 75,
+      "effect3": 15,
+      "effect4": 0.5,
+      "effect5": 826
+     }
+    },
+    {
+     "name": "ZoeW_SummonerSmite",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 500,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "effects": {
+      "effect1": 15
+     }
+    },
+    {
+     "name": "ZoeW_SummonerTeleport",
+     "cooldown": [
+      90,
+      75,
+      60,
+      45,
+      30
+     ],
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 240,
+     "effects": {
+      "effect1": 4.5,
+      "effect3": 360
+     }
+    },
+    {
+     "name": "ZoeWPassiveMissile",
+     "cooldown": [
+      9,
+      8,
+      7,
+      6,
+      5
+     ],
+     "castRange": 300,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       90,
+       140,
+       190,
+       240,
+       290
+      ]
+     }
+    },
+    {
+     "name": "ZoeWPassiveMissileTwo",
+     "cooldown": [
+      10,
+      9,
+      8,
+      7,
+      6
+     ],
+     "castTime": 0.25,
+     "castRange": 725,
+     "missileSpeed": 1400,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "ZoeWVisualMis4",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 600,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZoeWVisualMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1100,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       115,
+       150,
+       185,
+       220
+      ],
+      "effect2": [
+       1.8,
+       1.9,
+       2,
+       2.1,
+       2.2
+      ]
+     }
+    },
+    {
+     "name": "ZoeBasicAttackSpecial2",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "applyAttackDamage": true,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeBasicAttackSpecial3",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "applyAttackDamage": true,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeBasicAttackSpecial4",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "applyAttackDamage": true,
+     "applyAttackEffect": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Sleepy Trouble Bubble",
+   "maxRank": 5,
+   "description": "Causes the target to become drowsy, then fall asleep. While asleep, the target's Magic Resist is reduced. The first source of damage that breaks the sleep is doubled, up to a cap.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    800,
+    800,
+    800,
+    800,
+    800
+   ],
+   "spells": [
+    {
+     "name": "ZoeE",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 80,
+     "castTime": 0.3,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PercentPen": 0.3,
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "CooldownRefresh": [
+       0.16,
+       0.195,
+       0.23,
+       0.265,
+       0.3
+      ],
+      "TrapLife": 5,
+      "DrowsySlow": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "DrowsyDuration": 1.4,
+      "SleepDuration": 2.25,
+      "BrittleLinger": 1
+     },
+     "effects": {
+      "effect1": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect2": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5,
+      "effect5": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "effect6": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "effect7": 0.45,
+      "effect8": 1.4,
+      "effect9": 2.25,
+      "effect10": 1
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.45 × AP",
+      "BreakDamageTooltip": "BaseDamage + 0.45 × AP"
+     }
+    },
+    {
+     "name": "ZoeEb",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "cost": 80,
+     "castTime": 0.25,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5,
+      "effect6": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect7": 0.35
+     }
+    },
+    {
+     "name": "ZoeEb2",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "castTime": 0.25,
+     "castRange": 2875,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5
+     }
+    },
+    {
+     "name": "ZoeEb3",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "castTime": 0.25,
+     "castRange": 2875,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5
+     }
+    },
+    {
+     "name": "ZoeEb4",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "castTime": 0.25,
+     "castRange": 2875,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5
+     }
+    },
+    {
+     "name": "ZoeEb5",
+     "cooldown": [
+      16,
+      15.5,
+      15,
+      14.5,
+      14
+     ],
+     "castTime": 0.25,
+     "castRange": 2875,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect2": [
+       2.5,
+       2.75,
+       3,
+       3.25,
+       3.5
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5
+     }
+    },
+    {
+     "name": "ZoeEc",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 600,
+     "castRadius": 225,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "ZoeEDistanceSolver",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeEDistanceSolver2",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeEDistanceSolver3",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeEDistanceSolver4",
+     "cooldown": 0,
+     "castRange": 800,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "ZoeEMis",
+     "cooldown": 0,
+     "castTime": 0.3,
+     "castRange": 25000,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect2": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5,
+      "effect5": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "effect6": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect7": 0.4,
+      "effect8": 1.3,
+      "effect9": 2.25,
+      "effect10": 1
+     }
+    },
+    {
+     "name": "ZoeEMisAudio",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 1700,
+     "castRadius": 250,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect2": [
+       0.1,
+       0.15,
+       0.2,
+       0.25,
+       0.3
+      ],
+      "effect3": [
+       5,
+       15,
+       25,
+       35,
+       45
+      ],
+      "effect4": 5,
+      "effect5": [
+       0.3,
+       0.4,
+       0.5,
+       0.6,
+       0.7
+      ],
+      "effect6": [
+       60,
+       100,
+       140,
+       180,
+       220
+      ],
+      "effect7": 0.4,
+      "effect8": 1.3,
+      "effect9": 2.25,
+      "effect10": 1
+     }
+    },
+    {
+     "name": "ZoeWPassive",
+     "cooldown": 0,
+     "castRange": 600,
+     "missileSpeed": 1800,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       30,
+       75,
+       110,
+       145,
+       180
+      ],
+      "effect2": [
+       15,
+       32.5,
+       55,
+       72.5,
+       90
+      ],
+      "effect3": [
+       60,
+       150,
+       220,
+       190,
+       360
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Portal Jump",
+   "maxRank": 3,
+   "description": "Blink to a nearby position for 1 second. Then blink back.",
+   "ddragonCooldown": [
+    11,
+    8,
+    5
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40
+   ],
+   "range": [
+    575,
+    575,
+    575
+   ],
+   "spells": [
+    {
+     "name": "ZoeR",
+     "cooldown": [
+      11,
+      8,
+      5
+     ],
+     "cost": 40,
+     "castTime": 0.25,
+     "castRange": 25000,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       -0.3,
+       -0.4,
+       -0.5
+      ],
+      "effect2": [
+       1.5,
+       2,
+       2.5
+      ],
+      "effect3": 4,
+      "effect4": 0.5,
+      "effect5": 3,
+      "effect6": [
+       100,
+       200,
+       300
+      ]
+     }
+    },
+    {
+     "name": "ZoeRVFXTrail",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 12000,
+     "castRadius": 100
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

@@ -1,0 +1,343 @@
+{
+ "key": "Warwick",
+ "name": "Warwick",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Eternal Hunger",
+   "maxRank": 1,
+   "description": "Warwick's basic attacks deal bonus magic damage. If Warwick is below 50% health, he heals the same amount. If Warwick is below 25% health, this healing triples.",
+   "spells": [
+    {
+     "name": "WarwickP",
+     "values": {
+      "HealingThreshold": 0.5,
+      "EmpoweredHealingThreshold": 0.25,
+      "HealingRatio": 1,
+      "EmpoweredHealingRatio": 2.5,
+      "HealthRestoreSlushTime": 1.55,
+      "ADRatio": 0.15,
+      "APRatio": 0.1
+     },
+     "formulas": {
+      "OnHitDamage": "byLevel(6 → 55) + ADRatio × bonus AD + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Jaws of the Beast",
+   "maxRank": 5,
+   "description": "Warwick lunges forward and bites his target, dealing damage based on their maximum health and healing for damage dealt.",
+   "ddragonCooldown": [
+    8,
+    7.5,
+    7,
+    6.5,
+    6
+   ],
+   "ddragonCost": [
+    80,
+    85,
+    90,
+    95,
+    100
+   ],
+   "range": [
+    365,
+    365,
+    365,
+    365,
+    365
+   ],
+   "spells": [
+    {
+     "name": "WarwickQ",
+     "cooldown": [
+      8,
+      7.5,
+      7,
+      6.5,
+      6
+     ],
+     "cost": [
+      85,
+      90,
+      95,
+      100,
+      100
+     ],
+     "channelDuration": 0.5,
+     "castRange": 365,
+     "missileSpeed": 1500,
+     "castRadius": 600,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "TargetPercentHPDamage": [
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "ADRatio": 1.2,
+      "BiteZoneLength": 450,
+      "HPDamageCap": [
+       150,
+       165,
+       180,
+       195,
+       210
+      ],
+      "APRatio": 1,
+      "LifestealPercent": [
+       25,
+       37.5,
+       50,
+       62.5,
+       75
+      ],
+      "CheatLength": 200,
+      "CheatLengthMoveBlock": 300,
+      "QCastRangeOverride": 425
+     },
+     "formulas": {
+      "BaseBiteDamage": "ADRatio × AD + 1 × AP"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Blood Hunt",
+   "maxRank": 5,
+   "description": "Warwick senses enemies below 50% health, gaining Move Speed toward and attack speed against them. When they fall below 25% health, he frenzies and these bonuses triple.",
+   "ddragonCooldown": [
+    80,
+    70,
+    60,
+    50,
+    40
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    4000,
+    4000,
+    4000,
+    4000,
+    4000
+   ],
+   "spells": [
+    {
+     "name": "WarwickW",
+     "cooldown": [
+      80,
+      70,
+      60,
+      50,
+      40
+     ],
+     "cost": 55,
+     "castTime": 0.5,
+     "castRange": 3000,
+     "missileSpeed": 20,
+     "castRadius": 2200,
+     "maxAmmo": 2,
+     "ammoRechargeTime": 3,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "PassiveASBonus": [
+       70,
+       80,
+       90,
+       100,
+       110
+      ],
+      "Duration": 8,
+      "MoveSpeedBonus": [
+       15,
+       20,
+       25,
+       30,
+       35
+      ],
+      "PassiveMSBonus": [
+       35,
+       42.5,
+       50,
+       57.5,
+       65
+      ],
+      "NoTargetCDReduction": 0.7,
+      "PassiveASDuration": 1.25,
+      "FirstHPThreshold": 0.5,
+      "SecondHPThreshold": 0.25,
+      "MSBonus": [
+       35,
+       42.5,
+       50,
+       57.5,
+       65
+      ],
+      "ASBonus": [
+       70,
+       80,
+       90,
+       100,
+       110
+      ]
+     }
+    },
+    {
+     "name": "WarwickWPassiveAS",
+     "castRange": 25550,
+     "castRadius": 210
+    },
+    {
+     "name": "WarwickWActive"
+    },
+    {
+     "name": "WarwickWActiveHit",
+     "cooldown": 1,
+     "castRange": 25550,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "WarwickWActiveMiss",
+     "cooldown": 1,
+     "castRange": 25550,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Primal Howl",
+   "maxRank": 5,
+   "description": "Warwick gains damage reduction for 2.5 seconds. At the end, or if re-activated, he howls, causing nearby enemies to flee for 1 second.",
+   "ddragonCooldown": [
+    15,
+    14,
+    13,
+    12,
+    11
+   ],
+   "ddragonCost": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "range": [
+    375,
+    375,
+    375,
+    375,
+    375
+   ],
+   "spells": [
+    {
+     "name": "WarwickE",
+     "cooldown": [
+      15,
+      14,
+      13,
+      12,
+      11
+     ],
+     "cost": 40,
+     "castRange": 375,
+     "missileSpeed": 1600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "DRAmount": [
+       35,
+       40,
+       45,
+       50,
+       55
+      ],
+      "DRDuration": 2.75,
+      "RecastDelay": 1,
+      "FearDuration": 1,
+      "DRDurationTooltipOnly": 2.5
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Infinite Duress",
+   "maxRank": 3,
+   "description": "Warwick leaps in a direction (scaling with his bonus Move Speed), suppressing the first champion he collides with for 1.5 seconds.",
+   "ddragonCooldown": [
+    110,
+    90,
+    70
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    25000,
+    25000,
+    25000
+   ],
+   "spells": [
+    {
+     "name": "WarwickR",
+     "cooldown": [
+      110,
+      90,
+      70
+     ],
+     "cost": 100,
+     "castTime": 0.1,
+     "castRange": 25000,
+     "castRadius": 675,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RDuration": 1.5,
+      "RBaseDamage": [
+       175,
+       350,
+       525
+      ]
+     },
+     "formulas": {
+      "DamageCumulative": "RBaseDamage + 1.67 × bonus AD"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "{c8f6de0e}",
+   "values": {
+    "MaxHealthPercent": 0.05,
+    "Cooldown": 5
+   }
+  },
+  {
+   "name": "{e1d2e65d}",
+   "values": {
+    "ReducedArmorPer": 0.05,
+    "ReducedMRPer": 0.05
+   }
+  }
+ ]
+}

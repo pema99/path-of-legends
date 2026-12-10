@@ -1,0 +1,374 @@
+{
+ "key": "Ambessa",
+ "name": "Ambessa",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Drakehound's Step",
+   "maxRank": 1,
+   "description": "Entering an attack or movement command while casting an ability will cause Ambessa to dash a short distance once the ability is cast, granting her next attack bonus range, damage, and attack speed, and refunding energy.",
+   "spells": [
+    {
+     "name": "AmbessaPassive",
+     "cooldown": 0,
+     "castRange": 350,
+     "values": {
+      "Buffer_Dash_Time": 0.3,
+      "Buffer_Dash_Distance": 350,
+      "Buffer_Dash_Min_Distance": 175,
+      "Buffer_Dash_Forgiveness_Window": 0.275,
+      "Buffer_Dash_W_Forgiveness_Window": 0.25,
+      "Buffer_Dash_Wall_Forgiveness": 500,
+      "Attack_Range_Amount": 75,
+      "Attack_Range_Total": 200,
+      "Attack_Buff_Max_Stacks": 3,
+      "Attack_Buff_Duration": 4,
+      "Attack_Speed": 0.5
+     },
+     "formulas": {
+      "{57d26a55}": "levelBreakpoints(L1 770, +0/lvl; L6:+60, L11:+60, L16:+60) + 1 × move speed",
+      "Calc_OnHit_Damage_Flat": "byLevel(5 → 25) + 0.2 × bonus AD",
+      "Calc_OnHit_Energy_Refund": "levelBreakpoints(L1 40, +0/lvl; L7:+15, L13:+15)",
+      "Calc_Attack_Speed": "Attack_Speed  [shown as %]",
+      "{d87d470b}": "byLevel(0 → 0)",
+      "{01a5d393}": "(Calc_OnHit_Damage_Flat) × 1 × crit damage"
+     }
+    },
+    {
+     "name": "AmbessaPassiveDash",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 210,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "{e0c413bf}"
+    },
+    {
+     "name": "{f1a0ac27}"
+    }
+   ]
+  },
+  "Q": {
+   "name": "Cunning Sweep / Sundering Slam",
+   "maxRank": 5,
+   "description": "Ambessa sweeps her twin drakehounds in a semicircle in front of her, dealing bonus damage to enemies hit by the blades. Striking an enemy will transform the next cast of this ability for a short period of time, causing her to slam her twin drakehounds down in a line in front of her, dealing bonus damage to the first enemy hit.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "AmbessaQ",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 70,
+     "castRange": 650,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "Swap_Duration": 4,
+      "Swap_Static_Cooldown": 0.5,
+      "Damage_1_Base": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "Damage_1_Percent": [
+       0.04,
+       0.045,
+       0.05,
+       0.055,
+       0.06
+      ],
+      "Damage_2_Base": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "Damage_2_Percent": [
+       0.04,
+       0.045,
+       0.05,
+       0.055,
+       0.06
+      ],
+      "Damage_1_Min_Ratio": 0.5,
+      "Damage_2_Min_Ratio": 0.5,
+      "Damage_1_BAD_Ratio": 0.6,
+      "Damage_2_BAD_Ratio": 0.9
+     },
+     "formulas": {
+      "{a7907b77}": "(Calc_Damage_1_Max) × {\"mSpellCalculationKey\":\"Calc_Damage_1_Min_Ratio\",\"__type\":\"{f3cbe7b2}\"}",
+      "Calc_Damage_1_Max": "Damage_1_Base + Damage_1_BAD_Ratio × bonus AD",
+      "{17768f39}": "(Calc_Damage_1_Percent_Max) × {\"mSpellCalculationKey\":\"Calc_Damage_1_Min_Ratio\",\"__type\":\"{f3cbe7b2}\"}",
+      "Calc_Damage_1_Percent_Max": "Damage_1_Percent + 0.0003 × bonus AD  [shown as %]",
+      "{3ce89b9e}": "(Calc_Damage_2_Max) × {\"mSpellCalculationKey\":\"Calc_Damage_2_Min_Ratio\",\"__type\":\"{f3cbe7b2}\"}",
+      "Calc_Damage_2_Max": "Damage_2_Base + Damage_2_BAD_Ratio × bonus AD",
+      "{1442dbe0}": "(Calc_Damage_2_Percent_Max) × {\"mSpellCalculationKey\":\"Calc_Damage_2_Min_Ratio\",\"__type\":\"{f3cbe7b2}\"}",
+      "Calc_Damage_2_Percent_Max": "Damage_2_Percent + 0.0004 × bonus AD  [shown as %]",
+      "Calc_Damage_1_Min_Ratio": "Damage_1_Min_Ratio  [shown as %]",
+      "Calc_Damage_2_Min_Ratio": "Damage_2_Min_Ratio  [shown as %]",
+      "Calc_Damage_Monster_Flat_Bonus": "75",
+      "Calc_Damage_Monster_Percent_Cap": "byLevel(100 → 300)"
+     }
+    },
+    {
+     "name": "AmbessaQ1",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 375,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AmbessaQ2",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 375,
+     "missileSpeed": 8700,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "AmbessaQEmpowerReady",
+     "cooldown": 0
+    }
+   ]
+  },
+  "W": {
+   "name": "Repudiation",
+   "maxRank": 5,
+   "description": "Ambessa gains a shield, briefly braces herself, and then slams the ground to damage nearby enemies. If she blocked any non-minion damage while bracing herself, this ability will deal increased damage.",
+   "ddragonCooldown": [
+    18,
+    17,
+    16,
+    15,
+    14
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "AmbessaW",
+     "cooldown": [
+      18,
+      17,
+      16,
+      15,
+      14
+     ],
+     "cost": 70,
+     "castRange": 325,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Dash_Delay": 0.225,
+      "Buff_Duration": 0.5,
+      "Shield_Duration": 1.5,
+      "BaseDamage": [
+       50,
+       75,
+       100,
+       125,
+       150
+      ],
+      "HighDamageMultiplier": 1.5,
+      "DamageADRatio": 0.5
+     },
+     "formulas": {
+      "Calc_Shield": "byLevel(50 → 320) + 1.5 × bonus AD",
+      "Calc_Damage_Low": "BaseDamage + DamageADRatio × bonus AD",
+      "Calc_Damage_High": "(Calc_Damage_Low) × HighDamageMultiplier"
+     }
+    },
+    {
+     "name": "AmbessaWShield",
+     "cooldown": 0
+    }
+   ]
+  },
+  "E": {
+   "name": "Lacerate",
+   "maxRank": 5,
+   "description": "Ambessa whips her twin drakehounds around herself, damaging and slowing nearby enemies. Initiating Drakehound's Step from this ability causes her to strike a second time at the end of its dash.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    325,
+    325,
+    325,
+    325,
+    325
+   ],
+   "spells": [
+    {
+     "name": "AmbessaE",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": 70,
+     "castRange": 325,
+     "castRadius": 100,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Slow_Duration": 1,
+      "Slow_Amount": 0.99,
+      "Damage_Flat_Base": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "ADRatio": 0.5
+     },
+     "formulas": {
+      "Calc_Damage_Flat": "Damage_Flat_Base + ADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "AmbessaESlow",
+     "cooldown": 0
+    }
+   ]
+  },
+  "R": {
+   "name": "Public Execution",
+   "maxRank": 3,
+   "description": "Ambessa blinks to the farthest enemy champion in a line of her choosing and suppresses them upon her arrival. She then slams the enemy into the ground where they take damage and are stunned.",
+   "ddragonCooldown": [
+    130,
+    115,
+    100
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1250,
+    1250,
+    1250
+   ],
+   "spells": [
+    {
+     "name": "AmbessaR",
+     "cooldown": [
+      130,
+      115,
+      100
+     ],
+     "castTime": 0.7,
+     "castRange": 1250,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       150,
+       250,
+       350
+      ],
+      "ADRatio": 0.8,
+      "Suppress_Duration": 0.75,
+      "Stun_Duration": 0.4,
+      "Armor_Penetration": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "Omnivamp": [
+       0.15,
+       0.175,
+       0.2
+      ],
+      "Omnivamp_LifeStealScaling": 0.5,
+      "Omnivamp_MinionMod": 0.25,
+      "Omnivamp_MonsterMod": 0.25
+     },
+     "formulas": {
+      "Calc_Damage": "Damage + ADRatio × bonus AD",
+      "Calc_Omnivamp": "Omnivamp + Omnivamp_LifeStealScaling × stat#18  [shown as %]"
+     }
+    },
+    {
+     "name": "AmbessaRBuffSuppressing",
+     "cooldown": 0
+    },
+    {
+     "name": "AmbessaRSuppressionDebuff",
+     "cooldown": 0
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

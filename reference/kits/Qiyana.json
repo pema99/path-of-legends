@@ -1,0 +1,528 @@
+{
+ "key": "Qiyana",
+ "name": "Qiyana",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Royal Privilege",
+   "maxRank": 1,
+   "description": "Qiyana's first basic attack or ability against each enemy deals bonus damage.",
+   "spells": [
+    {
+     "name": "QiyanaPassive",
+     "values": {
+      "BurnDuration": 4,
+      "SlowDuration": 1.5,
+      "StunDuration": 0.5,
+      "HasteDuration": 1.5,
+      "StoneExecuteBase": 0.06,
+      "HealDuration": 4,
+      "HealRadius": 360,
+      "DoubleHitBuffDuration": 6,
+      "BonusADRatio": 0.25,
+      "APRatio": 0.3
+     },
+     "formulas": {
+      "FinalDamage": "levelBreakpoints(L1 15, +4/lvl; L6:+4/lvl, L11:+4/lvl) + BonusADRatio × bonus AD + APRatio × AP",
+      "ICD": "byLevel(14 → 14)",
+      "{222614ec}": "levelBreakpoints(L1 1, +0/lvl; L6:, L11:, L16:)  [shown as %]"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Elemental Wrath / Edge of Ixtal",
+   "maxRank": 5,
+   "description": "Qiyana swings her weapon, dealing damage with a bonus effect based on her element.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    525,
+    525,
+    525,
+    525,
+    525
+   ],
+   "spells": [
+    {
+     "name": "QiyanaQ",
+     "cooldown": 7,
+     "cost": 35,
+     "castTime": 0.25,
+     "castRange": 525,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "VanillaBase": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "StealthDuration": 3,
+      "TremorBonus": 0.4,
+      "Haste": 0.2,
+      "RockExplosionDelay": 0.4,
+      "RootDuration": 0.5,
+      "SlowDuration": 1,
+      "SlowPotency": -0.2,
+      "CritThreshold": 0.5,
+      "FalloffMod": 0.75,
+      "JungleDamageAmp": 1.6
+     },
+     "formulas": {
+      "EnchantedDamage": "BaseDamage + 0.9 × bonus AD",
+      "VanillaDamage": "VanillaBase + 0.9 × bonus AD",
+      "TremorDamage": "(EnchantedDamage) × levelBreakpoints(L1 0.6, +0/lvl; L6:, L11:)",
+      "{7dc40c72}": "0.06 + 0.0006 × bonus AD  [shown as %]",
+      "FalloffDamage": "FalloffMod  [shown as %]",
+      "EnchantedFalloff": "(EnchantedDamage) × FalloffMod",
+      "VanillaFalloff": "(VanillaDamage) × FalloffMod"
+     }
+    },
+    {
+     "name": "QiyanaQ_Grass",
+     "cooldown": 7,
+     "cost": 35,
+     "castTime": 0.25,
+     "castRange": 500,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "VanillaBase": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "StealthDuration": 3,
+      "TremorBonus": 0.4,
+      "Haste": 0.2,
+      "RockExplosionDelay": 0.4,
+      "RootDuration": 0.5,
+      "SlowDuration": 1,
+      "SlowPotency": -0.2,
+      "CritThreshold": 0.5,
+      "FalloffMod": 0.75,
+      "JungleDamageAmp": 1.6
+     },
+     "formulas": {
+      "EnchantedDamage": "BaseDamage + 0.9 × bonus AD",
+      "VanillaDamage": "VanillaBase + 0.9 × bonus AD",
+      "TremorDamage": "(EnchantedDamage) × levelBreakpoints(L1 0.6, +0/lvl; L6:, L11:)",
+      "{7dc40c72}": "0.06 + 0.0006 × bonus AD  [shown as %]",
+      "FalloffDamage": "FalloffMod  [shown as %]",
+      "EnchantedFalloff": "(EnchantedDamage) × FalloffMod",
+      "VanillaFalloff": "(VanillaDamage) × FalloffMod"
+     }
+    },
+    {
+     "name": "QiyanaQ_Water",
+     "cooldown": 7,
+     "cost": 35,
+     "castTime": 0.25,
+     "castRange": 500,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "VanillaBase": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "StealthDuration": 3,
+      "TremorBonus": 0.4,
+      "Haste": 0.2,
+      "RockExplosionDelay": 0.4,
+      "RootDuration": 0.5,
+      "SlowDuration": 1,
+      "SlowPotency": -0.2,
+      "CritThreshold": 0.5,
+      "FalloffMod": 0.75,
+      "JungleDamageAmp": 1.6
+     },
+     "formulas": {
+      "EnchantedDamage": "BaseDamage + 0.9 × bonus AD",
+      "VanillaDamage": "VanillaBase + 0.9 × bonus AD",
+      "TremorDamage": "(EnchantedDamage) × levelBreakpoints(L1 0.6, +0/lvl; L6:, L11:)",
+      "{7dc40c72}": "0.06 + 0.0006 × bonus AD  [shown as %]",
+      "FalloffDamage": "FalloffMod  [shown as %]",
+      "EnchantedFalloff": "(EnchantedDamage) × FalloffMod",
+      "VanillaFalloff": "(VanillaDamage) × FalloffMod"
+     }
+    },
+    {
+     "name": "QiyanaQ_Rock",
+     "cooldown": 7,
+     "cost": 35,
+     "castTime": 0.25,
+     "castRange": 500,
+     "castRadius": 180,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "VanillaBase": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "BaseDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "StealthDuration": 3,
+      "TremorBonus": 0.4,
+      "Haste": 0.2,
+      "RockExplosionDelay": 0.4,
+      "RootDuration": 0.5,
+      "SlowDuration": 1,
+      "SlowPotency": -0.2,
+      "CritThreshold": 0.5,
+      "FalloffMod": 0.75,
+      "JungleDamageAmp": 1.6
+     },
+     "formulas": {
+      "EnchantedDamage": "BaseDamage + 0.9 × bonus AD",
+      "VanillaDamage": "VanillaBase + 0.9 × bonus AD",
+      "TremorDamage": "(EnchantedDamage) × levelBreakpoints(L1 0.6, +0/lvl; L6:, L11:)",
+      "{7dc40c72}": "0.06 + 0.0006 × bonus AD  [shown as %]",
+      "FalloffDamage": "FalloffMod  [shown as %]",
+      "EnchantedFalloff": "(EnchantedDamage) × FalloffMod",
+      "VanillaFalloff": "(VanillaDamage) × FalloffMod"
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Terrashape",
+   "maxRank": 5,
+   "description": "Qiyana dashes to a location and enchants her weapon with an element. Her attacks and abilities deal bonus damage while her weapon is enchanted.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    25,
+    30,
+    35,
+    40,
+    45
+   ],
+   "range": [
+    1100,
+    1100,
+    1100,
+    1100,
+    1100
+   ],
+   "spells": [
+    {
+     "name": "QiyanaW",
+     "cooldown": 7,
+     "cost": [
+      30,
+      35,
+      40,
+      45,
+      50
+     ],
+     "castRange": 1100,
+     "missileSpeed": 1000,
+     "castRadius": 366,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       8,
+       16,
+       24,
+       32,
+       40
+      ],
+      "StealthDuration": 3,
+      "SlowDuration": 1.5,
+      "Range": 425,
+      "AttackSpeed": [
+       0.15,
+       0.2,
+       0.25,
+       0.3,
+       0.35
+      ],
+      "TremorBonus": 0.35,
+      "PassiveMS": [
+       0.03,
+       0.05,
+       0.07,
+       0.09,
+       0.11
+      ],
+      "TravelDistance": 300,
+      "DashSpeed": 440,
+      "OnHitAPRatio": 0.45,
+      "OnHitADRatio": 0.2
+     },
+     "formulas": {
+      "CleaveDamage": "BaseDamage + 1 × bonus AD",
+      "TremorDamage": "(CleaveDamage) × TremorBonus",
+      "OnHitDamage": "BaseDamage + OnHitAPRatio × AP + OnHitADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "QiyanaWMis_Grass",
+     "castRange": 9000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "1": 1
+     }
+    },
+    {
+     "name": "QiyanaWMis_Rock",
+     "castRange": 9000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "1": 1
+     }
+    },
+    {
+     "name": "QiyanaWMis_Water",
+     "castRange": 9000,
+     "missileSpeed": 2000,
+     "castRadius": 710,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "1": 1
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Audacity",
+   "maxRank": 5,
+   "description": "Qiyana dashes to an enemy, damaging them.",
+   "ddragonCooldown": [
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "ddragonCost": [
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "range": [
+    650,
+    650,
+    650,
+    650,
+    650
+   ],
+   "spells": [
+    {
+     "name": "QiyanaE",
+     "cooldown": [
+      11,
+      10,
+      9,
+      8,
+      7
+     ],
+     "cost": [
+      45,
+      50,
+      55,
+      60,
+      60
+     ],
+     "castTime": 0.25,
+     "castRange": 650,
+     "castRadius": 600,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       50,
+       90,
+       130,
+       170,
+       210
+      ],
+      "DashSpeed": 600,
+      "DashSpeedMax": 1200,
+      "ADRatio": 0.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + ADRatio × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Supreme Display of Talent",
+   "maxRank": 3,
+   "description": "Qiyana sends out a shockwave that detonates whatever elements she hits with it, stunning and damaging nearby enemies.",
+   "ddragonCooldown": [
+    120,
+    120,
+    120
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    950,
+    950,
+    950
+   ],
+   "spells": [
+    {
+     "name": "QiyanaR",
+     "cooldown": 120,
+     "cost": 100,
+     "castTime": 0.25,
+     "castRange": 950,
+     "missileSpeed": 1000,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       100,
+       200,
+       300
+      ],
+      "Slow": [
+       0.4,
+       0.5,
+       0.6
+      ],
+      "BonusDamageBase": [
+       50,
+       100,
+       150
+      ],
+      "SlowDuration": 2,
+      "RecastWindow": 10,
+      "StunDuration": 1,
+      "MonsterCapBase": [
+       500,
+       750,
+       1000
+      ],
+      "PercentHPDamageBaseRock": 0.1,
+      "RootDuration": 1.5,
+      "StunDurationMin": 0.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 1.25 × bonus AD",
+      "MissingHealthDamageRock": "PercentHPDamageBaseRock  [shown as %]",
+      "MonsterCap": "MonsterCapBase + 1.25 × bonus AD"
+     }
+    },
+    {
+     "name": "QiyanaRMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "QiyanaRWallHitMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1050,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "QiyanaRWallFollowMis",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "QiyanaRWallFollowMisShadow",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "QiyanaRWallFollowMisShadowCounterClockwise",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 1550,
+     "missileSpeed": 200,
+     "castRadius": 310,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

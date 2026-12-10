@@ -5,7 +5,7 @@ import { championList, champions, icons, runeTrees, runesById } from '../../data
 import { statAtLevel } from '../../engine/stats';
 import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
-import { maxBasicRank, maxUltRank, rankIssues } from '../../model/ranks';
+import { maxRank, rankIssues } from '../../model/ranks';
 import { useStore } from '../store';
 import { Icon, Modal, NumberInput, Tip } from './common';
 
@@ -14,21 +14,33 @@ const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDig
 // ------------------------------------------------------------- my champion
 
 export function ChampionPanel({ ev }: { ev: Evaluation }) {
-  const { input, setLevel, setRank, autoRanks, setAutoRanks, maxOrder, setMaxOrder } = useStore();
+  const { input, setLevel, setRank, autoRanks, setAutoRanks, maxOrder, setMaxOrder, setChampion } = useStore();
   const kit = kits[input.champion];
   const champ = champions[input.champion];
-  const issues = rankIssues(input.level, input.ranks);
+  const issues = rankIssues(input.level, input.ranks, kit);
+  const [picking, setPicking] = useState(false);
 
   return (
     <section className="card">
       <header>My champion</header>
       <div className="body">
         <div className="row">
-          <Icon src={icons.champion(input.champion)} size={56} className="gold" />
+          <Icon src={icons.champion(input.champion)} size={56} className="gold clickable" onClick={() => setPicking(true)} />
           <div className="grow" style={{ fontWeight: 600, fontSize: 15 }}>
             {champ.name}
           </div>
+          <button className="btn small" onClick={() => setPicking(true)}>
+            Change
+          </button>
         </div>
+        {picking && (
+          <ChampionPicker
+            title="Choose your champion"
+            only={Object.keys(kits)}
+            onClose={() => setPicking(false)}
+            onPick={(key) => (setChampion(key), setPicking(false))}
+          />
+        )}
         <LevelSlider value={input.level} onChange={setLevel} />
 
         <div className="abil">
@@ -44,10 +56,11 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
         {(['Q', 'W', 'E', 'R'] as AbilitySlot[]).map((slot) => {
           const ab = kit.abilities[slot];
           const rank = input.ranks[slot];
-          const max = slot === 'R' ? maxUltRank(input.level) : maxBasicRank(input.level);
+          const max = maxRank(input.level, slot, kit);
           const t = ev.sheet.total;
           const haste = t.abilityHaste + (slot === 'R' ? t.ultimateHaste : t.basicAbilityHaste);
-          const cd = (ab.cooldown(Math.max(1, rank)) * 100) / (100 + haste);
+          const baseCd = ab.cooldown(Math.max(1, rank), ev.sheet);
+          const cd = (baseCd * 100) / (100 + haste);
           return (
             <div className="abil" key={slot}>
               <Tip
@@ -56,7 +69,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
                     name={`${slot} · ${ab.name}`}
                     lines={[
                       ...(rank > 0 ? (ab.describe?.(rank, ev.sheet, ev.target) ?? []) : ['Not learned.']),
-                      `Cooldown: ${fmt(cd, 2)}s (${fmt(ab.cooldown(Math.max(1, rank)), 1)}s base)`,
+                      `Cooldown: ${fmt(cd, 2)}s (${fmt(baseCd, 1)}s base)`,
                     ]}
                   />
                 }
@@ -194,12 +207,26 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
   );
 }
 
-function ChampionPicker({ onPick, onClose }: { onPick: (key: string) => void; onClose: () => void }) {
+function ChampionPicker({
+  onPick,
+  onClose,
+  title = 'Choose enemy champion',
+  only,
+}: {
+  onPick: (key: string) => void;
+  onClose: () => void;
+  title?: string;
+  /** Restrict to these champion keys (my champion: those with a kit). */
+  only?: string[];
+}) {
   const [q, setQ] = useState('');
-  const list = useMemo(() => championList.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())), [q]);
+  const list = useMemo(
+    () => championList.filter((c) => (!only || only.includes(c.key)) && c.name.toLowerCase().includes(q.toLowerCase())),
+    [q, only],
+  );
   return (
     <Modal
-      title="Choose enemy champion"
+      title={title}
       onClose={onClose}
       extra={<input type="search" autoFocus placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />}
     >

@@ -130,7 +130,7 @@ function ItemOptions() {
 
 function effectIcon(row: BreakdownRow): string | null {
   const [kind, id] = row.effectId.split(':');
-  const kit = kits.TahmKench;
+  const kit = kits[id] ?? kits[useStore.getState().input.champion];
   if (kind === 'item') return icons.item(Number(id));
   if (kind === 'rune') return icons.rune(runesById[Number(id)]?.icon ?? '');
   if (kind === 'kit') {

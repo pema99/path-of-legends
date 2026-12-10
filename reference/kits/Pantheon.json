@@ -1,0 +1,514 @@
+{
+ "key": "Pantheon",
+ "name": "Pantheon",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Mortal Will",
+   "maxRank": 1,
+   "description": "Every few spells or attacks, Pantheon's next spell is empowered.",
+   "spells": [
+    {
+     "name": "PantheonPassive",
+     "values": {
+      "ActionsToEmpower": 5,
+      "PhalanxDuration": 3,
+      "QDamageAmp": 0.4,
+      "QDamageAmpMelee": 0.7,
+      "OutOfCombatTimer": 15,
+      "QExtraAttacks": 1,
+      "CritThreshold": -1
+     }
+    },
+    {
+     "name": "PantheonPassiveCounter",
+     "cooldown": 9,
+     "cost": [
+      100,
+      120,
+      140,
+      160,
+      180
+     ],
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       135,
+       190,
+       245,
+       300,
+       355
+      ]
+     }
+    },
+    {
+     "name": "PantheonPassiveReady",
+     "cooldown": 9,
+     "cost": [
+      100,
+      120,
+      140,
+      160,
+      180
+     ],
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       80,
+       135,
+       190,
+       245,
+       300,
+       355
+      ]
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Comet Spear",
+   "maxRank": 5,
+   "description": "Pantheon either thrusts his spear or throws his spear in the chosen direction.",
+   "ddragonCooldown": [
+    11,
+    10.25,
+    9.5,
+    8.75,
+    8
+   ],
+   "ddragonCost": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "range": [
+    575,
+    575,
+    575,
+    575,
+    575
+   ],
+   "spells": [
+    {
+     "name": "PantheonQ",
+     "cooldown": [
+      11,
+      10.25,
+      9.5,
+      8.75,
+      8
+     ],
+     "cost": 25,
+     "channelDuration": 0.8,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "HoldDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "TapDamage": [
+       70,
+       100,
+       130,
+       160,
+       190
+      ],
+      "CritHealthThreshold": 0.2,
+      "HoldRange": 1200,
+      "DamageFalloff": 0.5,
+      "TapCooldownRefund": 0.6,
+      "HoldExecuteDamage": [
+       85,
+       130,
+       175,
+       220,
+       265
+      ],
+      "SelfSlow": 0.1,
+      "MinTimeHoldCast": 0.35,
+      "MinionDamageMod": 0.7,
+      "ExecuteBaseDamage": [
+       155,
+       230,
+       305,
+       380,
+       455
+      ],
+      "MonsterDamageMod": 0.8
+     },
+     "formulas": {
+      "HoldDamageCalc": "HoldDamage + 1.15 × bonus AD + 0.5 × AP",
+      "TapDamageCalc": "TapDamage + 1.15 × bonus AD",
+      "EmpoweredDamageCalc": "byLevel(20 → 240) + 1.15 × bonus AD",
+      "{6fc04dc0}": "HoldExecuteDamage + 1.15 × bonus AD",
+      "ExecuteDamageCalcModified": "(HoldDamage + HoldExecuteDamage) + 2.3 × bonus AD"
+     }
+    },
+    {
+     "name": "PantheonQMissile",
+     "cooldown": 0,
+     "castRange": 1000,
+     "missileSpeed": 1500,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       100,
+       115,
+       130,
+       145,
+       160
+      ],
+      "effect2": [
+       75,
+       115,
+       155,
+       195,
+       235
+      ],
+      "effect4": [
+       65,
+       100,
+       135,
+       170,
+       205
+      ],
+      "effect6": 150,
+      "effect7": 30,
+      "effect8": 18,
+      "effect9": 275
+     }
+    },
+    {
+     "name": "PantheonQTap",
+     "cooldown": 0,
+     "castRange": 700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Shield Vault",
+   "maxRank": 5,
+   "description": "Pantheon dashes to a target, damaging and stunning them.",
+   "ddragonCooldown": [
+    13,
+    12,
+    11,
+    10,
+    9
+   ],
+   "ddragonCost": [
+    55,
+    55,
+    55,
+    55,
+    55
+   ],
+   "range": [
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "spells": [
+    {
+     "name": "PantheonW",
+     "cooldown": [
+      13,
+      12,
+      11,
+      10,
+      9
+     ],
+     "cost": 55,
+     "castRange": 600,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": 0,
+      "StunDuration": 1,
+      "BuffDuration": 4,
+      "EmpoweredNumHits": 3,
+      "EmpoweredDamageMult": 0.6,
+      "MaxHealthDamage": [
+       0.06,
+       0.065,
+       0.07,
+       0.075,
+       0.08
+      ],
+      "MonsterDamageCap": 150,
+      "MonsterDamageMin": 60,
+      "MaxHealthPer100AP": 0.00015
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + 1 × AP",
+      "{1b016817}": "(byLevel(0.4 → 0.55)) × AD",
+      "EmpoweredDamageMultCalcModified": "({1b016817}) × 3",
+      "MaxHealthDamageCalc": "MaxHealthDamage + 0.00004 × bonus max health + MaxHealthPer100AP × AP  [shown as %]"
+     }
+    },
+    {
+     "name": "PantheonWEmpoweredAttack",
+     "cooldown": 0,
+     "castTime": 0.375,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PantheonWEmpowerment",
+     "cooldown": 9,
+     "cost": [
+      100,
+      120,
+      140,
+      160,
+      180
+     ],
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Aegis Assault",
+   "maxRank": 5,
+   "description": "Pantheon sets his shield, becoming invulnerable to damage from the front and striking repeatedly with his spear.",
+   "ddragonCooldown": [
+    22,
+    21,
+    20,
+    19,
+    18
+   ],
+   "ddragonCost": [
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "PantheonE",
+     "cooldown": [
+      22,
+      21,
+      20,
+      19,
+      18
+     ],
+     "cost": 80,
+     "channelDuration": 1.5,
+     "castRange": 10000,
+     "castRadius": 210,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "ShieldDuration": 1.5,
+      "AttacksPerSecond": 4,
+      "ShieldBaseDamage": [
+       55,
+       105,
+       155,
+       205,
+       255
+      ],
+      "SpearStrikesRadius": 525,
+      "ShieldSwipeRadius": 375,
+      "MinionDamageReduction": 0.5,
+      "RecastLockout": 0.3,
+      "SpeedDuration": 1.5,
+      "SpeedAmount": 0.6,
+      "ResistsDuration": 4
+     },
+     "formulas": {
+      "DamageCalc": "1 × AD",
+      "ShieldDamageCalc": "ShieldBaseDamage + 1.5 × bonus AD",
+      "{e62bc5e9}": "(DamageCalc) × 0.167",
+      "EmpoweredDamageCalc": "(DamageCalc) × 1.67",
+      "HealCalc": "levelBreakpoints(L1 40, +5/lvl; L9:+10/lvl, L15:+20/lvl) + 1.5 × bonus AD",
+      "ResistsCalc": "byLevel(5 → 30) + 0.025 × bonus max health"
+     }
+    },
+    {
+     "name": "PantheonE2",
+     "cooldown": [
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "castRange": 10000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PantheonEShieldSlam",
+     "cooldown": 0,
+     "castTime": 0.25,
+     "castRange": 700,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    },
+    {
+     "name": "PantheonESpeed",
+     "cooldown": 9,
+     "cost": [
+      100,
+      120,
+      140,
+      160,
+      180
+     ],
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Grand Starfall",
+   "maxRank": 3,
+   "description": "Pantheon composes himself and then leaps into the air, landing at a chosen location as a comet.",
+   "ddragonCooldown": [
+    180,
+    165,
+    150
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    5500,
+    5500,
+    5500
+   ],
+   "spells": [
+    {
+     "name": "PantheonR",
+     "cooldown": [
+      180,
+      165,
+      150
+     ],
+     "cost": 100,
+     "castTime": 0.1,
+     "castRange": 5500,
+     "missileSpeed": 20,
+     "castRadius": 750,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       300,
+       500,
+       700
+      ],
+      "EdgeDamageReduction": 0.5,
+      "Radius": 450,
+      "SweetSpotRadius": 125,
+      "CancelCooldown": 30,
+      "SpearSlow": 0.5,
+      "SpearSlowDuration": 2,
+      "ArmorPenetration": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "APRatio": 1
+     },
+     "formulas": {
+      "DamageCalc": "BaseDamage + APRatio × AP",
+      "MinDamage": "(DamageCalc) × EdgeDamageReduction"
+     }
+    },
+    {
+     "name": "PantheonRFall",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 20,
+     "castRadius": 700,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       400,
+       700,
+       1000
+      ],
+      "effect2": 5500
+     }
+    },
+    {
+     "name": "PantheonRMissile",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 20,
+     "castRadius": 750,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PantheonRMissile2",
+     "cooldown": 0,
+     "castRange": 1350,
+     "missileSpeed": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PantheonRMissile3",
+     "cooldown": 0,
+     "castRange": 3350,
+     "missileSpeed": 20,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PantheonRSlow",
+     "cooldown": 9,
+     "cost": [
+      100,
+      120,
+      140
+     ],
+     "castRange": 650,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

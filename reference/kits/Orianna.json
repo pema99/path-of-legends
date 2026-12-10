@@ -1,0 +1,351 @@
+{
+ "key": "Orianna",
+ "name": "Orianna",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Clockwork Windup",
+   "maxRank": 1,
+   "description": "Orianna's Attacks deal additional magic damage. This damage increases the more Orianna Attacks the same target.",
+   "spells": [
+    {
+     "name": "OriannaP",
+     "values": {
+      "StackMult": 0.15,
+      "StackCount": 2,
+      "StackDuration": 4,
+      "APRatio": 0.15
+     },
+     "formulas": {
+      "TotalDamage": "byLevel(10 → 50) + APRatio × AP",
+      "StackDamage": "(TotalDamage) × StackMult",
+      "StackDamageMax": "(TotalDamage) × (StackMult) × (2)"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Command: Attack",
+   "maxRank": 5,
+   "description": "Orianna commands her Ball to fire toward a target location, dealing magic damage to targets along the way (deals less damage to subsequent targets). Her Ball remains at the target location after.",
+   "ddragonCooldown": [
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "ddragonCost": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "range": [
+    815,
+    815,
+    815,
+    815,
+    815
+   ],
+   "spells": [
+    {
+     "name": "OrianaIzunaCommand",
+     "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+     ],
+     "cost": 35,
+     "castRange": 825,
+     "missileSpeed": 1200,
+     "castRadius": 145,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "ReducedDamagePercent": 0.7
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 0.6 × AP",
+      "ReducedDamage": "(TotalDamage) × ReducedDamagePercent"
+     }
+    },
+    {
+     "name": "OrianaIzuna",
+     "castRange": 2000,
+     "missileSpeed": 1400,
+     "castRadius": 220,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       65,
+       110,
+       155,
+       200,
+       245
+      ],
+      "effect2": [
+       24,
+       28,
+       32,
+       36,
+       40
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Command: Dissonance",
+   "maxRank": 5,
+   "description": "Orianna commands her Ball to release a pulse of energy, dealing magic damage around it. This leaves a field behind that speeds up allies and slows enemies.",
+   "ddragonCooldown": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "ddragonCost": [
+    60,
+    65,
+    70,
+    75,
+    80
+   ],
+   "range": [
+    225,
+    225,
+    225,
+    225,
+    225
+   ],
+   "spells": [
+    {
+     "name": "OrianaDissonanceCommand",
+     "cooldown": 7,
+     "cost": [
+      65,
+      70,
+      75,
+      80,
+      85
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ],
+      "APRatio": 0.85,
+      "SlowAmount": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "HasteAmount": [
+       0.2,
+       0.25,
+       0.3,
+       0.35,
+       0.4
+      ],
+      "FieldDuration": 3,
+      "SlowAndHasteDuration": 2
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + APRatio × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Command: Protect",
+   "maxRank": 5,
+   "description": "Orianna commands her Ball to attach to an allied champion, Shielding them and dealing magic damage to any enemies it passes through on the way. Additionally, the Ball grants additional Armor and Magic Resist to the champion it is attached to.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1095,
+    1095,
+    1095,
+    1095,
+    1095
+   ],
+   "spells": [
+    {
+     "name": "OrianaRedactCommand",
+     "cooldown": 9,
+     "cost": 60,
+     "castRange": 1120,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "ShieldAmount": [
+       55,
+       90,
+       125,
+       160,
+       195
+      ],
+      "DefenseBonus": [
+       6,
+       12,
+       18,
+       24,
+       30
+      ],
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "ShieldDuration": 2.5
+     },
+     "effects": {
+      "effect1": [
+       55,
+       90,
+       125,
+       160,
+       195
+      ],
+      "effect2": [
+       6,
+       12,
+       18,
+       24,
+       30
+      ],
+      "effect3": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "effect4": 75,
+      "effect5": 2.5
+     },
+     "formulas": {
+      "TotalDamageTooltip": "BaseDamage + 0.3 × AP",
+      "TotalShieldTooltip": "ShieldAmount + 0.45 × AP"
+     }
+    },
+    {
+     "name": "OrianaRedact",
+     "cooldown": 0,
+     "castRange": 2500,
+     "missileSpeed": 1850,
+     "castRadius": 300,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       10,
+       15,
+       20,
+       25,
+       30
+      ],
+      "effect2": [
+       24,
+       38,
+       52,
+       66,
+       80
+      ],
+      "effect3": [
+       26,
+       32,
+       38,
+       44,
+       50
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Command: Shockwave",
+   "maxRank": 3,
+   "description": "Orianna commands her Ball to unleash a shockwave, dealing magic damage and launching nearby enemies towards the Ball after a short delay.",
+   "ddragonCooldown": [
+    110,
+    95,
+    80
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    410,
+    410,
+    410
+   ],
+   "spells": [
+    {
+     "name": "OrianaDetonateCommand",
+     "cooldown": [
+      110,
+      95,
+      80
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 20,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "Damage": [
+       225,
+       350,
+       475
+      ],
+      "AoERadius": 415,
+      "StunDuration": 0.75
+     },
+     "formulas": {
+      "TotalDamage": "Damage + 1.1 × AP"
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

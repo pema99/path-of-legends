@@ -1,0 +1,644 @@
+{
+ "key": "Varus",
+ "name": "Varus",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Living Vengeance",
+   "maxRank": 1,
+   "description": "On kill or assist, Varus temporarily gains Attack Damage and Ability Power. This bonus is larger if the enemy is a champion.",
+   "spells": [
+    {
+     "name": "VarusPassive",
+     "castRange": 650,
+     "missileSpeed": 1600,
+     "castRadius": 710,
+     "values": {
+      "PassiveAS": 0.3,
+      "PassiveASMinion": 0.1,
+      "PassiveASRatio": 0.4,
+      "PassiveASRatioMinion": 0.2,
+      "AStoADMinion": 14,
+      "AStoAPMinion": 14,
+      "AStoADChampion": 42,
+      "AStoAPChampion": 42,
+      "NewASCap": 3.33
+     },
+     "formulas": {
+      "MinionAS": "levelBreakpoints(L1 0.1, +0/lvl; L7:+0.05, L13:+0.05)  [shown as %]",
+      "ChampionAS": "PassiveAS  [shown as %]",
+      "ASDuration": "levelBreakpoints(L1 5, +0/lvl; L6:+2, L11:+2, L16:+2, L21:+2, L26:+2)",
+      "MinionAD": "AStoADMinion × bonus attack speed",
+      "MinionAP": "AStoAPMinion × bonus attack speed",
+      "ChampionAD": "AStoADChampion × bonus attack speed",
+      "ChampionAP": "AStoAPChampion × bonus attack speed"
+     }
+    }
+   ]
+  },
+  "Q": {
+   "name": "Piercing Arrow",
+   "maxRank": 5,
+   "description": "Varus readies and then fires a powerful shot that gains extra range and damage the longer he spends preparing to fire.",
+   "ddragonCooldown": [
+    16,
+    15,
+    14,
+    13,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    55,
+    60,
+    65,
+    70
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "VarusQ",
+     "cooldown": [
+      16,
+      15,
+      14,
+      13,
+      12
+     ],
+     "cost": [
+      55,
+      60,
+      65,
+      70,
+      75
+     ],
+     "channelDuration": 1.25,
+     "castRange": 925,
+     "missileSpeed": 1500,
+     "castRadius": 500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamageMin": [
+       50,
+       100,
+       150,
+       200,
+       250
+      ],
+      "tADRatioMin": 0.8,
+      "MaxChannelAmp": 0.7,
+      "FalloffPercent": 0.15,
+      "ManaRefund": 0.5,
+      "MaxChannelDuration": 4,
+      "CDRefund": 3,
+      "MoveSpeedMod": -0.2,
+      "MinDamagePercent": 0.33
+     },
+     "formulas": {
+      "{b3ef3984}": "BaseDamageMin + tADRatioMin × bonus AD",
+      "TotalDamageMax": "({b3ef3984}) × (1 + MaxChannelAmp)"
+     }
+    },
+    {
+     "name": "VarusQMissile",
+     "cooldown": 0,
+     "castRange": 2000,
+     "missileSpeed": 1900,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       250,
+       425,
+       600,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "name": "VarusQLaunch",
+     "cooldown": [
+      12,
+      11,
+      10,
+      9,
+      8
+     ],
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       60,
+       110,
+       160,
+       210,
+       260
+      ],
+      "effect2": 50,
+      "effect3": [
+       60,
+       65,
+       70,
+       75,
+       80
+      ]
+     }
+    }
+   ]
+  },
+  "W": {
+   "name": "Blighted Quiver",
+   "maxRank": 5,
+   "description": "Passive: Varus' basic attacks deal bonus magic damage and apply Blight. Varus' other abilities detonate Blight, dealing magic damage based on the target's maximum Health. Active: Varus empowers his next Piercing Arrow.",
+   "ddragonCooldown": [
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    750,
+    750,
+    750,
+    750,
+    750
+   ],
+   "spells": [
+    {
+     "name": "VarusW",
+     "cooldown": 40,
+     "castRange": 10000,
+     "missileSpeed": 1200,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "VarusWDebuffDuration": 6,
+      "VarusWMaxStacks": 3,
+      "MaxMonsterDamage": 120,
+      "BasePercentHPPerStack": [
+       0.025,
+       0.03,
+       0.035,
+       0.04,
+       0.045
+      ],
+      "QEmpowerMonsterCap": 360,
+      "VarusWOnHitDamage": [
+       4,
+       10,
+       16,
+       22,
+       28
+      ],
+      "CDRPerBlightStack": 0.11,
+      "VarusWMaxChargeHPDamage": 1.7,
+      "OnHitRatio": 0.3,
+      "OnHitADRatio": 0.2,
+      "WQHealthDamage": [
+       0.06,
+       0.07,
+       0.08,
+       0.09,
+       0.1
+      ],
+      "DebuffDuration": 6,
+      "MaxStacks": 3
+     },
+     "formulas": {
+      "PercentHPPerStack": "BasePercentHPPerStack + ((0.01) × (0.014)) × AP  [shown as %]",
+      "QEmpowerPercentHP": "WQHealthDamage  [shown as %]",
+      "OnHitDamage": "VarusWOnHitDamage + OnHitRatio × AP + OnHitADRatio × bonus AD",
+      "MaxPercentHPPerStack": "(PercentHPPerStack) × 3",
+      "MaxQEmpowerPercentHP": "(QEmpowerPercentHP) × VarusWMaxChargeHPDamage"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Hail of Arrows",
+   "maxRank": 5,
+   "description": "Varus fires a hail of arrows that deal physical damage and desecrate the ground. Desecrated ground slows enemies' Move Speed and reduces their self healing and regeneration.",
+   "ddragonCooldown": [
+    18,
+    16,
+    14,
+    12,
+    10
+   ],
+   "ddragonCost": [
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "range": [
+    925,
+    925,
+    925,
+    925,
+    925
+   ],
+   "spells": [
+    {
+     "name": "VarusE",
+     "cooldown": [
+      18,
+      16,
+      14,
+      12,
+      10
+     ],
+     "cost": 90,
+     "castTime": 0.2419,
+     "castRange": 925,
+     "missileSpeed": 1750,
+     "castRadius": 270,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "GrievousAmount": 0.4,
+      "GrievousDuration": 0.5,
+      "BonusADRatio": 0.9,
+      "BaseDamage": [
+       60,
+       90,
+       120,
+       150,
+       180
+      ],
+      "SlowPercent": [
+       -0.3,
+       -0.35,
+       -0.4,
+       -0.45,
+       -0.5
+      ],
+      "AoERange": 300,
+      "DebuffDuration": 4,
+      "GroundDuration": 4
+     },
+     "effects": {
+      "effect3": 4,
+      "effect5": 300
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + BonusADRatio × bonus AD"
+     }
+    },
+    {
+     "name": "VarusEMissile",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy1",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy2",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy3",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy4",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy5",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy6",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy7",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummy8",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    },
+    {
+     "name": "VarusEMissileDummyMedium",
+     "cooldown": 0,
+     "castRange": 1500,
+     "missileSpeed": 1500,
+     "castRadius": 210,
+     "effects": {
+      "effect1": [
+       80,
+       110,
+       140,
+       170,
+       200
+      ],
+      "effect2": [
+       12,
+       11,
+       10,
+       9,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Chain of Corruption",
+   "maxRank": 3,
+   "description": "Varus flings out a damaging tendril of corruption that immobilizes the first enemy champion hit and then spreads towards nearby uninfected champions, immobilizing them too on contact.",
+   "ddragonCooldown": [
+    100,
+    80,
+    60
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1300,
+    1300,
+    1300
+   ],
+   "spells": [
+    {
+     "name": "VarusR",
+     "cooldown": [
+      100,
+      80,
+      60
+     ],
+     "cost": 100,
+     "castTime": 0.2419,
+     "castRange": 25000,
+     "missileSpeed": 1200,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "BaseDamage": [
+       150,
+       250,
+       350
+      ],
+      "RootDuration": 2,
+      "VarusRTargetAcquisitionRange": 650,
+      "PassiveStacksAdded": 3,
+      "TimeBetweenStackAddition": 0.5,
+      "VarusRTargetLeashRange": 600,
+      "VarusRLeashTimer": 1.75,
+      "VarusWDebuffDuration": 6,
+      "VarusWMaxStacks": 3,
+      "PassiveStacks": 3
+     },
+     "effects": {
+      "effect1": [
+       150,
+       250,
+       350
+      ],
+      "effect2": 2,
+      "effect3": 650,
+      "effect4": 3,
+      "effect5": 0.5,
+      "effect6": 600,
+      "effect7": 1.75
+     },
+     "formulas": {
+      "TotalDamage": "BaseDamage + 1 × AP"
+     }
+    },
+    {
+     "name": "VarusRMissile",
+     "cooldown": 0,
+     "castTime": 0.251,
+     "castRange": 1250,
+     "missileSpeed": 1950,
+     "castRadius": 100,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

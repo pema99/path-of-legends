@@ -1,0 +1,404 @@
+{
+ "key": "Poppy",
+ "name": "Poppy",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "Iron Ambassador",
+   "maxRank": 1,
+   "description": "Poppy throws her buckler that bounces off the target. Poppy can pick it up to gain a temporary shield.",
+   "spells": [
+    {
+     "name": "PoppyPassive",
+     "values": {
+      "BonusRange": 350,
+      "ShieldDuration": 3,
+      "ShieldPickUpTime": 4
+     },
+     "formulas": {
+      "ActualCooldown": "levelBreakpoints(L1 16, +0/lvl; L7:+-4, L13:+-4, L19:+-2)",
+      "TotalDamage": "byLevel(20 → 180)",
+      "ShieldValue": "(byLevel(0.11 → 0.2)) × max health"
+     }
+    },
+    {
+     "name": "PoppyPassiveAttack",
+     "cooldown": 0,
+     "castRange": 550,
+     "missileSpeed": 1600
+    },
+    {
+     "name": "PoppyPassiveBounce",
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true
+    },
+    {
+     "name": "PoppyPassiveKillBounce",
+     "castRange": 25000,
+     "missileSpeed": 1600,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Hammer Shock",
+   "maxRank": 5,
+   "description": "Poppy swings her hammer, dealing damage and creating a zone that will slow enemies and explode after a delay.",
+   "ddragonCooldown": [
+    8,
+    7,
+    6,
+    5,
+    4
+   ],
+   "ddragonCost": [
+    35,
+    40,
+    45,
+    50,
+    55
+   ],
+   "range": [
+    430,
+    430,
+    430,
+    430,
+    430
+   ],
+   "spells": [
+    {
+     "name": "PoppyQ",
+     "cooldown": [
+      8,
+      7,
+      6,
+      5,
+      4
+     ],
+     "cost": [
+      40,
+      45,
+      50,
+      55,
+      60
+     ],
+     "castRange": 430,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "HealthDamagePercent": [
+       7,
+       7.5,
+       8,
+       8.5,
+       9
+      ],
+      "BaseDamageValue": [
+       30,
+       55,
+       80,
+       105,
+       130
+      ],
+      "SlowDuration": 0.5,
+      "BaseMoveSpeedMod": [
+       0.2,
+       0.23,
+       0.26,
+       0.29,
+       0.32
+      ],
+      "DelayBetweenTwoHits": 1,
+      "MaxHealthDamageToNonHeroes": [
+       70,
+       105,
+       140,
+       175,
+       210
+      ]
+     },
+     "formulas": {
+      "BaseDamage": "BaseDamageValue + 0.75 × bonus AD",
+      "MoveSpeedMod": "BaseMoveSpeedMod + 0.00008 × bonus max health  [shown as %]"
+     }
+    },
+    {
+     "name": "PoppyQSpell",
+     "cooldown": 0,
+     "castRange": 430,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "W": {
+   "name": "Steadfast Presence",
+   "maxRank": 5,
+   "description": "Poppy passively gains Armor and Magic Resist. This bonus increases when she is low on Health. Poppy can activate Steadfast Presence to gain Move Speed and stop enemy dashes around her. If a dash is stopped, the enemy is slowed and grounded.",
+   "ddragonCooldown": [
+    20,
+    18,
+    16,
+    14,
+    12
+   ],
+   "ddragonCost": [
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "range": [
+    400,
+    400,
+    400,
+    400,
+    400
+   ],
+   "spells": [
+    {
+     "name": "PoppyW",
+     "cooldown": [
+      20,
+      18,
+      16,
+      14,
+      12
+     ],
+     "cost": 50,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "GroundingDuration": 2,
+      "SlowAmount": -0.25,
+      "PassiveResistPercent": 0.16,
+      "PassiveEmpoweredHealthPercent": 0.4,
+      "Duration": 2,
+      "Haste": 40,
+      "KnockupDuration": 0.5,
+      "DamageValue": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ]
+     },
+     "effects": {
+      "effect1": 2,
+      "effect2": 40,
+      "effect3": 10,
+      "effect4": 0.5,
+      "effect5": [
+       70,
+       110,
+       150,
+       190,
+       230
+      ]
+     },
+     "formulas": {
+      "BonusArmor": "PassiveResistPercent × armor",
+      "BonusMR": "PassiveResistPercent × MR",
+      "InterruptDamage": "DamageValue + 0.7 × AP"
+     }
+    }
+   ]
+  },
+  "E": {
+   "name": "Heroic Charge",
+   "maxRank": 5,
+   "description": "Poppy dashes to the target and pushes it back. If the target is pushed into a wall, it is stunned.",
+   "ddragonCooldown": [
+    14,
+    13,
+    12,
+    11,
+    10
+   ],
+   "ddragonCost": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "range": [
+    475,
+    475,
+    475,
+    475,
+    475
+   ],
+   "spells": [
+    {
+     "name": "PoppyE",
+     "cooldown": [
+      14,
+      13,
+      12,
+      11,
+      10
+     ],
+     "cost": 70,
+     "castRange": 475,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamageValue": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "WallDamage": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "StunDuration": [
+       1.6,
+       1.7,
+       1.8,
+       1.9,
+       2
+      ],
+      "DashSpeed": 1800,
+      "MaxEnemyPushbackDistance": 400
+     },
+     "effects": {
+      "effect1": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect2": [
+       40,
+       60,
+       80,
+       100,
+       120
+      ],
+      "effect3": [
+       1.6,
+       1.7,
+       1.8,
+       1.9,
+       2
+      ],
+      "effect4": 1800,
+      "effect5": 400
+     },
+     "formulas": {
+      "TackleDamage": "BaseDamageValue + 0.6 × bonus AD"
+     }
+    }
+   ]
+  },
+  "R": {
+   "name": "Keeper's Verdict",
+   "maxRank": 3,
+   "description": "Poppy channels a hammer strike that knocks enemies very far away.",
+   "ddragonCooldown": [
+    140,
+    120,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    500,
+    500,
+    500
+   ],
+   "spells": [
+    {
+     "name": "PoppyR",
+     "cooldown": [
+      140,
+      120,
+      100
+     ],
+     "cost": [
+      100,
+      100,
+      0
+     ],
+     "channelDuration": 1,
+     "castRange": 500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "BaseDamage": [
+       200,
+       300,
+       400
+      ],
+      "ChannelDistanceUpdateTick": 0.25,
+      "ChannelMaxDuration": 4,
+      "MaxKnockbackDistance": 3400,
+      "KnockupDurationCharged": 2,
+      "KnockupDurationSnap": 1,
+      "DurationUntilFullyCharged": 1,
+      "SelfSlow": 15,
+      "CancelCDRefund": 30,
+      "SnapCastDamageRatio": 0.5
+     },
+     "formulas": {
+      "Damage": "BaseDamage + 0.9 × bonus AD",
+      "HalfDamage": "(Damage) × SnapCastDamageRatio"
+     }
+    },
+    {
+     "name": "PoppyRMissile",
+     "cooldown": 0,
+     "castRange": 25000,
+     "missileSpeed": 2000,
+     "cantCancelWhileWindingUp": true,
+     "effects": {
+      "effect1": [
+       150,
+       225,
+       300
+      ]
+     }
+    },
+    {
+     "name": "PoppyRSpell",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       150,
+       225,
+       300
+      ]
+     }
+    },
+    {
+     "name": "PoppyRSpellInstant",
+     "cooldown": 0,
+     "castRange": 25000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "effects": {
+      "effect1": [
+       150,
+       225,
+       300
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "otherSpells": []
+}

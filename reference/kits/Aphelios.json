@@ -1,0 +1,382 @@
+{
+ "key": "Aphelios",
+ "name": "Aphelios",
+ "ddragonVersion": "16.24.1",
+ "abilities": {
+  "P": {
+   "name": "The Hitman and the Seer",
+   "maxRank": 1,
+   "description": "Aphelios wields 5 Lunari Weapons made by his sister Alune. He has access to two at a time: one main-hand and one off-hand. Each weapon has a unique Basic Attack and Ability. Attacks and abilities consume a weapon's ammo. When out of ammo, Aphelios discards the weapon and Alune summons the next of the 5.",
+   "spells": [
+    {
+     "name": "ApheliosP",
+     "cooldown": 2,
+     "cost": 20,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "MaxRanksPerStat": 6,
+      "ADPerRank": 4,
+      "ASPerRank": 0.09,
+      "APPerRank": 4.5
+     },
+     "formulas": {
+      "AttackSpeed": "ASPerRank × stacks({f6907f1b})  [shown as %]",
+      "AttackSpeedMax": "(MaxRanksPerStat) × (ASPerRank)  [shown as %]",
+      "AttackDamage": "ADPerRank × stacks({eb906dca})",
+      "AttackDamageMax": "(MaxRanksPerStat) × (ADPerRank)",
+      "ArPenBonus": "APPerRank × stacks({f79080ae})",
+      "ArPenBonusMax": "(MaxRanksPerStat) × (APPerRank)"
+     }
+    },
+    {
+     "name": "ApheliosOffHandOrbitMissile",
+     "castRange": 2500,
+     "canMoveWhileChanneling": true,
+     "cantCancelWhileWindingUp": true
+    }
+   ]
+  },
+  "Q": {
+   "name": "Weapon Abilites",
+   "maxRank": 6,
+   "description": "Aphelios has 5 different activated abilities, based on his main-hand weapon:\n\nCalibrum (Rifle): Long range shot that marks its target for a long-range follow-up attack.\nSeverum (Scythe Pistol): Run fast while attacking nearby enemies with both weapons.\nGravitum (Cannon): Root all enemies slowed by this weapon.\nInfernum (Flamethrower): Blast enemies in a cone and attack them with your off-hand weapon.\nCrescendum (Chakram): Deploy a sentry that shoots your off-hand weapon.",
+   "ddragonCooldown": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "ddragonCost": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "range": [
+    1450,
+    1450,
+    1450,
+    1450,
+    1450,
+    1450
+   ],
+   "spells": [
+    {
+     "name": "ApheliosGravitumQ",
+     "cost": 60,
+     "castTime": 0.25,
+     "castRange": 30000,
+     "missileSpeed": 1850,
+     "castRadius": 175,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true,
+     "values": {
+      "SlowDuration": 2.5,
+      "RootDuration": 1
+     },
+     "formulas": {
+      "SlowAmountInitial": "0.3  [shown as %]",
+      "{dec81e53}": "0.15",
+      "AttackDamage": "1 × AD",
+      "Damage": "levelBreakpoints(L1 50, +0/lvl; L3:+15, L5:+15, L7:+15, L9:+15, L11:+15, L13:+15) + (levelBreakpoints(L1 0.32, +0/lvl; L3:+0.03, L5:+0.03, L7:+0.03, L9:+0.03, L11:+0.03, L13:+0.03)) × bonus AD + 0.7 × AP",
+      "GravitumQCD": "(levelBreakpoints(L1 12, +0/lvl; L3:+-0.333, L5:+-0.333, L7:+-0.333, L9:+-0.333, L11:+-0.333, L13:+-0.333)) × cooldownMultiplier"
+     }
+    },
+    {
+     "name": "ApheliosGravitumDebuff"
+    },
+    {
+     "name": "ApheliosGravitumRoot"
+    }
+   ]
+  },
+  "W": {
+   "name": "Phase",
+   "maxRank": 6,
+   "description": "Aphelios swaps his main-hand gun with his off-hand gun, replacing his basic attack and activated ability.",
+   "ddragonCooldown": [
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    250,
+    250,
+    250,
+    250,
+    250,
+    250
+   ],
+   "spells": [
+    {
+     "name": "ApheliosW",
+     "cooldown": 0.8,
+     "castRange": 250,
+     "castRadius": 100,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "E": {
+   "name": "Weapon Queue System",
+   "maxRank": 6,
+   "description": "Aphelios has no third ability. This slot shows the next weapon Alune will give him. Weapon order begins fixed but may change over game time -- when a weapon is out of ammo it goes to the end of the order.",
+   "ddragonCooldown": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ddragonCost": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "range": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "spells": [
+    {
+     "name": "ApheliosE",
+     "cooldown": 0,
+     "castTime": 0.5,
+     "castRange": 1000,
+     "castRadius": 1000,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  },
+  "R": {
+   "name": "Moonlight Vigil",
+   "maxRank": 3,
+   "description": "Fire a concentrated blast of moonlight that explodes on enemy champions. Applies the unique effect of Aphelios' main-hand gun.",
+   "ddragonCooldown": [
+    120,
+    110,
+    100
+   ],
+   "ddragonCost": [
+    100,
+    100,
+    100
+   ],
+   "range": [
+    1300,
+    1300,
+    1300
+   ],
+   "spells": [
+    {
+     "name": "ApheliosR",
+     "cooldown": [
+      120,
+      110,
+      100
+     ],
+     "cost": 100,
+     "castTime": 0.5,
+     "castRange": 1300,
+     "missileSpeed": 1000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "values": {
+      "RBaseDamage": [
+       125,
+       175,
+       225
+      ],
+      "SeverumRHealBonus": [
+       250,
+       350,
+       450
+      ],
+      "CalibrumRMarkBonusDamage": [
+       50,
+       80,
+       110
+      ],
+      "CrescendumRBonusMinis": 5,
+      "InfernumRBonusDamageBase": [
+       50,
+       100,
+       150
+      ],
+      "GravitumRBonusSlowBase": 0.99,
+      "CritDamageMod": 0.3,
+      "GravitumRRootDuration": 1.35
+     },
+     "formulas": {
+      "MaxDamage": "RBaseDamage + 0.2 × bonus AD + 1 × AP",
+      "InfernumRBonusDamage": "InfernumRBonusDamageBase + 0.25 × bonus AD",
+      "GravitumRBonusSlow": "GravitumRBonusSlowBase  [shown as %]",
+      "CritDamageModCalc": "1 + (CritDamageMod) × ((1 × stat#8) × ((1 × crit damage + -1)))  [shown as %]",
+      "InfernumRPenalty": "0.9  [shown as %]",
+      "{36ebd3cf}": "1 × crit damage"
+     }
+    },
+    {
+     "name": "ApheliosRMis",
+     "cooldown": 3,
+     "castTime": 0.25,
+     "castRange": 1300,
+     "missileSpeed": 6000,
+     "castRadius": 210,
+     "cantCancelWhileWindingUp": true,
+     "useAnimatorFramerate": true
+    }
+   ]
+  }
+ },
+ "otherSpells": [
+  {
+   "name": "ApheliosCrescendumQ",
+   "cost": 60,
+   "castTime": 0.25,
+   "castRange": 475,
+   "missileSpeed": 1500,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "MiniBuffDuration": 5,
+    "MiniBuffResetDuration": 3.5,
+    "UnitsPerPercentAttackSpeedPerSecond": 750,
+    "TurretDurationIdle": 20,
+    "TurretDurationActive": 4,
+    "AttackRange": 500,
+    "MiniDamageRatioMax": 0.16,
+    "MiniDamageRatioMin": 0.05,
+    "MiniBaseDamage": [
+     25,
+     35,
+     45,
+     55,
+     65,
+     75
+    ],
+    "TurretAPRatio": 0.5,
+    "MiniDamageRatioDecPer": 0.015
+   },
+   "formulas": {
+    "{c61fdd37}": "600 + UnitsPerPercentAttackSpeedPerSecond × bonus attack speed",
+    "MiniDamageMin": "MiniDamageRatioMin × AD",
+    "MiniDamageMax": "MiniDamageRatioMax × AD",
+    "TurretDamage": "levelBreakpoints(L1 35, +0/lvl; L3:+15, L5:+15, L7:+15, L9:+15, L11:+15, L13:+15) + (levelBreakpoints(L1 0.34, +0/lvl; L3:+0.03, L5:+0.03, L7:+0.03, L9:+0.03, L11:+0.03, L13:+0.03)) × bonus AD + TurretAPRatio × AP",
+    "AttackDamage": "1 × AD",
+    "CrescendumQCD": "(levelBreakpoints(L1 9, +0/lvl; L3:+-0.5, L5:+-0.5, L7:+-0.5, L9:+-0.5, L11:+-0.5, L13:+-0.5)) × cooldownMultiplier"
+   }
+  },
+  {
+   "name": "ApheliosInfernumQ",
+   "cooldown": 9,
+   "cost": 60,
+   "castTime": 0.4,
+   "castRange": 850,
+   "missileSpeed": 1850,
+   "castRadius": 375,
+   "cantCancelWhileWindingUp": true,
+   "values": {
+    "InfernumDamageMultiplier": 1.1,
+    "MinionPenaltyBase": 0.3
+   },
+   "formulas": {
+    "InfernumQCD": "(levelBreakpoints(L1 8, +0/lvl; L3:+-0.5, L5:+-0.5, L7:+-0.5, L9:+-0.5, L11:+-0.5, L13:+-0.5)) × cooldownMultiplier",
+    "QWaveDamage": "levelBreakpoints(L1 20, +0/lvl; L3:+15, L5:+15, L7:+15, L9:+15, L11:+15, L13:+15) + (levelBreakpoints(L1 0.15, +0/lvl; L3:+0.01, L5:+0.01, L7:+0.01, L9:+0.01, L11:+0.01, L13:+0.01)) × bonus AD + 0.7 × AP",
+    "AttackDamage": "(1 × AD) × InfernumDamageMultiplier",
+    "SecondaryTargetPenalty": "levelBreakpoints(L1 0.75, +0/lvl; L9:+0.25)  [shown as %]",
+    "MinionPenalty": "MinionPenaltyBase  [shown as %]",
+    "SecondaryMinionPenalty": "(SecondaryTargetPenalty) × MinionPenaltyBase"
+   }
+  },
+  {
+   "name": "ApheliosCalibrumQ",
+   "cost": 60,
+   "castTime": 0.35,
+   "castRange": 1450,
+   "missileSpeed": 1850,
+   "castRadius": 175,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "MarkDuration": 4.5,
+    "BonusRange": 100,
+    "MoonlightCost": 10,
+    "BonusAS": [
+     0.09,
+     0.13,
+     0.17,
+     0.21,
+     0.25,
+     0.29
+    ],
+    "BonusASMax": 0.25,
+    "MaxMarkRange": 1800
+   },
+   "formulas": {
+    "BonusDamagePerMark": "15 + 0.15 × bonus AD",
+    "SpellDamage": "levelBreakpoints(L1 80, +0/lvl; L3:+15, L5:+15, L7:+15, L9:+15, L11:+15, L13:+15) + (levelBreakpoints(L1 0.42, +0/lvl; L3:+0.03, L5:+0.03, L7:+0.03, L9:+0.03, L11:+0.03, L13:+0.03)) × bonus AD + 1 × AP",
+    "AttackDamage": "1 × AD  [shown as %]",
+    "CalibrumQCD": "(levelBreakpoints(L1 10, +0/lvl; L3:+-0.333, L5:+-0.333, L7:+-0.333, L9:+-0.333, L11:+-0.333, L13:+-0.333)) × cooldownMultiplier",
+    "{ee06b7fb}": "(BonusDamagePerMark) × 0.4"
+   }
+  },
+  {
+   "name": "ApheliosSeverumQ",
+   "cost": 60,
+   "castRange": 25000,
+   "missileSpeed": 1850,
+   "castRadius": 175,
+   "canMoveWhileChanneling": true,
+   "cantCancelWhileWindingUp": true,
+   "useAnimatorFramerate": true,
+   "values": {
+    "Duration": 1.75,
+    "DecayTakes": 5,
+    "ASCoeff": 0.33334,
+    "StartingAttacks": 6
+   },
+   "formulas": {
+    "NumAttacks": "(1 + ASCoeff × bonus attack speed) × StartingAttacks",
+    "{9480e64f}": "(levelBreakpoints(L1 0.2, +0/lvl; L3:+0.035, L5:+0.035, L7:+0.035, L9:+0.035, L11:+0.035, L13:+0.035)) × AD",
+    "TotalDamage": "(NumAttacks) × (levelBreakpoints(L1 0.19, +0/lvl; L3:+0.035, L5:+0.035, L7:+0.035, L9:+0.035, L11:+0.035, L13:+0.035)) × AD",
+    "Haste": "0.25 + 0.001 × AP  [shown as %]",
+    "HealAmount": "byLevel(0.02 → 0.08)  [shown as %]",
+    "AttackDamage": "1 × AD",
+    "MaxShield": "levelBreakpoints(L1 10, +0/lvl; L6:+10/lvl) + 0.06 × max health",
+    "SeverumQCD": "(levelBreakpoints(L1 10, +0/lvl; L3:+-0.333, L5:+-0.333, L7:+-0.333, L9:+-0.333, L11:+-0.333, L13:+-0.333)) × cooldownMultiplier",
+    "{3f4c2ea7}": "25",
+    "TotalDecayDurationForTooltip": "levelBreakpoints(L1 25, +0/lvl) + DecayTakes",
+    "{31c5a522}": "byLevel(35 → 100)",
+    "OnHitDamageReduction": "0.25  [shown as %]",
+    "HealAmountSpell": "(HealAmount) × 2.5"
+   }
+  }
+ ]
+}
