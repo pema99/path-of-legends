@@ -261,7 +261,7 @@ table.t tr.sel td { background: #c8aa6e14; }
 .rune-editor > .rune-section:last-child { grid-template-columns: 1fr; }
 .rune-editor > .rune-section:last-child > span:first-child { display: none; }
 /* Champion header: portrait | name + level | keystone button (secondary tree as a badge). */
-.champ-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.champ-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-left: 8px; }
 .rune-button { flex: none; height: 56px; padding: 0 16px 0 4px; display: flex; align-items: center; gap: 12px; background: var(--panel-3); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; }
 .rune-button:hover { border-color: var(--gold); }
 .rune-button > img { border-radius: 50%; }

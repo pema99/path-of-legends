@@ -176,7 +176,7 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
           <Tip tip={<div className="tip-title">Change enemy</div>}>
             <Icon src={icons.champion(e.champion)} size={56} className="clickable" onClick={() => setPicking(true)} />
           </Tip>
-          <div className="grow">
+          <div className="grow champ-head">
             <div style={{ fontWeight: 600, fontSize: 15 }}>{c.name}</div>
             <div className="dim small">
               {fmt(ev.target.maxHealth)} HP · {fmt(ev.target.armor)} armor · {fmt(ev.target.mr)} MR
