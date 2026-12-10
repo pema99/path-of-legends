@@ -42,6 +42,13 @@ const buildActives = (items: number[]): ItemActionId[] =>
 /** The scenario settings for one metric. */
 export function MetricConfig({ metric, combo }: { metric: MetricId; combo?: SimResult }) {
   if (metric === 'combo') return <ComboConfig combo={combo} />;
+  if (metric === 'comboEhp')
+    return (
+      <>
+        <ComboConfig combo={combo} />
+        <EhpConfig />
+      </>
+    );
   if (metric === 'dps') return <SustainedConfig />;
   if (metric === 'dpsEhp')
     return (

@@ -53,8 +53,10 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
       <div className="layout sim">
         <div className="stack">
           <MetricConfig metric={metric} combo={ev.combo} />
-          {metric !== 'ehp' && <Breakdown sim={metric === 'combo' ? ev.combo! : ev.dps!} perSecond={metric !== 'combo'} />}
-          {(metric === 'ehp' || metric === 'dpsEhp') && <EhpCard ev={ev} />}
+          {metric !== 'ehp' && (
+            <Breakdown sim={metric === 'combo' || metric === 'comboEhp' ? ev.combo! : ev.dps!} perSecond={metric === 'dps' || metric === 'dpsEhp'} />
+          )}
+          {(metric === 'ehp' || metric === 'dpsEhp' || metric === 'comboEhp') && <EhpCard ev={ev} />}
         </div>
         <div className="stack">
           <StatSheetCard ev={ev} />

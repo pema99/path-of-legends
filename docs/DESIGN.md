@@ -171,7 +171,10 @@ so Liandry's never needs to know about Tahm Kench.
 ### 4.5 Metrics
 
 A registry of `{ id, label, evaluate(result) → number, format }`. Current metrics are
-combo damage, DPS (long-run), and eHP. **Per gold** is a toggle that
+combo damage, DPS (long-run), eHP, **DPS × eHP** and **Combo × eHP**. The two products
+are proportional to the damage you deal before dying for a fixed enemy damage rate
+(sustained or burst). Each is a product of quantities that only grow with stats, so
+dominance pruning stays exact; Combo × eHP inherits the combo's exact timing stats. **Per gold** is a toggle that
 divides any metric by build cost (× 1000).
 
 **Damage model: Simulated or Analytical** (global toggle; it applies to Simulate and Optimize).

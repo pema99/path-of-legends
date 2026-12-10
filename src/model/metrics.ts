@@ -1,7 +1,7 @@
 import type { StatKey } from '../engine/types';
 import type { Evaluation, Want } from './evaluate';
 
-export type MetricId = 'combo' | 'dps' | 'ehp' | 'dpsEhp';
+export type MetricId = 'combo' | 'dps' | 'ehp' | 'dpsEhp' | 'comboEhp';
 
 export interface MetricDef {
   id: MetricId;
@@ -90,6 +90,19 @@ export const METRICS: Record<MetricId, MetricDef> = {
     kind: 'both',
     relevantStats: [...DAMAGE_STATS, 'armor', 'mr'],
     exactStats: [],
+  },
+  // Burst while staying alive: combo damage × effective HP. Inherits the combo's exact
+  // (timing) stats, since a faster combo isn't always more damage.
+  comboEhp: {
+    id: 'comboEhp',
+    label: 'Combo × eHP',
+    short: 'Combo × eHP',
+    want: { combo: true, ehp: true },
+    get: (e) => (e.combo?.total ?? 0) * (e.ehp?.ehp ?? 0),
+    digits: 0,
+    kind: 'both',
+    relevantStats: [...DAMAGE_STATS, 'armor', 'mr'],
+    exactStats: ['abilityHaste', 'basicAbilityHaste', 'ultimateHaste', 'itemHaste', 'attackSpeed'],
   },
 };
 
