@@ -1,0 +1,215 @@
+/**
+ * Trundle — numbers from CommunityDragon game data (reference/kits/Trundle.json, 16.24),
+ * mechanics from the League Wiki.
+ */
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { fmt, rankValue } from '../util';
+import { hit, kitIcon } from './shared';
+
+const ID = 'kit:Trundle';
+
+const Q_CD = 3.5;
+const Q_BASE = [10, 30, 50, 70, 90];
+// Game data: TotalDamage = BonusDamage + (1.15–1.55) × AD, i.e. the attack (1.0 AD) + 15–55% AD bonus.
+const Q_AD = [0.15, 0.25, 0.35, 0.45, 0.55];
+const Q_AD_GAIN = [20, 25, 30, 35, 40];
+const Q_AD_DURATION = 5;
+const Q_BUFF = 'trundle.chomp';
+
+const W_CD = [18, 17, 16, 15, 14];
+const W_AS = [30, 50, 70, 90, 110];
+const W_DURATION = 8;
+const W_BUFF = 'trundle.domain';
+
+const E_CD = [21, 19.5, 18, 16.5, 15];
+const E_CAST = 0.25;
+const E_DURATION = 6;
+
+const R_CD = [120, 100, 80];
+const R_CAST = 0.25;
+const R_HP = [0.2, 0.25, 0.3];
+const R_HP_AP = 0.0002; // +2% max health per 100 AP
+const R_TICKS = 4;
+const R_SHRED = 0.4; // of the target's armor and MR: half on cast, 5% per drain tick
+const R_SHRED_DURATION = 8; // 4 s drain + 4 s linger
+
+const qBonus = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + rankValue(Q_AD, rank) * s.total.ad;
+const rPct = (rank: number, s: StatSheet) => rankValue(R_HP, rank) + R_HP_AP * s.total.ap;
+
+/** A pending Chomp (identified by its cast time) and the last Subjugate cast. */
+const st = simState(() => ({ qPending: false, qCastAt: -1, rCastAt: -Infinity }));
+
+/** Subjugate's armor/MR reduction at time t: 20% on cast, +5% per drain tick, gone after 8 s. */
+function rShred(sim: SimApi) {
+  const dt = sim.t - sim.state(st).rCastAt;
+  if (dt < 0 || dt > R_SHRED_DURATION) return 0;
+  const ticks = Math.min(R_TICKS, Math.floor(dt + 1e-9));
+  return R_SHRED / 2 + (R_SHRED / 2 / R_TICKS) * ticks;
+}
+
+function chompLands(sim: SimApi) {
+  sim.setBuff(Q_BUFF, [{ stat: 'ad', op: 'add', value: rankValue(Q_AD_GAIN, sim.rank('Q')), kind: 'buff', source: 'Chomp' }], Q_AD_DURATION);
+  sim.applyCC('slow', 0.1);
+}
+
+const effect: Effect = {
+  id: ID,
+  name: 'Trundle',
+  kind: 'kit',
+  options: [
+    {
+      id: 'rStolen',
+      label: 'Armor and MR stolen by Subjugate (eHP)',
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 200,
+      step: 5,
+      affects: ['ehp'],
+      help: "Subjugate steals 40% of the target's armor and MR, e.g. 40 against a target with 100 armor.",
+    },
+  ],
+  notes: [
+    'Frozen Domain attack speed lasts its full 8 s (Trundle stays on the domain).',
+    "Subjugate's stolen armor and MR in eHP is a fixed amount you set (it depends on the target).",
+  ],
+  hooks: {
+    onAttack(sim, h) {
+      const s = sim.state(st);
+      if (!s.qPending || !h.basic) return;
+      s.qPending = false;
+      // The attack crits as normal; the bonus doesn't.
+      h.addOnHit(hit(ID, 'Q', 'Q · Chomp', 'physical', qBonus(sim.rank('Q'), sim.sheet)));
+      // The AD gain applies after this hit.
+      sim.schedule(0, () => chompLands(sim));
+    },
+    resistReduction(sim) {
+      const pct = rShred(sim);
+      return pct > 0 ? { pct } : undefined;
+    },
+  },
+  defense(ctx) {
+    const r = ctx.rank('R') > 0 ? Math.max(0, ctx.opt<number>('rStolen')) : 0;
+    if (!r) return undefined;
+    return { armor: r, mr: r, describe: () => [`Subjugate: +${fmt(r)} stolen armor and MR`] };
+  },
+};
+
+export const trundle: ChampionKit = {
+  key: 'Trundle',
+  effect,
+  passive: {
+    name: "King's Tribute",
+    icon: kitIcon('Trundle', 'P'),
+    describe() {
+      return ['Heals when a nearby enemy dies (healing is not part of any metric).'];
+    },
+  },
+  defaultMaxOrder: ['Q', 'W', 'E'],
+  defaultCombo: ['W', 'E', 'Q', 'AA', 'R', 'AA', 'AA', 'Q', 'AA'],
+  defaultPriority: ['R', 'W', 'Q', 'AA'],
+  abilities: {
+    // "Trundle's next basic attack within 7 s deals 10–90 (+15–55% AD) bonus physical damage and
+    // briefly slows. Trundle gains 20–40 AD for 5 s and the target loses half as much. Resets the
+    // basic attack timer."
+    Q: {
+      slot: 'Q',
+      name: 'Chomp',
+      icon: kitIcon('Trundle', 'Q'),
+      maxRank: 5,
+      targetsEnemy: true,
+      cooldown: () => Q_CD,
+      lockout: () => 0,
+      cast(sim, rank) {
+        const s = sim.state(st);
+        const castAt = sim.t;
+        s.qPending = true;
+        s.qCastAt = castAt;
+        sim.resetAttack();
+        // No attack within one attack period (combo without AA): count the bonus anyway.
+        sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
+          if (!s.qPending || s.qCastAt !== castAt) return;
+          s.qPending = false;
+          if (!sim.target.targetable) return;
+          sim.deal(hit(ID, 'Q', 'Q · Chomp', 'physical', qBonus(rank, sim.sheet)));
+          chompLands(sim);
+        });
+      },
+      describe(rank, sheet) {
+        return [
+          `Next attack: +${fmt(qBonus(rank, sheet))} physical (${fmt(rankValue(Q_BASE, rank))} + ${fmt(rankValue(Q_AD, rank) * 100)}% AD), resets the attack timer`,
+          `+${fmt(rankValue(Q_AD_GAIN, rank))} AD for 5 s`,
+        ];
+      },
+    },
+    // "Trundle turns target location into his domain for 8 s, gaining 30–110% attack speed,
+    // 20–52% move speed and 25% increased healing while on it."
+    W: {
+      slot: 'W',
+      name: 'Frozen Domain',
+      icon: kitIcon('Trundle', 'W'),
+      maxRank: 5,
+      targetsEnemy: false,
+      cooldown: (rank) => rankValue(W_CD, rank),
+      lockout: () => 0,
+      cast(sim, rank) {
+        sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Frozen Domain' }], W_DURATION);
+      },
+      describe(rank) {
+        return [`+${fmt(rankValue(W_AS, rank))}% attack speed for 8 s while on the domain`];
+      },
+    },
+    // "Trundle creates an ice pillar for 6 s, knocking back enemies on top of it and slowing
+    // nearby enemies by 34–50%." No damage.
+    E: {
+      slot: 'E',
+      name: 'Pillar of Ice',
+      icon: kitIcon('Trundle', 'E'),
+      maxRank: 5,
+      targetsEnemy: false,
+      cooldown: (rank) => rankValue(E_CD, rank),
+      lockout: () => E_CAST,
+      cast(sim) {
+        // Usually placed behind the target to slow it (no knock-back).
+        sim.schedule(E_CAST, () => {
+          if (sim.target.targetable) sim.applyCC('slow', E_DURATION);
+        });
+      },
+      describe() {
+        return ['Ice pillar for 6 s: slows nearby enemies (no damage)'];
+      },
+    },
+    // "Trundle drains 20/25/30% (+2% per 100 AP) of the target's max health as magic damage:
+    // half on cast, the rest over 4 s. He reduces the target's armor and MR by 40% (half on cast,
+    // the rest over the drain) and gains that much; the reduction lingers 4 s after the drain."
+    R: {
+      slot: 'R',
+      name: 'Subjugate',
+      icon: kitIcon('Trundle', 'R'),
+      maxRank: 3,
+      targetsEnemy: true,
+      cooldown: (rank) => rankValue(R_CD, rank),
+      lockout: () => R_CAST,
+      cast(sim, rank) {
+        sim.schedule(R_CAST, () => {
+          if (!sim.target.targetable) return;
+          // Max health is snapshotted when the cast completes.
+          const total = rPct(rank, sim.sheet) * sim.target.maxHp;
+          sim.state(st).rCastAt = sim.t;
+          sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', total / 2));
+          for (let i = 1; i <= R_TICKS; i++)
+            sim.schedule(i, () => {
+              if (sim.target.targetable) sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', total / 2 / R_TICKS, ['ability', 'dot']));
+            }, 'dot');
+        });
+      },
+      describe(rank, sheet, target) {
+        const p = rPct(rank, sheet);
+        return [
+          `Magic damage: ${fmt(p * 100, 2)}% max health (${fmt(p * target.maxHealth)}), half on cast, half over 4 s`,
+          `Steals 40% armor and MR (20% on cast, the rest over 4 s) for 8 s`,
+        ];
+      },
+    },
+  },
+};
