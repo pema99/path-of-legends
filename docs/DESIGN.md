@@ -161,7 +161,7 @@ Two modes share the same engine:
     roughly 200 s. The window is therefore at least 240 s, and at least 4 cycles of
     the longest cooldown, capped at 600 s.
   - Checked against 3000 s runs (test): within about 1%, usually under 0.2%.
-  - The cost is about 0.4 ms per evaluation, versus about 0.04 ms for a 10 s window.
+  - The cost is about 0.23 ms per evaluation in Node, versus about 0.015 ms for a combo.
 
 Champion kits implement `AbilityDef.cast(sim, rank)`. The ability emits damage,
 applies stacks and schedules follow-ups through the sim API. Items react via hooks,
@@ -190,7 +190,7 @@ divides any metric by build cost (× 1000).
 
   An action's *own* triggered effects (Liandry's burn from Q, on-hit items) are included.
   Per-action damage still comes from the simulator, so no effect needs a second
-  hand-written formula. The cost is about 0.07 ms per evaluation, versus about 0.4 ms
+  hand-written formula. The cost is about 0.04 ms per evaluation, versus about 0.23 ms
   for a steady-state simulation.
   Analytical mode works for any rotation, including single abilities the simulation
   can never cast alone. It is systematically optimistic for DPS (by 10–20% in tests),
@@ -319,6 +319,18 @@ that aren't on screen.
 Create `content/items/<name>.ts` exporting an `ItemBehavior` keyed by item id, and
 register it in `content/items/index.ts`. Stats and cost come from data.
 
+Per-fight state (cooldowns, stacks, armed flags) uses typed state keys, declared once at
+module level with their initial value:
+
+```ts
+const procState = simState((sim) => ({ readyAt: sim.opt<boolean>(ID, 'charged') ? 0 : 3 }));
+// in a hook:
+const st = sim.state(procState); // fresh per simulation, array slot lookup (no strings)
+```
+
+Keep per-hit hook code allocation-free where practical. Hooks run for every damage
+instance in long DPS simulations.
+
 ### 7.2 Adding a champion kit
 Create `content/champions/<key>.ts` implementing `ChampionKit`, add the key to
 `KIT_CHAMPIONS` in the sync script (for icons), and register it. Any champion can
@@ -363,6 +375,18 @@ as settings.
 18. **Level sweep**: item count stays fixed across levels rather than following an expected gold curve (fixed for now; a candidate for gold-budget mode).
 19. Mana is not a constraint (fixed).
 20. Auto-attack resets and animation cancelling are perfect: abilities can be cast during the attack timer after windup (fixed).
+21. **Item actives** (Gunblade, Rocketbelt, Hydra actives, Stridebreaker…). In combos they are
+    explicit actions the user adds, like AA/Q/W/R. In the DPS rotation, a global setting
+    decides between used automatically on cooldown and ignored.
+22. **Energized** (Statikk Shiv, Rapid Firecannon, Voltaic Cyclosword) is charged at fight
+    start. A global setting, *standing still* (default) or *moving*, decides whether movement
+    also builds charge or only attacks do.
+23. **Low-health shields** (Immortal Shieldbow, Sterak's Gage, Maw of Malmortius,
+    Bloodthirster's overheal) count toward eHP, each with an on/off setting. **Guardian
+    Angel's revive does not** count: it's a second life, not extra health in one fight.
+24. Effects that need kills, takedowns or structures (Axiom Arc refunds, Collector's
+    execute gold, Hullbreaker, Bastionbreaker) are ignored in a single-target fight (fixed).
+25. Ranged-only items (Runaan's Hurricane) are hidden for melee champions (fixed).
 
 ## 9. Known gaps (later stages)
 

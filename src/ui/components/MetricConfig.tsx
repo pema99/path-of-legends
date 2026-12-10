@@ -48,10 +48,10 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
           </Tip>
         ))}
         <span className="header-divider" />
-        <button className="btn small ghost" onClick={() => setScenario({ combo: [...kit.defaultCombo] })}>
+        <button className="btn small" onClick={() => setScenario({ combo: [...kit.defaultCombo] })}>
           Reset
         </button>
-        <button className="btn small ghost" onClick={() => setScenario({ combo: [] })}>
+        <button className="btn small" onClick={() => setScenario({ combo: [] })}>
           Clear
         </button>
       </header>

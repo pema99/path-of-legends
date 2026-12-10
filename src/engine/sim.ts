@@ -69,72 +69,109 @@ export interface SimResult {
 // ------------------------------------------------------------ event queue
 
 type EventKind = 'hit' | 'dot' | 'periodic';
-interface SimEvent {
-  t: number;
-  seq: number;
-  kind: EventKind;
-  fn: () => void;
-}
+type EventFn = () => void;
 
-/** Events run in time order; simultaneous events in the order they were scheduled. */
-const runsBefore = (a: SimEvent, b: SimEvent) => a.t < b.t || (a.t === b.t && a.seq < b.seq);
-
-/** Binary min-heap of scheduled events, ordered by `runsBefore`. */
+/**
+ * Scheduled events: a binary min-heap ordered by (time, scheduling order), so events run
+ * in time order and simultaneous ones in the order they were scheduled. Stored as
+ * parallel arrays, so scheduling an event allocates nothing beyond its callback.
+ */
 class EventQueue {
-  private heap: SimEvent[] = [];
+  private times = new Float64Array(16);
+  private seqs = new Float64Array(16);
+  private kinds: EventKind[] = [];
+  private fns: (EventFn | null)[] = [];
+  private n = 0;
+  private nextSeq = 0;
 
   get size() {
-    return this.heap.length;
+    return this.n;
   }
-  /** The next event to run (undefined if empty). */
-  peek(): SimEvent | undefined {
-    return this.heap[0];
+  /** Time of the next event (Infinity if there is none). */
+  nextTime() {
+    return this.n ? this.times[0] : Infinity;
   }
-  push(ev: SimEvent) {
-    const h = this.heap;
-    let i = h.length;
-    h.push(ev);
+  /** Kind of the next event (queue must not be empty). */
+  nextKind(): EventKind {
+    return this.kinds[0];
+  }
+
+  push(t: number, kind: EventKind, fn: EventFn) {
+    if (this.n === this.times.length) this.grow();
+    const seq = this.nextSeq++;
+    let i = this.n++;
     while (i > 0) {
       const parent = (i - 1) >> 1;
-      if (!runsBefore(ev, h[parent])) break;
-      h[i] = h[parent];
+      if (!this.runsBefore(t, seq, parent)) break;
+      this.move(parent, i);
       i = parent;
     }
-    h[i] = ev;
+    this.place(i, t, seq, kind, fn);
   }
-  pop(): SimEvent {
-    const h = this.heap;
-    const top = h[0];
-    const last = h.pop()!;
-    if (h.length) this.siftDown(0, last);
-    return top;
+
+  /** Remove the next event and return its callback (queue must not be empty). */
+  pop(): EventFn {
+    const fn = this.fns[0]!;
+    const last = --this.n;
+    if (last > 0) this.siftDown(0, this.times[last], this.seqs[last], this.kinds[last], this.fns[last]!);
+    this.fns[last] = null;
+    return fn;
   }
-  /** Earliest event of a kind (linear scan; only used at the end of a combo). */
-  earliestOfKind(kind: EventKind): SimEvent | undefined {
-    let best: SimEvent | undefined;
-    for (const ev of this.heap) if (ev.kind === kind && (!best || runsBefore(ev, best))) best = ev;
+
+  /** Time of the earliest event of a kind, if any (linear scan; only used at the end of a combo). */
+  earliestOfKind(kind: EventKind): number | undefined {
+    let best: number | undefined;
+    for (let i = 0; i < this.n; i++) if (this.kinds[i] === kind && (best === undefined || this.times[i] < best)) best = this.times[i];
     return best;
   }
+
   /** Drop all events of a kind. */
   removeKind(kind: EventKind) {
-    this.heap = this.heap.filter((e) => e.kind !== kind);
-    for (let i = (this.heap.length >> 1) - 1; i >= 0; i--) this.siftDown(i, this.heap[i]);
+    let kept = 0;
+    for (let i = 0; i < this.n; i++) if (this.kinds[i] !== kind) this.move(i, kept++);
+    for (let i = kept; i < this.n; i++) this.fns[i] = null;
+    this.n = kept;
+    for (let i = (kept >> 1) - 1; i >= 0; i--) this.siftDown(i, this.times[i], this.seqs[i], this.kinds[i], this.fns[i]!);
   }
+
   clear() {
-    this.heap = [];
+    for (let i = 0; i < this.n; i++) this.fns[i] = null;
+    this.n = 0;
   }
-  private siftDown(i: number, ev: SimEvent) {
-    const h = this.heap;
-    const n = h.length;
+
+  /** Does an event (t, seq) run before the one at index i? */
+  private runsBefore(t: number, seq: number, i: number) {
+    const ti = this.times[i];
+    return t < ti || (t === ti && seq < this.seqs[i]);
+  }
+  private siftDown(i: number, t: number, seq: number, kind: EventKind, fn: EventFn) {
+    const n = this.n;
     for (;;) {
       let child = 2 * i + 1;
       if (child >= n) break;
-      if (child + 1 < n && runsBefore(h[child + 1], h[child])) child++;
-      if (!runsBefore(h[child], ev)) break;
-      h[i] = h[child];
+      if (child + 1 < n && this.runsBefore(this.times[child + 1], this.seqs[child + 1], child)) child++;
+      if (this.runsBefore(t, seq, child)) break;
+      this.move(child, i);
       i = child;
     }
-    h[i] = ev;
+    this.place(i, t, seq, kind, fn);
+  }
+  private move(from: number, to: number) {
+    this.place(to, this.times[from], this.seqs[from], this.kinds[from], this.fns[from]!);
+  }
+  private place(i: number, t: number, seq: number, kind: EventKind, fn: EventFn) {
+    this.times[i] = t;
+    this.seqs[i] = seq;
+    this.kinds[i] = kind;
+    this.fns[i] = fn;
+  }
+  private grow() {
+    const times = new Float64Array(this.times.length * 2);
+    times.set(this.times);
+    this.times = times;
+    const seqs = new Float64Array(this.seqs.length * 2);
+    seqs.set(this.seqs);
+    this.seqs = seqs;
   }
 }
 
@@ -161,8 +198,13 @@ class Target implements TargetState {
     return s && s.until >= this.clock.t ? s.n : 0;
   }
   addStacks(key: string, n: number, max: number, duration: number) {
-    const next = Math.min(max, this.getStacks(key) + n);
-    this.setStacks(key, next, duration);
+    const s = this.stacks.get(key);
+    const t = this.clock.t;
+    const next = Math.min(max, (s && s.until >= t ? s.n : 0) + n);
+    if (s) {
+      s.n = next;
+      s.until = t + duration;
+    } else this.stacks.set(key, { n: next, until: t + duration });
     return next;
   }
   setStacks(key: string, n: number, duration: number) {
@@ -200,7 +242,7 @@ class AttackHitCollector implements AttackHit {
  */
 class TaperedWindow {
   total = 0;
-  readonly rows = new Map<string, BreakdownRow>();
+  readonly breakdown = new Breakdown();
   private readonly span: number;
   // Weight of the most recent hit time (an attack and its on-hits land together).
   private lastTime = NaN;
@@ -220,7 +262,7 @@ class TaperedWindow {
     }
     const w = this.lastWeight;
     this.total += w * final;
-    addToRow(this.rows, inst, w * final, w * inst.raw, w);
+    this.breakdown.add(inst, w * final, w * inst.raw, w);
   }
   /** ∫ sin² over the span = span / 2: the window's effective duration. */
   get duration() {
@@ -228,15 +270,23 @@ class TaperedWindow {
   }
 }
 
-function addToRow(rows: Map<string, BreakdownRow>, inst: DamageInstance, total: number, raw: number, count: number) {
-  let row = rows.get(inst.source);
-  if (!row) {
-    row = { source: inst.source, effectId: inst.effectId, type: inst.type, slot: inst.slot, total: 0, raw: 0, count: 0 };
-    rows.set(inst.source, row);
+/** Damage totals per breakdown source, in order of first hit. */
+class Breakdown {
+  private rows = new Map<string, BreakdownRow>();
+  add(inst: DamageInstance, total: number, raw: number, count: number) {
+    let row = this.rows.get(inst.source);
+    if (!row) {
+      row = { source: inst.source, effectId: inst.effectId, type: inst.type, slot: inst.slot, total: 0, raw: 0, count: 0 };
+      this.rows.set(inst.source, row);
+    }
+    row.total += total;
+    row.raw += raw;
+    row.count += count;
   }
-  row.total += total;
-  row.raw += raw;
-  row.count += count;
+  /** Rows by total damage, largest first. */
+  sorted(): BreakdownRow[] {
+    return [...this.rows.values()].sort((a, b) => b.total - a.total);
+  }
 }
 
 type TimelineEntry = SimResult['timeline'][number];
@@ -260,6 +310,13 @@ class ActionLog {
   }
 }
 
+class MitigationCache {
+  sheet: StatSheet | null = null;
+  flatRed = 0;
+  pctRed = 0;
+  value = 1;
+}
+
 interface Buff {
   mods: Modifier[];
   until: number;
@@ -274,18 +331,23 @@ const sameModifiers = (a: Modifier[], b: Modifier[]) =>
 
 const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
 
-/** An ability's definition, rank and cooldown bookkeeping for one simulation. */
-interface AbilityState {
-  readonly slot: AbilitySlot;
-  readonly def: AbilityDef;
-  readonly rank: number;
-  readyAt: number;
-  lastCastAt: number;
+/**
+ * A combo/rotation step (an ability, or the basic attack) with its readiness bookkeeping.
+ * Steps are resolved once per run, so the hot loop never looks abilities up by name.
+ */
+class Action {
+  /** When it can next be performed (ability cooldown, or the attack timer). */
+  readyAt = 0;
+  lastCastAt = 0;
+  constructor(
+    readonly id: ActionId,
+    /** Undefined for the basic attack. */
+    readonly ability: AbilityDef | undefined,
+    /** Ability rank; the basic attack counts as rank 1. */
+    readonly rank: number,
+  ) {}
 }
-
-/** A combo/rotation step, resolved up front so the hot loop doesn't look abilities up by name. */
-type Action = AbilityState | typeof BASIC_ATTACK;
-const BASIC_ATTACK = { slot: 'AA' } as const;
+type AbilityAction = Action & { readonly id: AbilitySlot; readonly ability: AbilityDef };
 
 // ------------------------------------------------------------ simulator
 
@@ -294,7 +356,6 @@ export class Simulator implements SimApi {
   readonly target: Target;
   readonly isMelee: boolean;
   private queue = new EventQueue();
-  private seq = 0;
   private horizon = Infinity;
   /** Periodic effects stop after this time (end of combat). */
   private combatEnd = Infinity;
@@ -308,11 +369,12 @@ export class Simulator implements SimApi {
   private sheetCache: StatSheet;
   private sheetDirty = false;
   private nextBuffExpiry = Infinity;
-  private abilities: Record<AbilitySlot, AbilityState>;
-  private nextAttackAt = 0;
+  private abilities: Record<AbilitySlot, AbilityAction>;
+  /** The basic attack; its `readyAt` is the attack timer. */
+  private attack: Action;
   private lockoutUntil = 0;
   private attacks = 0;
-  private rows = new Map<string, BreakdownRow>();
+  private breakdown = new Breakdown();
   private totalDamage = 0;
   private actionLog = new ActionLog();
   readonly notes: string[] = [];
@@ -323,23 +385,21 @@ export class Simulator implements SimApi {
   private attackHooks: NonNullable<SimHooks['onAttack']>[];
   private castHooks: NonNullable<SimHooks['onCast']>[];
   private ccHooks: NonNullable<SimHooks['onCC']>[];
+  // Last resist multiplier per damage type, reused while our sheet and the target's reductions are unchanged.
+  private physicalMitigation = new MitigationCache();
+  private magicMitigation = new MitigationCache();
   private readonly landAttackFn = () => this.landAttack();
 
   constructor(private cfg: SimConfig) {
     this.t = cfg.startTime ?? 0;
-    this.nextAttackAt = this.t;
     this.lockoutUntil = this.t;
     this.isMelee = cfg.isMelee;
     this.sheetCache = cfg.sheet;
     this.target = new Target(cfg.target, this);
-    const ability = (slot: AbilitySlot): AbilityState => ({
-      slot,
-      def: cfg.kit.abilities[slot],
-      rank: cfg.ranks[slot],
-      readyAt: 0,
-      lastCastAt: 0,
-    });
+    const ability = (slot: AbilitySlot) => new Action(slot, cfg.kit.abilities[slot], cfg.ranks[slot]) as AbilityAction;
     this.abilities = { Q: ability('Q'), W: ability('W'), E: ability('E'), R: ability('R') };
+    this.attack = new Action('AA', undefined, 1);
+    this.attack.readyAt = this.t;
     const hooks = cfg.effects.map((e) => e.hooks).filter((h): h is SimHooks => !!h);
     this.ampHooks = hooks.flatMap((h) => (h.amp ? [h.amp] : []));
     this.resistHooks = hooks.flatMap((h) => (h.resistReduction ? [h.resistReduction] : []));
@@ -457,7 +517,7 @@ export class Simulator implements SimApi {
   /** Reduce the remaining cooldown of an ability by a fraction of its *total* cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number) {
     const ab = this.abilities[slot];
-    const total = this.abilityCooldown(ab);
+    const total = this.abilityCooldown(ab.ability, ab.rank);
     ab.readyAt = Math.max(this.t, ab.readyAt - total * fractionOfTotal);
   }
 
@@ -479,7 +539,7 @@ export class Simulator implements SimApi {
 
     if (this.window) this.window.add(inst, final, this.t);
     // Combo mode: running per-source totals.
-    else addToRow(this.rows, inst, final, inst.raw, 1);
+    else this.breakdown.add(inst, final, inst.raw, 1);
 
     if (this.damageHooks.length) {
       const dealt: DealtDamage = {
@@ -513,40 +573,51 @@ export class Simulator implements SimApi {
         pctRed += r.pct ?? 0;
       }
     }
-    const s = this.sheet.total;
+    const sheet = this.sheet;
+    const cache = physical ? this.physicalMitigation : this.magicMitigation;
+    if (cache.sheet === sheet && cache.flatRed === flatRed && cache.pctRed === pctRed) return cache.value;
+    const s = sheet.total;
     const profile = this.target.profile;
-    return resistMultiplier(
+    const value = resistMultiplier(
       physical
         ? effectiveResistOf(profile.armor, flatRed, pctRed, s.armorPenPct / 100, s.lethality)
         : effectiveResistOf(profile.mr, flatRed, pctRed, s.magicPenPct / 100, s.magicPenFlat),
     );
+    cache.sheet = sheet;
+    cache.flatRed = flatRed;
+    cache.pctRed = pctRed;
+    cache.value = value;
+    return value;
   }
 
   private push(delay: number, kind: EventKind, fn: () => void) {
     const t = this.t + delay;
     if (t > this.horizon + 1e-9) return;
     if (kind === 'periodic' && t > this.combatEnd + 1e-9) return;
-    this.queue.push({ t, seq: this.seq++, kind, fn });
+    this.queue.push(t, kind, fn);
   }
 
   private advanceTo(time: number) {
     const limit = time + 1e-9;
-    for (let ev = this.queue.peek(); ev && ev.t <= limit; ev = this.queue.peek()) {
-      this.queue.pop();
-      if (ev.kind === 'dot' && this.dropDots && ev.t > this.combatEnd + 1e-9) continue;
-      if (ev.t > this.t) this.t = ev.t;
-      ev.fn();
+    const queue = this.queue;
+    while (queue.size && queue.nextTime() <= limit) {
+      const t = queue.nextTime();
+      const kind = queue.nextKind();
+      const fn = queue.pop();
+      if (kind === 'dot' && this.dropDots && t > this.combatEnd + 1e-9) continue;
+      if (t > this.t) this.t = t;
+      fn();
     }
     if (time > this.t) this.t = time;
   }
 
-  private abilityCooldown(ab: AbilityState) {
+  private abilityCooldown(ability: AbilityDef, rank: number) {
     const haste = this.sheet.total.abilityHaste;
-    return (ab.def.cooldown(ab.rank) * 100) / (100 + haste);
+    return (ability.cooldown(rank) * 100) / (100 + haste);
   }
 
-  private action(a: ActionId): Action {
-    return a === 'AA' ? BASIC_ATTACK : this.abilities[a];
+  private action(id: ActionId): Action {
+    return id === 'AA' ? this.attack : this.abilities[id];
   }
 
   private aps() {
@@ -555,33 +626,31 @@ export class Simulator implements SimApi {
 
   /** Why an action can't be performed right now (or null if it can). */
   private blocked(a: Action): 'rank' | 'cast' | 'wait' | null {
-    if (a.slot === 'AA') {
-      if (!this.target.targetable || this.t + 1e-9 < this.nextAttackAt) return 'wait';
-      return null;
-    }
     if (a.rank <= 0) return 'rank';
     if (this.t + 1e-9 < a.readyAt) return 'wait';
-    const def = a.def;
-    if (def.targetsEnemy && !this.target.targetable) return 'wait';
-    if (def.canCast && !this.cfg.ignoreCastConditions && !def.canCast(this, a.rank)) return 'cast';
+    const ability = a.ability;
+    if (!ability) return this.target.targetable ? null : 'wait';
+    if (ability.targetsEnemy && !this.target.targetable) return 'wait';
+    if (ability.canCast && !this.cfg.ignoreCastConditions && !ability.canCast(this, a.rank)) return 'cast';
     return null;
   }
 
   private perform(a: Action) {
-    this.actionLog.record(this.t, a.slot);
-    if (a.slot === 'AA') {
+    this.actionLog.record(this.t, a.id);
+    const ability = a.ability;
+    if (!ability) {
       const aps = this.aps();
       const windup = this.cfg.windupFraction / aps;
-      this.nextAttackAt = this.t + 1 / aps;
+      a.readyAt = this.t + 1 / aps;
       this.lockoutUntil = this.t + windup;
       this.push(windup, 'hit', this.landAttackFn);
       return;
     }
-    a.readyAt = this.t + this.abilityCooldown(a);
+    a.readyAt = this.t + this.abilityCooldown(ability, a.rank);
     a.lastCastAt = this.t;
-    this.lockoutUntil = this.t + a.def.lockout(a.rank);
-    a.def.cast(this, a.rank);
-    for (const h of this.castHooks) h(this, a.slot);
+    this.lockoutUntil = this.t + ability.lockout(a.rank);
+    ability.cast(this, a.rank);
+    for (const h of this.castHooks) h(this, a.id);
   }
 
   private landAttack() {
@@ -601,22 +670,23 @@ export class Simulator implements SimApi {
   }
 
   private nextInterestingTime(candidates: Action[]) {
+    // Only *future* moments count: an action that is already off cooldown but blocked by its
+    // cast condition (Devour without stacks) can only become castable after something
+    // happens — an event fires (a hit lands, stacks change), the attack timer comes up, or
+    // the target becomes targetable. Jump straight there instead of polling.
+    const future = (x: number) => (x > this.t + 1e-9 ? x : Infinity);
     let next = Infinity;
-    for (const a of candidates) {
-      if (a.slot === 'AA') next = Math.min(next, this.nextAttackAt);
-      else if (a.rank > 0) next = Math.min(next, a.readyAt);
-    }
-    if (!this.target.targetable) next = Math.min(next, this.target.untargetableUntil);
-    const ev = this.queue.peek();
-    if (ev) next = Math.min(next, ev.t);
-    next = Math.min(next, this.lockoutUntil > this.t ? this.lockoutUntil : Infinity);
-    // Nothing scheduled ahead (e.g. an ability is ready but its cast condition isn't met): poll.
-    return next > this.t + 1e-9 ? next : this.t + 0.05;
+    for (const a of candidates) if (a.rank > 0) next = Math.min(next, future(a.readyAt));
+    if (!this.target.targetable) next = Math.min(next, future(this.target.untargetableUntil));
+    if (this.queue.size) next = Math.min(next, Math.max(this.t, this.queue.nextTime()));
+    next = Math.min(next, future(this.lockoutUntil));
+    // Infinity = nothing will ever change; callers cap it (horizon / give-up time).
+    return next;
   }
 
   private result(duration: number): SimResult {
     const actions = this.actionLog;
-    const breakdown = [...this.rows.values()].sort((a, b) => b.total - a.total);
+    const breakdown = this.breakdown.sorted();
     return {
       total: this.totalDamage,
       duration,
@@ -665,7 +735,7 @@ export class Simulator implements SimApi {
     }
     // Let delayed hits (e.g. Regurgitate, W impact) resolve, along with anything before them.
     this.advanceTo(this.lockoutUntil);
-    for (let hit = this.queue.earliestOfKind('hit'); hit; hit = this.queue.earliestOfKind('hit')) this.advanceTo(hit.t);
+    for (let hit = this.queue.earliestOfKind('hit'); hit !== undefined; hit = this.queue.earliestOfKind('hit')) this.advanceTo(hit);
     this.combatEnd = this.t;
     const end = this.t;
     if (opts.dotTail) {
@@ -693,8 +763,8 @@ export class Simulator implements SimApi {
   runSteadyState(priority: ActionId[], opts: { warmup?: number; minWindow?: number; maxHorizon?: number } = {}): SimResult {
     const warmup = opts.warmup ?? 5;
     const rotation = priority.map((a) => this.action(a));
-    const abilities = rotation.filter((a): a is AbilityState => a.slot !== 'AA' && a.rank > 0);
-    const maxCd = Math.max(0, ...abilities.map((a) => this.abilityCooldown(a)));
+    let maxCd = 0;
+    for (const a of rotation) if (a.ability && a.rank > 0) maxCd = Math.max(maxCd, this.abilityCooldown(a.ability, a.rank));
     // Long enough to span the slow beat between the attack timer and ability cooldowns
     // (~200 s in practice) and several cycles of the longest cooldown.
     const length = Math.min(opts.maxHorizon ?? 600, Math.max(opts.minWindow ?? 240, 4 * maxCd));
@@ -728,7 +798,7 @@ export class Simulator implements SimApi {
       total: window.total,
       duration: window.duration,
       dps: window.total / window.duration,
-      breakdown: [...window.rows.values()].sort((a, b) => b.total - a.total),
+      breakdown: window.breakdown.sorted(),
       get timeline() {
         return actions.toArray();
       },
