@@ -281,7 +281,7 @@ function RuneSummary() {
       >
         <button className="rune-button" onClick={() => setOpen(true)} aria-label="Edit runes">
           {keystone ? <img src={icons.rune(keystone.icon)} width={46} height={46} alt="" /> : null}
-          {secondary && <img className="badge" src={icons.rune(secondary.icon)} width={18} height={18} alt="" />}
+          {secondary && <img className="tree" src={icons.rune(secondary.icon)} width={26} height={26} alt="" />}
         </button>
       </Tip>
       {open && <RuneModal onClose={() => setOpen(false)} />}

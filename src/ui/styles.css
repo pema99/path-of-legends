@@ -262,10 +262,10 @@ table.t tr.sel td { background: #c8aa6e14; }
 .rune-editor > .rune-section:last-child > span:first-child { display: none; }
 /* Champion header: portrait | name + level | keystone button (secondary tree as a badge). */
 .champ-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.rune-button { position: relative; flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; background: var(--panel-3); border: 1px solid var(--line-2); border-radius: 50%; cursor: pointer; }
+.rune-button { flex: none; height: 56px; padding: 0 16px 0 4px; display: flex; align-items: center; gap: 12px; background: var(--panel-3); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; }
 .rune-button:hover { border-color: var(--gold); }
 .rune-button > img { border-radius: 50%; }
-.rune-button > .badge { position: absolute; right: -3px; bottom: -3px; padding: 2px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 50%; box-sizing: content-box; }
+.rune-button > .tree { opacity: 0.9; }
 
 /* ------------------------------------------------------------ abilities */
 .abil { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; }
