@@ -1,0 +1,6086 @@
+{
+ "1001": {
+  "id": 1001,
+  "name": "Boots",
+  "tier": 1,
+  "types": [
+   "Boots"
+  ],
+  "cost": 300,
+  "stats": {
+   "msflat": 25
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1004": {
+  "id": 1004,
+  "name": "Faerie Charm",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 200,
+  "stats": {
+   "mp5": 50
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1006": {
+  "id": 1006,
+  "name": "Rejuvenation Bead",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 300,
+  "stats": {
+   "hp5": 100
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1011": {
+  "id": 1011,
+  "name": "Giant's Belt",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "hp": 350
+  },
+  "effects": [],
+  "recipe": [
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "1018": {
+  "id": 1018,
+  "name": "Cloak of Agility",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 600,
+  "stats": {
+   "crit": 15
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1026": {
+  "id": 1026,
+  "name": "Blasting Wand",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 850,
+  "stats": {
+   "ap": 45
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1027": {
+  "id": 1027,
+  "name": "Sapphire Crystal",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 300,
+  "stats": {
+   "mana": 300
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1028": {
+  "id": 1028,
+  "name": "Ruby Crystal",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 150
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1029": {
+  "id": 1029,
+  "name": "Cloth Armor",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 300,
+  "stats": {
+   "armor": 15
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1031": {
+  "id": 1031,
+  "name": "Chain Vest",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "armor": 40
+  },
+  "effects": [],
+  "recipe": [
+   "Cloth Armor"
+  ],
+  "hasIcon": true
+ },
+ "1033": {
+  "id": 1033,
+  "name": "Null-Magic Mantle",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 400,
+  "stats": {
+   "mr": 20
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1036": {
+  "id": 1036,
+  "name": "Long Sword",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 350,
+  "stats": {
+   "ad": 10
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1037": {
+  "id": 1037,
+  "name": "Pickaxe",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 875,
+  "stats": {
+   "ad": 25
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1038": {
+  "id": 1038,
+  "name": "B. F. Sword",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "ad": 40
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1042": {
+  "id": 1042,
+  "name": "Dagger",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 250,
+  "stats": {
+   "as": 10
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1043": {
+  "id": 1043,
+  "name": "Recurve Bow",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 700,
+  "stats": {
+   "as": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Sting",
+    "unique": false,
+    "text": "Basic attacks deal 15 bonus physical damage on-hit."
+   }
+  ],
+  "recipe": [
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "1052": {
+  "id": 1052,
+  "name": "Amplifying Tome",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 400,
+  "stats": {
+   "ap": 20
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1053": {
+  "id": 1053,
+  "name": "Vampiric Scepter",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ad": 15,
+   "lifesteal": 7
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "1054": {
+  "id": 1054,
+  "name": "Doran's Shield",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {
+   "hp": 110,
+   "hp5flat": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Enduring Focus",
+    "unique": true,
+    "text": "After taking damage from a champion, gain bonus health regeneration per second equal to 0 to 5 for 11 (melee) / 0 to 3.75 for 11 (ranged) for 8 seconds, refreshing on subsequent champion damage taken. Area of effect, damage over time, or proc damage taken trigger this effect with the ranged values."
+   },
+   {
+    "slot": "pass2",
+    "name": "Helping Hand",
+    "unique": true,
+    "text": "Basic attacks deal 5 bonus physical damage on-hit against minions."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1055": {
+  "id": 1055,
+  "name": "Doran's Blade",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {
+   "ad": 10,
+   "hp": 80,
+   "omnivamp": 2.5
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1056": {
+  "id": 1056,
+  "name": "Doran's Ring",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 400,
+  "stats": {
+   "ap": 18,
+   "hp": 90
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Drain",
+    "unique": true,
+    "text": "Restore 1 mana every second. Dealing damage to an enemy champion increases the restoration to 2 mana for the next 5 seconds. If you cannot gain mana, heal for45% of the valueinstead."
+   },
+   {
+    "slot": "pass2",
+    "name": "Helping Hand",
+    "unique": true,
+    "text": "Basic attacks deal 5 bonus physical damage on-hit against minions."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1057": {
+  "id": 1057,
+  "name": "Negatron Cloak",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 850,
+  "stats": {
+   "mr": 45
+  },
+  "effects": [],
+  "recipe": [
+   "Null-Magic Mantle"
+  ],
+  "hasIcon": true
+ },
+ "1058": {
+  "id": 1058,
+  "name": "Needlessly Large Rod",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 1200,
+  "stats": {
+   "ap": 65
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1082": {
+  "id": 1082,
+  "name": "Dark Seal",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 350,
+  "stats": {
+   "ap": 15,
+   "hp": 50
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Glory",
+    "unique": true,
+    "text": "Gain 2 stacks for each champion kill and 1 stack for each assist, up to a maximum of 10 stacks. For every stack, gain 4 ability power, up to 40 at maximum stacks. Lose 5 stacks on death. Stacks are preserved when upgrading to Mejai's Soulstealer."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1083": {
+  "id": 1083,
+  "name": "Cull",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {
+   "ad": 7,
+   "spec": "+3 [[health]] [[on-hit]]"
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Reap",
+    "unique": true,
+    "text": "Killing a minion grants an additional 1, up to a maximum of 100."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1086": {
+  "id": 1086,
+  "name": "Doran's Bow",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 400,
+  "stats": {
+   "ad": 7,
+   "as": 15,
+   "omnivamp": 1.5
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1101": {
+  "id": 1101,
+  "name": "Scorchclaw Pup",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Jungle Companions",
+    "unique": true,
+    "text": "Summon a Scorchclaw Pup companion to assist you in combat against monsters."
+   },
+   {
+    "slot": "pass2",
+    "name": "Scorchclaw's Slash",
+    "unique": true,
+    "text": "Feed your companion enough treats to evolve it and upgrade your Smite. Upon the companion reaching its final evolution, this item is consumed, granting you the Scorchclaw's Slash buff."
+   }
+  ],
+  "recipe": [],
+  "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "hasIcon": true
+ },
+ "1102": {
+  "id": 1102,
+  "name": "Gustwalker Hatchling",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Jungle Companions",
+    "unique": true,
+    "text": "Summon a Gustwalker Hatchling companion to assist you in combat against monsters."
+   },
+   {
+    "slot": "pass2",
+    "name": "Gustwalker's Gait",
+    "unique": true,
+    "text": "Feed your companion enough treats to evolve it and upgrade your Smite. Upon the companion reaching its final evolution, this item is consumed, granting you the Gustwalker's Gait buff."
+   }
+  ],
+  "recipe": [],
+  "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "hasIcon": true
+ },
+ "1103": {
+  "id": 1103,
+  "name": "Mosstomper Seedling",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Jungle Companions",
+    "unique": true,
+    "text": "Summon a Mosstomper Seedling companion to assist you in combat against monsters."
+   },
+   {
+    "slot": "pass2",
+    "name": "Mosstomper's Courage",
+    "unique": true,
+    "text": "Feed your companion enough treats to evolve it and upgrade your Smite. Upon the companion reaching its final evolution, this item is consumed, granting you the Mosstomper's Courage buff."
+   }
+  ],
+  "recipe": [],
+  "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "hasIcon": true
+ },
+ "1120": {
+  "id": 1120,
+  "name": "Doran's Helm",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 450,
+  "stats": {
+   "hp": 150,
+   "armor": 8,
+   "mr": 8
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Helping Hand",
+    "unique": true,
+    "text": "Basic attacks deal 5 bonus physical damage on-hit against minions."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1500": {
+  "id": 1500,
+  "name": "Ohmwrecker (Turret Item)",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {
+   "armpen": 30
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Dodge Piercing",
+    "unique": true,
+    "text": "Turret attacks cannot be dodged."
+   },
+   {
+    "slot": "pass2",
+    "name": "Warming Up",
+    "unique": true,
+    "text": "Turrets gain a stack for 5 seconds each time they strike a champion. Each stack increases their damage dealt by 50%, up to 150%."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1502": {
+  "id": 1502,
+  "name": "Reinforced Armor (Turret Item)",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Reinforced",
+    "unique": true,
+    "text": "While no enemy minions or Rift Herald are within range, turrets gain 80% damage reduction (including against true damage)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Melee Weakness",
+    "unique": true,
+    "text": "Turrets take 20% increased damage from melee champions."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1503": {
+  "id": 1503,
+  "name": "Warden's Eye",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "True Sight",
+    "unique": true,
+    "text": "Turrets can see and will reveal camouflaged and invisible units within 1100 units."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1506": {
+  "id": 1506,
+  "name": "Base Turret Reinforced Armor (Turret Item)",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Reinforced",
+    "unique": true,
+    "text": "While no enemy minions or Rift Herald are within range, turrets gain 80% damage reduction (including against true damage)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Melee Weakness",
+    "unique": true,
+    "text": "Turrets take 20% increased damage from melee champions."
+   },
+   {
+    "slot": "pass3",
+    "name": "Regeneration",
+    "unique": true,
+    "text": "Base turrets have health regeneration, but cannot regenerate past their current segment."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1507": {
+  "id": 1507,
+  "name": "Overcharged",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "",
+    "unique": true,
+    "text": "At 55 minutes, this turret begins to malfunction, losing armor and magic resistance. After 5 minutes, it will start breaking down, losing an increasing percentage of its maximum health every 30 seconds."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1508": {
+  "id": 1508,
+  "name": "Anti-Tower Socks",
+  "tier": 1,
+  "types": [
+   "Minion"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Reinforced Armor",
+    "unique": true,
+    "text": "Turret basic attacks are modified to deal 14;11;8% of this minion's maximum health as pre-mitigation damage."
+   },
+   {
+    "slot": "pass2",
+    "name": "Minion Slayer",
+    "unique": true,
+    "text": "Against lane minions, this minion deals bonus physical damage on-hit equal to 5% of the target's current health."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1509": {
+  "id": 1509,
+  "name": "Gusto",
+  "tier": 1,
+  "types": [
+   "Minion"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Gusto",
+    "unique": true,
+    "text": "Turret basic attacks are modified to deal 45% of this minion's maximum health as pre-mitigation damage."
+   },
+   {
+    "slot": "pass2",
+    "name": "Minion Wounder",
+    "unique": true,
+    "text": "Against lane minions, this minion deals bonus physical damage on-hit equal to 2% of the target's current health."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1510": {
+  "id": 1510,
+  "name": "Phreakish Gusto",
+  "tier": 1,
+  "types": [
+   "Minion"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Phreakish Gusto",
+    "unique": true,
+    "text": "Turret basic attacks are modified to deal 70% of this minion's maximum health as pre-mitigation damage."
+   },
+   {
+    "slot": "pass2",
+    "name": "Minion Damager",
+    "unique": true,
+    "text": "Against lane minions, this minion deals bonus physical damage on-hit equal to 3.5% of the target's current health."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1511": {
+  "id": 1511,
+  "name": "Super Mech Armor",
+  "tier": 1,
+  "types": [
+   "Minion"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Super Mech Armor",
+    "unique": true,
+    "text": "Turret basic attacks are modified to deal 7% of this minion's maximum health as pre-mitigation damage."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1512": {
+  "id": 1512,
+  "name": "Super Mech Power Field",
+  "tier": 1,
+  "types": [
+   "Minion"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Super Mech Power Field",
+    "unique": true,
+    "text": "Grants nearby minions (excluding super minions) 35 armor and 35 magic resistance."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1515": {
+  "id": 1515,
+  "name": "Turret Plating",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Turret Plating",
+    "unique": true,
+    "text": "Turrets have plating which provide them extra defensive measures against enemies. Attackers are rewarded for destroying portions of the plating."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "1524": {
+  "id": 1524,
+  "name": "Crystalline Overgrowth",
+  "tier": 1,
+  "types": [
+   "Turret"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Buildup",
+    "unique": true,
+    "text": "After 90 seconds, turrets gain Overgrowth. Champions can attack a turret with Overgrowth to consume the effect and deal bonus true damage based on how long the Overgrowth has built up, capped at 300 seconds of growth time."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2003": {
+  "id": 2003,
+  "name": "Health Potion",
+  "tier": 1,
+  "types": [
+   "Potion"
+  ],
+  "cost": 50,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "limit": "Limited to 5 at a time.",
+  "hasIcon": true
+ },
+ "2010": {
+  "id": 2010,
+  "name": "Total Biscuit of Everlasting Will",
+  "tier": 1,
+  "types": [
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2019": {
+  "id": 2019,
+  "name": "Steel Sigil",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1100,
+  "stats": {
+   "ad": 15,
+   "armor": 30
+  },
+  "effects": [],
+  "recipe": [
+   "Cloth Armor",
+   "Long Sword",
+   "Cloth Armor"
+  ],
+  "hasIcon": true
+ },
+ "2020": {
+  "id": 2020,
+  "name": "The Brutalizer",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1337,
+  "stats": {
+   "ad": 25,
+   "ah": 10,
+   "lethality": 5
+  },
+  "effects": [],
+  "recipe": [
+   "Glowing Mote",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "2021": {
+  "id": 2021,
+  "name": "Tunneler",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1150,
+  "stats": {
+   "ad": 15,
+   "hp": 250
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "2022": {
+  "id": 2022,
+  "name": "Glowing Mote",
+  "tier": 1,
+  "types": [
+   "Basic"
+  ],
+  "cost": 250,
+  "stats": {
+   "ah": 5
+  },
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2031": {
+  "id": 2031,
+  "name": "Refillable Potion",
+  "tier": 1,
+  "types": [
+   "Potion"
+  ],
+  "cost": 150,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "",
+    "unique": true,
+    "text": "Holds charges that refill upon visiting the shop."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2055": {
+  "id": 2055,
+  "name": "Control Ward",
+  "tier": 1,
+  "types": [
+   "Consumable"
+  ],
+  "cost": 75,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "limit": "Can only carry up to 2 Control Wards in the inventory. Limited to 1 Control Ward placed on the map per player.",
+  "hasIcon": true
+ },
+ "2065": {
+  "id": 2065,
+  "name": "Shurelya's Battlesong",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ap": 50,
+   "ah": 15,
+   "mp5": 125,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Inspiring Speech",
+    "unique": true,
+    "text": "Grants you and all allies within 1000 units 30% bonus movement speed for 4 seconds.",
+    "cooldown": "75"
+   }
+  ],
+  "recipe": [
+   "Aether Wisp",
+   "Bandleglass Mirror"
+  ],
+  "hasIcon": true
+ },
+ "2138": {
+  "id": 2138,
+  "name": "Elixir of Iron",
+  "tier": 1,
+  "types": [
+   "Consumable"
+  ],
+  "cost": 500,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2139": {
+  "id": 2139,
+  "name": "Elixir of Sorcery",
+  "tier": 1,
+  "types": [
+   "Consumable"
+  ],
+  "cost": 500,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2140": {
+  "id": 2140,
+  "name": "Elixir of Wrath",
+  "tier": 1,
+  "types": [
+   "Consumable"
+  ],
+  "cost": 500,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2150": {
+  "id": 2150,
+  "name": "Elixir of Skill",
+  "tier": 1,
+  "types": [
+   "Consumable",
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2151": {
+  "id": 2151,
+  "name": "Elixir of Avarice",
+  "tier": 1,
+  "types": [
+   "Consumable",
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2152": {
+  "id": 2152,
+  "name": "Elixir of Force",
+  "tier": 1,
+  "types": [
+   "Consumable",
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "2420": {
+  "id": 2420,
+  "name": "Seeker's Armguard",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1600,
+  "stats": {
+   "ap": 40,
+   "armor": 25
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Time Stop",
+    "unique": true,
+    "text": "Put yourself in stasis for 2.5 seconds, rendering you untargetable and invulnerable for the duration but also unable to move, declare basic attacks, cast abilities, use summoner spells, or activate items."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Cloth Armor",
+   "Amplifying Tome"
+  ],
+  "limit": "Transforms into Shattered Armguard when activated, which cannot be activated again. Once shattered, all future purchases are also shattered.",
+  "hasIcon": true
+ },
+ "2421": {
+  "id": 2421,
+  "name": "Shattered Armguard",
+  "tier": 2,
+  "types": [
+   "=>Seeker's Armguard"
+  ],
+  "cost": 1600,
+  "stats": {
+   "ap": 40,
+   "armor": 25
+  },
+  "effects": [],
+  "recipe": [
+   "Amplifying Tome",
+   "Cloth Armor",
+   "Amplifying Tome"
+  ],
+  "limit": "Seeker's Armguard transforms into this item upon activation of its Time Stop effect. After breaking the Seeker's Armguard, the shopkeeper will only sell you the Shattered Armguard which has the same recipe and stats but does not include the active effect.",
+  "hasIcon": true
+ },
+ "2422": {
+  "id": 2422,
+  "name": "Slightly Magical Boots",
+  "tier": 1,
+  "types": [
+   "Distributed",
+   "Boots"
+  ],
+  "cost": 0,
+  "stats": {
+   "msflat": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Slightly Quicker",
+    "unique": true,
+    "text": "Gain 10 bonus movement speed."
+   }
+  ],
+  "recipe": [],
+  "limit": "Only available with Magical Footwear. Replaces Boots and is gained automatically at no cost after some time. Cannot be purchased beforehand.",
+  "hasIcon": true
+ },
+ "2501": {
+  "id": 2501,
+  "name": "Overlord's Bloodmail",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "hp": 550,
+   "ad": 40
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Tyranny",
+    "unique": true,
+    "text": "Gain bonus attack damage equal to 2.5% bonus health."
+   },
+   {
+    "slot": "pass2",
+    "name": "Retribution",
+    "unique": true,
+    "text": "Gain bonus attack damage equal to 0% – 10% (based on missing health) of your total attack damage from other sources."
+   }
+  ],
+  "recipe": [
+   "Tunneler",
+   "Tunneler"
+  ],
+  "hasIcon": true
+ },
+ "2502": {
+  "id": 2502,
+  "name": "Unending Despair",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "hp": 400,
+   "armor": 50,
+   "ah": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Anguish",
+    "unique": true,
+    "text": "Every 4 seconds after entering combat with champions, sap all enemy champions around you within cr 650 units to deal magic damage equal to 3% of your bonus health to them and heal yourself equal to 250% of the post-mitigation damage dealt."
+   }
+  ],
+  "recipe": [
+   "Chain Vest",
+   "Kindlegem",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "2503": {
+  "id": 2503,
+  "name": "Blackfire Torch",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ap": 80,
+   "ah": 20,
+   "mana": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Baleful Blaze",
+    "unique": true,
+    "text": "Dealing ability damage burns enemies, causing them to take 60/6 (+ 6/6% AP) magic damage every 0.5 seconds over 3 seconds, for a total of 60 (+ 6% AP). Against monsters, the burn deals 10 bonus magic damage per tick, dealing a total of (60/6)+10 (+ 6/6% AP) magic damage per tick for up to 60+(10*6) (+ 6% AP)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Blackfire",
+    "unique": true,
+    "text": "For each champion, epic monster, and large monster afflicted with Baleful Blaze's burn, increase your ability power by 4%."
+   }
+  ],
+  "recipe": [
+   "Lost Chapter",
+   "Fated Ashes"
+  ],
+  "hasIcon": true
+ },
+ "2504": {
+  "id": 2504,
+  "name": "Kaenic Rookern",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "hp": 400,
+   "mr": 80,
+   "hp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Magebane",
+    "unique": true,
+    "text": "After not taking magic damage for 15 seconds, gain a shield that absorbs magic damage equal to 15% of maximum health until destroyed."
+   }
+  ],
+  "recipe": [
+   "Spectre's Cowl",
+   "Negatron Cloak"
+  ],
+  "hasIcon": true
+ },
+ "2508": {
+  "id": 2508,
+  "name": "Fated Ashes",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ap": 30
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Inflame",
+    "unique": true,
+    "text": "Dealing ability damage burns enemies, causing them to take 15/6 magic damage every 0.5 seconds over 3 seconds, for a total of 15. Against monsters, the burn deals 7.5 bonus magic damage per tick, dealing a total of (15/6)+7.5 magic damage per tick for up to 15+(7.5*6)."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "2510": {
+  "id": 2510,
+  "name": "Dusk and Dawn",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "ah": 20,
+   "ap": 60,
+   "hp": 300,
+   "as": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 75% base AD (+ 10% AP) bonus magic damage and heals you for 10% AP (+ 3% bonus health) on-hit, and applies on-hit effects to the target again after a 0.2-second delay (1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Sheen",
+   "Blasting Wand",
+   "Kindlegem",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "2512": {
+  "id": 2512,
+  "name": "Fiendhunter Bolts",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "as": 45,
+   "crit": 25,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Night Vigil",
+    "unique": true,
+    "text": "Gain 30 ultimate haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Opening Barrage",
+    "unique": true,
+    "text": "After casting your ultimate ability, your next 3 basic attacks on-attack within 8 seconds gain 50% bonus attack speed and are empowered to critically strike for60 bonus damage.If an attack would have already critically struck, it instead critically strikes for100 bonus damageand deals bonus true damage equal to 15% of the triggering attack's damage pre-mitigation.",
+    "cooldown": "45"
+   }
+  ],
+  "recipe": [
+   "Zeal",
+   "Scout's Slingshot"
+  ],
+  "hasIcon": true
+ },
+ "2517": {
+  "id": 2517,
+  "name": "Endless Hunger",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "ad": 65,
+   "omnivamp": 5,
+   "tenacity": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Famine",
+    "unique": true,
+    "text": "Gain 5 (+ 13% (melee) / 10% (ranged) bonus AD) ability haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Feast",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion within 3 seconds of damaging them grants you 15% omnivamp for 8 seconds."
+   }
+  ],
+  "recipe": [
+   "Caulfield's Warhammer",
+   "Pickaxe",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "2520": {
+  "id": 2520,
+  "name": "Bastionbreaker",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 55,
+   "ah": 15,
+   "lethality": 18
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Shaped Charge",
+    "unique": true,
+    "text": "Your next instance of ability damage to a champion or epic monster with a champion ability deals 40 (melee) / 20 (ranged) (+ 1.5 (melee) / 0.75 (ranged) per 1 lethality) bonus true damage.",
+    "cooldown": "20"
+   },
+   {
+    "slot": "pass2",
+    "name": "Sabotage",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion within 3 seconds of damaging them grants you Sabotage, empowering your next basic attack against a turret or epic monster to consume the effect to deal 300 (melee) / 240 (ranged) (+ 25 (melee) / 20 (ranged) per 1 lethality) bonus true damage over 3 seconds."
+   }
+  ],
+  "recipe": [
+   "The Brutalizer",
+   "Serrated Dirk"
+  ],
+  "hasIcon": true
+ },
+ "2522": {
+  "id": 2522,
+  "name": "Actualizer",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ap": 90,
+   "ah": 10,
+   "mana": 300
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Mana Made Real",
+    "unique": true,
+    "text": "For 8 seconds, your mana is Empowered. While Empowered: your abilities cost 100% more mana; you gain 15% (+ 0.5% per 100 bonus mana) increased ability and pet damage, healing, and shielding; and your basic abilities' cooldowns progress 30% faster.",
+    "cooldown": "60"
+   }
+  ],
+  "recipe": [
+   "Lost Chapter",
+   "Blasting Wand"
+  ],
+  "hasIcon": true
+ },
+ "2523": {
+  "id": 2523,
+  "name": "Hexoptics C44",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ad": 55,
+   "crit": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Magnification",
+    "unique": true,
+    "text": "Deal 0% – 10% (based on distance to target) increased basic damage. The distance is calculated from the er edge of your current position to edge of the target's position at the time they are damaged."
+   },
+   {
+    "slot": "pass2",
+    "name": "Arcane Aim",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion within 3 seconds of damaging them grants you 100 bonus attack range for 8 seconds."
+   }
+  ],
+  "recipe": [
+   "Pickaxe",
+   "Noonquiver",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "2524": {
+  "id": 2524,
+  "name": "Bandlepipes",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2300,
+  "stats": {
+   "hp": 200,
+   "armor": 20,
+   "mr": 20,
+   "ah": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Fanfare",
+    "unique": true,
+    "text": "Slowing or immobilizing an enemy champion empowers you with Fanfare for 8 (melee) / 4 (ranged) seconds, granting you 20 bonus movement speed. While empowered, you and nearby allied champions also gain 30 (melee) / 20 (ranged)% bonus attack speed."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Cloth Armor",
+   "Null-Magic Mantle"
+  ],
+  "hasIcon": true
+ },
+ "2525": {
+  "id": 2525,
+  "name": "Protoplasm Harness",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2600,
+  "stats": {
+   "ah": 20,
+   "hp": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take damage that would reduce you below 30% of your maximum health, you first gain 100 – 300 (based on level) bonus health for 5 seconds and heal yourself for 100 – 400 (based on level) (+ 175% bonus armor) (+ 175% bonus magic resistance) over the same duration, during which you also gain 15% increased size, 10% bonus movement speed, and 25% tenacity.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Giant's Belt"
+  ],
+  "hasIcon": true
+ },
+ "2526": {
+  "id": 2526,
+  "name": "Whispering Circlet",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2250,
+  "stats": {
+   "hp": 200,
+   "hsp": 8,
+   "mana": 300,
+   "mp5": 75
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Harmony",
+    "unique": true,
+    "text": "Grants heal and shield power equal to 0.5% bonus mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Manaflow",
+    "unique": true,
+    "text": "Grants a charge every 8 seconds, up to 5 charges. Consumes a charge on-hit and whenever affecting an enemy or ally with an ability to grant 4 bonus mana, increased to 8 for champion targets, up to a maximum of 360 bonus mana. Can only be triggered once per cast instance."
+   },
+   {
+    "slot": "pass3",
+    "name": "",
+    "unique": false,
+    "text": "Transforms into Diadem of Songs at 360 bonus mana."
+   }
+  ],
+  "recipe": [
+   "Forbidden Idol",
+   "Ruby Crystal",
+   "Tear of the Goddess"
+  ],
+  "hasIcon": true
+ },
+ "2530": {
+  "id": 2530,
+  "name": "Diadem of Songs",
+  "tier": 4,
+  "types": [
+   "=>Whispering Circlet"
+  ],
+  "cost": 2250,
+  "stats": {
+   "hp": 200,
+   "hsp": 8,
+   "mana": 1000,
+   "mp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Harmony",
+    "unique": true,
+    "text": "Grants heal and shield power equal to 0.5% bonus mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Consonance",
+    "unique": true,
+    "text": "Heal the nearest and most wounded allied champion within 900 units for 0.8% of your maximum mana if you or any allied champion you have healed or shielded in the last 3 seconds is in combat with enemy champions (1 second cooldown for triggering the heal)."
+   }
+  ],
+  "recipe": [
+   "Whispering Circlet"
+  ],
+  "limit": "Limited to 1 Whispering Circlet.",
+  "hasIcon": true
+ },
+ "3003": {
+  "id": 3003,
+  "name": "Archangel's Staff",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ap": 70,
+   "ah": 25,
+   "mana": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Awe",
+    "unique": true,
+    "text": "Grants ability power equal to 1% bonus mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Manaflow",
+    "unique": true,
+    "text": "Grants a charge every 8 seconds, up to 5 charges. Affecting an enemy or ally with an ability consumes a charge to grant 5 bonus mana, increased to 10 if they are a champion, up to a maximum of 360 bonus mana."
+   },
+   {
+    "slot": "pass3",
+    "name": "",
+    "unique": false,
+    "text": "Transforms into Seraph's Embrace at 360 bonus mana."
+   }
+  ],
+  "recipe": [
+   "Tear of the Goddess",
+   "Lost Chapter",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "3004": {
+  "id": 3004,
+  "name": "Manamune",
+  "tier": 3,
+  "types": [
+   "=>Muramana"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ad": 35,
+   "ah": 15,
+   "mana": 500
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Awe",
+    "unique": true,
+    "text": "Grants bonus attack damage equal to 2% maximum mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Manaflow",
+    "unique": true,
+    "text": "Grants a charge every 8 seconds, up to 4 charges. Consumes a charge on-hit and whenever affecting an enemy or ally with an ability to grant 3 bonus mana, increased to 6 for champion targets, up to a maximum of 360 bonus mana. Can only be triggered once per cast instance."
+   },
+   {
+    "slot": "pass3",
+    "name": "",
+    "unique": false,
+    "text": "Transforms into Muramana at 360 bonus mana."
+   }
+  ],
+  "recipe": [
+   "Tear of the Goddess",
+   "Caulfield's Warhammer",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3006": {
+  "id": 3006,
+  "name": "Berserker's Greaves",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "as": 30,
+   "msflat": 45
+  },
+  "effects": [],
+  "recipe": [
+   "Boots",
+   "Dagger",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "3008": {
+  "id": 3008,
+  "name": "Gluttonous Greaves",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "msflat": 45,
+   "omnivamp": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Slay",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion grants you 0.6% omnivamp, stacking up to 10 times for a total of 6%."
+   }
+  ],
+  "recipe": [
+   "Boots"
+  ],
+  "hasIcon": true
+ },
+ "3009": {
+  "id": 3009,
+  "name": "Boots of Swiftness",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1000,
+  "stats": {
+   "msflat": 55
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Fleetfooted",
+    "unique": true,
+    "text": "Gain 25% slow resist."
+   }
+  ],
+  "recipe": [
+   "Boots"
+  ],
+  "hasIcon": true
+ },
+ "3020": {
+  "id": 3020,
+  "name": "Sorcerer's Shoes",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "mpenflat": 12,
+   "msflat": 45
+  },
+  "effects": [],
+  "recipe": [
+   "Boots"
+  ],
+  "hasIcon": true
+ },
+ "3024": {
+  "id": 3024,
+  "name": "Glacial Buckler",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ah": 10,
+   "armor": 25,
+   "mana": 300
+  },
+  "effects": [],
+  "recipe": [
+   "Cloth Armor",
+   "Sapphire Crystal",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3026": {
+  "id": 3026,
+  "name": "Guardian Angel",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "ad": 55,
+   "armor": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Rebirth",
+    "unique": true,
+    "text": "Upon taking lethal damage, enter resurrection for 4 seconds, during which you are invulnerable, untargetable, and unable to act, and afterwards heal for 50% of base health and restore 100% of maximum mana (300 second cooldown, starts after resurrection ends)."
+   }
+  ],
+  "recipe": [
+   "Steel Sigil",
+   "B. F. Sword"
+  ],
+  "hasIcon": true
+ },
+ "3031": {
+  "id": 3031,
+  "name": "Infinity Edge",
+  "tier": 2,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3500,
+  "stats": {
+   "ad": 75,
+   "crit": 25,
+   "critdamage": 30
+  },
+  "effects": [],
+  "recipe": [
+   "B. F. Sword",
+   "Pickaxe",
+   "Cloak of Agility"
+  ],
+  "hasIcon": true
+ },
+ "3032": {
+  "id": 3032,
+  "name": "Yun Tal Wildarrows",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 50,
+   "as": 45,
+   "crit": 0
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Practice Makes Lethal",
+    "unique": true,
+    "text": "Basic attacks on-attack grant 0.4% (melee) / 0.2% (ranged) critical strike chance permanently, stacking up to 63 (melee) / 125 (ranged) times (capped at 25% critical strike chance)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Flurry",
+    "unique": true,
+    "text": "Launching a basic attack against an enemy champion grants you 30% bonus attack speed for 6 seconds (30 second cooldown, reduced by 1 second on-hit and 2 seconds if the attack critically strikes)."
+   }
+  ],
+  "recipe": [
+   "B. F. Sword",
+   "Scout's Slingshot",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3033": {
+  "id": 3033,
+  "name": "Mortal Reminder",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 35,
+   "armpen": 30,
+   "crit": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Grievous Wounds",
+    "unique": true,
+    "text": "Dealing physical damage to enemy champions inflicts them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Executioner's Calling",
+   "Last Whisper",
+   "Cloak of Agility"
+  ],
+  "hasIcon": true
+ },
+ "3035": {
+  "id": 3035,
+  "name": "Last Whisper",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1450,
+  "stats": {
+   "ad": 20,
+   "armpen": 18
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3036": {
+  "id": 3036,
+  "name": "Lord Dominik's Regards",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "ad": 35,
+   "crit": 25,
+   "armpen": 35
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Giant Slayer",
+    "unique": true,
+    "text": "Deal 0% – 15% (based on target's bonus health) increased damage against enemy champions."
+   }
+  ],
+  "recipe": [
+   "Last Whisper",
+   "Noonquiver"
+  ],
+  "hasIcon": true
+ },
+ "3040": {
+  "id": 3040,
+  "name": "Seraph's Embrace",
+  "tier": 4,
+  "types": [
+   "=>Archangel's Staff"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ap": 70,
+   "ah": 25,
+   "mana": 1000
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Awe",
+    "unique": true,
+    "text": "Grants ability power equal to 2% bonus mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take damage that would reduce you below 30% of your maximum health, you first gain a shield for 3 seconds that absorbs damage equal to 18% maximum mana for 3 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Archangel's Staff"
+  ],
+  "hasIcon": true
+ },
+ "3041": {
+  "id": 3041,
+  "name": "Mejai's Soulstealer",
+  "tier": 2,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 1500,
+  "stats": {
+   "ap": 20,
+   "hp": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Glory",
+    "unique": true,
+    "text": "Gain 4 stacks for each champion kill and 2 stacks for each assist, up to a maximum of 25 stacks. For every stack, gain 5 ability power, up to 125 at maximum stacks. If you have at least 10 stacks, also gain 10% bonus movement speed. Lose 10 stacks on death. Stacks are preserved from Dark Seal."
+   }
+  ],
+  "recipe": [
+   "Dark Seal"
+  ],
+  "hasIcon": true
+ },
+ "3044": {
+  "id": 3044,
+  "name": "Phage",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1100,
+  "stats": {
+   "ad": 15,
+   "hp": 200
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Rage",
+    "unique": true,
+    "text": "Basic attacks on-hit grant 20 (melee) / 10 (ranged) bonus movement speed for 2 seconds."
+   }
+  ],
+  "recipe": [
+   "Ruby Crystal",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3046": {
+  "id": 3046,
+  "name": "Phantom Dancer",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "as": 65,
+   "crit": 25,
+   "ms": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spectral Waltz",
+    "unique": true,
+    "text": "Become permanently ghosted."
+   }
+  ],
+  "recipe": [
+   "Dagger",
+   "Zeal",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "3047": {
+  "id": 3047,
+  "name": "Plated Steelcaps",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1200,
+  "stats": {
+   "armor": 25,
+   "msflat": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Plating",
+    "unique": true,
+    "text": "Reduces all incoming basic damage by 10% (excluding from turret attacks)."
+   }
+  ],
+  "recipe": [
+   "Boots",
+   "Cloth Armor"
+  ],
+  "hasIcon": true
+ },
+ "3050": {
+  "id": 3050,
+  "name": "Zeke's Convergence",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ah": 10,
+   "armor": 25,
+   "mr": 25,
+   "hp": 300
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Cryocombustion",
+    "unique": true,
+    "text": "Gain 15 ultimate haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Frostfire Tempest",
+    "unique": true,
+    "text": "Upon casting your ultimate ability, and once an enemy champion is within Frostfire Tempest's radius or after 5 seconds otherwise, you summon a storm of flame and ice around you for 5 seconds. The storm deals30/4 magic damage every 0.25 secondsto enemy champions and monsters within a cr 350 radius and slows them by 30% (45 second cooldown, starts on ultimate cast)."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Cloth Armor",
+   "Null-Magic Mantle"
+  ],
+  "hasIcon": true
+ },
+ "3051": {
+  "id": 3051,
+  "name": "Hearthbound Axe",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1200,
+  "stats": {
+   "ad": 20,
+   "as": 20
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Dagger",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3053": {
+  "id": 3053,
+  "name": "Sterak's Gage",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "hp": 400,
+   "tenacity": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "The Claws that Catch",
+    "unique": true,
+    "text": "Gain bonus attack damage equal to 50% base AD."
+   },
+   {
+    "slot": "pass2",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take damage that would reduce you below 30% of your maximum health, you first gain a shield that absorbs damage equal to 60% of bonus health which decays over 4.5 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Pickaxe",
+   "Tunneler",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3057": {
+  "id": 3057,
+  "name": "Sheen",
+  "tier": 1,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ah": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 100% base AD bonus physical damage on-hit (1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3065": {
+  "id": 3065,
+  "name": "Spirit Visage",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2700,
+  "stats": {
+   "ah": 10,
+   "hp": 400,
+   "hp5": 100,
+   "mr": 50
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Boundless Vitality",
+    "unique": true,
+    "text": "Increases all healing and shielding received as well as health regeneration by 25%."
+   }
+  ],
+  "recipe": [
+   "Spectre's Cowl",
+   "Kindlegem"
+  ],
+  "hasIcon": true
+ },
+ "3066": {
+  "id": 3066,
+  "name": "Winged Moonplate",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "hp": 200,
+   "ms": 4
+  },
+  "effects": [],
+  "recipe": [
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3067": {
+  "id": 3067,
+  "name": "Kindlegem",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "ah": 10,
+   "hp": 200
+  },
+  "effects": [],
+  "recipe": [
+   "Ruby Crystal",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3068": {
+  "id": 3068,
+  "name": "Sunfire Aegis",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ah": 10,
+   "armor": 50,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Immolate",
+    "unique": true,
+    "text": "Taking or dealing damage activates this passive for 3 seconds. Deal 20 (+ 1.5% bonus health) magic damage every second to enemies within cr 325 (+ 100% bonus size) units, with the damage being increased to 150% against minions and to 180% against monsters. This executes minions that would be killed by one more tick of damage."
+   }
+  ],
+  "recipe": [
+   "Bami's Cinder",
+   "Chain Vest",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3070": {
+  "id": 3070,
+  "name": "Tear of the Goddess",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 400,
+  "stats": {
+   "mana": 240
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Manaflow",
+    "unique": true,
+    "text": "Grants a charge every 8 seconds, up to 4 charges. Dealing ability damage, or applying a buff or debuff to an enemy or ally, with a non-innate ability cast instance, consumes a charge to grant 3 bonus mana, increased to 6 if they are a champion, up to maximum of 360 bonus mana. Can only be triggered once per cast instance."
+   },
+   {
+    "slot": "pass2",
+    "name": "Helping Hand",
+    "unique": true,
+    "text": "Basic attacks deal 5 bonus physical damage on-hit against minions."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3071": {
+  "id": 3071,
+  "name": "Black Cleaver",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 45,
+   "ah": 20,
+   "hp": 400
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Carve",
+    "unique": true,
+    "text": "Dealing physical damage to an enemy champion applies a stack of Carve for 6 seconds, stacking up to 5 times. Each stack inflicts 6% armor reduction, up to 30% at 5 stacks."
+   },
+   {
+    "slot": "pass2",
+    "name": "Fervor",
+    "unique": true,
+    "text": "Dealing physical damage grants you 20 (melee) / 10 (ranged) bonus movement speed for 2 seconds."
+   }
+  ],
+  "recipe": [
+   "Phage",
+   "Kindlegem",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "3072": {
+  "id": 3072,
+  "name": "Bloodthirster",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3400,
+  "stats": {
+   "ad": 80,
+   "lifesteal": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Ichorshield",
+    "unique": true,
+    "text": "Convert the healing received from life steal in excess of maximum health into a shield for up to 165 + (315-165)/10*(x-1), which lasts until destroyed."
+   }
+  ],
+  "recipe": [
+   "B. F. Sword",
+   "Pickaxe",
+   "Vampiric Scepter"
+  ],
+  "hasIcon": true
+ },
+ "3073": {
+  "id": 3073,
+  "name": "Experimental Hexplate",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "hp": 450,
+   "ad": 40,
+   "as": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Hexcharged",
+    "unique": true,
+    "text": "Gain 30 ultimate haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Overdrive",
+    "unique": true,
+    "text": "Upon casting your ultimate ability, enter Overdrive to gain 50% (melee) / 25% (ranged) bonus attack speed and 20% (melee) / 10% (ranged) bonus movement speed for 8 seconds (30 second cooldown, starts on ultimate cast)."
+   }
+  ],
+  "recipe": [
+   "Tunneler",
+   "Phage",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "3074": {
+  "id": 3074,
+  "name": "Ravenous Hydra",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "ad": 65,
+   "ah": 15,
+   "lifesteal": 12
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ravenous Crescent",
+    "unique": true,
+    "text": "Deal 80% AD physical damage to enemies within a cr 450 radius in front of you. This damage benefits from life steal at 100% effectiveness.",
+    "cooldown": "10"
+   },
+   {
+    "slot": "pass",
+    "name": "Cleave",
+    "unique": true,
+    "text": "Basic attacks on-hit deal 40% AD (melee) / 20% AD (ranged) physical damage to other enemies in a cr 350 radius centered around the target. This damage benefits from life steal at 100% effectiveness."
+   }
+  ],
+  "recipe": [
+   "Tiamat",
+   "Vampiric Scepter",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "3075": {
+  "id": 3075,
+  "name": "Thornmail",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2450,
+  "stats": {
+   "armor": 75,
+   "hp": 150
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Thorns",
+    "unique": true,
+    "text": "When struck by a basic attack on-hit, deal 20 (+ 10% bonus armor) magic damage to the attacker and, if they are a champion, inflict them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Bramble Vest",
+   "Chain Vest",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3076": {
+  "id": 3076,
+  "name": "Bramble Vest",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "armor": 30
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Thorns",
+    "unique": true,
+    "text": "When struck by a basic attack on-hit, deal 10 magic damage to the attacker and, if they are a champion, inflict them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Cloth Armor",
+   "Cloth Armor"
+  ],
+  "hasIcon": true
+ },
+ "3077": {
+  "id": 3077,
+  "name": "Tiamat",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1200,
+  "stats": {
+   "ad": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Cleave",
+    "unique": true,
+    "text": "Basic attacks on-hit deal 40% AD (melee) / 20% AD (ranged) physical damage to other enemies in a cr 350 radius centered around the target."
+   },
+   {
+    "slot": "act",
+    "name": "Crescent",
+    "unique": true,
+    "text": "Deal 75% AD physical damage to enemies within a cr 450 radius in front of you.",
+    "cooldown": "10"
+   }
+  ],
+  "recipe": [
+   "Long Sword",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3078": {
+  "id": 3078,
+  "name": "Trinity Force",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3333,
+  "stats": {
+   "ad": 36,
+   "ah": 15,
+   "as": 30,
+   "hp": 333
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 200% base AD bonus physical damage on-hit (1.5 second cooldown, starts after using the empowered attack)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Quicken",
+    "unique": true,
+    "text": "Basic attacks on-hit grant 20 bonus movement speed for 2 seconds"
+   }
+  ],
+  "recipe": [
+   "Sheen",
+   "Phage",
+   "Hearthbound Axe"
+  ],
+  "hasIcon": true
+ },
+ "3082": {
+  "id": 3082,
+  "name": "Warden's Mail",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1000,
+  "stats": {
+   "armor": 40
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Rock Solid",
+    "unique": true,
+    "text": "Every first incoming instance of post-mitigation basic damage per cast instance is reduced by 15, with a maximum of 20% reduction each."
+   }
+  ],
+  "recipe": [
+   "Cloth Armor",
+   "Cloth Armor"
+  ],
+  "hasIcon": true
+ },
+ "3083": {
+  "id": 3083,
+  "name": "Warmog's Armor",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "hp": 1000,
+   "hp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "",
+    "unique": true,
+    "text": "Grants Warmog's Heart if you have at least 2000 bonus health."
+   },
+   {
+    "slot": "pass2",
+    "name": "Warmog's Heart",
+    "unique": true,
+    "text": "Health regeneration1.5% maximum health every 0.5 secondsif damage has not been taken in the last 8 seconds (3 seconds for damage from non-champions)."
+   },
+   {
+    "slot": "pass3",
+    "name": "Warmog's Vitality",
+    "unique": true,
+    "text": "Gain bonus health equal to 12% bonus health from items."
+   }
+  ],
+  "recipe": [
+   "Giant's Belt",
+   "Giant's Belt",
+   "Crystalline Bracer"
+  ],
+  "hasIcon": true
+ },
+ "3084": {
+  "id": 3084,
+  "name": "Heartsteel",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "hp": 900,
+   "hp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Colossal Consumption",
+    "unique": true,
+    "text": "While within 700 units of an enemy champion, generate a stack on them each second, stacking up to 3 times. Your next basic attack against a target with 3 stacks is empowered to consume them all to deal 70 (+ 6% maximum health) bonus physical damage on-hit and grant you permanent bonus health equal to10% of that amount (30 second cooldown per target)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Goliath",
+    "unique": true,
+    "text": "Gain 0% – 30% (based on maximum health) increased size."
+   }
+  ],
+  "recipe": [
+   "Giant's Belt",
+   "Crystalline Bracer",
+   "Giant's Belt"
+  ],
+  "hasIcon": true
+ },
+ "3085": {
+  "id": 3085,
+  "name": "Runaan's Hurricane",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "as": 40,
+   "crit": 25,
+   "ms": 5
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Wind's Fury",
+    "unique": true,
+    "text": "Basic attacks on-attack fire additional bolts at up to 2 enemies in front of you, each dealing 60% AD physical damage. Bolts apply on-hit effects and are affected by critical strike modifiers."
+   }
+  ],
+  "recipe": [
+   "Zeal",
+   "Scout's Slingshot"
+  ],
+  "limit": "Can only be purchased on ranged champions.",
+  "hasIcon": true
+ },
+ "3086": {
+  "id": 3086,
+  "name": "Zeal",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1200,
+  "stats": {
+   "as": 15,
+   "crit": 15,
+   "ms": 4
+  },
+  "effects": [],
+  "recipe": [
+   "Cloak of Agility",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "3087": {
+  "id": 3087,
+  "name": "Statikk Shiv",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 45,
+   "ap": 45,
+   "as": 30,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Energized",
+    "unique": true,
+    "text": "Moving and basic attacking generates Energize stacks, up to 100."
+   },
+   {
+    "slot": "pass2",
+    "name": "Electroshock",
+    "unique": true,
+    "text": "Basic attacks generate 9 bonus Energize stacks, for a total of 15 stacks per attack."
+   },
+   {
+    "slot": "pass3",
+    "name": "Electrospark",
+    "unique": true,
+    "text": "When fully Energized, your next basic attack on-hit is empowered to form chain lightning, dealing 60 bonus magic damage, increased to 90 against non-champions. This bounces to the closest target within 500 units, repeating from the new target to strike up to 4 – 8 (based on level) targets, dealing the same damage and applying on-hit effects to secondary targets hit."
+   }
+  ],
+  "recipe": [
+   "Scout's Slingshot",
+   "Pickaxe",
+   "Aether Wisp"
+  ],
+  "hasIcon": true
+ },
+ "3089": {
+  "id": 3089,
+  "name": "Rabadon's Deathcap",
+  "tier": 2,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3500,
+  "stats": {
+   "ap": 130
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Magical Opus",
+    "unique": true,
+    "text": "Increase your ability power by 30%."
+   }
+  ],
+  "recipe": [
+   "Needlessly Large Rod",
+   "Needlessly Large Rod"
+  ],
+  "hasIcon": true
+ },
+ "3091": {
+  "id": 3091,
+  "name": "Wit's End",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "as": 50,
+   "mr": 45,
+   "tenacity": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Fray",
+    "unique": true,
+    "text": "Basic attacks deal 45 bonus magic damage on-hit."
+   }
+  ],
+  "recipe": [
+   "Recurve Bow",
+   "Negatron Cloak",
+   "Recurve Bow"
+  ],
+  "hasIcon": true
+ },
+ "3094": {
+  "id": 3094,
+  "name": "Rapid Firecannon",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "as": 35,
+   "crit": 25,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Energized",
+    "unique": true,
+    "text": "Moving and basic attacking generates Energize stacks, up to 100."
+   },
+   {
+    "slot": "pass2",
+    "name": "Sharpshooter",
+    "unique": true,
+    "text": "When fully Energized, your next basic attack deals 40 bonus magic damage on-hit. Energized attacks gain 35% bonus range, capped at 150."
+   }
+  ],
+  "recipe": [
+   "Zeal",
+   "Scout's Slingshot"
+  ],
+  "hasIcon": true
+ },
+ "3095": {
+  "id": 3095,
+  "name": "Stormrazor",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "ad": 50,
+   "as": 25,
+   "crit": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Energized",
+    "unique": true,
+    "text": "Moving and basic attacking generates Energize stacks, up to 100."
+   },
+   {
+    "slot": "pass2",
+    "name": "Bolt",
+    "unique": true,
+    "text": "When fully Energized, your next basic attack deals 100 bonus magic damage on-hit and grants you 45% bonus movement speed for 1.5 seconds."
+   }
+  ],
+  "recipe": [
+   "B. F. Sword",
+   "Cloak of Agility",
+   "Scout's Slingshot"
+  ],
+  "hasIcon": true
+ },
+ "3100": {
+  "id": 3100,
+  "name": "Lich Bane",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ah": 10,
+   "ap": 100,
+   "ms": 6
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds gains 50% bonus attack speed and deals 75% base AD (+ 45% AP) bonus magic damage on-hit (1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Sheen",
+   "Aether Wisp",
+   "Blasting Wand"
+  ],
+  "hasIcon": true
+ },
+ "3102": {
+  "id": 3102,
+  "name": "Banshee's Veil",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ap": 105,
+   "mr": 40
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Annul",
+    "unique": true,
+    "text": "Grants a spell shield that blocks the next hostile ability (40 second cooldown, timer restarts upon taking damage from champions)."
+   }
+  ],
+  "recipe": [
+   "Needlessly Large Rod",
+   "Verdant Barrier"
+  ],
+  "hasIcon": true
+ },
+ "3107": {
+  "id": 3107,
+  "name": "Redemption",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2250,
+  "stats": {
+   "ap": 30,
+   "ah": 15,
+   "hsp": 10,
+   "mp5": 100
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Intervention",
+    "unique": true,
+    "text": "Call upon a 550-radius beam of light to strike upon the target location after 2.5 seconds, granting sight of the area for the duration. Allies within the area are healed for 150 – 350 (based on target's level), while enemy champions within take 10% of target's maximum health as true damage. Can be used while dead.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Fiendish Codex",
+   "Forbidden Idol"
+  ],
+  "limit": "Intervention's effects are reduced by 50% if the target was affected by another Intervention in the last 12 seconds.",
+  "hasIcon": true
+ },
+ "3108": {
+  "id": 3108,
+  "name": "Fiendish Codex",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 850,
+  "stats": {
+   "ah": 10,
+   "ap": 25
+  },
+  "effects": [],
+  "recipe": [
+   "Amplifying Tome",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3109": {
+  "id": 3109,
+  "name": "Knight's Vow",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2300,
+  "stats": {
+   "ah": 10,
+   "armor": 40,
+   "hp": 200,
+   "hp5": 100
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Pledge",
+    "unique": true,
+    "text": "Designate the target allied champion as being Worthy, forming a tether between you and them. Champions can only be designated as Worthy by one Knight's Vow at a time. You cannot be designated as Worthy by an ally's Knight's Vow once you've formed a tether.",
+    "cooldown": "60"
+   },
+   {
+    "slot": "pass",
+    "name": "Sacrifice",
+    "unique": true,
+    "text": "While your Worthy ally is tethered to you and you are above 30% of your maximum health, redirect 14% of the pre-mitigation physical and magic damage they take to you as the respective damage type. Additionally, you heal for 12% of the post-mitigation damage dealt by your Worthy ally to champions."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Chain Vest",
+   "Rejuvenation Bead"
+  ],
+  "hasIcon": true
+ },
+ "3110": {
+  "id": 3110,
+  "name": "Frozen Heart",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2500,
+  "stats": {
+   "ah": 20,
+   "armor": 75,
+   "mana": 400
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Winter's Caress",
+    "unique": true,
+    "text": "Cripples the attack speed of enemy champions within 700 units by 20%."
+   }
+  ],
+  "recipe": [
+   "Warden's Mail",
+   "Glacial Buckler"
+  ],
+  "hasIcon": true
+ },
+ "3111": {
+  "id": 3111,
+  "name": "Mercury's Treads",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1250,
+  "stats": {
+   "mr": 20,
+   "msflat": 45,
+   "tenacity": 30
+  },
+  "effects": [],
+  "recipe": [
+   "Boots",
+   "Null-Magic Mantle"
+  ],
+  "hasIcon": true
+ },
+ "3113": {
+  "id": 3113,
+  "name": "Aether Wisp",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ap": 30,
+   "ms": 4
+  },
+  "effects": [],
+  "recipe": [
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "3114": {
+  "id": 3114,
+  "name": "Forbidden Idol",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 600,
+  "stats": {
+   "hsp": 8,
+   "mp5": 50
+  },
+  "effects": [],
+  "recipe": [
+   "Faerie Charm"
+  ],
+  "hasIcon": true
+ },
+ "3115": {
+  "id": 3115,
+  "name": "Nashor's Tooth",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ah": 15,
+   "ap": 80,
+   "as": 50
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Icathian Bite",
+    "unique": true,
+    "text": "Basic attacks deal 15 (+ 15% AP) bonus magic damage on-hit."
+   }
+  ],
+  "recipe": [
+   "Recurve Bow",
+   "Blasting Wand",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "3116": {
+  "id": 3116,
+  "name": "Rylai's Crystal Scepter",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2600,
+  "stats": {
+   "ap": 65,
+   "hp": 400
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Rimefrost",
+    "unique": true,
+    "text": "Dealing ability damage slows enemies hit by 30% for 1 second."
+   }
+  ],
+  "recipe": [
+   "Blasting Wand",
+   "Giant's Belt",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "3118": {
+  "id": 3118,
+  "name": "Malignance",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2700,
+  "stats": {
+   "ap": 90,
+   "ah": 15,
+   "mana": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Scorn",
+    "unique": true,
+    "text": "Gain 20 ultimate haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Hatefog",
+    "unique": true,
+    "text": "Dealing non-proc damage or pet damage to enemy champions with your ultimate ability creates a 251;251.8;253.1;255.5;259.8;267.3;280.7;304.2;345.9;419.7;550 radius scorched zone beneath them for 3 seconds, applying a Curse to enemies within that deals 60/4 (+ 5/4% AP) magic damage every 0.25 seconds and reduces their magic resistance by 10 (3 second cooldown per target, starts on zone creation)."
+   }
+  ],
+  "recipe": [
+   "Lost Chapter",
+   "Blasting Wand"
+  ],
+  "hasIcon": true
+ },
+ "3119": {
+  "id": 3119,
+  "name": "Winter's Approach",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2400,
+  "stats": {
+   "hp": 550,
+   "ah": 15,
+   "mana": 500
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Awe",
+    "unique": true,
+    "text": "Grants bonus health equal to 15% bonus mana."
+   },
+   {
+    "slot": "pass2",
+    "name": "Manaflow",
+    "unique": true,
+    "text": "Grants a charge every 8 seconds, up to 4 charges. Consumes a charge on-hit and whenever affecting an enemy or ally with an ability to grant 3 bonus mana, increased to 6 for champion targets, up to a maximum of 360 bonus mana."
+   },
+   {
+    "slot": "pass3",
+    "name": "",
+    "unique": false,
+    "text": "Transforms into Fimbulwinter at 360 bonus mana."
+   }
+  ],
+  "recipe": [
+   "Tear of the Goddess",
+   "Giant's Belt",
+   "Kindlegem"
+  ],
+  "hasIcon": true
+ },
+ "3123": {
+  "id": 3123,
+  "name": "Executioner's Calling",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "ad": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Grievous Wounds",
+    "unique": true,
+    "text": "Dealing physical damage to enemy champions inflicts them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3124": {
+  "id": 3124,
+  "name": "Guinsoo's Rageblade",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 30,
+   "ap": 30,
+   "as": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Wrath",
+    "unique": true,
+    "text": "Basic attacks deal 30 bonus magic damage on-hit."
+   },
+   {
+    "slot": "pass2",
+    "name": "Seething Strike",
+    "unique": true,
+    "text": "Basic attacks on-attack grant 8% bonus attack speed for 4 seconds, stacking up to 4 times for a total of 32% bonus attack speed. At maximum stacks, basic attacks on-attack also grant a Phantom stack for 4 seconds, up to 2 stacks. At 2 Phantom stacks, the next basic attack consumes all of those stacks on-attack to trigger a Phantom Hit that applies on-hit effects to the target after a 0.15-second delay."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Recurve Bow",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "3133": {
+  "id": 3133,
+  "name": "Caulfield's Warhammer",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1050,
+  "stats": {
+   "ad": 20,
+   "ah": 10
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Glowing Mote",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3134": {
+  "id": 3134,
+  "name": "Serrated Dirk",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1000,
+  "stats": {
+   "ad": 20,
+   "lethality": 10
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3135": {
+  "id": 3135,
+  "name": "Void Staff",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ap": 95,
+   "mpen": 40
+  },
+  "effects": [],
+  "recipe": [
+   "Blighting Jewel",
+   "Blasting Wand"
+  ],
+  "hasIcon": true
+ },
+ "3137": {
+  "id": 3137,
+  "name": "Cryptbloom",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ap": 75,
+   "ah": 20,
+   "mpen": 30
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Life From Death",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion while alive and within 3 seconds of damaging them summons a nova that radiates from the location of their death over 1.75 seconds, healing you and allied champions hit for 100 (+ 20% AP).",
+    "cooldown": "60"
+   }
+  ],
+  "recipe": [
+   "Blighting Jewel",
+   "Fiendish Codex",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "3139": {
+  "id": 3139,
+  "name": "Mercurial Scimitar",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "ad": 50,
+   "lifesteal": 10,
+   "mr": 35
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Quicksilver",
+    "unique": true,
+    "text": "Removes all crowd control debuffs (except Airborne) from your champion and grants 50% bonus total movement speed and ghosting for 2 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Quicksilver Sash",
+   "Pickaxe",
+   "Vampiric Scepter"
+  ],
+  "hasIcon": true
+ },
+ "3140": {
+  "id": 3140,
+  "name": "Quicksilver Sash",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "mr": 30
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Quicksilver",
+    "unique": true,
+    "text": "Removes all crowd control debuffs (except Airborne) from your champion.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Null-Magic Mantle"
+  ],
+  "hasIcon": true
+ },
+ "3142": {
+  "id": 3142,
+  "name": "Youmuu's Ghostblade",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ad": 55,
+   "lethality": 18,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Wraith Step",
+    "unique": true,
+    "text": "Gain 20% (melee) / 15% (ranged) bonus movement speed and ghosting for 6 (melee) / 4 (ranged) seconds.",
+    "cooldown": "45"
+   },
+   {
+    "slot": "pass",
+    "name": "Haunt",
+    "unique": true,
+    "text": "Gain 20 (melee) / 10 (ranged) bonus movement speed while out-of-combat with enemy champions for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Serrated Dirk",
+   "Rectrix",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3143": {
+  "id": 3143,
+  "name": "Randuin's Omen",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2700,
+  "stats": {
+   "armor": 75,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Humility",
+    "unique": true,
+    "text": "Unleash a shockwave around you that slows nearby enemies by 70% for 2 seconds.",
+    "cooldown": "90"
+   },
+   {
+    "slot": "pass",
+    "name": "Resilience",
+    "unique": true,
+    "text": "Reduces incoming damage from critical strikes by 30%."
+   }
+  ],
+  "recipe": [
+   "Warden's Mail",
+   "Giant's Belt"
+  ],
+  "hasIcon": true
+ },
+ "3144": {
+  "id": 3144,
+  "name": "Scout's Slingshot",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 600,
+  "stats": {
+   "as": 20
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Bullseye",
+    "unique": true,
+    "text": "Damaging an enemy champion deals 40 bonus magic damage (40 second cooldown, reduced by 1 second on-attack)."
+   }
+  ],
+  "recipe": [
+   "Dagger",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "3145": {
+  "id": 3145,
+  "name": "Hextech Alternator",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1100,
+  "stats": {
+   "ap": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Revved",
+    "unique": true,
+    "text": "Damaging an enemy champion deals 65 bonus magic damage.",
+    "cooldown": "40"
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "3146": {
+  "id": 3146,
+  "name": "Hextech Gunblade",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 40,
+   "ap": 80,
+   "omnivamp": 10
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Lightning Bolt",
+    "unique": true,
+    "text": "Shocks the target enemy champion with a bolt of lightning, dealing 175 – 253 (based on level) (+ 30% AP) magic damage and slowing them by 25% for 1.5 seconds.",
+    "cooldown": "60"
+   }
+  ],
+  "recipe": [
+   "Vampiric Scepter",
+   "Hextech Alternator",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "3147": {
+  "id": 3147,
+  "name": "Haunting Guise",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "ap": 30,
+   "hp": 200
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Madness",
+    "unique": false,
+    "text": "For each second in combat with enemy champions, deal 2% increased damage, stacking up to 3 times for a total of 6%."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Ruby Crystal"
+  ],
+  "limit": "Limited to 1 Haunting Guise.",
+  "hasIcon": true
+ },
+ "3152": {
+  "id": 3152,
+  "name": "Hextech Rocketbelt",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "ah": 10,
+   "ap": 60,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Supersonic",
+    "unique": true,
+    "text": "Dash 275 units in the target direction, though not through terrain, then unleash an arc of 7 rockets forward which travel up to 1050 units; and upon collision with an enemy or terrain, explode in a cr 185-radius area. Enemies within 85 units of your dash and ones hit by any rocket's explosion are dealt 135 (+ 15% AP) magic damage, once per cast.",
+    "cooldown": "50"
+   }
+  ],
+  "recipe": [
+   "Hextech Alternator",
+   "Kindlegem",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3153": {
+  "id": 3153,
+  "name": "Blade of the Ruined King",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "ad": 40,
+   "as": 25,
+   "lifesteal": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Mist's Edge",
+    "unique": true,
+    "text": "Basic attacks deal bonus physical damage on-hit equal to 9% (melee) / 6% (ranged) of the target's current health, with a maximum of 100 against minions and monsters."
+   },
+   {
+    "slot": "pass2",
+    "name": "Clawing Shadows",
+    "unique": true,
+    "text": "Basic attacks on-hit against enemy champions apply a stack for 6 seconds, stacking up to 3 times. The third stack consumes them all to slow the target by 30% for 1 second.",
+    "cooldown": "15"
+   }
+  ],
+  "recipe": [
+   "Vampiric Scepter",
+   "Recurve Bow",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "3155": {
+  "id": 3155,
+  "name": "Hexdrinker",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "ad": 25,
+   "mr": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take magic damage that would reduce you below 30% of your maximum health, you first gain a shield that absorbs 110 to 280 (melee) / 82.5 to 210 (ranged) magic damage for 2.5 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Long Sword",
+   "Null-Magic Mantle",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "3156": {
+  "id": 3156,
+  "name": "Maw of Malmortius",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "ah": 15,
+   "ad": 60,
+   "mr": 40
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take magic damage that would reduce you below 30% of your maximum health, you first gain a shield that absorbs 200 (melee) / 150 (ranged) (+ 150% (melee) / 112.5% (ranged) bonus AD) magic damage for 3 seconds. Additionally, triggering this effect grants you 10% omnivamp until the end of combat.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Hexdrinker",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "3157": {
+  "id": 3157,
+  "name": "Zhonya's Hourglass",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3250,
+  "stats": {
+   "ap": 105,
+   "armor": 50
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Time Stop",
+    "unique": true,
+    "text": "Put yourself in stasis for 2.5 seconds, rendering you untargetable and invulnerable for the duration but also unable to move, declare basic attacks, cast abilities, use summoner spells, or activate items.",
+    "cooldown": "120"
+   }
+  ],
+  "recipe": [
+   "Needlessly Large Rod",
+   "Seeker's Armguard"
+  ],
+  "hasIcon": true
+ },
+ "3158": {
+  "id": 3158,
+  "name": "Ionian Boots of Lucidity",
+  "tier": 2,
+  "types": [
+   "Boots"
+  ],
+  "cost": 900,
+  "stats": {
+   "ah": 10,
+   "msflat": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Ionian Insight",
+    "unique": true,
+    "text": "Gain 10 summoner spell haste."
+   }
+  ],
+  "recipe": [
+   "Boots",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3161": {
+  "id": 3161,
+  "name": "Spear of Shojin",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "ad": 45,
+   "hp": 450
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Dragonforce",
+    "unique": true,
+    "text": "Gain 25 basic ability haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Focused Will",
+    "unique": true,
+    "text": "Dealing ability damage or pet damage from a non-innate ability cast instance, generates a stack of Focused Will for 6 seconds, stacking up to 4 times. For each stack, your ability, proc and pet damage originating from your ability cast instances deals 3% increased damage, for a total increase of 12% at maximum stacks."
+   }
+  ],
+  "recipe": [
+   "Pickaxe",
+   "Tunneler",
+   "Ruby Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3165": {
+  "id": 3165,
+  "name": "Morellonomicon",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2850,
+  "stats": {
+   "ap": 75,
+   "ah": 15,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Grievous Wounds",
+    "unique": true,
+    "text": "Dealing magic damage to enemy champions inflicts them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Oblivion Orb",
+   "Blasting Wand",
+   "Kindlegem"
+  ],
+  "hasIcon": true
+ },
+ "3168": {
+  "id": 3168,
+  "name": "Immortal Path",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "msflat": 45,
+   "omnivamp": 4
+  },
+  "effects": [
+   {
+    "slot": "pass2",
+    "name": "Now and Forever",
+    "unique": true,
+    "text": "While above 50% of your maximum health, you deal 4% increased damage. While below 50% of your maximum health, you gain 12% increased healing, shielding, and health regeneration."
+   }
+  ],
+  "recipe": [
+   "Gluttonous Greaves"
+  ],
+  "hasIcon": true
+ },
+ "3170": {
+  "id": 3170,
+  "name": "Swiftmarch",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1000,
+  "stats": {
+   "msflat": 65
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Fleetfooted",
+    "unique": true,
+    "text": "Gain 25% slow resist."
+   },
+   {
+    "slot": "pass2",
+    "name": "Noxian Fervor",
+    "unique": true,
+    "text": "Gain adaptive force equal to 5% of your total movement speed."
+   }
+  ],
+  "recipe": [
+   "Boots of Swiftness"
+  ],
+  "hasIcon": true
+ },
+ "3171": {
+  "id": 3171,
+  "name": "Crimson Lucidity",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 900,
+  "stats": {
+   "ah": 20,
+   "msflat": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Ionian Lucidity",
+    "unique": true,
+    "text": "Gain 20 summoner spell haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Noxian Haste",
+    "unique": true,
+    "text": "Healing, shielding or buffing an ally, damaging abilities against champions, and using summoner spells grants you 10% (melee) / 8% (ranged) bonus movement speed for 4 seconds. This can be triggered from the same cast instance only once every 4 seconds."
+   }
+  ],
+  "recipe": [
+   "Ionian Boots of Lucidity"
+  ],
+  "hasIcon": true
+ },
+ "3172": {
+  "id": 3172,
+  "name": "Gunmetal Greaves",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "as": 45,
+   "lifesteal": 5,
+   "msflat": 45
+  },
+  "effects": [],
+  "recipe": [
+   "Berserker's Greaves"
+  ],
+  "hasIcon": true
+ },
+ "3173": {
+  "id": 3173,
+  "name": "Chainlaced Crushers",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1250,
+  "stats": {
+   "mr": 25,
+   "msflat": 45,
+   "tenacity": 30
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Noxian Persistence",
+    "unique": true,
+    "text": "Taking magic damage from champions grants you a shield that absorbs 100 – 200 (based on level) (+ 8% bonus health) magic damage for 5 seconds.",
+    "cooldown": "15"
+   }
+  ],
+  "recipe": [
+   "Mercury's Treads"
+  ],
+  "hasIcon": true
+ },
+ "3174": {
+  "id": 3174,
+  "name": "Armored Advance",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1200,
+  "stats": {
+   "armor": 35,
+   "msflat": 45
+  },
+  "effects": [
+   {
+    "slot": "pass2",
+    "name": "Noxian Endurance",
+    "unique": true,
+    "text": "Taking physical damage from champions grants you a shield that absorbs 100 – 200 (based on level) (+ 8% bonus health) physical damage for 5 seconds.",
+    "cooldown": "15"
+   }
+  ],
+  "recipe": [
+   "Plated Steelcaps"
+  ],
+  "hasIcon": true
+ },
+ "3175": {
+  "id": 3175,
+  "name": "Spellslinger's Shoes",
+  "tier": 3,
+  "types": [
+   "Boots"
+  ],
+  "cost": 1100,
+  "stats": {
+   "msflat": 45,
+   "mpenflat": 20,
+   "mpen": 8
+  },
+  "effects": [],
+  "recipe": [
+   "Sorcerer's Shoes"
+  ],
+  "hasIcon": true
+ },
+ "3179": {
+  "id": 3179,
+  "name": "Umbral Glaive",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ad": 60,
+   "ah": 15,
+   "lethality": 18
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Blackout",
+    "unique": true,
+    "text": "When spotted by enemy stealthed wards or traps, gain Blackout for 8 seconds.",
+    "cooldown": "90"
+   },
+   {
+    "slot": "pass2",
+    "name": "Blackout",
+    "unique": false,
+    "text": "You disable surrounding stealthed wards, as well as expose and reveal nearby stealthed wards and traps while Blackout is active. Your basic attacks deal 2 (melee) / 1 (ranged) bonus true damage to wards."
+   },
+   {
+    "slot": "pass3",
+    "name": "Nightstalker",
+    "unique": true,
+    "text": "After being not visible to enemies for at least 1 second, your next basic attack against a champion is empowered to deal 50 (+ 1.5 per 1 Lethality) bonus true damage on-hit. The empowered attack lasts for 4 seconds after being seen by an enemy."
+   }
+  ],
+  "recipe": [
+   "Serrated Dirk",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "3181": {
+  "id": 3181,
+  "name": "Hullbreaker",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 40,
+   "hp": 500,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Skipper",
+    "unique": true,
+    "text": "Basic attacks on-hit against any enemy grant a stack for 10 seconds, stacking up to 5 times. At maximum stacks, or 4 stacks, your next basic attack on-hit against a champion, epic monster, or structure consumes all stacks to deal 120% (melee) / 120*0.7% (ranged) base AD (+ 5% (melee) / 5*0.7% (ranged) maximum health) bonus physical damage, increased to 300% (melee) / 300*0.7% (ranged) base AD (+ 10% (melee) / 10*0.7% (ranged) maximum health) against structures."
+   },
+   {
+    "slot": "pass2",
+    "name": "Boarding Party",
+    "unique": true,
+    "text": "Allied Blue Siege Minion and Blue Super Minion within er 1050 units gain 70 to 130 for 11 (melee) / 70*0.5 to 130*0.5 for 11 (ranged) bonus armor and bonus magic resistance, as well as 10% increased size."
+   }
+  ],
+  "recipe": [
+   "Tunneler",
+   "Winged Moonplate",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "3190": {
+  "id": 3190,
+  "name": "Locket of the Iron Solari",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ah": 10,
+   "armor": 30,
+   "hp": 200,
+   "mr": 30
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Devotion",
+    "unique": true,
+    "text": "Grants you and allied champions within cr 850 units a shield for 290 – 360 (based on target's level) that decays over 2.5 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Cloth Armor",
+   "Null-Magic Mantle"
+  ],
+  "limit": "Devotion's shield strength is reduced by 75% if the target was affected by another Devotion in the last 20 seconds.",
+  "hasIcon": true
+ },
+ "3211": {
+  "id": 3211,
+  "name": "Spectre's Cowl",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1250,
+  "stats": {
+   "hp": 200,
+   "mr": 35,
+   "hp5": 100
+  },
+  "effects": [],
+  "recipe": [
+   "Ruby Crystal",
+   "Null-Magic Mantle",
+   "Rejuvenation Bead"
+  ],
+  "hasIcon": true
+ },
+ "3222": {
+  "id": 3222,
+  "name": "Mikael's Blessing",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2300,
+  "stats": {
+   "hp": 250,
+   "ah": 15,
+   "hsp": 12,
+   "mp5": 100
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Purify",
+    "unique": true,
+    "text": "Remove all crowd control debuffs (except Airborne, Blind, Disarm, Nearsight, and Suppression) from yourself or the target allied champion and heal the target for 100 – 250 (based on target's level).",
+    "cooldown": "120"
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Forbidden Idol"
+  ],
+  "hasIcon": true
+ },
+ "3302": {
+  "id": 3302,
+  "name": "Terminus",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 30,
+   "as": 35
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Shadow",
+    "unique": true,
+    "text": "Basic attacks deal 30 (+10% bonus AD) (+ 10% AP) bonus magic damage on-hit."
+   },
+   {
+    "slot": "pass2",
+    "name": "Juxtaposition",
+    "unique": true,
+    "text": "Basic attacks on-hit against champions alternate between Light and Dark hits, each one granting a bonus for 5 seconds that stacks up to 3 times. Light hits grant 6 – 8 (based on level) bonus armor and bonus magic resistance while Dark hits grant 10% armor penetration and magic penetration, for a total of 18 – 24 (based on level) bonus resistances and 30% resistances penetration at maximum stacks of each."
+   }
+  ],
+  "recipe": [
+   "Hearthbound Axe",
+   "Recurve Bow"
+  ],
+  "hasIcon": true
+ },
+ "3330": {
+  "id": 3330,
+  "name": "Scarecrow Effigy",
+  "tier": 1,
+  "types": [
+   "Trinket"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Trinket",
+    "unique": true,
+    "text": "Consume a charge to place a visible Effigy at the target location, which grants sight over the surrounding area for 130 – 300 (based on level) seconds. For enemies, it visually appears identical to Fiddlesticks (including on the minimap) and has no visible health bar until it activates. Enemy champions that approach it will activate it, causing it to automatically sound a Danger ping to its allies as well as fake a random action for up to 2 seconds. If not destroyed by that time, it will deal 1 damage to itself.",
+    "cooldown": "2"
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3340": {
+  "id": 3340,
+  "name": "Stealth Ward",
+  "tier": 1,
+  "types": [
+   "Trinket"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Trinket",
+    "unique": true,
+    "text": "Consume a charge to place an invisible Totem Ward at the target location, which grants sight of the surrounding area for 90 – 120 (based on average champion level) seconds.",
+    "cooldown": "2"
+   }
+  ],
+  "recipe": [],
+  "limit": "trinket,warding",
+  "hasIcon": true
+ },
+ "3363": {
+  "id": 3363,
+  "name": "Farsight Alteration",
+  "tier": 1,
+  "types": [
+   "Trinket"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Trinket",
+    "unique": true,
+    "text": "Places a visible Farsight Ward at the target location that grants sight of the surrounding area, including over terrain and through brush and lasting indefinitely. Also grants sight of the area in a 800 radius for 2 seconds. Upon detecting an enemy champion, the ward will increase its sight radius to 800 units and destroy itself after 3 seconds.",
+    "cooldown": "198 – 99 (based on average champion level)"
+   }
+  ],
+  "recipe": [],
+  "limit": "trinket",
+  "hasIcon": true
+ },
+ "3364": {
+  "id": 3364,
+  "name": "Oracle Lens",
+  "tier": 1,
+  "types": [
+   "Trinket"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "act",
+    "name": "",
+    "unique": false,
+    "text": "Consume one charge to summon a Sweeper Drone that escorts you for the next 8 seconds, detecting nearby enemies that are not visible.",
+    "cooldown": "5"
+   }
+  ],
+  "recipe": [],
+  "limit": "trinket",
+  "hasIcon": true
+ },
+ "3400": {
+  "id": 3400,
+  "name": "Your Cut",
+  "tier": 1,
+  "types": [
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "limit": "Only granted by Death from Below.",
+  "hasIcon": true
+ },
+ "3504": {
+  "id": 3504,
+  "name": "Ardent Censer",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ap": 45,
+   "hsp": 10,
+   "mp5": 125,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Sanctify",
+    "unique": true,
+    "text": "Healing or shielding allied champions (excluding yourself) enhances you and them for 6 seconds, granting 25% bonus attack speed and 20 bonus magic damage on-hit on basic attacks."
+   }
+  ],
+  "recipe": [
+   "Aether Wisp",
+   "Forbidden Idol"
+  ],
+  "hasIcon": true
+ },
+ "3508": {
+  "id": 3508,
+  "name": "Essence Reaver",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3050,
+  "stats": {
+   "ad": 50,
+   "ah": 20,
+   "crit": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 125% base AD (+ 0 – 50 (based on level) based on critical strike chance) bonus physical damage on-hit and restores mana equal to50% of that amount(1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Sheen",
+   "Caulfield's Warhammer",
+   "Cloak of Agility"
+  ],
+  "hasIcon": true
+ },
+ "3513": {
+  "id": 3513,
+  "name": "Eye of the Herald",
+  "tier": 1,
+  "types": [
+   "Trinket",
+   "Distributed"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [],
+  "recipe": [],
+  "limit": "The Eye of the Herald will be removed from the inventory if not used within 240 seconds.",
+  "hasIcon": true
+ },
+ "3599": {
+  "id": 3599,
+  "name": "Black Spear",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Oathsworn Bond",
+    "unique": true,
+    "text": "Consumes this item to initiate a 3.5-second cast time and a 3-second channel afterwards from the user and the target allied champion, both becoming bound allies. The target is unable to act for 6 seconds after the channel's duration. Afterwards, the target becomes an Oathsworn."
+   }
+  ],
+  "recipe": [],
+  "limit": "Limited to 1 Black Spear.",
+  "hasIcon": true
+ },
+ "3742": {
+  "id": 3742,
+  "name": "Dead Man's Plate",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "armor": 55,
+   "hp": 350,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Shipwrecker",
+    "unique": true,
+    "text": "While moving, generates 7 stacks of Momentum every 0.25 seconds, granting up to 20 bonus movement speed at 100 stacks after 3.75 seconds of moving. Basic attacks consume all stacks to deal 0 – 40 (based on Momentum) (+ 0% – 100% (based on Momentum) base AD) bonus physical damage on-hit."
+   },
+   {
+    "slot": "pass2",
+    "name": "Unsinkable",
+    "unique": true,
+    "text": "Gain 15% slow resist."
+   }
+  ],
+  "recipe": [
+   "Winged Moonplate",
+   "Ruby Crystal",
+   "Chain Vest"
+  ],
+  "hasIcon": true
+ },
+ "3748": {
+  "id": 3748,
+  "name": "Titanic Hydra",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "ad": 40,
+   "hp": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Cleave",
+    "unique": true,
+    "text": "Basic attacks on-hit deal 1% (melee) / 0.5% (ranged) maximum health bonus physical damage to the target and 3% (melee) / 1.5% (ranged) maximum health physical damage to other enemies in a cone in the direction of the primary target."
+   },
+   {
+    "slot": "act",
+    "name": "Titanic Crescent",
+    "unique": true,
+    "text": "Your next basic attack on-hit within 10 seconds empowers Cleave to deal 4% (melee) / 2% (ranged) maximum health bonus physical damage to the primary target and 9% (melee) / 4.5% (ranged) maximum health physical damage to secondary targets (10 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Tiamat",
+   "Tunneler",
+   "Giant's Belt"
+  ],
+  "hasIcon": true
+ },
+ "3801": {
+  "id": 3801,
+  "name": "Crystalline Bracer",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "hp": 200,
+   "hp5": 100
+  },
+  "effects": [],
+  "recipe": [
+   "Ruby Crystal",
+   "Rejuvenation Bead"
+  ],
+  "hasIcon": true
+ },
+ "3802": {
+  "id": 3802,
+  "name": "Lost Chapter",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1200,
+  "stats": {
+   "ah": 10,
+   "ap": 40,
+   "mana": 300
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Enlighten",
+    "unique": true,
+    "text": "Upon leveling up, restores 20% of maximum mana over 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Sapphire Crystal",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "3803": {
+  "id": 3803,
+  "name": "Catalyst of Aeons",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "hp": 300,
+   "mana": 375
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Eternity",
+    "unique": true,
+    "text": "Restore mana equal to 10% of pre-mitigation damage taken from champions, and heal for 0 – 20 (based on mana spent) per cast. Toggled abilities can only heal for up to 20 per second."
+   }
+  ],
+  "recipe": [
+   "Ruby Crystal",
+   "Ruby Crystal",
+   "Sapphire Crystal"
+  ],
+  "hasIcon": true
+ },
+ "3814": {
+  "id": 3814,
+  "name": "Edge of Night",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 50,
+   "hp": 250,
+   "lethality": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Annul",
+    "unique": true,
+    "text": "Grants a spell shield that blocks the next hostile ability (40 second cooldown, timer restarts upon taking damage from champions)."
+   }
+  ],
+  "recipe": [
+   "Serrated Dirk",
+   "Tunneler"
+  ],
+  "hasIcon": true
+ },
+ "3865": {
+  "id": 3865,
+  "name": "World Atlas",
+  "tier": 1,
+  "types": [
+   "Starter"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp5": 50,
+   "mp5": 25,
+   "gp10": 3
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Support Quest",
+    "unique": true,
+    "text": "Earn 400 through Shared Riches and this item's gold generation stat to automatically upgrade to Runic Compass, gaining the Ward active with 3 wards in stock."
+   },
+   {
+    "slot": "pass2",
+    "name": "Shared Riches",
+    "unique": true,
+    "text": "Grants a Shared Riches charge every 20 seconds, up to 3 charges. When an allied champion is within er 1050 units of you, consume a charge in the following ways:Kill a minion by any means, granting you 18 and the nearest allied champion kill gold. Damaging a minion below 50% (melee) / 30% (ranged) of its maximum health with a basic attack will execute it, if any charges are available.Damage an enemy champion or structure with a basic attack or ability, granting you 18. A charge may be consumed this way only once per attack or ability."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3866": {
+  "id": 3866,
+  "name": "Runic Compass",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 60,
+   "hp5": 75,
+   "mp5": 50,
+   "gp10": 5
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Warding charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Support Quest",
+    "unique": true,
+    "text": "Earn 800 through Shared Riches and this item's gold generation stat to automatically upgrade to Bounty of Worlds, increasing the Ward active to instead have 4 wards in stock."
+   },
+   {
+    "slot": "pass2",
+    "name": "Shared Riches",
+    "unique": true,
+    "text": "Grants a Shared Riches charge every 20 seconds, up to 3 charges. When an allied champion is within er 1050 units of you, consume a charge in the following ways:Kill a minion by any means, granting you 21 and the nearest allied champion kill gold. Damaging a minion below 50% (melee) / 30% (ranged) of its maximum health with a basic attack will execute it, if any charges are available.Damage an enemy champion or structure with a basic attack or ability, granting you 21. A charge may be consumed this way only once per attack or ability."
+   }
+  ],
+  "recipe": [
+   "World Atlas"
+  ],
+  "hasIcon": true
+ },
+ "3867": {
+  "id": 3867,
+  "name": "Bounty of Worlds",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 5
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Upgrade",
+    "unique": true,
+    "text": "You have completed the support quest and can now upgrade this item, Bounty of Worlds, for free into Bloodsong, Celestial Opposition, Dream Maker, Solstice Sleigh, or Zaz'Zak's Realmspike by selecting one of them from a custom menu in the HUD or the shop. The upgrade can be done outside the shop using the menu."
+   }
+  ],
+  "recipe": [
+   "Runic Compass"
+  ],
+  "hasIcon": true
+ },
+ "3869": {
+  "id": 3869,
+  "name": "Celestial Opposition",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 9
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Blessing of the Mountain",
+    "unique": true,
+    "text": "Become Blessed to reduce incoming champion damage by 35% (melee) / 25% (ranged) pre-mitigation, lingering for 2 seconds after taking damage from a champion. After the linger ends, you lose Blessed to unleash a shockwave around you that slows enemies within 500 units by 50% for 1.5 seconds (18 second cooldown, timer restarts upon taking damage from champions)."
+   }
+  ],
+  "recipe": [
+   "Bounty of Worlds"
+  ],
+  "hasIcon": true
+ },
+ "3870": {
+  "id": 3870,
+  "name": "Dream Maker",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 9
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Dream Maker",
+    "unique": true,
+    "text": "Every 8 seconds, you gain a Blue Dream Bubble and a Purple Dream Bubble. Granting a heal or shield to an allied champion (excluding yourself) causes you to grant both of your Dream Bubbles to them, empowering them for 3 seconds. The Blue Bubble reduces the damage of the next attack or spell they receive from non-minions by 50 – 194 (based on your level) and the Purple Bubble grants them 40 – 160 (based on your level) bonus magic damage on their next damaging attack or ability, with the latter reduced to 33.3% for area of effect damage against non-champions."
+   }
+  ],
+  "recipe": [
+   "Bounty of Worlds"
+  ],
+  "hasIcon": true
+ },
+ "3871": {
+  "id": 3871,
+  "name": "Zaz'Zak's Realmspike",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 9
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Void Explosion",
+    "unique": true,
+    "text": "Dealing ability damage to an enemy champion creates an explosion at their location after a 0.5-second delay, dealing 10 (+ 15% AP) (+ 3% of each target's maximum health) magic damage to enemies within the area, capped at 300 against monsters.",
+    "cooldown": "10"
+   }
+  ],
+  "recipe": [
+   "Bounty of Worlds"
+  ],
+  "hasIcon": true
+ },
+ "3876": {
+  "id": 3876,
+  "name": "Solstice Sleigh",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 9
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Going Sledding",
+    "unique": true,
+    "text": "Slowing or immobilizing an enemy champion causes you and the most wounded allied champion within 1500 units to gain 20% bonus movement speed decaying over 2.5 seconds and 50 – 230 (based on your level) bonus health for 2.5 seconds.",
+    "cooldown": "30"
+   }
+  ],
+  "recipe": [
+   "Bounty of Worlds"
+  ],
+  "limit": "A nearby ally is required to trigger Going Sledding.",
+  "hasIcon": true
+ },
+ "3877": {
+  "id": 3877,
+  "name": "Bloodsong",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 400,
+  "stats": {
+   "hp": 200,
+   "hp5": 75,
+   "mp5": 75,
+   "gp10": 9
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Ward",
+    "unique": true,
+    "text": "Consumes a charge to place a Stealth Ward at the target location, which grants sight of the surrounding area. Charges refill upon visiting the shop.",
+    "cooldown": "0.5"
+   },
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 100% base AD bonus physical damage on-hit. If the target is a champion, inflict them with Expose Weakness for 4 seconds, causing them to take 8% (melee) / 5% (ranged) increased damage post-mitigation from all sources (1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Bounty of Worlds"
+  ],
+  "hasIcon": true
+ },
+ "3901": {
+  "id": 3901,
+  "name": "Fire at Will",
+  "tier": 1,
+  "types": [],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Fire at Will",
+    "unique": true,
+    "text": "Cannon Barrage fires 2 additional clusters of 3 waves over the duration at an increased rate of fire (1 cluster per 1.33 seconds), for a total of 18 waves over the 8 seconds."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3902": {
+  "id": 3902,
+  "name": "Death's Daughter",
+  "tier": 1,
+  "types": [],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Death's Daughter",
+    "unique": true,
+    "text": "A massive cannonball lands after Cannon Barrage first cluster of waves, dealing 120 to 300 3 (+ 30% AP) true damage to enemies struck and slowing them by 75% for 1 second."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3903": {
+  "id": 3903,
+  "name": "Raise Morale",
+  "tier": 1,
+  "types": [],
+  "cost": 0,
+  "stats": {},
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Raise Morale",
+    "unique": true,
+    "text": "Gangplank and his allies within Cannon Barrage gain 40% bonus movement speed, which persists for 2 seconds after leaving the area."
+   }
+  ],
+  "recipe": [],
+  "hasIcon": true
+ },
+ "3916": {
+  "id": 3916,
+  "name": "Oblivion Orb",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 800,
+  "stats": {
+   "ap": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Grievous Wounds",
+    "unique": true,
+    "text": "Dealing magic damage to enemy champions inflicts them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "4005": {
+  "id": 4005,
+  "name": "Imperial Mandate",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2400,
+  "stats": {
+   "ah": 15,
+   "ap": 60,
+   "mp5": 150
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Control",
+    "unique": true,
+    "text": "Abilities with immobilizing effects have their cooldown reduced equivalent to 20 ability haste."
+   },
+   {
+    "slot": "pass2",
+    "name": "Command",
+    "unique": true,
+    "text": "Immobilizing an enemy champion marks them as Vulnerable for 4 seconds, increasing the damage they take from all sources by 7%. Subsequent immobilizes against a target extend the duration of the effect."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Bandleglass Mirror",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "4401": {
+  "id": 4401,
+  "name": "Force of Nature",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "hp": 400,
+   "mr": 55,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Steadfast",
+    "unique": true,
+    "text": "Taking magic damage from champions generates a stack of Steadfast for 7 seconds, stacking up to 8 times with the duration refreshing on subsequent magic damage from them and whenever dealing damage to them. Becoming immobilized by an enemy champion generates 2 stacks and also refreshes the duration. Once per cast instance, each incoming basic attack, ability, or item effect can only generate 1 stack of Steadfast from their damage every 1 second. At maximum stacks, gain 70 bonus magic resistance and 6% bonus movement speed."
+   }
+  ],
+  "recipe": [
+   "Negatron Cloak",
+   "Ruby Crystal",
+   "Winged Moonplate"
+  ],
+  "hasIcon": true
+ },
+ "4628": {
+  "id": 4628,
+  "name": "Horizon Focus",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2700,
+  "stats": {
+   "ap": 75,
+   "ah": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Hypershot",
+    "unique": true,
+    "text": "Dealing ability damage to a champion with a champion ability at cr 600 or more units away from the cast position marks them for 6 seconds, revealing them and increasing your damage dealt to them by 10%."
+   },
+   {
+    "slot": "pass2",
+    "name": "Focus",
+    "unique": true,
+    "text": "Upon triggering Hypershot, grant sight of the area cr 1400 units around the target for 2 seconds and apply Hypershot's mark to enemy champions within the area for 3 seconds.",
+    "cooldown": "30"
+   }
+  ],
+  "recipe": [
+   "Fiendish Codex",
+   "Fiendish Codex",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "4629": {
+  "id": 4629,
+  "name": "Cosmic Drive",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "hp": 350,
+   "ah": 25,
+   "ap": 70,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spelldance",
+    "unique": true,
+    "text": "Dealing magic or true damage to an enemy champion grants you 20 bonus movement speed for 4 seconds."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Aether Wisp",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "4630": {
+  "id": 4630,
+  "name": "Blighting Jewel",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1100,
+  "stats": {
+   "ap": 25,
+   "mpen": 13
+  },
+  "effects": [],
+  "recipe": [
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "4632": {
+  "id": 4632,
+  "name": "Verdant Barrier",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1600,
+  "stats": {
+   "ap": 40,
+   "mr": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Annul",
+    "unique": true,
+    "text": "Grants a spell shield that blocks the next hostile ability (60 second cooldown, timer restarts upon taking damage from champions)."
+   }
+  ],
+  "recipe": [
+   "Amplifying Tome",
+   "Null-Magic Mantle",
+   "Amplifying Tome"
+  ],
+  "hasIcon": true
+ },
+ "4633": {
+  "id": 4633,
+  "name": "Riftmaker",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "ah": 15,
+   "ap": 70,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Void Corruption",
+    "unique": true,
+    "text": "For each second in combat with champions, deal 2% increased damage, stacking up to 4 times for a total of 8% increased damage. At maximum stacks, gain 10% (melee) / 6% (ranged) omnivamp."
+   },
+   {
+    "slot": "pass2",
+    "name": "Void Infusion",
+    "unique": true,
+    "text": "Gain ability power equal to 2% bonus health."
+   }
+  ],
+  "recipe": [
+   "Haunting Guise",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "4642": {
+  "id": 4642,
+  "name": "Bandleglass Mirror",
+  "tier": 3,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "ah": 10,
+   "ap": 20,
+   "mp5": 100
+  },
+  "effects": [],
+  "recipe": [
+   "Faerie Charm",
+   "Amplifying Tome",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "4645": {
+  "id": 4645,
+  "name": "Shadowflame",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "ap": 110,
+   "mpenflat": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Cinderbloom",
+    "unique": true,
+    "text": "Your magic and true damage will critically strike for 120% damage against enemies below 40% maximum health."
+   }
+  ],
+  "recipe": [
+   "Hextech Alternator",
+   "Needlessly Large Rod"
+  ],
+  "hasIcon": true
+ },
+ "4646": {
+  "id": 4646,
+  "name": "Stormsurge",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ap": 90,
+   "mpenflat": 15,
+   "ms": 6
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Stormraider",
+    "unique": true,
+    "text": "Dealing damage to an enemy champion equal to 25% of their maximum health within 2.5 seconds inflicts them with Squall (30 second cooldown, starts on Squall's application)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Squall",
+    "unique": true,
+    "text": "After 2 seconds of having applied Squall, strike the target with lightning, dealing 125 (+ 10% AP) magic damage to them. If the target dies before being struck, they emit an electric field instantly that shocks all enemy champions in a cr 600 radius, dealing them the same damage."
+   }
+  ],
+  "recipe": [
+   "Hextech Alternator",
+   "Aether Wisp"
+  ],
+  "hasIcon": true
+ },
+ "6333": {
+  "id": 6333,
+  "name": "Death's Dance",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "ad": 60,
+   "ah": 15,
+   "armor": 50
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Ignore Pain",
+    "unique": true,
+    "text": "Reduces 30% (melee) / 10% (ranged) of all post-mitigation physical and magic damage received and instead stores the damage to successively take it as true damage over 3 seconds, dealing a third of the stored damage each second."
+   },
+   {
+    "slot": "pass2",
+    "name": "Defy",
+    "unique": true,
+    "text": "If an enemy champion dies within 3 seconds of you damaging them, removes Ignore Pain's remaining stored damage and heals you for 75% bonus AD over 2 seconds."
+   }
+  ],
+  "recipe": [
+   "Steel Sigil",
+   "Caulfield's Warhammer",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "6609": {
+  "id": 6609,
+  "name": "Chempunk Chainsword",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 45,
+   "ah": 15,
+   "hp": 450
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Hackshorn",
+    "unique": true,
+    "text": "Dealing physical damage to enemy champions inflicts them with Grievous Wounds for 3 seconds."
+   }
+  ],
+  "recipe": [
+   "Executioner's Calling",
+   "Giant's Belt",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "6610": {
+  "id": 6610,
+  "name": "Sundered Sky",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3100,
+  "stats": {
+   "hp": 400,
+   "ad": 40,
+   "ah": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Lightshield Strike",
+    "unique": true,
+    "text": "Your next basic attack against a champion is empowered to critically strike for60 bonus damageand heal you for 90% (melee) / 45% (ranged) base AD (+ 4% of your missing health) (10 second cooldown per target). Excess healing beyond maximum health is converted to bonus health for 8 seconds."
+   }
+  ],
+  "recipe": [
+   "Tunneler",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "6616": {
+  "id": 6616,
+  "name": "Staff of Flowing Water",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2250,
+  "stats": {
+   "ap": 35,
+   "ah": 10,
+   "mp5": 125,
+   "hsp": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Rapids",
+    "unique": true,
+    "text": "Healing or shielding allied champions (excluding yourself) grants you and them 40 ability power and 15 ability haste for 6 seconds."
+   }
+  ],
+  "recipe": [
+   "Fiendish Codex",
+   "Forbidden Idol"
+  ],
+  "hasIcon": true
+ },
+ "6617": {
+  "id": 6617,
+  "name": "Moonstone Renewer",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ah": 20,
+   "ap": 25,
+   "hp": 200,
+   "mp5": 125
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Starlit Grace",
+    "unique": true,
+    "text": "Healing or shielding an allied champion chains the effect to the other nearest and most wounded allied champion within cr 800 units of them (excluding yourself), granting them 30% of the heal or 35% of the shield's initial strength. If no other allied champions are in the radius, grant the same target an additional 30% of the heal or 35% of the shield."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Bandleglass Mirror"
+  ],
+  "hasIcon": true
+ },
+ "6620": {
+  "id": 6620,
+  "name": "Echoes of Helia",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2200,
+  "stats": {
+   "ah": 20,
+   "ap": 35,
+   "hp": 200,
+   "mp5": 125
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Soul Siphon",
+    "unique": true,
+    "text": "Gain 30% of pre-mitigation damage dealt to champions as Soul Charges, up to 80 – 250 (based on level). Healing or shielding an allied champion (excluding yourself) consumes all charges to heal them equal to the consumed amount."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Bandleglass Mirror"
+  ],
+  "hasIcon": true
+ },
+ "6621": {
+  "id": 6621,
+  "name": "Dawncore",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2500,
+  "stats": {
+   "ap": 45,
+   "hsp": 16,
+   "mp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "First Light",
+    "unique": true,
+    "text": "Gain 2% heal and shield power and 15 ability power for every additional 100% base mana regeneration."
+   }
+  ],
+  "recipe": [
+   "Blasting Wand",
+   "Forbidden Idol",
+   "Forbidden Idol"
+  ],
+  "hasIcon": true
+ },
+ "6631": {
+  "id": 6631,
+  "name": "Stridebreaker",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3300,
+  "stats": {
+   "ad": 40,
+   "as": 25,
+   "hp": 450
+  },
+  "effects": [
+   {
+    "slot": "act",
+    "name": "Breaking Shockwave",
+    "unique": true,
+    "text": "Deal 80% AD physical damage to enemies within a cr 450 radius in front of you and slow them by 35% for 3 seconds. For each champion hit, gain 35% bonus movement speed decaying over 3 seconds. Can move while casting.",
+    "cooldown": "15"
+   },
+   {
+    "slot": "pass",
+    "name": "Cleave",
+    "unique": true,
+    "text": "Basic attacks on-hit deal 40% AD (melee) / 20% AD (ranged) physical damage to other enemies in a cr 350 radius centered around the target."
+   }
+  ],
+  "recipe": [
+   "Tiamat",
+   "Phage",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "6653": {
+  "id": 6653,
+  "name": "Liandry's Torment",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ap": 60,
+   "hp": 300
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Torment",
+    "unique": true,
+    "text": "Dealing ability damage or pet damage burns enemies, causing them to take1% of the target's maximum health magic damage every 0.5 seconds over 3 seconds, capped at 20 per tick against monsters."
+   },
+   {
+    "slot": "pass2",
+    "name": "Suffering",
+    "unique": true,
+    "text": "For each second in combat with enemy champions, deal 2% increased damage, stacking up to 3 times for a total of 6%."
+   }
+  ],
+  "recipe": [
+   "Haunting Guise",
+   "Fated Ashes"
+  ],
+  "hasIcon": true
+ },
+ "6655": {
+  "id": 6655,
+  "name": "Luden's Echo",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2750,
+  "stats": {
+   "ap": 100,
+   "ah": 10,
+   "mana": 600
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Echo",
+    "unique": true,
+    "text": "Gain 6 Echo stacks. Dealing ability damage to an enemy consumes all Echo stacks to deal 75 (+ 5% AP) bonus magic damage to them and, for each stack consumed beyond the first, an additional enemy within cr 600 units of them, firing an orb at each secondary target that impacts after 0.5 to deal the damage. If the number of additional targets fired at is less than the number of stacks consumed,deal an additional 15 – 75 (based on remaining Echo stacks) (+ 1% – 5% (based on remaining Echo stacks) AP) magic damage to the primary target, for a total of (75*0.2)+75 to (75*5*0.2)+75 for 5 (+ (5*0.2)+5 to (5*5*0.2)+5 for 5% AP)",
+    "cooldown": "12"
+   }
+  ],
+  "recipe": [
+   "Lost Chapter",
+   "Hextech Alternator"
+  ],
+  "hasIcon": true
+ },
+ "6657": {
+  "id": 6657,
+  "name": "Rod of Ages",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2600,
+  "stats": {
+   "ap": 45,
+   "hp": 350,
+   "mana": 500
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Timeless",
+    "unique": true,
+    "text": "This item gains 10 bonus health, 30 bonus mana, and 3 ability power every minute, up to 10 times, for a maximum of 100 bonus health, 300 bonus mana, and 30 ability power. Upon reaching maximum stacks, gain a level that preserves your current experience (level cap remains the same)."
+   },
+   {
+    "slot": "pass2",
+    "name": "Eternity",
+    "unique": true,
+    "text": "Restore mana equal to 10% of pre-mitigation damage taken from champions, and heal for 0 – 20 (based on mana spent) per cast. Toggled abilities can only heal for up to 20 per second."
+   }
+  ],
+  "recipe": [
+   "Blasting Wand",
+   "Catalyst of Aeons"
+  ],
+  "hasIcon": true
+ },
+ "6660": {
+  "id": 6660,
+  "name": "Bami's Cinder",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 900,
+  "stats": {
+   "hp": 150,
+   "ah": 5
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Immolate",
+    "unique": true,
+    "text": "Taking or dealing damage activates this passive for 3 seconds. Deal 15 magic damage every second to enemies within cr 325 (+ 100% bonus size) units, with the damage being increased to 150% against minions and 200% against monsters. This executes minions that would be killed by one more tick of damage."
+   }
+  ],
+  "recipe": [
+   "Ruby Crystal",
+   "Glowing Mote"
+  ],
+  "hasIcon": true
+ },
+ "6662": {
+  "id": 6662,
+  "name": "Iceborn Gauntlet",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ah": 20,
+   "armor": 50,
+   "hp": 300
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Spellblade",
+    "unique": true,
+    "text": "After using an ability, your next basic attack within 10 seconds deals 150% base AD bonus physical damage on-hit and creates a 300 radius frost field for 2 seconds. Enemies within the field are slowed by 25% (melee) / 25*0.5% (ranged) (1.5 second cooldown, starts after using the empowered attack)."
+   }
+  ],
+  "recipe": [
+   "Sheen",
+   "Ruby Crystal",
+   "Chain Vest"
+  ],
+  "hasIcon": true
+ },
+ "6664": {
+  "id": 6664,
+  "name": "Hollow Radiance",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ah": 10,
+   "hp": 400,
+   "mr": 40,
+   "hp5": 100
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Immolate",
+    "unique": true,
+    "text": "Taking or dealing damage activates this passive for 3 seconds. Deal 15 (+ 1% bonus health) magic damage every second to enemies within cr 325 (+ 100% bonus size) units, with the damage being increased to 125% against minions and monsters. This executes minions that would be killed by one more tick of damage."
+   },
+   {
+    "slot": "pass2",
+    "name": "Desolate",
+    "unique": true,
+    "text": "Killing a non-champion unit causes an eruption around their death location that deals*2 (+ *2% bonus health) magic damageto enemies within 350 units. Scoring a takedown against an enemy champion within 3 seconds of damaging them causes a larger eruption that deals*4 (+ *4% bonus health) magic damageto enemies within 500 units."
+   }
+  ],
+  "recipe": [
+   "Bami's Cinder",
+   "Spectre's Cowl"
+  ],
+  "hasIcon": true
+ },
+ "6665": {
+  "id": 6665,
+  "name": "Jak'Sho, The Protean",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3200,
+  "stats": {
+   "armor": 45,
+   "mr": 45,
+   "hp": 350
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Voidborn Resilience",
+    "unique": true,
+    "text": "Gain a stack for each second in combat with enemy champions, stacking up to 5 times. At maximum stacks, increase your bonus armor and bonus magic resistance by 30% until the end of combat."
+   }
+  ],
+  "recipe": [
+   "Giant's Belt",
+   "Chain Vest",
+   "Negatron Cloak"
+  ],
+  "hasIcon": true
+ },
+ "6670": {
+  "id": 6670,
+  "name": "Noonquiver",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 1300,
+  "stats": {
+   "ad": 15,
+   "crit": 20
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword",
+   "Cloak of Agility"
+  ],
+  "hasIcon": true
+ },
+ "6672": {
+  "id": 6672,
+  "name": "Kraken Slayer",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 45,
+   "as": 40,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Bring It Down",
+    "unique": true,
+    "text": "Basic attacks on-hit (melee) / on-attack (ranged) grant a stack for 4 seconds, up to 2 stacks. At 2 stacks, the next basic attack consumes all stacks to deal 150 + 5*(x-1) for 13 (melee) / 0.8*(150 + 5*(x-1)) for 13 (ranged) bonus physical damage on-hit, increased by 0% – 75% (based on target's missing health), for up to 1.75*(150 + 5*(x-1)) for 13 (melee) / 0.8*1.75*(150 + 5*(x-1)) for 13 (ranged) bonus physical damage."
+   }
+  ],
+  "recipe": [
+   "Rectrix",
+   "Hearthbound Axe",
+   "Recurve Bow"
+  ],
+  "hasIcon": true
+ },
+ "6673": {
+  "id": 6673,
+  "name": "Immortal Shieldbow",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 55,
+   "crit": 25
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Lifeline",
+    "unique": true,
+    "text": "If you would take damage that would reduce you below 30% of your maximum health, you first gain a shield that absorbs 400 to 700 for 11 (melee) / 400*0.8 to 700*0.8 for 11 (ranged) damage for 3 seconds.",
+    "cooldown": "90"
+   }
+  ],
+  "recipe": [
+   "Pickaxe",
+   "Noonquiver"
+  ],
+  "hasIcon": true
+ },
+ "6675": {
+  "id": 6675,
+  "name": "Navori Flickerblade",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "as": 40,
+   "crit": 25,
+   "ms": 4
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Transcendence",
+    "unique": true,
+    "text": "Basic attacks on-attack reduce the remaining cooldowns of your basic abilities by 15%."
+   }
+  ],
+  "recipe": [
+   "Dagger",
+   "Zeal",
+   "Dagger"
+  ],
+  "hasIcon": true
+ },
+ "6676": {
+  "id": 6676,
+  "name": "The Collector",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 50,
+   "crit": 25,
+   "lethality": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Death",
+    "unique": true,
+    "text": "If you deal post-mitigation damage that would leave a champion below 5% of their maximum health, execute them."
+   },
+   {
+    "slot": "pass2",
+    "name": "Taxes",
+    "unique": true,
+    "text": "Killing a champion grants you an additional 25."
+   }
+  ],
+  "recipe": [
+   "Pickaxe",
+   "Serrated Dirk",
+   "Cloak of Agility"
+  ],
+  "hasIcon": true
+ },
+ "6690": {
+  "id": 6690,
+  "name": "Rectrix",
+  "tier": 2,
+  "types": [
+   "Epic"
+  ],
+  "cost": 775,
+  "stats": {
+   "ad": 15,
+   "ms": 4
+  },
+  "effects": [],
+  "recipe": [
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "6692": {
+  "id": 6692,
+  "name": "Eclipse",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ad": 60,
+   "ah": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Ever Rising Moon",
+    "unique": true,
+    "text": "Damaging basic attacks, abilities, item effects, and summoner spells, as well as the application of crowd control and damage over time effects, apply stacks against enemy champions, up to one per cast instance per champion. Applying 2 stacks to a champion within a 2 second period deals bonus physical damage to them equal to 8% (melee) / 5% (ranged) of target's maximum health and grants you a shield for 150 (melee) / 75 (ranged) (+ 40% (melee) / 20% (ranged) bonus AD) for 2 seconds.",
+    "cooldown": "6"
+   }
+  ],
+  "recipe": [
+   "Caulfield's Warhammer",
+   "Pickaxe",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "6694": {
+  "id": 6694,
+  "name": "Serylda's Grudge",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 45,
+   "ah": 15,
+   "armpen": 35
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Bitter Cold",
+    "unique": true,
+    "text": "Dealing ability damage to an enemy that is at or below 50% of their maximum health slows them by 30% for 1 second."
+   }
+  ],
+  "recipe": [
+   "Caulfield's Warhammer",
+   "Last Whisper"
+  ],
+  "hasIcon": true
+ },
+ "6695": {
+  "id": 6695,
+  "name": "Serpent's Fang",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2500,
+  "stats": {
+   "ad": 55,
+   "lethality": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Shield Reaver",
+    "unique": true,
+    "text": "Dealing damage to an enemy champion inflicts them with venom for 3 seconds, reducing any shields they gain within the duration by 50% (melee) / 35% (ranged), and if the target was not already afflicted by the venom, reducing all of their active shields by the same amount."
+   }
+  ],
+  "recipe": [
+   "Serrated Dirk",
+   "Pickaxe"
+  ],
+  "hasIcon": true
+ },
+ "6696": {
+  "id": 6696,
+  "name": "Axiom Arc",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2750,
+  "stats": {
+   "ad": 55,
+   "ah": 20,
+   "lethality": 18
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Flux",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion within 3 seconds of damaging them refunds 10% (+ 0.25% per 1 Lethality) of your ultimate ability's total cooldown."
+   }
+  ],
+  "recipe": [
+   "The Brutalizer",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "6697": {
+  "id": 6697,
+  "name": "Hubris",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2800,
+  "stats": {
+   "ad": 55,
+   "ah": 10,
+   "lethality": 18
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Eminence",
+    "unique": true,
+    "text": "Scoring a takedown against an enemy champion within 3 seconds of damaging them generates a permanent stack and grants you 15 (melee) / 10 (ranged) (+ 3 (melee) / 2 (ranged) per stack) bonus attack damage for 90 seconds."
+   }
+  ],
+  "recipe": [
+   "Serrated Dirk",
+   "Caulfield's Warhammer"
+  ],
+  "hasIcon": true
+ },
+ "6698": {
+  "id": 6698,
+  "name": "Profane Hydra",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2850,
+  "stats": {
+   "ad": 55,
+   "ah": 10,
+   "lethality": 18
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Cleave",
+    "unique": true,
+    "text": "Damaging basic attacks on-hit deal 40% AD (melee) / 20% AD (ranged) physical damage to other enemies in a cr 350 radius centered around the target."
+   },
+   {
+    "slot": "act",
+    "name": "Heretical Cleave",
+    "unique": true,
+    "text": "Deal 80% AD physical damage to enemies in a cr 450 radius in front of you.",
+    "cooldown": "10"
+   }
+  ],
+  "recipe": [
+   "Tiamat",
+   "The Brutalizer"
+  ],
+  "hasIcon": true
+ },
+ "6699": {
+  "id": 6699,
+  "name": "Voltaic Cyclosword",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 3000,
+  "stats": {
+   "ad": 55,
+   "ah": 10,
+   "lethality": 10
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Energized",
+    "unique": true,
+    "text": "Moving and basic attacking generates Energize stacks, up to 100."
+   },
+   {
+    "slot": "pass2",
+    "name": "Galvanize",
+    "unique": true,
+    "text": "Dealing ability damage to an enemy champion, with an ability cast instance, triggers the effects of Energized attacks against them if they are ready."
+   },
+   {
+    "slot": "pass3",
+    "name": "Firmament",
+    "unique": true,
+    "text": "When fully Energized, your next basic attack on-hit grants you 15 (melee) / 12 (ranged) lethality for 4 seconds and deals bonus physical damage equal to 8% (melee) / 6% (ranged) of the target's current health, capped at 200 against non-champions."
+   }
+  ],
+  "recipe": [
+   "The Brutalizer",
+   "Long Sword",
+   "Long Sword"
+  ],
+  "hasIcon": true
+ },
+ "8010": {
+  "id": 8010,
+  "name": "Bloodletter's Curse",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ap": 65,
+   "hp": 400,
+   "ah": 15
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Vile Decay",
+    "unique": true,
+    "text": "Dealing magic damage to an enemy champion with a champion ability applies a stack of Vile Decay to them for 6 seconds, stacking up to 4 times. Each stack inflicts 7.5% magic resistance reduction, up to 30% at 4 stacks."
+   }
+  ],
+  "recipe": [
+   "Haunting Guise",
+   "Fiendish Codex"
+  ],
+  "hasIcon": true
+ },
+ "8020": {
+  "id": 8020,
+  "name": "Abyssal Mask",
+  "tier": 3,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2650,
+  "stats": {
+   "ah": 15,
+   "hp": 350,
+   "mr": 45
+  },
+  "effects": [
+   {
+    "slot": "pass",
+    "name": "Unmake",
+    "unique": true,
+    "text": "Enemy champions within 700 units of you become cursed, causing them to receive 12% increased magic damage post-mitigation from all sources."
+   }
+  ],
+  "recipe": [
+   "Kindlegem",
+   "Negatron Cloak"
+  ],
+  "hasIcon": true
+ }
+}

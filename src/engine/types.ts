@@ -1,0 +1,322 @@
+/**
+ * Core engine types. The engine is content-agnostic: no champion, item or rune
+ * names appear here. Content plugs in through `Effect` and `ChampionKit`.
+ */
+
+// ------------------------------------------------------------------- stats
+
+export const STAT_KEYS = [
+  'health',
+  'mana',
+  'healthRegen', // % base health regen (items) — display only for now
+  'manaRegen',
+  'ad',
+  'ap',
+  'armor',
+  'mr',
+  'attackSpeed', // BONUS attack speed in percent (includes level growth)
+  'critChance', // percent
+  'critDamage', // bonus crit damage percent on top of 175%
+  'abilityHaste',
+  'lethality',
+  'armorPenPct',
+  'magicPenFlat',
+  'magicPenPct',
+  'moveSpeed', // flat base + flat bonus
+  'moveSpeedPct',
+  'lifeSteal',
+  'omnivamp',
+  'tenacity',
+  'healShieldPower',
+  'itemHaste',
+  'goldPer10',
+  'adaptiveForce', // pseudo-stat: resolved into AD or AP before stage 3
+] as const;
+
+export type StatKey = (typeof STAT_KEYS)[number];
+export type StatBlock = Record<StatKey, number>;
+
+export const emptyStats = (): StatBlock =>
+  Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as StatBlock;
+
+export interface StatSheet {
+  level: number;
+  /** Stats from champion level alone. */
+  base: StatBlock;
+  /** Everything included. bonus = total - base. */
+  total: StatBlock;
+  baseAttackSpeed: number;
+  attackSpeedRatio: number;
+  /** Sum of flat additions per source kind, e.g. flatByKind.item.health (Warmog's). */
+  flatByKind: Partial<Record<SourceKind, Partial<StatBlock>>>;
+  /** What adaptive force resolved into. */
+  adaptiveAs: 'ad' | 'ap';
+}
+
+export const bonus = (s: StatSheet, k: StatKey) => s.total[k] - s.base[k];
+
+/** Attacks per second, capped at 2.5. */
+export const attacksPerSecond = (s: StatSheet) =>
+  Math.min(2.5, s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100));
+
+// --------------------------------------------------------------- modifiers
+
+export type SourceKind = 'base' | 'item' | 'rune' | 'shard' | 'kit' | 'buff';
+
+export type ModValue = number | ((sheet: StatSheet) => number);
+
+/**
+ * add      total += v
+ * mul      total *= v               (increase counts as bonus)
+ * mulAll   total *= v, base *= v    (Overgrowth: "base and bonus health increased")
+ * mulBonus total = base + bonus * v (Jak'Sho: "bonus armor increased by 30%")
+ */
+export interface Modifier {
+  stat: StatKey;
+  op: 'add' | 'mul' | 'mulAll' | 'mulBonus';
+  value: ModValue;
+  /** See DESIGN.md §4.2. Default: 1 for add, 2 for multipliers. */
+  stage?: number;
+  kind?: SourceKind;
+  source?: string;
+}
+
+// ----------------------------------------------------------------- options
+
+export type OptionValue = number | boolean | string;
+
+export interface OptionDef {
+  id: string;
+  label: string;
+  type: 'number' | 'boolean' | 'select';
+  default: OptionValue;
+  min?: number;
+  max?: number;
+  step?: number;
+  choices?: { value: string; label: string }[];
+  help?: string;
+  /** Which metrics this option can affect (for grouping in the UI). */
+  affects?: ('damage' | 'ehp')[];
+}
+
+// ------------------------------------------------------------------ damage
+
+export type DamageType = 'physical' | 'magic' | 'true';
+
+export type DamageTag =
+  | 'basic' // the basic attack itself
+  | 'onHit' // on-hit effects
+  | 'ability' // champion ability damage (triggers Liandry's, Bloodletter's, Comet...)
+  | 'dot'
+  | 'proc'
+  | 'aoe'
+  | 'item'
+  | 'rune';
+
+export interface DamageInstance {
+  /** Breakdown label, e.g. "Q", "Q · An Acquired Taste", "Sunfire Aegis". */
+  source: string;
+  /** Effect that produced it (for icons): 'kit:TahmKench', 'item:3068'... */
+  effectId: string;
+  type: DamageType;
+  raw: number;
+  tags: DamageTag[];
+  /** Champion ability slot if this came from an ability (Q/W/E/R/P). */
+  slot?: string;
+}
+
+export interface DealtDamage extends DamageInstance {
+  amp: number;
+  mitigation: number;
+  final: number;
+  time: number;
+}
+
+// ------------------------------------------------------------------ target
+
+export interface TargetProfile {
+  champion: string;
+  level: number;
+  maxHealth: number;
+  armor: number;
+  mr: number;
+  bonusArmor: number;
+  bonusMr: number;
+  /** Starting health as a fraction of max (affects Coup de Grace, Cut Down...). */
+  startHealthPct: number;
+}
+
+// -------------------------------------------------------------- simulation
+
+/** Minimal view of the simulator handed to content code. */
+export interface SimApi {
+  readonly t: number;
+  readonly sheet: StatSheet;
+  readonly level: number;
+  readonly target: TargetState;
+  readonly isMelee: boolean;
+  /** Deal damage now. Returns final post-mitigation damage. */
+  deal(inst: DamageInstance): number;
+  /** Run fn after `delay` seconds (dropped if past the simulation horizon). */
+  schedule(delay: number, fn: () => void, label?: string): void;
+  /** Temporary stat buff, re-resolving the stat sheet. duration=Infinity for permanent. */
+  setBuff(id: string, mods: Modifier[], duration: number): void;
+  clearBuff(id: string): void;
+  hasBuff(id: string): boolean;
+  /** Effect option value (per-effect configuration). */
+  opt<T extends OptionValue>(effectId: string, optionId: string): T;
+  /** Global assumption/setting value. */
+  setting<T extends OptionValue>(id: string): T;
+  /** Per-effect mutable state for this simulation run. */
+  state<T extends object>(effectId: string, init: () => T): T;
+  /** Note something for the result log (e.g. "R skipped: no stacks"). */
+  note(msg: string): void;
+  /** Time since combat with the target began (for in-combat ramps). */
+  readonly combatTime: number;
+  rank(slot: AbilitySlot): number;
+  /** Apply crowd control to the target; notifies onCC hooks (Aftershock, Bandlepipes). */
+  applyCC(kind: CCKind, duration: number): void;
+  cooldownRemaining(slot: AbilitySlot): number;
+  /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
+  refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;
+}
+
+export type CCKind = "slow" | "stun" | "knockup" | "suppress";
+export const isImmobilize = (k: CCKind) => k !== "slow";
+
+export interface TargetState {
+  readonly profile: TargetProfile;
+  hp: number;
+  readonly maxHp: number;
+  /** Untargetable until this time (e.g. Devoured). */
+  untargetableUntil: number;
+  readonly targetable: boolean;
+  /** Named stack counters with expiry. */
+  getStacks(key: string): number;
+  addStacks(key: string, n: number, max: number, duration: number): number;
+  setStacks(key: string, n: number, duration: number): void;
+  clearStacks(key: string): void;
+  /** Arbitrary debuff flags with expiry. */
+  setDebuff(key: string, duration: number): void;
+  hasDebuff(key: string): boolean;
+}
+
+export interface AttackHit {
+  /** Add an on-hit damage instance that lands with this attack. */
+  addOnHit(inst: DamageInstance): void;
+  readonly isFirstAttack: boolean;
+}
+
+export interface SimHooks {
+  /** Called once at fight start. */
+  init?(sim: SimApi): void;
+  /** A basic attack is landing: add on-hit effects. */
+  onAttack?(sim: SimApi, hit: AttackHit): void;
+  /** A champion ability was cast (after its own effects were applied). */
+  onCast?(sim: SimApi, slot: string): void;
+  /** Crowd control was applied to the target by us. */
+  onCC?(sim: SimApi, kind: CCKind, duration: number): void;
+  /** Called after every damage instance is applied. */
+  onDamage?(sim: SimApi, dealt: DealtDamage): void;
+  /** Damage amplification for an instance, as a fraction (0.06 = +6%). */
+  amp?(sim: SimApi, inst: DamageInstance): number;
+  /** Resist reduction applied by this effect to the target. */
+  resistReduction?(
+    sim: SimApi,
+    type: 'physical' | 'magic',
+  ): { flat?: number; pct?: number } | undefined;
+  /** Periodic callback while in combat (Sunfire ticks, Unending Despair). */
+  periodic?: { interval: number; first?: number; fn(sim: SimApi): void };
+}
+
+// ----------------------------------------------------------------- defense
+
+export interface DefenseContext {
+  sheet: StatSheet;
+  opt<T extends OptionValue>(optionId: string): T;
+  setting<T extends OptionValue>(id: string): T;
+  rank(slot: string): number;
+  isMelee: boolean;
+}
+
+export interface DefenseContribution {
+  /** Generic shield / temporary health that absorbs any damage. */
+  shield?: number;
+  /** Shields restricted to one damage type. */
+  magicShield?: number;
+  physicalShield?: number;
+  /** Multiplicative damage reduction fractions (0.1 = 10% less damage). */
+  reduction?: Partial<Record<DamageType | 'all', number>>;
+  /** Temporary bonus resists (e.g. Aftershock). */
+  armor?: number;
+  mr?: number;
+  /** Grey-health style multiplier on the health pool: pool *= (1 + x). */
+  healthPoolMultiplier?: number;
+  /** Labelled lines for the UI breakdown. */
+  lines?: string[];
+}
+
+// ------------------------------------------------------------------ effects
+
+export interface EffectContext {
+  level: number;
+  isMelee: boolean;
+  gameMinute: number;
+  selfHealthPct: number;
+  /** Ids of items in the current build (Jack of All Trades etc.). */
+  itemIds: number[];
+  itemStatKeys: Set<string>;
+  opt<T extends OptionValue>(optionId: string): T;
+  setting<T extends OptionValue>(id: string): T;
+}
+
+export interface Effect {
+  id: string;
+  name: string;
+  kind: SourceKind;
+  icon?: string;
+  options?: OptionDef[];
+  /** Simplifications / caveats, shown in the UI. */
+  notes?: string[];
+  /** Global assumption ids this effect's behavior depends on. */
+  assumptions?: string[];
+  modifiers?(ctx: EffectContext): Modifier[];
+  hooks?: SimHooks;
+  defense?(ctx: DefenseContext): DefenseContribution | undefined;
+}
+
+// ------------------------------------------------------------ champion kits
+
+export type AbilitySlot = 'Q' | 'W' | 'E' | 'R';
+export type ActionId = AbilitySlot | 'AA';
+
+export interface AbilityDef {
+  slot: AbilitySlot;
+  name: string;
+  icon: string;
+  maxRank: number;
+  /** Does it deal damage / need a targetable enemy? */
+  targetsEnemy: boolean;
+  /** Base cooldown (before ability haste). */
+  cooldown(rank: number): number;
+  /** Time the champion is locked out after casting. */
+  lockout(rank: number): number;
+  canCast?(sim: SimApi, rank: number): boolean;
+  /** Apply the ability. Return a cooldown override (after haste) if needed. */
+  cast(sim: SimApi, rank: number): void;
+  /** Tooltip lines for the given rank and sheet. */
+  describe?(rank: number, sheet: StatSheet, target: TargetProfile): string[];
+}
+
+export interface ChampionKit {
+  key: string;
+  /** The champion's passive and any always-on behavior. */
+  effect: Effect;
+  abilities: Record<AbilitySlot, AbilityDef>;
+  passive: { name: string; icon: string; describe?(sheet: StatSheet, level: number): string[] };
+  /** Default "max order" for auto-leveling abilities (R handled separately). */
+  defaultMaxOrder: AbilitySlot[];
+  defaultCombo: ActionId[];
+  defaultPriority: ActionId[];
+  /** Hook to modify a basic attack (e.g. passive on-hit). Usually via effect.hooks. */
+}

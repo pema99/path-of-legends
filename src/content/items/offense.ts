@@ -1,0 +1,331 @@
+/**
+ * Items whose passives deal or amplify damage.
+ * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
+ */
+import { bonus, type SimApi, type SimHooks } from '../../engine/types';
+import type { ItemBehavior } from './types';
+
+const eid = (id: number) => `item:${id}`;
+
+/** Simple per-effect cooldown/ready tracking. */
+const timer = (sim: SimApi, id: string, initial = 0) => sim.state(id, () => ({ readyAt: initial }));
+
+// "Colossal Consumption: ... deal 70 (+6% maximum health) bonus physical damage on-hit
+//  and grant permanent bonus health equal to 10% of that amount (30 s cooldown per target)."
+export const heartsteel: ItemBehavior = {
+  id: 3084,
+  options: [
+    {
+      id: 'stackHp',
+      label: 'Bonus health already gained from stacks',
+      type: 'number',
+      default: 300,
+      min: 0,
+      max: 3000,
+      step: 25,
+      affects: ['damage', 'ehp'],
+    },
+    {
+      id: 'charged',
+      label: 'Charged at fight start',
+      type: 'boolean',
+      default: true,
+      affects: ['damage'],
+      help: 'Heartsteel needs 3 s near the target to charge. Off: first proc available at 3 s.',
+    },
+  ],
+  notes: ['Health gained from a proc during the fight is not added until the next fight.'],
+  modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stackHp'), kind: 'item' }],
+  hooks: {
+    init(sim) {
+      timer(sim, eid(3084)).readyAt = sim.opt<boolean>(eid(3084), 'charged') ? 0 : 3;
+    },
+    onAttack(sim, hit) {
+      const st = timer(sim, eid(3084));
+      if (sim.t < st.readyAt) return;
+      st.readyAt = sim.t + 30;
+      hit.addOnHit({
+        source: 'Heartsteel',
+        effectId: eid(3084),
+        type: 'physical',
+        raw: 70 + 0.06 * sim.sheet.total.health,
+        tags: ['onHit', 'item', 'proc'],
+      });
+    },
+  },
+};
+
+// Immolate (shared by Sunfire Aegis and Hollow Radiance).
+const immolate = (id: number, base: number, ratio: number): ItemBehavior => ({
+  id,
+  notes: [
+    'Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.',
+    'Ticks are skipped while the target is untargetable (e.g. Devoured).',
+  ],
+  hooks: {
+    periodic: {
+      interval: 1,
+      fn(sim) {
+        if (!sim.target.targetable) return;
+        sim.deal({
+          source: id === 3068 ? 'Sunfire Aegis' : 'Hollow Radiance',
+          effectId: eid(id),
+          type: 'magic',
+          raw: base + ratio * bonus(sim.sheet, 'health'),
+          tags: ['item', 'aoe', 'dot'],
+        });
+      },
+    },
+  },
+});
+
+// "Deal 20 (+1.5% bonus health) magic damage every second"
+export const sunfireAegis = immolate(3068, 20, 0.015);
+// "Deal 15 (+1% bonus health) magic damage every second"
+export const hollowRadiance: ItemBehavior = {
+  ...immolate(6664, 15, 0.01),
+  notes: [
+    ...(immolate(6664, 15, 0.01).notes ?? []),
+    'Desolate (eruption on takedown) is not modeled: kills are outside the scope of a single-target fight.',
+  ],
+};
+
+// "Every 4 seconds after entering combat with champions ... deal magic damage equal to 3% of your bonus health"
+export const unendingDespair: ItemBehavior = {
+  id: 2502,
+  notes: ['First drain at 4 s into combat. The heal is not part of any metric yet.'],
+  hooks: {
+    periodic: {
+      interval: 4,
+      fn(sim) {
+        if (!sim.target.targetable) return;
+        sim.deal({
+          source: 'Unending Despair',
+          effectId: eid(2502),
+          type: 'magic',
+          raw: 0.03 * bonus(sim.sheet, 'health'),
+          tags: ['item', 'aoe'],
+        });
+      },
+    },
+  },
+};
+
+// "Dealing magic damage to an enemy champion with a champion ability applies a stack of Vile Decay
+//  for 6 s, stacking up to 4 times. Each stack inflicts 7.5% magic resistance reduction."
+export const bloodlettersCurse: ItemBehavior = {
+  id: 8010,
+  options: [
+    {
+      id: 'mode',
+      label: 'Vile Decay stacks',
+      type: 'select',
+      default: 'pre',
+      choices: [
+        { value: 'pre', label: 'Pre-applied (4 stacks, −30% MR)' },
+        { value: 'sim', label: 'Simulated from 0' },
+      ],
+      affects: ['damage'],
+    },
+  ],
+  hooks: {
+    resistReduction(sim, type) {
+      if (type !== 'magic') return undefined;
+      const stacks = sim.opt<string>(eid(8010), 'mode') === 'pre' ? 4 : sim.target.getStacks('vileDecay');
+      return { pct: 0.075 * stacks };
+    },
+    onDamage(sim, d) {
+      if (d.type === 'magic' && d.tags.includes('ability')) sim.target.addStacks('vileDecay', 1, 4, 6);
+    },
+  },
+};
+
+// "For every stack, gain 5 ability power, up to 125 at maximum stacks."
+export const mejais: ItemBehavior = {
+  id: 3041,
+  options: [
+    { id: 'stacks', label: 'Glory stacks', type: 'number', default: 10, min: 0, max: 25, step: 1, affects: ['damage'] },
+  ],
+  notes: ['Movement speed at 10+ stacks is not part of any metric.'],
+  modifiers: (ctx) => [{ stat: 'ap', op: 'add', value: 5 * ctx.opt<number>('stacks'), kind: 'item' }],
+};
+
+// Torment: ability damage burns for 1% max health magic damage every 0.5 s over 3 s.
+// Suffering: +2% damage per second in combat with champions, up to 6%.
+export const liandrys: ItemBehavior = {
+  id: 6653,
+  notes: ['Burn refreshes on re-application (no stacking), matching in-game behavior.'],
+  hooks: {
+    amp: (sim) => 0.02 * Math.min(3, Math.floor(sim.combatTime)),
+    onDamage(sim, d) {
+      if (!d.tags.includes('ability') || d.tags.includes('dot')) return;
+      const st = sim.state(eid(6653), () => ({ until: -1, ticking: false }));
+      st.until = sim.t + 3;
+      if (st.ticking) return;
+      st.ticking = true;
+      const tick = () => {
+        sim.deal({
+          source: "Liandry's Torment",
+          effectId: eid(6653),
+          type: 'magic',
+          raw: 0.01 * sim.target.maxHp,
+          tags: ['item', 'dot'],
+        });
+        if (sim.t + 0.5 <= st.until + 1e-9) sim.schedule(0.5, tick, 'dot');
+        else st.ticking = false;
+      };
+      sim.schedule(0.5, tick, 'dot');
+    },
+  },
+};
+
+// Void Corruption: +2% damage per second in combat with champions, up to 8%.
+// Void Infusion: gain ability power equal to 2% bonus health.
+export const riftmaker: ItemBehavior = {
+  id: 4633,
+  notes: ['Omnivamp at max stacks is not part of any metric yet.'],
+  modifiers: () => [{ stat: 'ap', op: 'add', stage: 3, kind: 'item', value: (s) => 0.02 * bonus(s, 'health') }],
+  hooks: {
+    amp: (sim) => 0.02 * Math.min(4, Math.floor(sim.combatTime)),
+  },
+};
+
+// "Increase your ability power by 30%."
+export const rabadons: ItemBehavior = {
+  id: 3089,
+  modifiers: () => [{ stat: 'ap', op: 'mul', value: 1.3, stage: 4 }],
+};
+
+// "Enemy champions within 700 units become cursed, receiving 12% increased magic damage post-mitigation."
+export const abyssalMask: ItemBehavior = {
+  id: 8020,
+  notes: ['Target assumed within 700 units.'],
+  hooks: {
+    amp: (_sim, inst) => (inst.type === 'magic' ? 0.12 : 0),
+  },
+};
+
+// Cleave: 1% (melee) max health bonus physical on-hit; active empowers to 4% (10 s cooldown).
+export const titanicHydra: ItemBehavior = {
+  id: 3748,
+  notes: ['Titanic Crescent (active) is used on cooldown. Cleave splash to other enemies is ignored.'],
+  hooks: {
+    onAttack(sim, hit) {
+      const st = timer(sim, eid(3748));
+      const empowered = sim.t >= st.readyAt;
+      if (empowered) st.readyAt = sim.t + 10;
+      const pct = (empowered ? 0.04 : 0.01) * (sim.isMelee ? 1 : 0.5);
+      hit.addOnHit({
+        source: empowered ? 'Titanic Hydra (Crescent)' : 'Titanic Hydra',
+        effectId: eid(3748),
+        type: 'physical',
+        raw: pct * sim.sheet.total.health,
+        tags: ['onHit', 'item'],
+      });
+    },
+  },
+};
+
+// "Basic attacks deal 15 (+15% AP) bonus magic damage on-hit."
+export const nashors: ItemBehavior = {
+  id: 3115,
+  hooks: {
+    onAttack(sim, hit) {
+      hit.addOnHit({
+        source: "Nashor's Tooth",
+        effectId: eid(3115),
+        type: 'magic',
+        raw: 15 + 0.15 * sim.sheet.total.ap,
+        tags: ['onHit', 'item'],
+      });
+    },
+  },
+};
+
+/** Spellblade: after an ability, the next attack within 10 s gets bonus on-hit (1.5 s cooldown). */
+function spellblade(
+  id: number,
+  name: string,
+  baseAdRatio: number,
+  onProc?: (sim: SimApi) => void,
+): Pick<SimHooks, 'onCast' | 'onAttack'> {
+  return {
+    onCast(sim) {
+      const st = sim.state(eid(id), () => ({ armedUntil: -1, readyAt: 0 }));
+      if (sim.t >= st.readyAt) st.armedUntil = sim.t + 10;
+    },
+    onAttack(sim, hit) {
+      const st = sim.state(eid(id), () => ({ armedUntil: -1, readyAt: 0 }));
+      if (sim.t > st.armedUntil) return;
+      st.armedUntil = -1;
+      st.readyAt = sim.t + 1.5;
+      hit.addOnHit({
+        source: name,
+        effectId: eid(id),
+        type: 'physical',
+        raw: baseAdRatio * sim.sheet.base.ad,
+        tags: ['onHit', 'item', 'proc'],
+      });
+      onProc?.(sim);
+    },
+  };
+}
+
+// "After using an ability, your next basic attack within 10 s deals 150% base AD bonus physical damage on-hit"
+export const icebornGauntlet: ItemBehavior = {
+  id: 6662,
+  notes: ['The frost field slow is not part of any metric.'],
+  hooks: spellblade(6662, 'Iceborn Gauntlet', 1.5),
+};
+
+// Bloodsong: Spellblade 100% base AD; inflicts Expose Weakness (8% melee / 5% ranged increased damage) for 4 s.
+export const bloodsong: ItemBehavior = {
+  id: 3877,
+  hooks: {
+    ...spellblade(3877, 'Bloodsong', 1.0, (sim) => sim.target.setDebuff('exposeWeakness', 4)),
+    amp: (sim) => (sim.target.hasDebuff('exposeWeakness') ? (sim.isMelee ? 0.08 : 0.05) : 0),
+  },
+};
+
+// Shipwrecker: up to 100 Momentum; attacks consume it for 0–40 (+0–100% base AD) bonus physical damage.
+export const deadMansPlate: ItemBehavior = {
+  id: 3742,
+  options: [
+    {
+      id: 'momentum',
+      label: 'Momentum at fight start',
+      type: 'number',
+      default: 100,
+      min: 0,
+      max: 100,
+      step: 5,
+      affects: ['damage'],
+    },
+  ],
+  notes: ['Only the first attack uses Momentum; it does not rebuild during the fight.'],
+  hooks: {
+    onAttack(sim, hit) {
+      if (!hit.isFirstAttack) return;
+      const m = sim.opt<number>(eid(3742), 'momentum') / 100;
+      hit.addOnHit({
+        source: "Dead Man's Plate",
+        effectId: eid(3742),
+        type: 'physical',
+        raw: m * (40 + sim.sheet.base.ad),
+        tags: ['onHit', 'item'],
+      });
+    },
+  },
+};
+
+// Fanfare: slowing or immobilizing a champion grants 30% (melee) / 20% (ranged) bonus attack speed
+// for 8 (melee) / 4 (ranged) seconds.
+export const bandlepipes: ItemBehavior = {
+  id: 2524,
+  notes: ['Ally attack speed and the movement speed bonus are not modeled.'],
+  hooks: {
+    onCC(sim) {
+      sim.setBuff('bandlepipes', [{ stat: 'attackSpeed', op: 'add', value: sim.isMelee ? 30 : 20, kind: 'buff' }], sim.isMelee ? 8 : 4);
+    },
+  },
+};

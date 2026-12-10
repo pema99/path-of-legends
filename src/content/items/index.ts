@@ -1,0 +1,87 @@
+import { getItem, items as itemData, type ItemData } from '../../data';
+import { statsToBlock } from '../../engine/stats';
+import type { Effect, Modifier, StatKey } from '../../engine/types';
+import * as defense from './defense';
+import { groupsOf } from './groups';
+import * as offense from './offense';
+import type { ItemBehavior } from './types';
+
+const behaviors = new Map<number, ItemBehavior>();
+for (const mod of [offense, defense]) {
+  for (const v of Object.values(mod)) {
+    const list = Array.isArray(v) ? v : [v];
+    for (const b of list as ItemBehavior[]) if (b && typeof b.id === 'number') behaviors.set(b.id, b);
+  }
+}
+
+export type ModelStatus = 'modeled' | 'stats' | 'unmodeled';
+
+export interface ItemInfo {
+  id: number;
+  data: ItemData;
+  behavior?: ItemBehavior;
+  status: ModelStatus;
+  groups: string[];
+  isBoots: boolean;
+}
+
+const isBoots = (d: ItemData) => d.types.includes('Boots');
+
+/** Items that can appear in builds: SR legendaries, boots and support upgrades. */
+export const buildableItems: ItemInfo[] = Object.values(itemData)
+  .filter((d) => {
+    if (d.cost <= 0 && !d.types.includes('Boots')) return false;
+    if (isBoots(d)) return d.tier === 2 || behaviors.has(d.id);
+    return d.types.includes('Legendary');
+  })
+  .map((d) => {
+    const behavior = behaviors.get(d.id);
+    const hasPassive = d.effects.some((e) => e.text.trim().length > 0 && e.slot !== 'act');
+    const status: ModelStatus = behavior
+      ? behavior.statsComplete
+        ? 'stats'
+        : 'modeled'
+      : hasPassive
+        ? 'unmodeled'
+        : 'stats';
+    return { id: d.id, data: d, behavior, status, groups: groupsOf(d.id, isBoots(d)), isBoots: isBoots(d) };
+  })
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
+
+export const itemInfo = new Map(buildableItems.map((i) => [i.id, i]));
+
+const effectCache = new Map<number, Effect>();
+
+/** Build the Effect for an item: wiki stats + behavior. */
+export function itemEffect(id: number): Effect {
+  const cached = effectCache.get(id);
+  if (cached) return cached;
+  const data = getItem(id);
+  if (!data) throw new Error(`Unknown item ${id}`);
+  const b = behaviors.get(id);
+  const statMods: Modifier[] = Object.entries(statsToBlock(data.stats)).map(([k, v]) => ({
+    stat: k as StatKey,
+    op: 'add',
+    value: v as number,
+    kind: 'item',
+    source: data.name,
+  }));
+  const effect: Effect = {
+    id: `item:${id}`,
+    name: data.name,
+    kind: 'item',
+    options: b?.options,
+    notes: b?.notes,
+    assumptions: b?.assumptions,
+    modifiers: (ctx) => [...statMods, ...(b?.modifiers?.(ctx) ?? []).map((m) => ({ kind: 'item' as const, ...m }))],
+    hooks: b?.hooks,
+    defense: b?.defense,
+  };
+  effectCache.set(id, effect);
+  return effect;
+}
+
+export const itemCost = (id: number) => getItem(id)?.cost ?? 0;
+
+/** Items with a behavior module (passive modeled or irrelevant): the default optimizer pool. */
+export const defaultPool = buildableItems.filter((i) => i.behavior).map((i) => i.id);

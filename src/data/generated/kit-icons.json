@@ -1,0 +1,30 @@
+{
+ "TahmKench": {
+  "passive": {
+   "name": "An Acquired Taste",
+   "icon": "passive/TahmKenchP.png"
+  },
+  "spells": [
+   {
+    "slot": "Q",
+    "name": "Tongue Lash",
+    "icon": "spell/TahmKenchQ.png"
+   },
+   {
+    "slot": "W",
+    "name": "Abyssal Dive",
+    "icon": "spell/TahmKenchW.png"
+   },
+   {
+    "slot": "E",
+    "name": "Thick Skin",
+    "icon": "spell/TahmKenchE.png"
+   },
+   {
+    "slot": "R",
+    "name": "Devour",
+    "icon": "spell/TahmKenchRWrapper.png"
+   }
+  ]
+ }
+}

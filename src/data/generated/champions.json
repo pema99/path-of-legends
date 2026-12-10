@@ -1,0 +1,8306 @@
+{
+ "Aatrox": {
+  "key": "Aatrox",
+  "name": "Aatrox",
+  "title": "The Darkin Blade",
+  "resource": "Blood Well",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Aatrox.png",
+  "stats": {
+   "hp": [
+    650,
+    114
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    38,
+    4.8
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    3,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    5
+   ],
+   "as": [
+    0.651,
+    2.5
+   ],
+   "asRatio": 0.651,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.51999998092651
+  }
+ },
+ "Ahri": {
+  "key": "Ahri",
+  "name": "Ahri",
+  "title": "The Nine-Tailed Fox",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Ahri.png",
+  "stats": {
+   "hp": [
+    590,
+    104
+   ],
+   "mp": [
+    418,
+    25
+   ],
+   "armor": [
+    21,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    2.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    53,
+    3
+   ],
+   "as": [
+    0.668,
+    2.2
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Akali": {
+  "key": "Akali",
+  "name": "Akali",
+  "title": "The Rogue Assassin",
+  "resource": "Energy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Akali.png",
+  "stats": {
+   "hp": [
+    600,
+    119
+   ],
+   "mp": [
+    200,
+    0
+   ],
+   "armor": [
+    23,
+    4.7
+   ],
+   "mr": [
+    37,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    62,
+    3.3
+   ],
+   "as": [
+    0.625,
+    3.2
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Akshan": {
+  "key": "Akshan",
+  "name": "Akshan",
+  "title": "The Rogue Sentinel",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Akshan.png",
+  "stats": {
+   "hp": [
+    610,
+    107
+   ],
+   "mp": [
+    350,
+    40
+   ],
+   "armor": [
+    26,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.65
+   ],
+   "mp5": [
+    8.2,
+    0.7
+   ],
+   "ad": [
+    52,
+    3
+   ],
+   "as": [
+    0.638,
+    4
+   ],
+   "asRatio": 0.4,
+   "range": 500,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Alistar": {
+  "key": "Alistar",
+  "name": "Alistar",
+  "title": "The Minotaur",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Alistar.png",
+  "stats": {
+   "hp": [
+    685,
+    120
+   ],
+   "mp": [
+    350,
+    40
+   ],
+   "armor": [
+    40,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.85
+   ],
+   "mp5": [
+    8.5,
+    0.8
+   ],
+   "ad": [
+    62,
+    3.75
+   ],
+   "as": [
+    0.625,
+    2.125
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Ambessa": {
+  "key": "Ambessa",
+  "name": "Ambessa",
+  "title": "Matriarch of War",
+  "resource": "Energy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Ambessa.png",
+  "stats": {
+   "hp": [
+    630,
+    110
+   ],
+   "mp": [
+    200,
+    0
+   ],
+   "armor": [
+    35,
+    4.9
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.75
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    63,
+    3
+   ],
+   "as": [
+    0.625,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.6
+  }
+ },
+ "Amumu": {
+  "key": "Amumu",
+  "name": "Amumu",
+  "title": "The Sad Mummy",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Amumu.png",
+  "stats": {
+   "hp": [
+    685,
+    94
+   ],
+   "mp": [
+    285,
+    40
+   ],
+   "armor": [
+    33,
+    4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.85
+   ],
+   "mp5": [
+    7.4,
+    0.55
+   ],
+   "ad": [
+    57,
+    3.8
+   ],
+   "as": [
+    0.736,
+    2.18
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Anivia": {
+  "key": "Anivia",
+  "name": "Anivia",
+  "title": "The Cryophoenix",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Anivia.png",
+  "stats": {
+   "hp": [
+    550,
+    92
+   ],
+   "mp": [
+    495,
+    45
+   ],
+   "armor": [
+    19,
+    4.1
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    51,
+    3.2
+   ],
+   "as": [
+    0.658,
+    1.68
+   ],
+   "asRatio": 0.625,
+   "range": 600,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Annie": {
+  "key": "Annie",
+  "name": "Annie",
+  "title": "The Dark Child",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Annie.png",
+  "stats": {
+   "hp": [
+    560,
+    96
+   ],
+   "mp": [
+    418,
+    25
+   ],
+   "armor": [
+    23,
+    4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    50,
+    2.65
+   ],
+   "as": [
+    0.61,
+    1.36
+   ],
+   "asRatio": 0.625,
+   "range": 625,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Aphelios": {
+  "key": "Aphelios",
+  "name": "Aphelios",
+  "title": "The Weapon of the Faithful",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Aphelios.png",
+  "stats": {
+   "hp": [
+    600,
+    102
+   ],
+   "mp": [
+    348,
+    42
+   ],
+   "armor": [
+    26,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.25,
+    0.55
+   ],
+   "mp5": [
+    6.5,
+    0.4
+   ],
+   "ad": [
+    55,
+    2.3
+   ],
+   "as": [
+    0.665,
+    2.1
+   ],
+   "asRatio": 0.658,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": 0.23000000417232513,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Ashe": {
+  "key": "Ashe",
+  "name": "Ashe",
+  "title": "The Frost Archer",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Ashe.png",
+  "stats": {
+   "hp": [
+    610,
+    101
+   ],
+   "mp": [
+    280,
+    35
+   ],
+   "armor": [
+    26,
+    4.6
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.5,
+    0.55
+   ],
+   "mp5": [
+    7,
+    0.65
+   ],
+   "ad": [
+    59,
+    3
+   ],
+   "as": [
+    0.658,
+    3
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 600,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "AurelionSol": {
+  "key": "AurelionSol",
+  "name": "Aurelion Sol",
+  "title": "The Star Forger",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "AurelionSol.png",
+  "stats": {
+   "hp": [
+    600,
+    90
+   ],
+   "mp": [
+    530,
+    40
+   ],
+   "armor": [
+    22,
+    4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.75
+   ],
+   "ad": [
+    58,
+    3.2
+   ],
+   "as": [
+    0.625,
+    1.5
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Aurora": {
+  "key": "Aurora",
+  "name": "Aurora",
+  "title": "The Witch Between Worlds",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Aurora.png",
+  "stats": {
+   "hp": [
+    607,
+    110
+   ],
+   "mp": [
+    475,
+    30
+   ],
+   "armor": [
+    23,
+    4.5
+   ],
+   "mr": [
+    32,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    53,
+    3
+   ],
+   "as": [
+    0.668,
+    2
+   ],
+   "asRatio": 0.668,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Azir": {
+  "key": "Azir",
+  "name": "Azir",
+  "title": "The Emperor of the Sands",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Azir.png",
+  "stats": {
+   "hp": [
+    575,
+    108
+   ],
+   "mp": [
+    320,
+    50
+   ],
+   "armor": [
+    25,
+    5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.75
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    56,
+    3.5
+   ],
+   "as": [
+    0.625,
+    5
+   ],
+   "asRatio": 0.694,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Bard": {
+  "key": "Bard",
+  "name": "Bard",
+  "title": "The Wandering Caretaker",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Bard.png",
+  "stats": {
+   "hp": [
+    630,
+    103
+   ],
+   "mp": [
+    350,
+    50
+   ],
+   "armor": [
+    32,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    6,
+    0.45
+   ],
+   "ad": [
+    52,
+    3
+   ],
+   "as": [
+    0.658,
+    2
+   ],
+   "asRatio": 0.658,
+   "range": 500,
+   "ms": 335,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Belveth": {
+  "key": "Belveth",
+  "name": "Bel'Veth",
+  "title": "The Empress of the Void",
+  "resource": "None",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Belveth.png",
+  "stats": {
+   "hp": [
+    580,
+    105
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    28,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    55,
+    1.5
+   ],
+   "as": [
+    0.67,
+    0
+   ],
+   "asRatio": 0.67,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Blitzcrank": {
+  "key": "Blitzcrank",
+  "name": "Blitzcrank",
+  "title": "The Great Steam Golem",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Blitzcrank.png",
+  "stats": {
+   "hp": [
+    600,
+    109
+   ],
+   "mp": [
+    267,
+    40
+   ],
+   "armor": [
+    37,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.75
+   ],
+   "mp5": [
+    8.5,
+    0.8
+   ],
+   "ad": [
+    62,
+    3.5
+   ],
+   "as": [
+    0.625,
+    1.13
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Brand": {
+  "key": "Brand",
+  "name": "Brand",
+  "title": "The Burning Vengeance",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Brand.png",
+  "stats": {
+   "hp": [
+    570,
+    105
+   ],
+   "mp": [
+    469,
+    21
+   ],
+   "armor": [
+    24,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    11,
+    0.6
+   ],
+   "ad": [
+    57,
+    3
+   ],
+   "as": [
+    0.681,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Braum": {
+  "key": "Braum",
+  "name": "Braum",
+  "title": "The Heart of the Freljord",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Braum.png",
+  "stats": {
+   "hp": [
+    610,
+    112
+   ],
+   "mp": [
+    311,
+    45
+   ],
+   "armor": [
+    35,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    1
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    55,
+    3.2
+   ],
+   "as": [
+    0.644,
+    3.5
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Briar": {
+  "key": "Briar",
+  "name": "Briar",
+  "title": "The Restrained Hunger",
+  "resource": "Frenzy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Briar.png",
+  "stats": {
+   "hp": [
+    625,
+    95
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    30,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    0,
+    0
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    2.5
+   ],
+   "as": [
+    0.644,
+    2
+   ],
+   "asRatio": 0.669,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": 0.3,
+   "attackTotalTime": 1.553
+  }
+ },
+ "Caitlyn": {
+  "key": "Caitlyn",
+  "name": "Caitlyn",
+  "title": "The Sheriff of Piltover",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Caitlyn.png",
+  "stats": {
+   "hp": [
+    580,
+    107
+   ],
+   "mp": [
+    315,
+    40
+   ],
+   "armor": [
+    27,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.5,
+    0.55
+   ],
+   "mp5": [
+    7.4,
+    0.7
+   ],
+   "ad": [
+    62,
+    3.8
+   ],
+   "as": [
+    0.681,
+    4
+   ],
+   "asRatio": 0.625,
+   "range": 650,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Camille": {
+  "key": "Camille",
+  "name": "Camille",
+  "title": "The Steel Shadow",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Camille.png",
+  "stats": {
+   "hp": [
+    650,
+    99
+   ],
+   "mp": [
+    375,
+    52
+   ],
+   "armor": [
+    35,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.8
+   ],
+   "mp5": [
+    8.15,
+    0.75
+   ],
+   "ad": [
+    68,
+    3.8
+   ],
+   "as": [
+    0.644,
+    2.5
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.55200004577636
+  }
+ },
+ "Cassiopeia": {
+  "key": "Cassiopeia",
+  "name": "Cassiopeia",
+  "title": "The Serpent's Embrace",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Cassiopeia.png",
+  "stats": {
+   "hp": [
+    610,
+    98
+   ],
+   "mp": [
+    450,
+    40
+   ],
+   "armor": [
+    18,
+    4.7
+   ],
+   "mr": [
+    32,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.5
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    53,
+    3
+   ],
+   "as": [
+    0.647,
+    1.5
+   ],
+   "asRatio": 0.647000014781951,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Chogath": {
+  "key": "Chogath",
+  "name": "Cho'Gath",
+  "title": "The Terror of the Void",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Chogath.png",
+  "stats": {
+   "hp": [
+    644,
+    94
+   ],
+   "mp": [
+    270,
+    60
+   ],
+   "armor": [
+    38,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.85
+   ],
+   "mp5": [
+    7.2,
+    0.45
+   ],
+   "ad": [
+    69,
+    4.2
+   ],
+   "as": [
+    0.658,
+    1.44
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Corki": {
+  "key": "Corki",
+  "name": "Corki",
+  "title": "The Daring Bombardier",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Corki.png",
+  "stats": {
+   "hp": [
+    610,
+    100
+   ],
+   "mp": [
+    350,
+    40
+   ],
+   "armor": [
+    27,
+    4.5
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    7.4,
+    0.7
+   ],
+   "ad": [
+    52,
+    2.5
+   ],
+   "as": [
+    0.644,
+    2.8
+   ],
+   "asRatio": 0.644,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Darius": {
+  "key": "Darius",
+  "name": "Darius",
+  "title": "The Hand of Noxus",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Darius.png",
+  "stats": {
+   "hp": [
+    652,
+    114
+   ],
+   "mp": [
+    263,
+    58
+   ],
+   "armor": [
+    37,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    10,
+    0.95
+   ],
+   "mp5": [
+    6.6,
+    0.35
+   ],
+   "ad": [
+    64,
+    5
+   ],
+   "as": [
+    0.625,
+    1
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Diana": {
+  "key": "Diana",
+  "name": "Diana",
+  "title": "Scorn of the Moon",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Diana.png",
+  "stats": {
+   "hp": [
+    640,
+    109
+   ],
+   "mp": [
+    375,
+    25
+   ],
+   "armor": [
+    31,
+    4.3
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6.5,
+    0.85
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    57,
+    3
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.694,
+   "range": 150,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "DrMundo": {
+  "key": "DrMundo",
+  "name": "Dr. Mundo",
+  "title": "The Madman of Zaun",
+  "resource": "Health",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "DrMundo.png",
+  "stats": {
+   "hp": [
+    640,
+    103
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    32,
+    4.5
+   ],
+   "mr": [
+    29,
+    2.3
+   ],
+   "hp5": [
+    7,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    61,
+    2.5
+   ],
+   "as": [
+    0.67,
+    3.3
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Draven": {
+  "key": "Draven",
+  "name": "Draven",
+  "title": "The Glorious Executioner",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Draven.png",
+  "stats": {
+   "hp": [
+    675,
+    104
+   ],
+   "mp": [
+    361,
+    39
+   ],
+   "armor": [
+    29,
+    4.5
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.7
+   ],
+   "mp5": [
+    8.05,
+    0.65
+   ],
+   "ad": [
+    64,
+    3.4
+   ],
+   "as": [
+    0.679,
+    2.7
+   ],
+   "asRatio": 0.67900002002716,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": 0.230000004172325,
+   "attackTotalTime": 1.47300004959106
+  }
+ },
+ "Ekko": {
+  "key": "Ekko",
+  "name": "Ekko",
+  "title": "The Boy Who Shattered Time",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Ekko.png",
+  "stats": {
+   "hp": [
+    655,
+    99
+   ],
+   "mp": [
+    280,
+    60
+   ],
+   "armor": [
+    32,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.9
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    58,
+    3
+   ],
+   "as": [
+    0.688,
+    3.3
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": 0.259999990463256,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Elise": {
+  "key": "Elise",
+  "name": "Elise",
+  "title": "The Spider Queen",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Elise.png",
+  "stats": {
+   "hp": [
+    620,
+    109
+   ],
+   "mp": [
+    324,
+    50
+   ],
+   "armor": [
+    30,
+    4.5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.6
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.625,
+    1.75
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Evelynn": {
+  "key": "Evelynn",
+  "name": "Evelynn",
+  "title": "Agony's Embrace",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Evelynn.png",
+  "stats": {
+   "hp": [
+    642,
+    98
+   ],
+   "mp": [
+    315,
+    42
+   ],
+   "armor": [
+    37,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.75
+   ],
+   "mp5": [
+    8.11,
+    0.6
+   ],
+   "ad": [
+    61,
+    3
+   ],
+   "as": [
+    0.667,
+    2.1
+   ],
+   "asRatio": 0.666999995708465,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": 0.230000004172325,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Ezreal": {
+  "key": "Ezreal",
+  "name": "Ezreal",
+  "title": "The Prodigal Explorer",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Ezreal.png",
+  "stats": {
+   "hp": [
+    600,
+    102
+   ],
+   "mp": [
+    375,
+    70
+   ],
+   "armor": [
+    24,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    4,
+    0.65
+   ],
+   "mp5": [
+    8.5,
+    1
+   ],
+   "ad": [
+    60,
+    3.75
+   ],
+   "as": [
+    0.625,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Fiddlesticks": {
+  "key": "Fiddlesticks",
+  "name": "Fiddlesticks",
+  "title": "The Ancient Fear",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Fiddlesticks.png",
+  "stats": {
+   "hp": [
+    650,
+    106
+   ],
+   "mp": [
+    500,
+    28
+   ],
+   "armor": [
+    34,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    2.65
+   ],
+   "as": [
+    0.625,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 480,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Fiora": {
+  "key": "Fiora",
+  "name": "Fiora",
+  "title": "The Grand Duelist",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Fiora.png",
+  "stats": {
+   "hp": [
+    620,
+    105
+   ],
+   "mp": [
+    300,
+    60
+   ],
+   "armor": [
+    33,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.7
+   ],
+   "ad": [
+    66,
+    3.3
+   ],
+   "as": [
+    0.69,
+    3.2
+   ],
+   "asRatio": 0.689999997615814,
+   "range": 150,
+   "ms": 345,
+   "attackCastTime": 0.200000002980232,
+   "attackTotalTime": 1.45000004768371
+  }
+ },
+ "Fizz": {
+  "key": "Fizz",
+  "name": "Fizz",
+  "title": "The Tidal Trickster",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Fizz.png",
+  "stats": {
+   "hp": [
+    640,
+    106
+   ],
+   "mp": [
+    317,
+    52
+   ],
+   "armor": [
+    26,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.7
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    58,
+    3
+   ],
+   "as": [
+    0.658,
+    3.1
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Galio": {
+  "key": "Galio",
+  "name": "Galio",
+  "title": "The Colossus",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Galio.png",
+  "stats": {
+   "hp": [
+    600,
+    126
+   ],
+   "mp": [
+    410,
+    40
+   ],
+   "armor": [
+    24,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.8
+   ],
+   "mp5": [
+    9.5,
+    0.7
+   ],
+   "ad": [
+    59,
+    3.5
+   ],
+   "as": [
+    0.625,
+    1.5
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": 0.330000013113021,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Gangplank": {
+  "key": "Gangplank",
+  "name": "Gangplank",
+  "title": "The Saltwater Scourge",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Gangplank.png",
+  "stats": {
+   "hp": [
+    630,
+    114
+   ],
+   "mp": [
+    280,
+    60
+   ],
+   "armor": [
+    31,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.7
+   ],
+   "ad": [
+    64,
+    4.2
+   ],
+   "as": [
+    0.658,
+    3.2
+   ],
+   "asRatio": 0.69,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.51999998092651
+  }
+ },
+ "Garen": {
+  "key": "Garen",
+  "name": "Garen",
+  "title": "The Might of Demacia",
+  "resource": "None",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Garen.png",
+  "stats": {
+   "hp": [
+    690,
+    98
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    38,
+    4.2
+   ],
+   "mr": [
+    32,
+    1.55
+   ],
+   "hp5": [
+    8,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    69,
+    4.5
+   ],
+   "as": [
+    0.625,
+    3.65
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Gnar": {
+  "key": "Gnar",
+  "name": "Gnar",
+  "title": "The Missing Link",
+  "resource": "Rage",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Gnar.png",
+  "stats": {
+   "hp": [
+    540,
+    79
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    32,
+    3.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    4.5,
+    1.25
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    3.2
+   ],
+   "as": [
+    0.625,
+    6
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Gragas": {
+  "key": "Gragas",
+  "name": "Gragas",
+  "title": "The Rabble Rouser",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Gragas.png",
+  "stats": {
+   "hp": [
+    640,
+    115
+   ],
+   "mp": [
+    400,
+    47
+   ],
+   "armor": [
+    38,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5.5,
+    0.5
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    64,
+    3.5
+   ],
+   "as": [
+    0.675,
+    2.05
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Graves": {
+  "key": "Graves",
+  "name": "Graves",
+  "title": "The Outlaw",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Graves.png",
+  "stats": {
+   "hp": [
+    625,
+    106
+   ],
+   "mp": [
+    325,
+    40
+   ],
+   "armor": [
+    33,
+    4.6
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    8,
+    0.7
+   ],
+   "mp5": [
+    8,
+    0.7
+   ],
+   "ad": [
+    66,
+    4
+   ],
+   "as": [
+    0.475,
+    3
+   ],
+   "asRatio": 0.490000009536743,
+   "range": 425,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Gwen": {
+  "key": "Gwen",
+  "name": "Gwen",
+  "title": "The Hallowed Seamstress",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Gwen.png",
+  "stats": {
+   "hp": [
+    620,
+    115
+   ],
+   "mp": [
+    330,
+    40
+   ],
+   "armor": [
+    39,
+    4.9
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    7.5,
+    0.7
+   ],
+   "ad": [
+    63,
+    3
+   ],
+   "as": [
+    0.69,
+    2.25
+   ],
+   "asRatio": 0.69,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": 0.300000012,
+   "attackTotalTime": 1.52499998
+  }
+ },
+ "Hecarim": {
+  "key": "Hecarim",
+  "name": "Hecarim",
+  "title": "The Shadow of War",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Hecarim.png",
+  "stats": {
+   "hp": [
+    625,
+    106
+   ],
+   "mp": [
+    280,
+    40
+   ],
+   "armor": [
+    32,
+    5.45
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.75
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    66,
+    3.7
+   ],
+   "as": [
+    0.67,
+    2.5
+   ],
+   "asRatio": 0.6700000166893,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Heimerdinger": {
+  "key": "Heimerdinger",
+  "name": "Heimerdinger",
+  "title": "The Revered Inventor",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Heimerdinger.png",
+  "stats": {
+   "hp": [
+    558,
+    105
+   ],
+   "mp": [
+    385,
+    20
+   ],
+   "armor": [
+    19,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    56,
+    2.7
+   ],
+   "as": [
+    0.658,
+    1.36
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Hwei": {
+  "key": "Hwei",
+  "name": "Hwei",
+  "title": "The Visionary",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Hwei.png",
+  "stats": {
+   "hp": [
+    580,
+    109
+   ],
+   "mp": [
+    480,
+    30
+   ],
+   "armor": [
+    21,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    7.5,
+    0.75
+   ],
+   "ad": [
+    54,
+    3.3
+   ],
+   "as": [
+    0.69,
+    2.5
+   ],
+   "asRatio": 0.658,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": 0.28,
+   "attackTotalTime": 1.495
+  }
+ },
+ "Illaoi": {
+  "key": "Illaoi",
+  "name": "Illaoi",
+  "title": "The Kraken Priestess",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Illaoi.png",
+  "stats": {
+   "hp": [
+    656,
+    115
+   ],
+   "mp": [
+    350,
+    50
+   ],
+   "armor": [
+    35,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9.5,
+    0.8
+   ],
+   "mp5": [
+    7.5,
+    0.75
+   ],
+   "ad": [
+    65,
+    5
+   ],
+   "as": [
+    0.625,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 350,
+   "attackCastTime": 0.375,
+   "attackTotalTime": 1.75
+  }
+ },
+ "Irelia": {
+  "key": "Irelia",
+  "name": "Irelia",
+  "title": "The Blade Dancer",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Irelia.png",
+  "stats": {
+   "hp": [
+    630,
+    115
+   ],
+   "mp": [
+    350,
+    50
+   ],
+   "armor": [
+    36,
+    4.7
+   ],
+   "mr": [
+    30,
+    2.05
+   ],
+   "hp5": [
+    3.5,
+    0.85
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    65,
+    3.5
+   ],
+   "as": [
+    0.656,
+    2.5
+   ],
+   "asRatio": 0.656000018119812,
+   "range": 200,
+   "ms": 335,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.52499997615814
+  }
+ },
+ "Ivern": {
+  "key": "Ivern",
+  "name": "Ivern",
+  "title": "The Green Father",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Ivern.png",
+  "stats": {
+   "hp": [
+    630,
+    99
+   ],
+   "mp": [
+    450,
+    60
+   ],
+   "armor": [
+    27,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.85
+   ],
+   "mp5": [
+    6,
+    0.75
+   ],
+   "ad": [
+    50,
+    3
+   ],
+   "as": [
+    0.644,
+    3.4
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 475,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Janna": {
+  "key": "Janna",
+  "name": "Janna",
+  "title": "The Storm's Fury",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Janna.png",
+  "stats": {
+   "hp": [
+    570,
+    90
+   ],
+   "mp": [
+    360,
+    50
+   ],
+   "armor": [
+    28,
+    4.5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.4
+   ],
+   "ad": [
+    47,
+    2.5
+   ],
+   "as": [
+    0.625,
+    3
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "JarvanIV": {
+  "key": "JarvanIV",
+  "name": "Jarvan IV",
+  "title": "The Exemplar of Demacia",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "JarvanIV.png",
+  "stats": {
+   "hp": [
+    640,
+    104
+   ],
+   "mp": [
+    300,
+    55
+   ],
+   "armor": [
+    36,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.7
+   ],
+   "mp5": [
+    6.5,
+    0.45
+   ],
+   "ad": [
+    64,
+    3
+   ],
+   "as": [
+    0.658,
+    2.5
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Jax": {
+  "key": "Jax",
+  "name": "Jax",
+  "title": "Grandmaster at Arms",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Jax.png",
+  "stats": {
+   "hp": [
+    650,
+    103
+   ],
+   "mp": [
+    339,
+    52
+   ],
+   "armor": [
+    36,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.55
+   ],
+   "mp5": [
+    8.2,
+    0.7
+   ],
+   "ad": [
+    68,
+    4.25
+   ],
+   "as": [
+    0.638,
+    3.4
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 125,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Jayce": {
+  "key": "Jayce",
+  "name": "Jayce",
+  "title": "The Defender of Tomorrow",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Jayce.png",
+  "stats": {
+   "hp": [
+    590,
+    109
+   ],
+   "mp": [
+    375,
+    45
+   ],
+   "armor": [
+    22,
+    5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    59,
+    4.25
+   ],
+   "as": [
+    0.658,
+    3
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Jhin": {
+  "key": "Jhin",
+  "name": "Jhin",
+  "title": "The Virtuoso",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Jhin.png",
+  "stats": {
+   "hp": [
+    655,
+    107
+   ],
+   "mp": [
+    300,
+    50
+   ],
+   "armor": [
+    24,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.55
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    61,
+    4.4
+   ],
+   "as": [
+    0.625,
+    3
+   ],
+   "asRatio": 0,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Jinx": {
+  "key": "Jinx",
+  "name": "Jinx",
+  "title": "The Loose Cannon",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Jinx.png",
+  "stats": {
+   "hp": [
+    610,
+    105
+   ],
+   "mp": [
+    260,
+    50
+   ],
+   "armor": [
+    26,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.5
+   ],
+   "mp5": [
+    6.7,
+    1
+   ],
+   "ad": [
+    59,
+    3
+   ],
+   "as": [
+    0.625,
+    1
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 325,
+   "attackCastTime": 0.270000010728836,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "KSante": {
+  "key": "KSante",
+  "name": "K'Sante",
+  "title": "The Pride of Nazumah",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "KSante.png",
+  "stats": {
+   "hp": [
+    625,
+    120
+   ],
+   "mp": [
+    320,
+    60
+   ],
+   "armor": [
+    36,
+    5.2
+   ],
+   "mr": [
+    30,
+    2.1
+   ],
+   "hp5": [
+    9.5,
+    1
+   ],
+   "mp5": [
+    7,
+    1
+   ],
+   "ad": [
+    64,
+    3.5
+   ],
+   "as": [
+    0.688,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Kaisa": {
+  "key": "Kaisa",
+  "name": "Kai'Sa",
+  "title": "Daughter of the Void",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Kaisa.png",
+  "stats": {
+   "hp": [
+    640,
+    102
+   ],
+   "mp": [
+    345,
+    40
+   ],
+   "armor": [
+    25,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    4,
+    0.55
+   ],
+   "mp5": [
+    8.2,
+    0.7
+   ],
+   "ad": [
+    59,
+    2.6
+   ],
+   "as": [
+    0.644,
+    1.8
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 525,
+   "ms": 335,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.55200004577636
+  }
+ },
+ "Kalista": {
+  "key": "Kalista",
+  "name": "Kalista",
+  "title": "The Spear of Vengeance",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Kalista.png",
+  "stats": {
+   "hp": [
+    560,
+    114
+   ],
+   "mp": [
+    300,
+    45
+   ],
+   "armor": [
+    24,
+    5.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    4,
+    0.75
+   ],
+   "mp5": [
+    6.3,
+    0.8
+   ],
+   "ad": [
+    57,
+    4.75
+   ],
+   "as": [
+    0.694,
+    4.5
+   ],
+   "asRatio": 0.694000005722045,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Karma": {
+  "key": "Karma",
+  "name": "Karma",
+  "title": "The Enlightened One",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Karma.png",
+  "stats": {
+   "hp": [
+    630,
+    109
+   ],
+   "mp": [
+    374,
+    40
+   ],
+   "armor": [
+    28,
+    5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    13,
+    0.8
+   ],
+   "ad": [
+    49,
+    3
+   ],
+   "as": [
+    0.625,
+    2.3
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Karthus": {
+  "key": "Karthus",
+  "name": "Karthus",
+  "title": "The Deathsinger",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Karthus.png",
+  "stats": {
+   "hp": [
+    620,
+    110
+   ],
+   "mp": [
+    467,
+    31
+   ],
+   "armor": [
+    21,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    46,
+    3.25
+   ],
+   "as": [
+    0.625,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 450,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Kassadin": {
+  "key": "Kassadin",
+  "name": "Kassadin",
+  "title": "The Void Walker",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Kassadin.png",
+  "stats": {
+   "hp": [
+    646,
+    113
+   ],
+   "mp": [
+    400,
+    87
+   ],
+   "armor": [
+    21,
+    4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.5
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    59,
+    3.9
+   ],
+   "as": [
+    0.64,
+    3.7
+   ],
+   "asRatio": 0.639999985694885,
+   "range": 150,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Katarina": {
+  "key": "Katarina",
+  "name": "Katarina",
+  "title": "The Sinister Blade",
+  "resource": "None",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Katarina.png",
+  "stats": {
+   "hp": [
+    672,
+    108
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    32,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.7
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    58,
+    3.2
+   ],
+   "as": [
+    0.658,
+    2.74
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Kayle": {
+  "key": "Kayle",
+  "name": "Kayle",
+  "title": "The Righteous",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Kayle.png",
+  "stats": {
+   "hp": [
+    670,
+    92
+   ],
+   "mp": [
+    330,
+    50
+   ],
+   "armor": [
+    26,
+    4.2
+   ],
+   "mr": [
+    22,
+    1.3
+   ],
+   "hp5": [
+    5,
+    0.5
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    50,
+    2.5
+   ],
+   "as": [
+    0.625,
+    1.5
+   ],
+   "asRatio": 0.666999995708465,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.54999995231628
+  }
+ },
+ "Kayn": {
+  "key": "Kayn",
+  "name": "Kayn",
+  "title": "The Shadow Reaper",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Kayn.png",
+  "stats": {
+   "hp": [
+    655,
+    103
+   ],
+   "mp": [
+    410,
+    50
+   ],
+   "armor": [
+    38,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.75
+   ],
+   "mp5": [
+    11.5,
+    0.95
+   ],
+   "ad": [
+    68,
+    3.3
+   ],
+   "as": [
+    0.669,
+    2.7
+   ],
+   "asRatio": 0.669000029563903,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": 0.280000001192092,
+   "attackTotalTime": 1.49500000476837
+  }
+ },
+ "Kennen": {
+  "key": "Kennen",
+  "name": "Kennen",
+  "title": "The Heart of the Tempest",
+  "resource": "Energy",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Kennen.png",
+  "stats": {
+   "hp": [
+    580,
+    98
+   ],
+   "mp": [
+    200,
+    0
+   ],
+   "armor": [
+    29,
+    4.95
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.65
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    48,
+    3.75
+   ],
+   "as": [
+    0.625,
+    3.4
+   ],
+   "asRatio": 0.689999997615814,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Khazix": {
+  "key": "Khazix",
+  "name": "Kha'Zix",
+  "title": "The Voidreaver",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Khazix.png",
+  "stats": {
+   "hp": [
+    643,
+    99
+   ],
+   "mp": [
+    327,
+    40
+   ],
+   "armor": [
+    32,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.75
+   ],
+   "mp5": [
+    7.59,
+    0.5
+   ],
+   "ad": [
+    60,
+    3.1
+   ],
+   "as": [
+    0.668,
+    2.7
+   ],
+   "asRatio": 0.667999982833862,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Kindred": {
+  "key": "Kindred",
+  "name": "Kindred",
+  "title": "The Eternal Hunters",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Kindred.png",
+  "stats": {
+   "hp": [
+    595,
+    104
+   ],
+   "mp": [
+    300,
+    35
+   ],
+   "armor": [
+    29,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    7,
+    0.4
+   ],
+   "ad": [
+    65,
+    3.25
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 500,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Kled": {
+  "key": "Kled",
+  "name": "Kled",
+  "title": "The Cantankerous Cavalier",
+  "resource": "Courage",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Kled.png",
+  "stats": {
+   "hp": [
+    410,
+    84
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    35,
+    5.2
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.75
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    65,
+    3.5
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 250,
+   "ms": 305,
+   "attackCastTime": 0.280000001192092,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "KogMaw": {
+  "key": "KogMaw",
+  "name": "Kog'Maw",
+  "title": "The Mouth of the Abyss",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "KogMaw.png",
+  "stats": {
+   "hp": [
+    635,
+    99
+   ],
+   "mp": [
+    325,
+    40
+   ],
+   "armor": [
+    24,
+    4.45
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.55
+   ],
+   "mp5": [
+    8.75,
+    0.7
+   ],
+   "ad": [
+    61,
+    3.1
+   ],
+   "as": [
+    0.665,
+    2.65
+   ],
+   "asRatio": 0.665000021457672,
+   "range": 500,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Leblanc": {
+  "key": "Leblanc",
+  "name": "LeBlanc",
+  "title": "The Deceiver",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Leblanc.png",
+  "stats": {
+   "hp": [
+    598,
+    108
+   ],
+   "mp": [
+    400,
+    25
+   ],
+   "armor": [
+    22,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    2.2
+   ],
+   "as": [
+    0.658,
+    1.5
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "LeeSin": {
+  "key": "LeeSin",
+  "name": "Lee Sin",
+  "title": "The Blind Monk",
+  "resource": "Energy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "LeeSin.png",
+  "stats": {
+   "hp": [
+    645,
+    108
+   ],
+   "mp": [
+    200,
+    0
+   ],
+   "armor": [
+    36,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.7
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    66,
+    3.4
+   ],
+   "as": [
+    0.651,
+    3
+   ],
+   "asRatio": 0.651000022888183,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Leona": {
+  "key": "Leona",
+  "name": "Leona",
+  "title": "The Radiant Dawn",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Leona.png",
+  "stats": {
+   "hp": [
+    646,
+    101
+   ],
+   "mp": [
+    302,
+    40
+   ],
+   "armor": [
+    38,
+    4.8
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.85
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    60,
+    3
+   ],
+   "as": [
+    0.625,
+    2.9
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Lillia": {
+  "key": "Lillia",
+  "name": "Lillia",
+  "title": "The Bashful Bloom",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Lillia.png",
+  "stats": {
+   "hp": [
+    605,
+    105
+   ],
+   "mp": [
+    410,
+    50
+   ],
+   "armor": [
+    24,
+    4.5
+   ],
+   "mr": [
+    32,
+    1.55
+   ],
+   "hp5": [
+    2.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.95
+   ],
+   "ad": [
+    61,
+    3.1
+   ],
+   "as": [
+    0.625,
+    2.7
+   ],
+   "asRatio": 0.625,
+   "range": 325,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Lissandra": {
+  "key": "Lissandra",
+  "name": "Lissandra",
+  "title": "The Ice Witch",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Lissandra.png",
+  "stats": {
+   "hp": [
+    620,
+    110
+   ],
+   "mp": [
+    475,
+    30
+   ],
+   "armor": [
+    22,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.4
+   ],
+   "ad": [
+    55,
+    2.7
+   ],
+   "as": [
+    0.656,
+    1.5
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Locke": {
+  "key": "Locke",
+  "name": "Locke",
+  "title": "The Ashen Exorcist",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Locke.png",
+  "stats": {
+   "hp": [
+    620,
+    109
+   ],
+   "mp": [
+    280,
+    60
+   ],
+   "armor": [
+    32,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    58,
+    3
+   ],
+   "as": [
+    0.688,
+    3.3
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Lucian": {
+  "key": "Lucian",
+  "name": "Lucian",
+  "title": "The Purifier",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Lucian.png",
+  "stats": {
+   "hp": [
+    641,
+    100
+   ],
+   "mp": [
+    320,
+    43
+   ],
+   "armor": [
+    28,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.65
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    60,
+    2.9
+   ],
+   "as": [
+    0.638,
+    2.5
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 500,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Lulu": {
+  "key": "Lulu",
+  "name": "Lulu",
+  "title": "The Fae Sorceress",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Lulu.png",
+  "stats": {
+   "hp": [
+    565,
+    92
+   ],
+   "mp": [
+    350,
+    55
+   ],
+   "armor": [
+    26,
+    4.6
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    11,
+    0.6
+   ],
+   "ad": [
+    47,
+    2.6
+   ],
+   "as": [
+    0.625,
+    2.25
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Lux": {
+  "key": "Lux",
+  "name": "Lux",
+  "title": "The Lady of Luminosity",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Lux.png",
+  "stats": {
+   "hp": [
+    580,
+    99
+   ],
+   "mp": [
+    440,
+    23.5
+   ],
+   "armor": [
+    21,
+    5.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    9,
+    0.8
+   ],
+   "ad": [
+    54,
+    3.3
+   ],
+   "as": [
+    0.669,
+    3
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Malphite": {
+  "key": "Malphite",
+  "name": "Malphite",
+  "title": "Shard of the Monolith",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Malphite.png",
+  "stats": {
+   "hp": [
+    665,
+    104
+   ],
+   "mp": [
+    280,
+    60
+   ],
+   "armor": [
+    40,
+    4.95
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    7.3,
+    0.55
+   ],
+   "ad": [
+    62,
+    4
+   ],
+   "as": [
+    0.736,
+    3.4
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Malzahar": {
+  "key": "Malzahar",
+  "name": "Malzahar",
+  "title": "The Prophet of the Void",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Malzahar.png",
+  "stats": {
+   "hp": [
+    580,
+    101
+   ],
+   "mp": [
+    375,
+    28
+   ],
+   "armor": [
+    18,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.625,
+    1.5
+   ],
+   "asRatio": 0.625,
+   "range": 500,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Maokai": {
+  "key": "Maokai",
+  "name": "Maokai",
+  "title": "The Twisted Treant",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Maokai.png",
+  "stats": {
+   "hp": [
+    665,
+    109
+   ],
+   "mp": [
+    375,
+    43
+   ],
+   "armor": [
+    35,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5,
+    0.75
+   ],
+   "mp5": [
+    6,
+    0.6
+   ],
+   "ad": [
+    64,
+    3.3
+   ],
+   "as": [
+    0.8,
+    2.125
+   ],
+   "asRatio": 0.694999992847442,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "MasterYi": {
+  "key": "MasterYi",
+  "name": "Master Yi",
+  "title": "The Wuju Bladesman",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "MasterYi.png",
+  "stats": {
+   "hp": [
+    640,
+    105
+   ],
+   "mp": [
+    251,
+    42
+   ],
+   "armor": [
+    33,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.65
+   ],
+   "mp5": [
+    7.25,
+    0.45
+   ],
+   "ad": [
+    65,
+    2.5
+   ],
+   "as": [
+    0.679,
+    2.5
+   ],
+   "asRatio": 0.67900002002716,
+   "range": 175,
+   "ms": 355,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Mel": {
+  "key": "Mel",
+  "name": "Mel",
+  "title": "The Soul's Reflection",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Mel.png",
+  "stats": {
+   "hp": [
+    590,
+    107
+   ],
+   "mp": [
+    455,
+    38
+   ],
+   "armor": [
+    21,
+    5.4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6,
+    0.55
+   ],
+   "mp5": [
+    9,
+    0.9
+   ],
+   "ad": [
+    52,
+    3.3
+   ],
+   "as": [
+    0.625,
+    2.75
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Milio": {
+  "key": "Milio",
+  "name": "Milio",
+  "title": "The Gentle Flame",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Milio.png",
+  "stats": {
+   "hp": [
+    560,
+    88
+   ],
+   "mp": [
+    365,
+    43
+   ],
+   "armor": [
+    26,
+    4.6
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5,
+    0.5
+   ],
+   "mp5": [
+    11.5,
+    0.4
+   ],
+   "ad": [
+    48,
+    3.2
+   ],
+   "as": [
+    0.625,
+    3
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": 0.270000010728836,
+   "attackTotalTime": 1.57500004768372
+  }
+ },
+ "MissFortune": {
+  "key": "MissFortune",
+  "name": "Miss Fortune",
+  "title": "The Bounty Hunter",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "MissFortune.png",
+  "stats": {
+   "hp": [
+    625,
+    100
+   ],
+   "mp": [
+    300,
+    40
+   ],
+   "armor": [
+    25,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.65
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    2.4
+   ],
+   "as": [
+    0.656,
+    3
+   ],
+   "asRatio": 0.656000018119812,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Mordekaiser": {
+  "key": "Mordekaiser",
+  "name": "Mordekaiser",
+  "title": "The Iron Revenant",
+  "resource": "Shield",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Mordekaiser.png",
+  "stats": {
+   "hp": [
+    645,
+    104
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    37,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5,
+    0.75
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    61,
+    4
+   ],
+   "as": [
+    0.625,
+    1
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": 0.5,
+   "attackTotalTime": 2.36599993705749
+  }
+ },
+ "Morgana": {
+  "key": "Morgana",
+  "name": "Morgana",
+  "title": "The Fallen",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Morgana.png",
+  "stats": {
+   "hp": [
+    630,
+    104
+   ],
+   "mp": [
+    340,
+    60
+   ],
+   "armor": [
+    25,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.4
+   ],
+   "mp5": [
+    11,
+    0.4
+   ],
+   "ad": [
+    56,
+    3.5
+   ],
+   "as": [
+    0.625,
+    1.53
+   ],
+   "asRatio": 0.625,
+   "range": 450,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Naafiri": {
+  "key": "Naafiri",
+  "name": "Naafiri",
+  "title": "The Hound of a Hundred Bites",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Naafiri.png",
+  "stats": {
+   "hp": [
+    610,
+    105
+   ],
+   "mp": [
+    400,
+    55
+   ],
+   "armor": [
+    28,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6.25,
+    0.6
+   ],
+   "mp5": [
+    7.5,
+    1
+   ],
+   "ad": [
+    55,
+    2
+   ],
+   "as": [
+    0.663,
+    2.1
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nami": {
+  "key": "Nami",
+  "name": "Nami",
+  "title": "The Tidecaller",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Nami.png",
+  "stats": {
+   "hp": [
+    560,
+    88
+   ],
+   "mp": [
+    365,
+    43
+   ],
+   "armor": [
+    29,
+    5.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.4
+   ],
+   "ad": [
+    54,
+    3.1
+   ],
+   "as": [
+    0.644,
+    2.61
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nasus": {
+  "key": "Nasus",
+  "name": "Nasus",
+  "title": "The Curator of the Sands",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Nasus.png",
+  "stats": {
+   "hp": [
+    650,
+    104
+   ],
+   "mp": [
+    326,
+    62
+   ],
+   "armor": [
+    34,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    7.45,
+    0.5
+   ],
+   "ad": [
+    67,
+    4
+   ],
+   "as": [
+    0.638,
+    3.48
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 125,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nautilus": {
+  "key": "Nautilus",
+  "name": "Nautilus",
+  "title": "The Titan of the Depths",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Nautilus.png",
+  "stats": {
+   "hp": [
+    646,
+    100
+   ],
+   "mp": [
+    400,
+    47
+   ],
+   "armor": [
+    39,
+    4.95
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.55
+   ],
+   "mp5": [
+    8.65,
+    0.5
+   ],
+   "ad": [
+    58,
+    3.3
+   ],
+   "as": [
+    0.706,
+    1
+   ],
+   "asRatio": 0.611999988555908,
+   "range": 175,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Neeko": {
+  "key": "Neeko",
+  "name": "Neeko",
+  "title": "The Curious Chameleon",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Neeko.png",
+  "stats": {
+   "hp": [
+    610,
+    104
+   ],
+   "mp": [
+    450,
+    30
+   ],
+   "armor": [
+    21,
+    5.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7.5,
+    0.75
+   ],
+   "mp5": [
+    7,
+    0.7
+   ],
+   "ad": [
+    48,
+    2.5
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.7,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": 0.3100000023841858,
+   "attackTotalTime": 1.54999995231628
+  }
+ },
+ "Nidalee": {
+  "key": "Nidalee",
+  "name": "Nidalee",
+  "title": "The Bestial Huntress",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Nidalee.png",
+  "stats": {
+   "hp": [
+    610,
+    109
+   ],
+   "mp": [
+    295,
+    45
+   ],
+   "armor": [
+    32,
+    5
+   ],
+   "mr": [
+    30,
+    1.45
+   ],
+   "hp5": [
+    6,
+    0.6
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    58,
+    3.5
+   ],
+   "as": [
+    0.638,
+    3.22
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 525,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nilah": {
+  "key": "Nilah",
+  "name": "Nilah",
+  "title": "The Joy Unbound",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Nilah.png",
+  "stats": {
+   "hp": [
+    570,
+    101
+   ],
+   "mp": [
+    350,
+    35
+   ],
+   "armor": [
+    27,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.9
+   ],
+   "mp5": [
+    8.2,
+    0.7
+   ],
+   "ad": [
+    58,
+    2
+   ],
+   "as": [
+    0.697,
+    1.25
+   ],
+   "asRatio": 0.67,
+   "range": 225,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nocturne": {
+  "key": "Nocturne",
+  "name": "Nocturne",
+  "title": "The Eternal Nightmare",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Nocturne.png",
+  "stats": {
+   "hp": [
+    640,
+    109
+   ],
+   "mp": [
+    275,
+    35
+   ],
+   "armor": [
+    36,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.75
+   ],
+   "mp5": [
+    7,
+    0.45
+   ],
+   "ad": [
+    62,
+    3
+   ],
+   "as": [
+    0.721,
+    2.7
+   ],
+   "asRatio": 0.721,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Nunu": {
+  "key": "Nunu",
+  "name": "Nunu & Willump",
+  "title": "The Boy and His Yeti",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Nunu.png",
+  "stats": {
+   "hp": [
+    610,
+    90
+   ],
+   "mp": [
+    280,
+    42
+   ],
+   "armor": [
+    29,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5,
+    0.8
+   ],
+   "mp5": [
+    7,
+    0.5
+   ],
+   "ad": [
+    61,
+    3
+   ],
+   "as": [
+    0.625,
+    2.25
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Olaf": {
+  "key": "Olaf",
+  "name": "Olaf",
+  "title": "The Berserker",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Olaf.png",
+  "stats": {
+   "hp": [
+    645,
+    119
+   ],
+   "mp": [
+    316,
+    50
+   ],
+   "armor": [
+    35,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    7.5,
+    0.6
+   ],
+   "ad": [
+    68,
+    4.7
+   ],
+   "as": [
+    0.72,
+    2.7
+   ],
+   "asRatio": 0.694,
+   "range": 125,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Orianna": {
+  "key": "Orianna",
+  "name": "Orianna",
+  "title": "The Lady of Clockwork",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Orianna.png",
+  "stats": {
+   "hp": [
+    565,
+    110
+   ],
+   "mp": [
+    418,
+    25
+   ],
+   "armor": [
+    20,
+    4.2
+   ],
+   "mr": [
+    26,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    44,
+    2.6
+   ],
+   "as": [
+    0.658,
+    3.5
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 525,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Ornn": {
+  "key": "Ornn",
+  "name": "Ornn",
+  "title": "The Fire Below the Mountain",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Ornn.png",
+  "stats": {
+   "hp": [
+    660,
+    109
+   ],
+   "mp": [
+    341,
+    65
+   ],
+   "armor": [
+    33,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    8,
+    0.6
+   ],
+   "ad": [
+    69,
+    3.5
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": 0.349999994039535,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Pantheon": {
+  "key": "Pantheon",
+  "name": "Pantheon",
+  "title": "The Unbreakable Spear",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Pantheon.png",
+  "stats": {
+   "hp": [
+    650,
+    109
+   ],
+   "mp": [
+    317,
+    31
+   ],
+   "armor": [
+    40,
+    4.95
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.65
+   ],
+   "mp5": [
+    7.35,
+    0.45
+   ],
+   "ad": [
+    64,
+    3.3
+   ],
+   "as": [
+    0.658,
+    2.95
+   ],
+   "asRatio": 0.658,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Poppy": {
+  "key": "Poppy",
+  "name": "Poppy",
+  "title": "Keeper of the Hammer",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Poppy.png",
+  "stats": {
+   "hp": [
+    610,
+    110
+   ],
+   "mp": [
+    300,
+    45
+   ],
+   "armor": [
+    35,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.8
+   ],
+   "mp5": [
+    7,
+    0.7
+   ],
+   "ad": [
+    56,
+    4
+   ],
+   "as": [
+    0.658,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": 0.375,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Pyke": {
+  "key": "Pyke",
+  "name": "Pyke",
+  "title": "The Bloodharbor Ripper",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Pyke.png",
+  "stats": {
+   "hp": [
+    670,
+    110
+   ],
+   "mp": [
+    415,
+    50
+   ],
+   "armor": [
+    37,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.5
+   ],
+   "mp5": [
+    8,
+    1
+   ],
+   "ad": [
+    62,
+    2
+   ],
+   "as": [
+    0.667,
+    2.5
+   ],
+   "asRatio": 0.666999995708465,
+   "range": 150,
+   "ms": 330,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Qiyana": {
+  "key": "Qiyana",
+  "name": "Qiyana",
+  "title": "Empress of the Elements",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Qiyana.png",
+  "stats": {
+   "hp": [
+    590,
+    115
+   ],
+   "mp": [
+    375,
+    60
+   ],
+   "armor": [
+    31,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.9
+   ],
+   "mp5": [
+    8,
+    0.7
+   ],
+   "ad": [
+    64,
+    3.1
+   ],
+   "as": [
+    0.688,
+    2.1
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 335,
+   "attackCastTime": 0.230000004172325,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Quinn": {
+  "key": "Quinn",
+  "name": "Quinn",
+  "title": "Demacia's Wings",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Quinn.png",
+  "stats": {
+   "hp": [
+    565,
+    107
+   ],
+   "mp": [
+    269,
+    35
+   ],
+   "armor": [
+    28,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    7,
+    0.4
+   ],
+   "ad": [
+    59,
+    3.2
+   ],
+   "as": [
+    0.668,
+    3.1
+   ],
+   "asRatio": 0.667999982833862,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Rakan": {
+  "key": "Rakan",
+  "name": "Rakan",
+  "title": "The Charmer",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Rakan.png",
+  "stats": {
+   "hp": [
+    610,
+    99
+   ],
+   "mp": [
+    315,
+    50
+   ],
+   "armor": [
+    30,
+    4.9
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5,
+    0.5
+   ],
+   "mp5": [
+    8.75,
+    0.5
+   ],
+   "ad": [
+    62,
+    3.5
+   ],
+   "as": [
+    0.635,
+    3
+   ],
+   "asRatio": 0.634999990463256,
+   "range": 300,
+   "ms": 335,
+   "attackCastTime": 0.270000010728836,
+   "attackTotalTime": 1.57500004768371
+  }
+ },
+ "Rammus": {
+  "key": "Rammus",
+  "name": "Rammus",
+  "title": "The Armordillo",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Rammus.png",
+  "stats": {
+   "hp": [
+    645,
+    100
+   ],
+   "mp": [
+    310,
+    33
+   ],
+   "armor": [
+    35,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.55
+   ],
+   "mp5": [
+    7.85,
+    0.5
+   ],
+   "ad": [
+    65,
+    2.75
+   ],
+   "as": [
+    0.7,
+    2.215
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "RekSai": {
+  "key": "RekSai",
+  "name": "Rek'Sai",
+  "title": "The Void Burrower",
+  "resource": "Fury",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "RekSai.png",
+  "stats": {
+   "hp": [
+    600,
+    99
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    35,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    2.5,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    62,
+    3
+   ],
+   "as": [
+    0.667,
+    2
+   ],
+   "asRatio": 0.666999995708465,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": 0.400000005960464,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Rell": {
+  "key": "Rell",
+  "name": "Rell",
+  "title": "The Iron Maiden",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Rell.png",
+  "stats": {
+   "hp": [
+    620,
+    104
+   ],
+   "mp": [
+    320,
+    40
+   ],
+   "armor": [
+    30,
+    4
+   ],
+   "mr": [
+    28,
+    1.8
+   ],
+   "hp5": [
+    7.5,
+    0.85
+   ],
+   "mp5": [
+    7,
+    0.7
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 315,
+   "attackCastTime": 0.42,
+   "attackTotalTime": 2
+  }
+ },
+ "Renata": {
+  "key": "Renata",
+  "name": "Renata Glasc",
+  "title": "The Chem-Baroness",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Renata.png",
+  "stats": {
+   "hp": [
+    545,
+    94
+   ],
+   "mp": [
+    350,
+    50
+   ],
+   "armor": [
+    27,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.5
+   ],
+   "ad": [
+    49,
+    3
+   ],
+   "as": [
+    0.625,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Renekton": {
+  "key": "Renekton",
+  "name": "Renekton",
+  "title": "The Butcher of the Sands",
+  "resource": "Fury",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Renekton.png",
+  "stats": {
+   "hp": [
+    660,
+    111
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    35,
+    5.2
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.75
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    69,
+    4.15
+   ],
+   "as": [
+    0.665,
+    2.75
+   ],
+   "asRatio": 0.665000021457672,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Rengar": {
+  "key": "Rengar",
+  "name": "Rengar",
+  "title": "The Pridestalker",
+  "resource": "Ferocity",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Rengar.png",
+  "stats": {
+   "hp": [
+    590,
+    104
+   ],
+   "mp": [
+    4,
+    0
+   ],
+   "armor": [
+    34,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    68,
+    3
+   ],
+   "as": [
+    0.667,
+    3
+   ],
+   "asRatio": 0.666999995708465,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.5
+  }
+ },
+ "Riven": {
+  "key": "Riven",
+  "name": "Riven",
+  "title": "The Exile",
+  "resource": "None",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Riven.png",
+  "stats": {
+   "hp": [
+    630,
+    100
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    33,
+    4.4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    64,
+    3
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Rumble": {
+  "key": "Rumble",
+  "name": "Rumble",
+  "title": "The Mechanized Menace",
+  "resource": "Heat",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Rumble.png",
+  "stats": {
+   "hp": [
+    640,
+    105
+   ],
+   "mp": [
+    150,
+    0
+   ],
+   "armor": [
+    36,
+    4.7
+   ],
+   "mr": [
+    28,
+    1.55
+   ],
+   "hp5": [
+    7,
+    0.6
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    64,
+    3.2
+   ],
+   "as": [
+    0.644,
+    1.85
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Ryze": {
+  "key": "Ryze",
+  "name": "Ryze",
+  "title": "The Rune Mage",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Ryze.png",
+  "stats": {
+   "hp": [
+    620,
+    124
+   ],
+   "mp": [
+    300,
+    70
+   ],
+   "armor": [
+    22,
+    4.7
+   ],
+   "mr": [
+    32,
+    1.3
+   ],
+   "hp5": [
+    8,
+    0.8
+   ],
+   "mp5": [
+    8,
+    1
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.658,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Samira": {
+  "key": "Samira",
+  "name": "Samira",
+  "title": "The Desert Rose",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Samira.png",
+  "stats": {
+   "hp": [
+    630,
+    108
+   ],
+   "mp": [
+    349,
+    38
+   ],
+   "armor": [
+    26,
+    4.7
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.25,
+    0.55
+   ],
+   "mp5": [
+    8.2,
+    0.7
+   ],
+   "ad": [
+    57,
+    3
+   ],
+   "as": [
+    0.658,
+    3.3
+   ],
+   "asRatio": 0.658,
+   "range": 500,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sejuani": {
+  "key": "Sejuani",
+  "name": "Sejuani",
+  "title": "Fury of the North",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Sejuani.png",
+  "stats": {
+   "hp": [
+    630,
+    114
+   ],
+   "mp": [
+    400,
+    40
+   ],
+   "armor": [
+    34,
+    5.45
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    1
+   ],
+   "mp5": [
+    7,
+    0.7
+   ],
+   "ad": [
+    66,
+    4
+   ],
+   "as": [
+    0.688,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Senna": {
+  "key": "Senna",
+  "name": "Senna",
+  "title": "The Redeemer",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Senna.png",
+  "stats": {
+   "hp": [
+    530,
+    89
+   ],
+   "mp": [
+    350,
+    45
+   ],
+   "armor": [
+    25,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.7
+   ],
+   "ad": [
+    50,
+    0
+   ],
+   "as": [
+    0.625,
+    2.6
+   ],
+   "asRatio": 0.4,
+   "range": 600,
+   "ms": 330,
+   "attackCastTime": 0.5,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Seraphine": {
+  "key": "Seraphine",
+  "name": "Seraphine",
+  "title": "The Starry-Eyed Songstress",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Seraphine.png",
+  "stats": {
+   "hp": [
+    570,
+    95
+   ],
+   "mp": [
+    360,
+    40
+   ],
+   "armor": [
+    26,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    11.5,
+    0.95
+   ],
+   "ad": [
+    50,
+    3
+   ],
+   "as": [
+    0.669,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sett": {
+  "key": "Sett",
+  "name": "Sett",
+  "title": "The Boss",
+  "resource": "Grit",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Sett.png",
+  "stats": {
+   "hp": [
+    670,
+    114
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    33,
+    4.7
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    4
+   ],
+   "as": [
+    0.625,
+    1.75
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Shaco": {
+  "key": "Shaco",
+  "name": "Shaco",
+  "title": "The Demon Jester",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Shaco.png",
+  "stats": {
+   "hp": [
+    630,
+    99
+   ],
+   "mp": [
+    297,
+    40
+   ],
+   "armor": [
+    30,
+    4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.55
+   ],
+   "mp5": [
+    6,
+    0.35
+   ],
+   "ad": [
+    63,
+    3
+   ],
+   "as": [
+    0.694,
+    3
+   ],
+   "asRatio": 0.694000005722045,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Shen": {
+  "key": "Shen",
+  "name": "Shen",
+  "title": "The Eye of Twilight",
+  "resource": "Energy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Shen.png",
+  "stats": {
+   "hp": [
+    610,
+    99
+   ],
+   "mp": [
+    400,
+    0
+   ],
+   "armor": [
+    34,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.75
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    64,
+    3
+   ],
+   "as": [
+    0.751,
+    3
+   ],
+   "asRatio": 0.651000022888183,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": 0.266660004854202,
+   "attackTotalTime": 1.53600001335144
+  }
+ },
+ "Shyvana": {
+  "key": "Shyvana",
+  "name": "Shyvana",
+  "title": "The Half-Dragon",
+  "resource": "Fury",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Shyvana.png",
+  "stats": {
+   "hp": [
+    625,
+    95
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    35,
+    4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.65
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    62,
+    4
+   ],
+   "as": [
+    0.638,
+    2
+   ],
+   "asRatio": 0.638,
+   "range": 150,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Singed": {
+  "key": "Singed",
+  "name": "Singed",
+  "title": "The Mad Chemist",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Singed.png",
+  "stats": {
+   "hp": [
+    650,
+    96
+   ],
+   "mp": [
+    330,
+    45
+   ],
+   "armor": [
+    34,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9.5,
+    0.55
+   ],
+   "mp5": [
+    7.5,
+    0.55
+   ],
+   "ad": [
+    63,
+    3.4
+   ],
+   "as": [
+    0.7,
+    1.9
+   ],
+   "asRatio": 0.69,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sion": {
+  "key": "Sion",
+  "name": "Sion",
+  "title": "The Undead Juggernaut",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Sion.png",
+  "stats": {
+   "hp": [
+    655,
+    95
+   ],
+   "mp": [
+    400,
+    52
+   ],
+   "armor": [
+    36,
+    4.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.8
+   ],
+   "mp5": [
+    8,
+    0.6
+   ],
+   "ad": [
+    68,
+    4
+   ],
+   "as": [
+    0.679,
+    1.3
+   ],
+   "asRatio": 0.67900002002716,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sivir": {
+  "key": "Sivir",
+  "name": "Sivir",
+  "title": "The Battle Mistress",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Sivir.png",
+  "stats": {
+   "hp": [
+    600,
+    104
+   ],
+   "mp": [
+    340,
+    45
+   ],
+   "armor": [
+    30,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.25,
+    0.55
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    60,
+    2.5
+   ],
+   "as": [
+    0.625,
+    1.6
+   ],
+   "asRatio": 0.625,
+   "range": 500,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Skarner": {
+  "key": "Skarner",
+  "name": "Skarner",
+  "title": "The Primordial Sovereign",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Skarner.png",
+  "stats": {
+   "hp": [
+    630,
+    110
+   ],
+   "mp": [
+    320,
+    40
+   ],
+   "armor": [
+    33,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.75
+   ],
+   "mp5": [
+    7.2,
+    0.75
+   ],
+   "ad": [
+    63,
+    5
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 335,
+   "attackCastTime": 0.3,
+   "attackTotalTime": 1.6
+  }
+ },
+ "Smolder": {
+  "key": "Smolder",
+  "name": "Smolder",
+  "title": "The Fiery Fledgling",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Smolder.png",
+  "stats": {
+   "hp": [
+    575,
+    100
+   ],
+   "mp": [
+    300,
+    40
+   ],
+   "armor": [
+    24,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.6
+   ],
+   "mp5": [
+    8.5,
+    0.7
+   ],
+   "ad": [
+    58,
+    2.3
+   ],
+   "as": [
+    0.638,
+    4
+   ],
+   "asRatio": 0.638,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sona": {
+  "key": "Sona",
+  "name": "Sona",
+  "title": "Maven of the Strings",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Sona.png",
+  "stats": {
+   "hp": [
+    550,
+    91
+   ],
+   "mp": [
+    340,
+    45
+   ],
+   "armor": [
+    26,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    11.5,
+    0.4
+   ],
+   "ad": [
+    49,
+    3
+   ],
+   "as": [
+    0.644,
+    2.3
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Soraka": {
+  "key": "Soraka",
+  "name": "Soraka",
+  "title": "The Starchild",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Soraka.png",
+  "stats": {
+   "hp": [
+    605,
+    88
+   ],
+   "mp": [
+    425,
+    40
+   ],
+   "armor": [
+    32,
+    5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    2.5,
+    0.5
+   ],
+   "mp5": [
+    11.5,
+    0.4
+   ],
+   "ad": [
+    50,
+    3
+   ],
+   "as": [
+    0.625,
+    2.14
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Swain": {
+  "key": "Swain",
+  "name": "Swain",
+  "title": "The Noxian Grand General",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Swain.png",
+  "stats": {
+   "hp": [
+    595,
+    99
+   ],
+   "mp": [
+    400,
+    29
+   ],
+   "armor": [
+    23,
+    4.7
+   ],
+   "mr": [
+    34,
+    1.55
+   ],
+   "hp5": [
+    3,
+    0.5
+   ],
+   "mp5": [
+    10,
+    0.8
+   ],
+   "ad": [
+    58,
+    2.7
+   ],
+   "as": [
+    0.625,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Sylas": {
+  "key": "Sylas",
+  "name": "Sylas",
+  "title": "The Unshackled",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Sylas.png",
+  "stats": {
+   "hp": [
+    600,
+    122
+   ],
+   "mp": [
+    400,
+    70
+   ],
+   "armor": [
+    29,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.55
+   ],
+   "hp5": [
+    9,
+    0.9
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    61,
+    3
+   ],
+   "as": [
+    0.645,
+    3.5
+   ],
+   "asRatio": 0.644999980926513,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": 0.259999990463256,
+   "attackTotalTime": 1.54999995231628
+  }
+ },
+ "Syndra": {
+  "key": "Syndra",
+  "name": "Syndra",
+  "title": "The Dark Sovereign",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Syndra.png",
+  "stats": {
+   "hp": [
+    583,
+    100
+   ],
+   "mp": [
+    480,
+    40
+   ],
+   "armor": [
+    25,
+    4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    54,
+    2.9
+   ],
+   "as": [
+    0.658,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "TahmKench": {
+  "key": "TahmKench",
+  "name": "Tahm Kench",
+  "title": "The River King",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "TahmKench.png",
+  "stats": {
+   "hp": [
+    640,
+    103
+   ],
+   "mp": [
+    325,
+    50
+   ],
+   "armor": [
+    39,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    1
+   ],
+   "ad": [
+    56,
+    3.2
+   ],
+   "as": [
+    0.658,
+    2.5
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 175,
+   "ms": 335,
+   "attackCastTime": 0.379999995231628,
+   "attackTotalTime": 1.51900005340576
+  }
+ },
+ "Taliyah": {
+  "key": "Taliyah",
+  "name": "Taliyah",
+  "title": "The Stoneweaver",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Taliyah.png",
+  "stats": {
+   "hp": [
+    550,
+    104
+   ],
+   "mp": [
+    470,
+    30
+   ],
+   "armor": [
+    18,
+    4.7
+   ],
+   "mr": [
+    28,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.65
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    58,
+    3.3
+   ],
+   "as": [
+    0.658,
+    1.36
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Talon": {
+  "key": "Talon",
+  "name": "Talon",
+  "title": "The Blade's Shadow",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Talon.png",
+  "stats": {
+   "hp": [
+    658,
+    109
+   ],
+   "mp": [
+    400,
+    37
+   ],
+   "armor": [
+    30,
+    4.7
+   ],
+   "mr": [
+    36,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.75
+   ],
+   "mp5": [
+    7.6,
+    0.8
+   ],
+   "ad": [
+    68,
+    3.1
+   ],
+   "as": [
+    0.625,
+    2.9
+   ],
+   "asRatio": 0.625,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": 0.197999998927116,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Taric": {
+  "key": "Taric",
+  "name": "Taric",
+  "title": "The Shield of Valoran",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Taric.png",
+  "stats": {
+   "hp": [
+    645,
+    99
+   ],
+   "mp": [
+    300,
+    60
+   ],
+   "armor": [
+    40,
+    4.3
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.5
+   ],
+   "mp5": [
+    8.5,
+    0.8
+   ],
+   "ad": [
+    55,
+    3.5
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Teemo": {
+  "key": "Teemo",
+  "name": "Teemo",
+  "title": "The Swift Scout",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Teemo.png",
+  "stats": {
+   "hp": [
+    615,
+    104
+   ],
+   "mp": [
+    334,
+    25
+   ],
+   "armor": [
+    24,
+    4.5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.65
+   ],
+   "mp5": [
+    9.6,
+    0.45
+   ],
+   "ad": [
+    54,
+    3
+   ],
+   "as": [
+    0.69,
+    3.38
+   ],
+   "asRatio": 0.689999997615814,
+   "range": 500,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Thresh": {
+  "key": "Thresh",
+  "name": "Thresh",
+  "title": "The Chain Warden",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Thresh.png",
+  "stats": {
+   "hp": [
+    620,
+    120
+   ],
+   "mp": [
+    274,
+    44
+   ],
+   "armor": [
+    33,
+    0
+   ],
+   "mr": [
+    30,
+    1.55
+   ],
+   "hp5": [
+    7,
+    0.55
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    54,
+    2.2
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 450,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Tristana": {
+  "key": "Tristana",
+  "name": "Tristana",
+  "title": "The Yordle Gunner",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Tristana.png",
+  "stats": {
+   "hp": [
+    640,
+    102
+   ],
+   "mp": [
+    300,
+    32
+   ],
+   "armor": [
+    30,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    4,
+    0.5
+   ],
+   "mp5": [
+    7.2,
+    0.45
+   ],
+   "ad": [
+    60,
+    3.4
+   ],
+   "as": [
+    0.656,
+    1.5
+   ],
+   "asRatio": 0.694,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Trundle": {
+  "key": "Trundle",
+  "name": "Trundle",
+  "title": "The Troll King",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Trundle.png",
+  "stats": {
+   "hp": [
+    650,
+    110
+   ],
+   "mp": [
+    340,
+    45
+   ],
+   "armor": [
+    37,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.75
+   ],
+   "mp5": [
+    7.5,
+    0.6
+   ],
+   "ad": [
+    68,
+    4.5
+   ],
+   "as": [
+    0.67,
+    2.9
+   ],
+   "asRatio": 0.6700000166893,
+   "range": 175,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Tryndamere": {
+  "key": "Tryndamere",
+  "name": "Tryndamere",
+  "title": "The Barbarian King",
+  "resource": "Fury",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Tryndamere.png",
+  "stats": {
+   "hp": [
+    696,
+    108
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    33,
+    4.8
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8.5,
+    0.9
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    66,
+    4.5
+   ],
+   "as": [
+    0.67,
+    3.4
+   ],
+   "asRatio": 0.725,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "TwistedFate": {
+  "key": "TwistedFate",
+  "name": "Twisted Fate",
+  "title": "The Card Master",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "TwistedFate.png",
+  "stats": {
+   "hp": [
+    604,
+    108
+   ],
+   "mp": [
+    333,
+    39
+   ],
+   "armor": [
+    24,
+    4.35
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    52,
+    2.5
+   ],
+   "as": [
+    0.625,
+    2.5
+   ],
+   "asRatio": 0.651000022888183,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Twitch": {
+  "key": "Twitch",
+  "name": "Twitch",
+  "title": "The Plague Rat",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Twitch.png",
+  "stats": {
+   "hp": [
+    630,
+    98
+   ],
+   "mp": [
+    300,
+    40
+   ],
+   "armor": [
+    27,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.75,
+    0.6
+   ],
+   "mp5": [
+    7.25,
+    0.7
+   ],
+   "ad": [
+    59,
+    3
+   ],
+   "as": [
+    0.679,
+    3
+   ],
+   "asRatio": 0.67900002002716,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Udyr": {
+  "key": "Udyr",
+  "name": "Udyr",
+  "title": "The Spirit Walker",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Udyr.png",
+  "stats": {
+   "hp": [
+    664,
+    92
+   ],
+   "mp": [
+    271,
+    50
+   ],
+   "armor": [
+    31,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6,
+    0.75
+   ],
+   "mp5": [
+    7.5,
+    0.45
+   ],
+   "ad": [
+    62,
+    4
+   ],
+   "as": [
+    0.65,
+    3
+   ],
+   "asRatio": 0.6499999761581421,
+   "range": 125,
+   "ms": 350,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Urgot": {
+  "key": "Urgot",
+  "name": "Urgot",
+  "title": "The Dreadnought",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Urgot.png",
+  "stats": {
+   "hp": [
+    655,
+    102
+   ],
+   "mp": [
+    340,
+    45
+   ],
+   "armor": [
+    36,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.7
+   ],
+   "mp5": [
+    7.25,
+    0.8
+   ],
+   "ad": [
+    63,
+    4
+   ],
+   "as": [
+    0.625,
+    3.75
+   ],
+   "asRatio": 0.625,
+   "range": 350,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Varus": {
+  "key": "Varus",
+  "name": "Varus",
+  "title": "The Arrow of Retribution",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Varus.png",
+  "stats": {
+   "hp": [
+    600,
+    105
+   ],
+   "mp": [
+    320,
+    40
+   ],
+   "armor": [
+    24,
+    4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    59,
+    3.4
+   ],
+   "as": [
+    0.658,
+    3.5
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 575,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Vayne": {
+  "key": "Vayne",
+  "name": "Vayne",
+  "title": "The Night Hunter",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Vayne.png",
+  "stats": {
+   "hp": [
+    580,
+    98
+   ],
+   "mp": [
+    232,
+    35
+   ],
+   "armor": [
+    23,
+    4.6
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    5.5,
+    0.4
+   ],
+   "mp5": [
+    7,
+    0.4
+   ],
+   "ad": [
+    60,
+    2.35
+   ],
+   "as": [
+    0.658,
+    2.8
+   ],
+   "asRatio": 0.658,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Veigar": {
+  "key": "Veigar",
+  "name": "Veigar",
+  "title": "The Tiny Master of Evil",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Veigar.png",
+  "stats": {
+   "hp": [
+    580,
+    108
+   ],
+   "mp": [
+    490,
+    26
+   ],
+   "armor": [
+    18,
+    5.2
+   ],
+   "mr": [
+    32,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    52,
+    2.7
+   ],
+   "as": [
+    0.625,
+    2.24
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Velkoz": {
+  "key": "Velkoz",
+  "name": "Vel'Koz",
+  "title": "The Eye of the Void",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Velkoz.png",
+  "stats": {
+   "hp": [
+    590,
+    102
+   ],
+   "mp": [
+    469,
+    21
+   ],
+   "armor": [
+    22,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    3.1416
+   ],
+   "as": [
+    0.643,
+    1.59
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Vex": {
+  "key": "Vex",
+  "name": "Vex",
+  "title": "The Gloomist",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Vex.png",
+  "stats": {
+   "hp": [
+    590,
+    104
+   ],
+   "mp": [
+    490,
+    32
+   ],
+   "armor": [
+    23,
+    4.45
+   ],
+   "mr": [
+    28,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    54,
+    2.75
+   ],
+   "as": [
+    0.669,
+    1
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Vi": {
+  "key": "Vi",
+  "name": "Vi",
+  "title": "The Piltover Enforcer",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Vi.png",
+  "stats": {
+   "hp": [
+    655,
+    105
+   ],
+   "mp": [
+    295,
+    65
+   ],
+   "armor": [
+    30,
+    4.7
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    10,
+    1
+   ],
+   "mp5": [
+    8,
+    0.65
+   ],
+   "ad": [
+    61,
+    3.5
+   ],
+   "as": [
+    0.644,
+    2
+   ],
+   "asRatio": 0.643999993801116,
+   "range": 125,
+   "ms": 340,
+   "attackCastTime": 0.360000014305114,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Viego": {
+  "key": "Viego",
+  "name": "Viego",
+  "title": "The Ruined King",
+  "resource": "None",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Viego.png",
+  "stats": {
+   "hp": [
+    630,
+    109
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    34,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.7
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    57,
+    4
+   ],
+   "as": [
+    0.658,
+    2.75
+   ],
+   "asRatio": 0.658,
+   "range": 200,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Viktor": {
+  "key": "Viktor",
+  "name": "Viktor",
+  "title": "The Herald of the Arcane",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Viktor.png",
+  "stats": {
+   "hp": [
+    600,
+    105
+   ],
+   "mp": [
+    405,
+    45
+   ],
+   "armor": [
+    23,
+    4.4
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    8,
+    0.65
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    53,
+    3
+   ],
+   "as": [
+    0.658,
+    2.11
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Vladimir": {
+  "key": "Vladimir",
+  "name": "Vladimir",
+  "title": "The Crimson Reaper",
+  "resource": "Crimson Rush",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Vladimir.png",
+  "stats": {
+   "hp": [
+    600,
+    110
+   ],
+   "mp": [
+    2,
+    0
+   ],
+   "armor": [
+    24,
+    4.5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7,
+    0.6
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.658,
+    2
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 450,
+   "ms": 330,
+   "attackCastTime": 0.300000011920928,
+   "attackTotalTime": 1.51999998092651
+  }
+ },
+ "Volibear": {
+  "key": "Volibear",
+  "name": "Volibear",
+  "title": "The Relentless Storm",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Volibear.png",
+  "stats": {
+   "hp": [
+    650,
+    104
+   ],
+   "mp": [
+    350,
+    70
+   ],
+   "armor": [
+    35,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    9,
+    0.75
+   ],
+   "mp5": [
+    6.25,
+    0.5
+   ],
+   "ad": [
+    65,
+    3.5
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.7,
+   "range": 150,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Warwick": {
+  "key": "Warwick",
+  "name": "Warwick",
+  "title": "The Uncaged Wrath of Zaun",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Warwick.png",
+  "stats": {
+   "hp": [
+    620,
+    99
+   ],
+   "mp": [
+    280,
+    35
+   ],
+   "armor": [
+    33,
+    4.4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    4,
+    0.75
+   ],
+   "mp5": [
+    7.45,
+    0.6
+   ],
+   "ad": [
+    65,
+    2.5
+   ],
+   "as": [
+    0.638,
+    2
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 125,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "MonkeyKing": {
+  "key": "MonkeyKing",
+  "name": "Wukong",
+  "title": "The Monkey King",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "MonkeyKing.png",
+  "stats": {
+   "hp": [
+    610,
+    99
+   ],
+   "mp": [
+    330,
+    65
+   ],
+   "armor": [
+    31,
+    4.7
+   ],
+   "mr": [
+    28,
+    2.05
+   ],
+   "hp5": [
+    5.5,
+    0.65
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    66,
+    3.5
+   ],
+   "as": [
+    0.69,
+    3
+   ],
+   "asRatio": 0.657999992370605,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Xayah": {
+  "key": "Xayah",
+  "name": "Xayah",
+  "title": "The Rebel",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Xayah.png",
+  "stats": {
+   "hp": [
+    630,
+    107
+   ],
+   "mp": [
+    340,
+    40
+   ],
+   "armor": [
+    25,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.25,
+    0.75
+   ],
+   "mp5": [
+    8.25,
+    0.8
+   ],
+   "ad": [
+    60,
+    3
+   ],
+   "as": [
+    0.658,
+    3.9
+   ],
+   "asRatio": 0.658,
+   "range": 525,
+   "ms": 330,
+   "attackCastTime": 0.282999992370605,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Xerath": {
+  "key": "Xerath",
+  "name": "Xerath",
+  "title": "The Magus Ascendant",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Xerath.png",
+  "stats": {
+   "hp": [
+    575,
+    106
+   ],
+   "mp": [
+    400,
+    22
+   ],
+   "armor": [
+    22,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.55
+   ],
+   "mp5": [
+    6.85,
+    0.8
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.658,
+    1.36
+   ],
+   "asRatio": 0.625,
+   "range": 525,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "XinZhao": {
+  "key": "XinZhao",
+  "name": "Xin Zhao",
+  "title": "The Seneschal of Demacia",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "XinZhao.png",
+  "stats": {
+   "hp": [
+    620,
+    106
+   ],
+   "mp": [
+    274,
+    55
+   ],
+   "armor": [
+    35,
+    4.4
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.7
+   ],
+   "mp5": [
+    7.25,
+    0.45
+   ],
+   "ad": [
+    63,
+    3
+   ],
+   "as": [
+    0.645,
+    3.5
+   ],
+   "asRatio": 0.644999980926513,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": 0.289999991655349,
+   "attackTotalTime": 1.54999995231628
+  }
+ },
+ "Yasuo": {
+  "key": "Yasuo",
+  "name": "Yasuo",
+  "title": "The Unforgiven",
+  "resource": "Flow",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Yasuo.png",
+  "stats": {
+   "hp": [
+    590,
+    110
+   ],
+   "mp": [
+    100,
+    0
+   ],
+   "armor": [
+    32,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    6.5,
+    0.9
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    2.5
+   ],
+   "as": [
+    0.697,
+    3.5
+   ],
+   "asRatio": 0.6700000166893,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Yone": {
+  "key": "Yone",
+  "name": "Yone",
+  "title": "The Unforgotten",
+  "resource": "Flow",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Yone.png",
+  "stats": {
+   "hp": [
+    620,
+    105
+   ],
+   "mp": [
+    500,
+    0
+   ],
+   "armor": [
+    33,
+    4.6
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.75
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    62,
+    2
+   ],
+   "as": [
+    0.625,
+    3.5
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Yorick": {
+  "key": "Yorick",
+  "name": "Yorick",
+  "title": "Shepherd of Souls",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Yorick.png",
+  "stats": {
+   "hp": [
+    650,
+    114
+   ],
+   "mp": [
+    300,
+    60
+   ],
+   "armor": [
+    36,
+    4.5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    8,
+    0.8
+   ],
+   "mp5": [
+    7.5,
+    0.75
+   ],
+   "ad": [
+    62,
+    5
+   ],
+   "as": [
+    0.625,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": 0.330000013113021,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Yunara": {
+  "key": "Yunara",
+  "name": "Yunara",
+  "title": "The Unbroken Faith",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Yunara.png",
+  "stats": {
+   "hp": [
+    590,
+    110
+   ],
+   "mp": [
+    275,
+    45
+   ],
+   "armor": [
+    25,
+    4.4
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    4,
+    0.55
+   ],
+   "mp5": [
+    7.5,
+    0.75
+   ],
+   "ad": [
+    55,
+    3
+   ],
+   "as": [
+    0.65,
+    2
+   ],
+   "asRatio": 0.65,
+   "range": 575,
+   "ms": 325,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.538
+  }
+ },
+ "Yuumi": {
+  "key": "Yuumi",
+  "name": "Yuumi",
+  "title": "The Magical Cat",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Yuumi.png",
+  "stats": {
+   "hp": [
+    500,
+    69
+   ],
+   "mp": [
+    440,
+    45
+   ],
+   "armor": [
+    25,
+    4.2
+   ],
+   "mr": [
+    25,
+    1.1
+   ],
+   "hp5": [
+    5,
+    0.55
+   ],
+   "mp5": [
+    10,
+    0.4
+   ],
+   "ad": [
+    49,
+    3.1
+   ],
+   "as": [
+    0.625,
+    1
+   ],
+   "asRatio": 0.625,
+   "range": 425,
+   "ms": 330,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.60000002384185
+  }
+ },
+ "Zaahen": {
+  "key": "Zaahen",
+  "name": "Zaahen",
+  "title": "The Unsundered",
+  "resource": "Mana",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Zaahen.png",
+  "stats": {
+   "hp": [
+    640,
+    114
+   ],
+   "mp": [
+    350,
+    55
+   ],
+   "armor": [
+    36,
+    5
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    7.5,
+    0.8
+   ],
+   "mp5": [
+    8.15,
+    0.75
+   ],
+   "ad": [
+    63,
+    4
+   ],
+   "as": [
+    0.625,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 175,
+   "ms": 345,
+   "attackCastTime": 0.25,
+   "attackTotalTime": 1.6
+  }
+ },
+ "Zac": {
+  "key": "Zac",
+  "name": "Zac",
+  "title": "The Secret Weapon",
+  "resource": "Health",
+  "rangeType": "Melee",
+  "adaptiveType": "Magic",
+  "icon": "Zac.png",
+  "stats": {
+   "hp": [
+    685,
+    109
+   ],
+   "mp": [
+    0,
+    0
+   ],
+   "armor": [
+    33,
+    5.2
+   ],
+   "mr": [
+    32,
+    2.05
+   ],
+   "hp5": [
+    5,
+    0.5
+   ],
+   "mp5": [
+    0,
+    0
+   ],
+   "ad": [
+    60,
+    3.4
+   ],
+   "as": [
+    0.736,
+    1.6
+   ],
+   "asRatio": 0.638000011444091,
+   "range": 175,
+   "ms": 340,
+   "attackCastTime": 0.363000005483627,
+   "attackTotalTime": 1.567999958992
+  }
+ },
+ "Zed": {
+  "key": "Zed",
+  "name": "Zed",
+  "title": "The Master of Shadows",
+  "resource": "Energy",
+  "rangeType": "Melee",
+  "adaptiveType": "Physical",
+  "icon": "Zed.png",
+  "stats": {
+   "hp": [
+    654,
+    99
+   ],
+   "mp": [
+    200,
+    0
+   ],
+   "armor": [
+    32,
+    4.7
+   ],
+   "mr": [
+    29,
+    2.05
+   ],
+   "hp5": [
+    7,
+    0.65
+   ],
+   "mp5": [
+    50,
+    0
+   ],
+   "ad": [
+    63,
+    3.4
+   ],
+   "as": [
+    0.651,
+    3.3
+   ],
+   "asRatio": 0.651000022888183,
+   "range": 125,
+   "ms": 345,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Zeri": {
+  "key": "Zeri",
+  "name": "Zeri",
+  "title": "The Spark of Zaun",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Physical",
+  "icon": "Zeri.png",
+  "stats": {
+   "hp": [
+    600,
+    110
+   ],
+   "mp": [
+    250,
+    45
+   ],
+   "armor": [
+    24,
+    4.2
+   ],
+   "mr": [
+    33,
+    1.1
+   ],
+   "hp5": [
+    3.25,
+    0.7
+   ],
+   "mp5": [
+    6,
+    0.8
+   ],
+   "ad": [
+    56,
+    2
+   ],
+   "as": [
+    0.658,
+    2
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 330,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Ziggs": {
+  "key": "Ziggs",
+  "name": "Ziggs",
+  "title": "The Hexplosives Expert",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Ziggs.png",
+  "stats": {
+   "hp": [
+    606,
+    106
+   ],
+   "mp": [
+    420,
+    40
+   ],
+   "armor": [
+    21,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    6.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.8
+   ],
+   "ad": [
+    55,
+    3.1
+   ],
+   "as": [
+    0.656,
+    2
+   ],
+   "asRatio": 0.656000018119812,
+   "range": 550,
+   "ms": 325,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Zilean": {
+  "key": "Zilean",
+  "name": "Zilean",
+  "title": "The Chronokeeper",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Zilean.png",
+  "stats": {
+   "hp": [
+    574,
+    96
+   ],
+   "mp": [
+    452,
+    50
+   ],
+   "armor": [
+    24,
+    5
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.5
+   ],
+   "mp5": [
+    11.35,
+    0.8
+   ],
+   "ad": [
+    52,
+    3
+   ],
+   "as": [
+    0.658,
+    2.13
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 335,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Zoe": {
+  "key": "Zoe",
+  "name": "Zoe",
+  "title": "The Aspect of Twilight",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Zoe.png",
+  "stats": {
+   "hp": [
+    630,
+    106
+   ],
+   "mp": [
+    425,
+    25
+   ],
+   "armor": [
+    21,
+    4.7
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    7.5,
+    0.6
+   ],
+   "mp5": [
+    8,
+    0.65
+   ],
+   "ad": [
+    58,
+    3.3
+   ],
+   "as": [
+    0.658,
+    2.5
+   ],
+   "asRatio": 0.625,
+   "range": 550,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ },
+ "Zyra": {
+  "key": "Zyra",
+  "name": "Zyra",
+  "title": "Rise of the Thorns",
+  "resource": "Mana",
+  "rangeType": "Ranged",
+  "adaptiveType": "Magic",
+  "icon": "Zyra.png",
+  "stats": {
+   "hp": [
+    574,
+    93
+   ],
+   "mp": [
+    418,
+    25
+   ],
+   "armor": [
+    29,
+    4.2
+   ],
+   "mr": [
+    30,
+    1.3
+   ],
+   "hp5": [
+    5.5,
+    0.5
+   ],
+   "mp5": [
+    7,
+    0.8
+   ],
+   "ad": [
+    53,
+    3.2
+   ],
+   "as": [
+    0.681,
+    2.11
+   ],
+   "asRatio": 0.625,
+   "range": 575,
+   "ms": 340,
+   "attackCastTime": null,
+   "attackTotalTime": null
+  }
+ }
+}
