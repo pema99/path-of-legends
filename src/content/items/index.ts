@@ -33,9 +33,16 @@ export interface ItemInfo {
 
 const isBoots = (d: ItemData) => d.types.includes('Boots');
 
+/**
+ * Non-legendary items players keep as a full build slot, treated as buildable:
+ * Dark Seal (a 350 g starter whose Glory stacks are the point of buying it).
+ */
+export const SPECIAL_BUILDABLE = new Set([1082]);
+
 /** Items that can appear in builds: SR legendaries, boots and support upgrades. */
 export const buildableItems: ItemInfo[] = Object.values(itemData)
   .filter((d) => {
+    if (SPECIAL_BUILDABLE.has(d.id)) return true;
     if (d.cost <= 0 && !d.types.includes('Boots')) return false;
     // Only real boots: un-upgraded Boots (tier 1) aren't interesting to build or compare.
     if (isBoots(d)) return d.tier === 2;
@@ -150,7 +157,8 @@ const MIN_BUILD_SHARE = 2;
  */
 export function recommendedPool(champion: string, isMelee: boolean): number[] {
   const stats = popularItems.champions[champion];
-  const eligible = (id: number) => buyableBy(id, isMelee) && (itemInfo.get(id)?.data.tier ?? 0) > 1;
+  const eligible = (id: number) =>
+    buyableBy(id, isMelee) && ((itemInfo.get(id)?.data.tier ?? 0) > 1 || SPECIAL_BUILDABLE.has(id));
   if (!stats) return defaultPool.filter(eligible);
   const totalGames = Object.values(stats.games).reduce((a, b) => a + b, 0) || 1;
   const recommended = (byLane: Record<string, number>) => {

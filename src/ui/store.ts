@@ -3,10 +3,9 @@ import { persist } from 'zustand/middleware';
 import { kits } from '../content/champions';
 import { itemInfo, recommendedPool } from '../content/items';
 import { champions } from '../data';
-import { DEFAULT_CHAMPION } from '../model/defaults';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
-import { defaultInput } from '../model/defaults';
+import { DEFAULT_CHAMPION, initialInput } from '../model/defaults';
 import type { EvalMode } from '../model/evaluate';
 import type { MetricId } from '../model/metrics';
 import type { OptimizeResponse } from '../model/optimizer';
@@ -77,7 +76,7 @@ const initialOptimizer = (): OptimizerConfig => ({
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
-      input: defaultInput(),
+      input: initialInput(),
       maxOrder: [...kits.TahmKench.defaultMaxOrder],
       autoRanks: true,
       optimizer: initialOptimizer(),
@@ -137,7 +136,7 @@ export const useStore = create<State>()(
       set: (patch) => set(patch),
       reset: () =>
         set({
-          input: defaultInput(),
+          input: initialInput(),
           maxOrder: [...kits.TahmKench.defaultMaxOrder],
           autoRanks: true,
           optimizer: initialOptimizer(),

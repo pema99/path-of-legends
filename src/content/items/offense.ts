@@ -141,6 +141,16 @@ export const bloodlettersCurse: ItemBehavior = {
   },
 };
 
+// Dark Seal (starter, 350 g): "For every stack, gain 4 ability power, up to 40 at maximum stacks."
+// Glory: 2 stacks per kill, 1 per assist, max 10; lose 5 on death.
+export const darkSeal: ItemBehavior = {
+  id: 1082,
+  options: [
+    { id: 'stacks', label: 'Glory stacks', type: 'number', default: 10, min: 0, max: 10, step: 1, affects: ['damage'] },
+  ],
+  modifiers: (ctx) => [{ stat: 'ap', op: 'add', value: 4 * ctx.opt<number>('stacks'), kind: 'item' }],
+};
+
 // "For every stack, gain 5 ability power, up to 125 at maximum stacks."
 export const mejais: ItemBehavior = {
   id: 3041,

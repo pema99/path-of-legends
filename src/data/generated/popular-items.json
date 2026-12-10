@@ -6,11 +6,11 @@
  "champions": {
   "TahmKench": {
    "games": {
-    "top": 4911,
+    "top": 5022,
     "jungle": 32,
     "middle": 133,
     "bottom": 429,
-    "support": 6256
+    "support": 6364
    },
    "items": {
     "1001": {
@@ -18,7 +18,7 @@
      "jungle": 3.1,
      "middle": 4.5,
      "bottom": 4.2,
-     "support": 6.6
+     "support": 6.7
     },
     "2065": {
      "support": 0.1
@@ -27,6 +27,9 @@
      "top": 0.1,
      "bottom": 0.7,
      "support": 0.5
+    },
+    "2501": {
+     "top": 0
     },
     "2502": {
      "top": 10.6,
@@ -38,14 +41,14 @@
      "top": 2.9,
      "middle": 3.8,
      "bottom": 1.2,
-     "support": 1.6
+     "support": 1.7
     },
     "2510": {
-     "top": 59.6,
+     "top": 59.7,
      "jungle": 75,
      "middle": 66.2,
      "bottom": 74.6,
-     "support": 13.6
+     "support": 13.7
     },
     "2524": {
      "top": 0.2,
@@ -76,7 +79,7 @@
      "support": 0
     },
     "3009": {
-     "top": 16.8,
+     "top": 16.7,
      "jungle": 21.9,
      "middle": 12,
      "bottom": 36.6,
@@ -96,7 +99,7 @@
      "support": 0.2
     },
     "3047": {
-     "top": 49.2,
+     "top": 49.1,
      "jungle": 31.3,
      "middle": 30.8,
      "bottom": 36.8,
@@ -111,21 +114,21 @@
      "support": 0
     },
     "3065": {
-     "top": 19.3,
+     "top": 19.4,
      "jungle": 9.4,
      "middle": 16.5,
      "bottom": 26.3,
      "support": 22.9
     },
     "3068": {
-     "top": 9,
+     "top": 8.9,
      "jungle": 12.5,
      "middle": 2.3,
      "bottom": 1.2,
-     "support": 0.4
+     "support": 0.5
     },
     "3075": {
-     "top": 23.4,
+     "top": 23.3,
      "jungle": 25,
      "middle": 21.8,
      "bottom": 14.9,
@@ -135,13 +138,13 @@
      "top": 0
     },
     "3083": {
-     "top": 6.5,
+     "top": 6.6,
      "middle": 4.5,
      "bottom": 11.7,
      "support": 2.7
     },
     "3084": {
-     "top": 83.2,
+     "top": 83.3,
      "jungle": 59.4,
      "middle": 82,
      "bottom": 91.4,
@@ -169,7 +172,7 @@
     "3109": {
      "top": 0.5,
      "bottom": 0.5,
-     "support": 10.4
+     "support": 10.3
     },
     "3110": {
      "top": 1.4,
@@ -179,11 +182,11 @@
      "support": 1.9
     },
     "3111": {
-     "top": 27.3,
+     "top": 27.4,
      "jungle": 18.8,
      "middle": 40.6,
      "bottom": 19.8,
-     "support": 26.4
+     "support": 26.3
     },
     "3119": {
      "top": 0.1
@@ -193,7 +196,7 @@
      "middle": 0.8
     },
     "3143": {
-     "top": 7,
+     "top": 6.9,
      "jungle": 6.3,
      "middle": 7.5,
      "bottom": 10.3,
@@ -214,7 +217,7 @@
     },
     "3158": {
      "top": 0.2,
-     "support": 0.8
+     "support": 0.7
     },
     "3165": {
      "top": 0.1,
@@ -245,7 +248,7 @@
     },
     "3869": {
      "bottom": 0.2,
-     "support": 38.8
+     "support": 38.7
     },
     "3870": {
      "support": 0.1
@@ -255,7 +258,7 @@
     },
     "3876": {
      "bottom": 0.2,
-     "support": 48.9
+     "support": 49
     },
     "3877": {
      "support": 8.8
@@ -265,7 +268,7 @@
      "support": 0.1
     },
     "4401": {
-     "top": 0.9,
+     "top": 0.8,
      "middle": 0.8,
      "bottom": 2.1,
      "support": 0.8
@@ -274,11 +277,11 @@
      "top": 0.1
     },
     "4633": {
-     "top": 12,
+     "top": 12.1,
      "jungle": 12.5,
      "middle": 13.5,
      "bottom": 20,
-     "support": 0.8
+     "support": 0.9
     },
     "4645": {
      "top": 0,
@@ -343,6 +346,80 @@
      "jungle": 3.1,
      "bottom": 0.9,
      "support": 1.5
+    }
+   },
+   "runes": {
+    "top": {
+     "primary": [
+      8437,
+      8401,
+      8444,
+      8242
+     ],
+     "secondary": [
+      9104,
+      9111
+     ],
+     "shards": [
+      5005,
+      5001,
+      5001
+     ],
+     "games": 4860
+    },
+    "middle": {
+     "primary": [
+      8437,
+      8401,
+      8444,
+      8242
+     ],
+     "secondary": [
+      9104,
+      9111
+     ],
+     "shards": [
+      5005,
+      5001,
+      5001
+     ],
+     "games": 121
+    },
+    "bottom": {
+     "primary": [
+      8437,
+      8401,
+      8444,
+      8242
+     ],
+     "secondary": [
+      9104,
+      9111
+     ],
+     "shards": [
+      5005,
+      5001,
+      5001
+     ],
+     "games": 410
+    },
+    "support": {
+     "primary": [
+      8437,
+      8401,
+      8444,
+      8242
+     ],
+     "secondary": [
+      9111,
+      9104
+     ],
+     "shards": [
+      5005,
+      5001,
+      5001
+     ],
+     "games": 4622
     }
    }
   }

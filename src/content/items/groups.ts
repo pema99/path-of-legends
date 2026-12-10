@@ -15,6 +15,7 @@ export const UNIQUE_GROUPS: Record<string, { label: string; items: number[] }> =
   // Fatality replaced Last Whisper in V14.1 (also covers Black Cleaver and Terminus).
   fatality: { label: 'Fatality', items: [3033, 3036, 6694, 3071, 3302] },
   voidPen: { label: 'Void Pen', items: [3135, 3137, 3302, 8010] },
+  glory: { label: 'Glory', items: [3041, 1082] },
 };
 
 export function groupsOf(id: number, isBoots: boolean): string[] {

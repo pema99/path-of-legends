@@ -493,6 +493,11 @@ as settings.
     Waterwalking (in river), Triple Tonic (Elixir of Force), and Unflinching's resists in eHP.
 61. **Recommended pool** = Lolalytics Emerald+ ranked solo build rates, all roles
     (≥2% of games in a role with ≥100 games, or ≥2% across all roles combined).
+62. **Default rune page** = Lolalytics' most-played page in the champion's most-played role
+    (same snapshot). It applies to new setups and "Reset to defaults"; tests keep a fixed page.
+63. **Dark Seal** is the one non-legendary buildable item (a starter kept for its Glory
+    stacks). Its stacks are an option, default 10 (max), and it shares the Glory limit with
+    Mejai's. Un-upgraded Boots are not buildable at all.
 
 ## 9. Known gaps (later stages)
 

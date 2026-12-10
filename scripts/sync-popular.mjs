@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Snapshot of which items players actually build on each supported champion, used for the
- * optimizer's "Recommended" item pool. Source: Lolalytics (ranked solo, Emerald+, all
+ * Snapshot of what players actually play on each supported champion: item build rates
+ * (the optimizer's "Recommended" item pool) and the most-played rune page per role (the
+ * default rune page). Source: Lolalytics (ranked solo, Emerald+, all
  * regions, current patch). Writes src/data/generated/popular-items.json.
  *
  * Run occasionally (e.g. each patch): npm run sync-popular
@@ -55,13 +56,17 @@ for (const champion of CHAMPIONS) {
   const lanes = {};
   /** Item id -> role -> % of that role's games in which it was built. */
   const items = {};
+  /** Most-played rune page per role: keystone + 3 primary, 2 secondary, 3 shard perk ids. */
+  const runes = {};
   for (const lane of LANES) {
     const data = await fetchBuild(champion, lane);
     lanes[lane] = data.n ?? 0;
     for (const [id, pct] of buildShares(data)) (items[id] ??= {})[lane] = Math.round(pct * 10) / 10;
+    const page = data.summary?.pick?.runes;
+    if (page?.set) runes[lane] = { primary: page.set.pri, secondary: page.set.sec, shards: page.set.mod, games: page.n };
     await sleep(500);
   }
-  result.champions[champion] = { games: lanes, items };
+  result.champions[champion] = { games: lanes, items, runes };
   console.log(`${champion}: ${Object.entries(lanes).map(([l, n]) => `${l} ${n}`).join(', ')} games; ${Object.keys(items).length} items`);
 }
 

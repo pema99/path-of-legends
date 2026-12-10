@@ -65,7 +65,15 @@ export const popularItems = popularJson as unknown as {
   patch: string;
   tier: string;
   syncedAt: string;
-  champions: Record<string, { games: Record<string, number>; items: Record<string, Record<string, number>> }>;
+  champions: Record<
+    string,
+    {
+      games: Record<string, number>;
+      items: Record<string, Record<string, number>>;
+      /** Most-played rune page per role (Riot perk ids). */
+      runes?: Record<string, { primary: number[]; secondary: number[]; shards: number[]; games: number }>;
+    }
+  >;
 };
 export const champions = championsJson as unknown as Record<string, ChampionData>;
 export const items = itemsJson as unknown as Record<string, ItemData>;

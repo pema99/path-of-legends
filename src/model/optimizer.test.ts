@@ -40,3 +40,18 @@ describe('screening', () => {
       expect(screened.results[0].value).toBeCloseTo(full.results[0].value, 9);
     }, 120_000);
 });
+
+describe('recommended runes', () => {
+  it("map Lolalytics' most-played page onto the rune trees", async () => {
+    const { recommendedRunes, initialInput } = await import('./defaults');
+    const page = recommendedRunes('TahmKench')!;
+    expect(page).toBeDefined();
+    expect(page.keystone).toBe(8437); // Grasp of the Undying
+    expect(page.primaryTree).toBe(8400); // Resolve
+    expect(page.primary).toHaveLength(3);
+    expect(page.secondary).toHaveLength(2);
+    expect(page.shards).toHaveLength(3);
+    expect(initialInput().runes).toEqual(page);
+    expect(recommendedRunes('NotAChampion')).toBeUndefined();
+  });
+});

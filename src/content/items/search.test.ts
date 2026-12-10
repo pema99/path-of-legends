@@ -32,3 +32,20 @@ describe('buildable items', () => {
     expect(buildableItems.some((i) => i.id === 1001)).toBe(false);
   });
 });
+
+describe('Dark Seal', () => {
+  it('is buildable, shares the Glory group with Mejai\'s, and gives 4 AP per stack', async () => {
+    const { itemInfo } = await import('./index');
+    const { evaluate } = await import('../../model/evaluate');
+    const { defaultInput } = await import('../../model/defaults');
+    expect(itemInfo.get(1082)?.groups).toContain('glory');
+    expect(itemInfo.get(3041)?.groups).toContain('glory');
+    const input = defaultInput();
+    input.items = [1082];
+    const ap = (stacks: number) => {
+      input.options['item:1082'] = { stacks };
+      return evaluate(input, {}).sheet.total.ap;
+    };
+    expect(ap(10) - ap(0)).toBeCloseTo(40, 6);
+  });
+});
