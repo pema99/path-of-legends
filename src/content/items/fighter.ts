@@ -392,9 +392,24 @@ export const experimentalHexplate: ItemBehavior = {
 // Focused Will: "Dealing ability damage or pet damage from a non-innate ability cast instance, generates
 // a stack of Focused Will for 6 seconds, stacking up to 4 times. For each stack, your ability, proc and
 // pet damage originating from your ability cast instances deals 3% increased damage."
-const focusedWillState = simState(() => ({ n: 0, until: -1 }));
+const SHOJIN = 'item:3161';
+const focusedWillState = simState((sim) => {
+  const n = sim.opt<number>(SHOJIN, 'startStacks');
+  return { n, until: n > 0 ? sim.t + 6 : -1 };
+});
 export const spearOfShojin: ItemBehavior = {
   id: 3161,
+  options: [{
+      id: 'startStacks',
+      label: 'Focused Will stacks at fight start',
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 4,
+      step: 1,
+      affects: ['damage'],
+      help: 'Stacks built by abilities just before the combo (they last 6 s).',
+    }],
   notes: [
     'Focused Will amplifies champion ability damage (Q/W/E/R); item procs triggered by abilities are not amplified.',
     'A hit does not benefit from the stack it generates (as in game).',
@@ -412,6 +427,30 @@ export const spearOfShojin: ItemBehavior = {
       st.n = st.until >= sim.t ? Math.min(4, st.n + 1) : 1;
       st.until = sim.t + 6;
     },
+  },
+};
+
+// --------------------------------------------------------------- Hubris
+
+// Eminence: "Scoring a takedown against an enemy champion within 3 seconds of damaging them generates a
+// permanent stack and grants you 15 (melee) / 10 (ranged) (+ 3 (melee) / 2 (ranged) per stack) bonus attack
+// damage for 90 seconds."
+export const hubris: ItemBehavior = {
+  id: 6697,
+  options: [
+    { id: 'stacks', label: 'Eminence stacks (takedowns so far)', type: 'number', default: 0, min: 0, max: 50, step: 1, affects: ['damage'] },
+    {
+      id: 'active',
+      label: 'Eminence active (takedown in the last 90 s)',
+      type: 'boolean',
+      default: false,
+      affects: ['damage'],
+    },
+  ],
+  modifiers: (ctx) => {
+    if (!ctx.opt<boolean>('active')) return [];
+    const n = ctx.opt<number>('stacks');
+    return [{ stat: 'ad', op: 'add', kind: 'item', value: ctx.isMelee ? 15 + 3 * n : 10 + 2 * n }];
   },
 };
 
@@ -556,7 +595,6 @@ export const fighterStatsComplete: ItemBehavior[] = [
   statsComplete(3142, 'Wraith Step (active) and Haunt are movement speed only.'),
   statsComplete(6695, 'Shield Reaver (reduces enemy shields) is not modeled: enemy shields are not simulated.'),
   statsComplete(6696, 'Flux (ultimate refund on takedown) is ignored in a single-target fight.'),
-  statsComplete(6697, 'Eminence (AD on takedown) is ignored in a single-target fight.'),
   statsComplete(3814, 'Annul (spell shield) is not part of any metric.'),
   statsComplete(3026, "Rebirth (revive) does not count toward eHP: it's a second life, not extra health in one fight."),
 ];

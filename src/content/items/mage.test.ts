@@ -203,3 +203,25 @@ describe('Riftmaker stacks', () => {
     expect(q(2) / q(0)).toBeCloseTo(1.04, 6);
   });
 });
+
+describe('start-of-fight stacks', () => {
+  it("Liandry's Suffering, Spear of Shojin and Hubris respect their starting state", async () => {
+    const { defaultInput } = await import('../../model/defaults');
+    const { evaluate } = await import('../../model/evaluate');
+    const q = (items: number[], options: Record<string, Record<string, number | boolean>>) => {
+      const input = defaultInput();
+      input.items = items;
+      input.options = options;
+      input.scenario.combo = ['Q'];
+      return evaluate(input, { combo: true }).combo!.breakdown.find((r) => r.source === 'Q · Tongue Lash')!.total;
+    };
+    expect(q([6653], { 'item:6653': { startStacks: 3 } }) / q([6653], {})).toBeCloseTo(1.06, 6);
+    expect(q([3161], { 'item:3161': { startStacks: 4 } }) / q([3161], {})).toBeCloseTo(1.12, 6);
+    const input = defaultInput();
+    input.items = [6697];
+    const ad = () => evaluate(input, {}).sheet.total.ad;
+    const base = ad();
+    input.options['item:6697'] = { active: true, stacks: 5 };
+    expect(ad() - base).toBeCloseTo(15 + 3 * 5, 6); // Tahm is melee
+  });
+});

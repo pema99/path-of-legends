@@ -167,9 +167,20 @@ const LIANDRYS = eid(6653);
 const liandryState = simState(() => ({ until: -1, ticking: false }));
 export const liandrys: ItemBehavior = {
   id: 6653,
+  options: [{
+      id: 'startStacks',
+      label: 'Suffering stacks at fight start',
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 3,
+      step: 1,
+      affects: ['damage'],
+      help: 'Seconds of combat already built up before the combo (one stack each); one more each second in combat.',
+    }],
   notes: ['Burn refreshes on re-application (no stacking), matching in-game behavior.'],
   hooks: {
-    amp: (sim) => 0.02 * Math.min(3, Math.floor(sim.combatTime)),
+    amp: (sim) => 0.02 * Math.min(3, sim.opt<number>(LIANDRYS, 'startStacks') + Math.floor(sim.combatTime)),
     onDamage(sim, d) {
       if (!d.tags.includes('ability') || d.tags.includes('dot')) return;
       const st = sim.state(liandryState);

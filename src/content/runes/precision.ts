@@ -79,11 +79,30 @@ export const precision: Record<number, RuneBehavior> = {
   // 9–30 (melee) / 6–21.66 (ranged) bonus adaptive damage, increased by 1% per 1% bonus attack speed.
   // When the duration ends, one stack expires immediately and the rest one by one every 0.3 s."
   8008: {
+    options: [{
+      id: 'startStacks',
+      label: 'Stacks at fight start',
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 6,
+      step: 1,
+      affects: ['damage'],
+      help: 'Stacks still up from attacking just before the combo.',
+    }],
     notes: [
       'The attack that reaches 6 stacks already fires the bolt.',
       'After 6 s without attacking, the attack speed buff drops all at once (stacks still decay one per 0.3 s for the next attack).',
     ],
     hooks: {
+      init(sim) {
+        const n = sim.opt<number>(rid(8008), 'startStacks');
+        if (n <= 0) return;
+        const st = sim.state(lethalTempoState);
+        st.stacks = n;
+        st.last = sim.t;
+        sim.setBuff(LT_BUFF, (sim.isMelee ? LT_MODS_MELEE : LT_MODS_RANGED)[n], 6);
+      },
       onAttack(sim, hit) {
         const st = sim.state(lethalTempoState);
         const idle = sim.t - st.last - 6;
