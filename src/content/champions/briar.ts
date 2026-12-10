@@ -1,0 +1,302 @@
+/**
+ * Briar — numbers from CommunityDragon game data (reference/kits/Briar.json, patch 16.24),
+ * mechanics from the League Wiki (Template:Data_Briar/*).
+ */
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { byLevel, fmt, rankValue } from '../util';
+import { hit, kitIcon } from './shared';
+
+const ID = 'kit:Briar';
+
+// Crimson Curse
+const BLEED = 'briar.bleed';
+const BLEED_MAX = 5; // MaxBleedStacks
+const BLEED_DURATION = 5;
+const BLEED_TICK = 0.5;
+const BLEED_PER_STACK = 0.25; // BleedPercentAdd: each stack after the first adds 25%
+
+// Head Rush
+const Q_BASE = [60, 85, 110, 135, 160];
+const Q_CD = [13, 12, 11, 10, 9];
+const Q_SHRED = [0.1, 0.125, 0.15, 0.175, 0.2];
+const Q_SHRED_DURATION = 5;
+const Q_SHRED_DEBUFF = 'briar.qShred';
+const Q_STUN = 0.85;
+const Q_DASH = 0.3; // no cast time; a 475-range leap at 600–900 speed
+
+// Blood Frenzy / Snack Attack
+const W_CD = [14, 13, 12, 11, 10];
+const W_AS = [55, 65, 75, 85, 95]; // BerserkAS
+const W_DURATION = 5;
+const W_DASH = 0.25; // up to 300 units at 1200 speed
+const W_BONUS = [5, 20, 35, 50, 65];
+const W_AD = 0.05; // game data: TotalAttackBonusDamage = AttackBonusDamage + 1.05 × AD (the attack + 5%)
+const W_MISSING = 0.09; // + 2.5% per 100 bonus AD
+const FRENZY = 'briar.frenzy';
+
+// Chilling Scream
+const E_CD = 16;
+const E_BASE = [80, 115, 150, 185, 220]; // MaxBaseDamage (full charge)
+const E_WALL = [120, 185, 250, 315, 380];
+const E_CHANNEL = 1;
+const E_RELEASE = 0.15;
+const E_WALL_STUN = 1.5;
+
+// Certain Death
+const R_BASE = [150, 250, 350];
+const R_CD = [120, 100, 80];
+const R_CAST = 1;
+const R_DASH = 0.5; // IdealDashTime
+const R_RESIST_AD = 0.2; // ResistADRatio
+const HEMOMANIA = 'briar.hemomania';
+const HEMOMANIA_DURATION = 10;
+
+/** Bleed per tick at 1 stack: half of (2–10 by level + 10% bonus AD) per second. */
+export const bleedTick = (sheet: StatSheet) => (byLevel(2, 10, sheet.level) + 0.1 * bonus(sheet, 'ad')) * BLEED_TICK;
+const bleedMult = (stacks: number) => 1 + BLEED_PER_STACK * (stacks - 1);
+
+const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + 0.6 * bonus(s, 'ad') + 0.6 * s.total.ap;
+const wFlat = (rank: number, s: StatSheet) => rankValue(W_BONUS, rank) + W_AD * s.total.ad;
+const wMissingRatio = (s: StatSheet) => W_MISSING + 0.025 * (bonus(s, 'ad') / 100);
+const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + bonus(s, 'ad') + s.total.ap;
+const eWall = (rank: number, s: StatSheet) => rankValue(E_WALL, rank) + 2 * bonus(s, 'ad') + 2.4 * s.total.ap;
+const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + 1.3 * s.total.ap;
+
+/** Bleed tick chain running; a Snack Attack waiting for the next attack (by recast time). */
+const st = simState(() => ({ ticking: false, snack: false, snackAt: -1 }));
+
+/** Apply one Crimson Curse stack (refreshing the bleed) and start ticking if needed. */
+function applyBleed(sim: SimApi) {
+  sim.target.addStacks(BLEED, 1, BLEED_MAX, BLEED_DURATION);
+  const s = sim.state(st);
+  if (s.ticking) return;
+  s.ticking = true;
+  const tick = () => {
+    const n = sim.target.getStacks(BLEED);
+    if (n <= 0) {
+      s.ticking = false;
+      return;
+    }
+    sim.deal(hit(ID, 'P', 'Passive · Crimson Curse bleed', 'physical', bleedTick(sim.sheet) * bleedMult(n), ['dot']));
+    sim.schedule(BLEED_TICK, tick, 'dot');
+  };
+  sim.schedule(BLEED_TICK, tick, 'dot');
+}
+
+/**
+ * Blood Frenzy's attack speed (Certain Death grants it too, at Blood Frenzy's rank). Blood Frenzy
+ * during Hematomania adds nothing; Hematomania replaces an active Blood Frenzy.
+ */
+function frenzy(sim: SimApi, id: string, duration: number) {
+  const as = rankValue(W_AS, Math.max(1, sim.rank('W')));
+  if (id === HEMOMANIA) sim.clearBuff(FRENZY);
+  const adds = id === HEMOMANIA || !sim.hasBuff(HEMOMANIA);
+  sim.setBuff(id, adds ? [{ stat: 'attackSpeed', op: 'add', value: as, kind: 'buff', source: 'Blood Frenzy' }] : [], duration);
+}
+const frenzied = (sim: SimApi) => sim.hasBuff(FRENZY) || sim.hasBuff(HEMOMANIA);
+
+function snackDamage(sim: SimApi) {
+  const missing = Math.max(0, sim.target.maxHp - sim.target.hp);
+  return wFlat(sim.rank('W'), sim.sheet) + wMissingRatio(sim.sheet) * missing;
+}
+
+const effect: Effect = {
+  id: ID,
+  name: 'Briar',
+  kind: 'kit',
+  options: [
+    {
+      id: 'eWall',
+      label: 'Chilling Scream knocks the target into a wall',
+      type: 'boolean',
+      default: false,
+      affects: ['damage'],
+      help: 'Fully charged: +120–380 (+200% bonus AD) (+240% AP) magic damage and a 1.5 s stun.',
+    },
+    {
+      id: 'hemomaniaEhp',
+      label: 'Certain Death resists in eHP',
+      type: 'boolean',
+      default: false,
+      affects: ['ehp'],
+      help: 'While hunting her prey, Briar gains armor and magic resist equal to 20% of her AD.',
+    },
+  ],
+  notes: [
+    'Chilling Scream is always fully charged (1 s).',
+    'Certain Death’s frenzy lasts 10 s (in game: until the target or Briar dies).',
+  ],
+  hooks: {
+    onAttack(sim, h) {
+      const s = sim.state(st);
+      if (s.snack && h.basic) {
+        s.snack = false;
+        h.basic.flat += snackDamage(sim);
+        h.basic.source = 'W · Snack Attack';
+      }
+      applyBleed(sim);
+    },
+    resistReduction(sim) {
+      return sim.target.hasDebuff(Q_SHRED_DEBUFF) ? { pct: rankValue(Q_SHRED, sim.rank('Q')) } : undefined;
+    },
+  },
+  defense(ctx) {
+    if (!ctx.opt<boolean>('hemomaniaEhp') || ctx.rank('R') <= 0) return undefined;
+    const r = R_RESIST_AD * ctx.sheet.total.ad;
+    return { armor: r, mr: r, describe: () => [`Certain Death: +${fmt(r)} armor and magic resist`] };
+  },
+};
+
+export const briar: ChampionKit = {
+  key: 'Briar',
+  effect,
+  passive: {
+    name: 'Crimson Curse',
+    icon: kitIcon('Briar', 'P'),
+    describe(sheet) {
+      const t = bleedTick(sheet);
+      return [
+        `Attacks and abilities apply a stacking bleed: ${fmt(t, 1)} physical per 0.5 s for 5 s at 1 stack, ${fmt(2 * t, 1)} at 5 stacks`,
+      ];
+    },
+  },
+  defaultMaxOrder: ['Q', 'W', 'E'],
+  // Certain Death in, Head Rush, frenzy and Snack Attack, then Chilling Scream to finish.
+  defaultCombo: ['R', 'Q', 'AA', 'W', 'AA', 'AA', 'W', 'AA', 'AA', 'E'],
+  defaultPriority: ['R', 'Q', 'W', 'AA', 'E'],
+  abilities: {
+    // "Briar leaps to the target, dealing 60–160 (+60% bonus AD) (+60% AP) physical damage, applying
+    // on-hit and on-attack effects, stunning for 0.85 s and reducing armor and magic resist by
+    // 10–20% for 5 s. Resets the attack timer."
+    Q: {
+      slot: 'Q',
+      name: 'Head Rush',
+      icon: kitIcon('Briar', 'Q'),
+      maxRank: 5,
+      targetsEnemy: true,
+      cooldown: (rank) => rankValue(Q_CD, rank),
+      lockout: () => Q_DASH,
+      cast(sim, rank) {
+        sim.dash();
+        sim.schedule(Q_DASH, () => {
+          if (!sim.target.targetable) return;
+          sim.strike(hit(ID, 'Q', 'Q · Head Rush', 'physical', qDamage(rank, sim.sheet)));
+          sim.applyCC('stun', Q_STUN);
+          sim.target.setDebuff(Q_SHRED_DEBUFF, Q_SHRED_DURATION);
+          sim.resetAttack();
+        });
+      },
+      describe(rank, sheet) {
+        return [
+          `Physical damage: ${fmt(qDamage(rank, sheet))}, applies on-hit`,
+          `−${fmt(rankValue(Q_SHRED, rank) * 100, 1)}% armor and magic resist for 5 s`,
+        ];
+      },
+    },
+    // "Blood Frenzy: Briar dashes and frenzies for 5 s, gaining 55–95% bonus attack speed (her attacks
+    // also cleave nearby enemies). Snack Attack (recast while frenzied): her next attack deals
+    // 5–65 (+5% AD) (+9% (+2.5% per 100 bonus AD) of the target's missing health) bonus physical
+    // damage and resets the attack timer." Cooldown starts on cast.
+    W: {
+      slot: 'W',
+      name: 'Blood Frenzy / Snack Attack',
+      icon: kitIcon('Briar', 'W'),
+      maxRank: 5,
+      targetsEnemy: true,
+      cooldown: (rank) => rankValue(W_CD, rank),
+      lockout: () => W_DASH,
+      cast(sim) {
+        sim.dash();
+        frenzy(sim, FRENZY, W_DASH + W_DURATION);
+      },
+      recast: {
+        window: W_DASH + W_DURATION,
+        canRecast: (sim) => frenzied(sim),
+        cast(sim) {
+          const s = sim.state(st);
+          const at = sim.t;
+          s.snack = true;
+          s.snackAt = at;
+          sim.resetAttack();
+          // If no attack consumes it within one attack period (combo without AA, or analytical
+          // mode), count the bonus damage anyway.
+          sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
+            if (!s.snack || s.snackAt !== at) return;
+            s.snack = false;
+            if (!sim.target.targetable) return;
+            sim.deal(hit(ID, 'W', 'W · Snack Attack', 'physical', snackDamage(sim), ['basic']));
+            applyBleed(sim);
+          });
+        },
+      },
+      describe(rank, sheet) {
+        return [
+          `Blood Frenzy: +${rankValue(W_AS, rank)}% attack speed for 5 s`,
+          `Snack Attack: +${fmt(wFlat(rank, sheet))} + ${fmt(wMissingRatio(sheet) * 100, 1)}% missing health physical`,
+        ];
+      },
+    },
+    // "Briar channels up to 1 s (ending Blood Frenzy), then screams for 80–220 (+100% bonus AD)
+    // (+100% AP) magic damage at full charge, knocking back. Enemies knocked into a wall take
+    // 120–380 (+200% bonus AD) (+240% AP) bonus magic damage and are stunned for 1.5 s."
+    // Cooldown 16 s, starts after the effect.
+    E: {
+      slot: 'E',
+      name: 'Chilling Scream',
+      icon: kitIcon('Briar', 'E'),
+      maxRank: 5,
+      targetsEnemy: true,
+      cooldown: () => E_CD,
+      lockout: () => E_CHANNEL + E_RELEASE,
+      cast(sim, rank) {
+        // Post-effect cooldown.
+        sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_CHANNEL + E_RELEASE);
+        sim.clearBuff(FRENZY);
+        sim.clearBuff(HEMOMANIA);
+        sim.state(st).snack = false;
+        sim.schedule(E_CHANNEL + E_RELEASE, () => {
+          if (!sim.target.targetable) return;
+          const wall = sim.opt<boolean>(ID, 'eWall');
+          const raw = eDamage(rank, sim.sheet) + (wall ? eWall(rank, sim.sheet) : 0);
+          sim.deal(hit(ID, 'E', 'E · Chilling Scream', 'magic', raw, ['ability', 'aoe']));
+          applyBleed(sim);
+          if (wall) sim.applyCC('stun', E_WALL_STUN);
+          else sim.applyCC('knockup', 0.3); // 575-unit knockback at 1800 speed
+        });
+      },
+      describe(rank, sheet) {
+        return [
+          `Full charge: ${fmt(eDamage(rank, sheet))} magic`,
+          `Into a wall: +${fmt(eWall(rank, sheet))} magic and a 1.5 s stun`,
+        ];
+      },
+    },
+    // "After 1 s Briar kicks her gemstone, marking the first champion hit, then dashes to it, dealing
+    // 150–350 (+130% AP) magic damage. She gains Blood Frenzy's effects plus 20% AD as armor and magic
+    // resist until the target dies."
+    R: {
+      slot: 'R',
+      name: 'Certain Death',
+      icon: kitIcon('Briar', 'R'),
+      maxRank: 3,
+      targetsEnemy: true,
+      cooldown: (rank) => rankValue(R_CD, rank),
+      lockout: () => R_CAST + R_DASH,
+      cast(sim, rank) {
+        sim.schedule(R_CAST, () => sim.dash());
+        sim.schedule(R_CAST + R_DASH, () => {
+          if (!sim.target.targetable) return;
+          sim.deal(hit(ID, 'R', 'R · Certain Death', 'magic', rDamage(rank, sim.sheet)));
+          applyBleed(sim);
+          frenzy(sim, HEMOMANIA, HEMOMANIA_DURATION);
+        });
+      },
+      describe(rank, sheet) {
+        return [
+          `Magic damage: ${fmt(rDamage(rank, sheet))}`,
+          `Then Blood Frenzy attack speed and +${fmt(R_RESIST_AD * sheet.total.ad)} armor and magic resist`,
+        ];
+      },
+    },
+  },
+};
