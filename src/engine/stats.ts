@@ -139,6 +139,8 @@ export const STAT_LABELS: Record<StatKey, string> = {
   critChance: 'Crit Chance %',
   critDamage: 'Bonus Crit Damage %',
   abilityHaste: 'Ability Haste',
+  basicAbilityHaste: 'Basic Ability Haste',
+  ultimateHaste: 'Ultimate Haste',
   lethality: 'Lethality',
   armorPenPct: 'Armor Pen %',
   magicPenFlat: 'Magic Pen',

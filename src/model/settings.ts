@@ -33,6 +33,30 @@ export const GLOBAL_SETTINGS: OptionDef[] = [
     affects: ['damage'],
     help: "Liandry's burns, Scorch etc. that are still ticking when the last action resolves.",
   },
+  {
+    id: 'itemActives',
+    label: 'Item actives in the DPS rotation',
+    type: 'select',
+    default: 'auto',
+    choices: [
+      { value: 'auto', label: 'Use on cooldown' },
+      { value: 'off', label: 'Ignore' },
+    ],
+    affects: ['damage'],
+    help: 'In combos, item actives are explicit actions you add yourself.',
+  },
+  {
+    id: 'movement',
+    label: 'During fights',
+    type: 'select',
+    default: 'still',
+    choices: [
+      { value: 'still', label: 'Standing still' },
+      { value: 'moving', label: 'Moving' },
+    ],
+    affects: ['damage'],
+    help: 'Movement charges Energized items (Statikk Shiv, Rapid Firecannon…). Combos always start charged.',
+  },
 ];
 
 export const settingDefault = (id: string): OptionValue => GLOBAL_SETTINGS.find((s) => s.id === id)?.default ?? 0;

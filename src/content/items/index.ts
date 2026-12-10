@@ -23,6 +23,8 @@ export interface ItemInfo {
   status: ModelStatus;
   groups: string[];
   isBoots: boolean;
+  /** "Can only be purchased on ranged champions" (Runaan's Hurricane). */
+  rangedOnly: boolean;
 }
 
 const isBoots = (d: ItemData) => d.types.includes('Boots');
@@ -44,7 +46,8 @@ export const buildableItems: ItemInfo[] = Object.values(itemData)
       : hasPassive
         ? 'unmodeled'
         : 'stats';
-    return { id: d.id, data: d, behavior, status, groups: groupsOf(d.id, isBoots(d)), isBoots: isBoots(d) };
+    const rangedOnly = !!d.limit?.toLowerCase().includes('ranged champions');
+    return { id: d.id, data: d, behavior, status, groups: groupsOf(d.id, isBoots(d)), isBoots: isBoots(d), rangedOnly };
   })
   .sort((a, b) => a.data.name.localeCompare(b.data.name));
 
@@ -82,6 +85,9 @@ export function itemEffect(id: number): Effect {
 }
 
 export const itemCost = (id: number) => getItem(id)?.cost ?? 0;
+
+/** Can this champion buy the item at all (ranged-only items for melee champions)? */
+export const buyableBy = (id: number, isMelee: boolean) => !(isMelee && itemInfo.get(id)?.rangedOnly);
 
 /** Items with a behavior module (passive modeled or irrelevant): the default optimizer pool. */
 export const defaultPool = buildableItems.filter((i) => i.behavior).map((i) => i.id);

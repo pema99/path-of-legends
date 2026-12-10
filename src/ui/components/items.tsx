@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { buildableItems, itemInfo, type ItemInfo } from '../../content/items';
+import { buildableItems, buyableBy, itemInfo, type ItemInfo } from '../../content/items';
+import { useStore } from '../store';
 import { UNIQUE_GROUPS } from '../../content/items/groups';
-import { icons } from '../../data';
+import { champions, icons } from '../../data';
 import { STAT_LABELS, statsToBlock } from '../../engine/stats';
 import type { StatKey } from '../../engine/types';
 import { Gold, Icon, Modal, Tip } from './common';
@@ -62,7 +63,11 @@ export function ItemIcon({ id, size = 36, className, badge, lock, onClick }: { i
 
 export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) => void; onClose: () => void; exclude: number[] }) {
   const [q, setQ] = useState('');
-  const list = useMemo(() => buildableItems.filter((i) => i.behavior && i.data.name.toLowerCase().includes(q.toLowerCase())), [q]);
+  const isMelee = useStore((s) => champions[s.input.champion]?.rangeType === 'Melee');
+  const list = useMemo(
+    () => buildableItems.filter((i) => i.behavior && buyableBy(i.id, isMelee) && i.data.name.toLowerCase().includes(q.toLowerCase())),
+    [q, isMelee],
+  );
   return (
     <Modal
       title="Choose item"

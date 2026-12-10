@@ -33,6 +33,9 @@ const DAMAGE_STATS: StatKey[] = [
   'critChance',
   'critDamage',
   'abilityHaste',
+  'basicAbilityHaste',
+  'ultimateHaste',
+  'itemHaste',
   'lethality',
   'armorPenPct',
   'magicPenFlat',
@@ -50,7 +53,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     digits: 0,
     kind: 'damage',
     relevantStats: DAMAGE_STATS,
-    exactStats: ['abilityHaste', 'attackSpeed'],
+    exactStats: ['abilityHaste', 'basicAbilityHaste', 'ultimateHaste', 'itemHaste', 'attackSpeed'],
   },
   dps: {
     id: 'dps',

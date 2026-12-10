@@ -17,7 +17,7 @@
  * respected without a second hand-written formula per effect.
  */
 import { Simulator, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
-import type { AbilitySlot, ActionId } from '../engine/types';
+import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../engine/types';
 
 /** Mid-combat start time: well past every in-combat ramp. */
 const MID_COMBAT = 30;
@@ -35,10 +35,21 @@ function isolated(cfg: SimConfig, actions: ActionId[]): { result: SimResult; sim
   return { result: sim.runCombo(actions, { dotTail: true }), sim };
 }
 
-/** Isolated cast of one ability: damage and effective cooldown (after haste and refunds). */
-function abilityTerm(cfg: SimConfig, slot: AbilitySlot) {
-  const { result, sim } = isolated(cfg, [slot]);
-  return { rows: result.breakdown, total: result.total, cooldown: sim.effectiveCooldown(slot) };
+/** Isolated cast of one ability or item active: damage and effective cooldown (after haste and refunds). */
+function abilityTerm(cfg: SimConfig, action: AbilitySlot | ItemActionId) {
+  const { result, sim } = isolated(cfg, [action]);
+  return { rows: result.breakdown, total: result.total, cooldown: sim.effectiveCooldown(action) };
+}
+
+/** Can this action be used at all with this build (learned ability / item in the build)? */
+const usable = (cfg: SimConfig, a: AbilitySlot | ItemActionId) =>
+  isItemAction(a) ? cfg.effects.some((e) => e.id === a && e.active) : cfg.ranks[a] > 0;
+
+/** The rotation plus, if the global setting says so, every item active (used on cooldown). */
+function withAutoActives(cfg: SimConfig, priority: ActionId[]): ActionId[] {
+  if (cfg.setting('itemActives') !== 'auto') return priority;
+  const actives = cfg.effects.filter((e) => e.active && !priority.includes(e.id as ItemActionId)).map((e) => e.id as ItemActionId);
+  return [...actives, ...priority];
 }
 
 /** Average damage of one auto attack, and attacks per second. */
@@ -81,11 +92,11 @@ function merge(parts: { rows: BreakdownRow[]; scale: number }[]): BreakdownRow[]
 export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
   const parts: { rows: BreakdownRow[]; scale: number }[] = [];
   const notes: string[] = [];
-  for (const a of priority) {
+  for (const a of withAutoActives(cfg, priority)) {
     if (a === 'AA') {
       const t = autoTerm(cfg);
       parts.push({ rows: t.rows, scale: t.aps });
-    } else if (cfg.ranks[a] > 0) {
+    } else if (usable(cfg, a)) {
       const t = abilityTerm(cfg, a);
       if (t.cooldown > 0) parts.push({ rows: t.rows, scale: 1 / t.cooldown });
     }
@@ -103,7 +114,7 @@ export function expressionCombo(cfg: SimConfig, combo: ActionId[]): SimResult {
   const parts: { rows: BreakdownRow[]; scale: number }[] = [];
   for (const [a, n] of counts) {
     if (a === 'AA') parts.push({ rows: autoTerm(cfg).rows, scale: n });
-    else if (cfg.ranks[a] > 0) parts.push({ rows: abilityTerm(cfg, a).rows, scale: n });
+    else if (usable(cfg, a)) parts.push({ rows: abilityTerm(cfg, a).rows, scale: n });
   }
   const breakdown = merge(parts);
   const total = breakdown.reduce((s, r) => s + r.total, 0);

@@ -3,10 +3,13 @@ import { resolveSheet } from './stats';
 import {
   attacksPerSecond,
   type AbilityDef,
+  type ActiveDef,
+  type ItemActionId,
   type AbilitySlot,
   type ActionId,
   type AttackHit,
   type CCKind,
+  isItemAction,
   type ChampionKit,
   type DamageInstance,
   type DealtDamage,
@@ -345,8 +348,24 @@ class Action {
     readonly ability: AbilityDef | undefined,
     /** Ability rank; the basic attack counts as rank 1. */
     readonly rank: number,
+    /** Which haste stats shorten its cooldown. */
+    readonly haste: 'basic' | 'ultimate' | 'item' = 'basic',
+    /** Counts as casting an ability (Spellblade, onCast hooks). False for item actives. */
+    readonly isAbilityCast = true,
   ) {}
 }
+
+/** Present an item active through the ability interface the action loop already uses. */
+const activeAsAbility = (a: ActiveDef): AbilityDef => ({
+  slot: 'Q', // unused for item actions
+  name: a.name,
+  icon: '',
+  maxRank: 1,
+  targetsEnemy: a.targetsEnemy,
+  cooldown: () => a.cooldown,
+  lockout: () => a.lockout ?? 0,
+  cast: (sim) => a.cast(sim),
+});
 type AbilityAction = Action & { readonly id: AbilitySlot; readonly ability: AbilityDef };
 
 // ------------------------------------------------------------ simulator
@@ -370,6 +389,8 @@ export class Simulator implements SimApi {
   private sheetDirty = false;
   private nextBuffExpiry = Infinity;
   private abilities: Record<AbilitySlot, AbilityAction>;
+  /** Item actives in the build, by effect id. */
+  private itemActions = new Map<string, Action>();
   /** The basic attack; its `readyAt` is the attack timer. */
   private attack: Action;
   private lockoutUntil = 0;
@@ -396,8 +417,11 @@ export class Simulator implements SimApi {
     this.isMelee = cfg.isMelee;
     this.sheetCache = cfg.sheet;
     this.target = new Target(cfg.target, this);
-    const ability = (slot: AbilitySlot) => new Action(slot, cfg.kit.abilities[slot], cfg.ranks[slot]) as AbilityAction;
+    const ability = (slot: AbilitySlot) =>
+      new Action(slot, cfg.kit.abilities[slot], cfg.ranks[slot], slot === 'R' ? 'ultimate' : 'basic') as AbilityAction;
     this.abilities = { Q: ability('Q'), W: ability('W'), E: ability('E'), R: ability('R') };
+    for (const e of cfg.effects)
+      if (e.active) this.itemActions.set(e.id, new Action(e.id as ItemActionId, activeAsAbility(e.active), 1, 'item', false));
     this.attack = new Action('AA', undefined, 1);
     this.attack.readyAt = this.t;
     const hooks = cfg.effects.map((e) => e.hooks).filter((h): h is SimHooks => !!h);
@@ -501,8 +525,9 @@ export class Simulator implements SimApi {
    * Cooldown of the most recent cast of an ability, after haste and any refunds
    * applied so far (e.g. Abyssal Dive hitting a champion).
    */
-  effectiveCooldown(slot: AbilitySlot) {
-    const ab = this.abilities[slot];
+  effectiveCooldown(id: ActionId) {
+    const ab = this.action(id);
+    if (!ab) return 0;
     return ab.readyAt - ab.lastCastAt;
   }
 
@@ -517,7 +542,7 @@ export class Simulator implements SimApi {
   /** Reduce the remaining cooldown of an ability by a fraction of its *total* cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number) {
     const ab = this.abilities[slot];
-    const total = this.abilityCooldown(ab.ability, ab.rank);
+    const total = this.abilityCooldown(ab);
     ab.readyAt = Math.max(this.t, ab.readyAt - total * fractionOfTotal);
   }
 
@@ -611,13 +636,19 @@ export class Simulator implements SimApi {
     if (time > this.t) this.t = time;
   }
 
-  private abilityCooldown(ability: AbilityDef, rank: number) {
-    const haste = this.sheet.total.abilityHaste;
-    return (ability.cooldown(rank) * 100) / (100 + haste);
+  /** Cooldown after haste: ability haste plus basic/ultimate haste, or item haste for actives. */
+  private abilityCooldown(a: Action) {
+    const s = this.sheet.total;
+    const haste =
+      a.haste === 'item' ? s.itemHaste : s.abilityHaste + (a.haste === 'ultimate' ? s.ultimateHaste : s.basicAbilityHaste);
+    return (a.ability!.cooldown(a.rank) * 100) / (100 + haste);
   }
 
-  private action(id: ActionId): Action {
-    return id === 'AA' ? this.attack : this.abilities[id];
+  /** Undefined for an item action whose item isn't in the build. */
+  private action(id: ActionId): Action | undefined {
+    if (id === 'AA') return this.attack;
+    if (isItemAction(id)) return this.itemActions.get(id);
+    return this.abilities[id];
   }
 
   private aps() {
@@ -646,11 +677,11 @@ export class Simulator implements SimApi {
       this.push(windup, 'hit', this.landAttackFn);
       return;
     }
-    a.readyAt = this.t + this.abilityCooldown(ability, a.rank);
+    a.readyAt = this.t + this.abilityCooldown(a);
     a.lastCastAt = this.t;
     this.lockoutUntil = this.t + ability.lockout(a.rank);
     ability.cast(this, a.rank);
-    for (const h of this.castHooks) h(this, a.id);
+    if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
   }
 
   private landAttack() {
@@ -706,6 +737,10 @@ export class Simulator implements SimApi {
     const maxWait = opts.maxWait ?? 30;
     for (const id of actions) {
       const a = this.action(id);
+      if (!a) {
+        this.note(`${id} skipped: that item isn't in the build.`);
+        continue;
+      }
       const giveUpAt = this.t + maxWait;
       for (;;) {
         if (this.t < this.lockoutUntil) {
@@ -762,9 +797,12 @@ export class Simulator implements SimApi {
    */
   runSteadyState(priority: ActionId[], opts: { warmup?: number; minWindow?: number; maxHorizon?: number } = {}): SimResult {
     const warmup = opts.warmup ?? 5;
-    const rotation = priority.map((a) => this.action(a));
+    const rotation = priority.map((a) => this.action(a)).filter((a): a is Action => !!a);
+    // Item actives: used on cooldown (highest priority) unless the global setting ignores them.
+    if (this.cfg.setting('itemActives') === 'auto')
+      for (const a of this.itemActions.values()) if (!rotation.includes(a)) rotation.unshift(a);
     let maxCd = 0;
-    for (const a of rotation) if (a.ability && a.rank > 0) maxCd = Math.max(maxCd, this.abilityCooldown(a.ability, a.rank));
+    for (const a of rotation) if (a.ability && a.rank > 0) maxCd = Math.max(maxCd, this.abilityCooldown(a));
     // Long enough to span the slow beat between the attack timer and ability cooldowns
     // (~200 s in practice) and several cycles of the longest cooldown.
     const length = Math.min(opts.maxHorizon ?? 600, Math.max(opts.minWindow ?? 240, 4 * maxCd));

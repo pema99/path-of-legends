@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildableItems, defaultPool } from '../../content/items';
+import { buildableItems, buyableBy, defaultPool } from '../../content/items';
+import { champions } from '../../data';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeParallel, pool } from '../../model/workerPool';
@@ -365,7 +366,10 @@ function PoolEditor() {
     else setOptimizer({ pool: [...inPool, id] });
   };
 
-  const visible = buildableItems.filter((i) => i.behavior && i.data.name.toLowerCase().includes(q.toLowerCase()));
+  const isMelee = useStore((s) => champions[s.input.champion]?.rangeType === 'Melee');
+  const visible = buildableItems.filter(
+    (i) => i.behavior && buyableBy(i.id, isMelee) && i.data.name.toLowerCase().includes(q.toLowerCase()),
+  );
   const conflict = groupConflict(locked);
 
   return (

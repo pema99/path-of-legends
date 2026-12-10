@@ -1,7 +1,8 @@
 import { kits } from '../../content/champions';
 import { icons } from '../../data';
 import type { SimResult } from '../../engine/sim';
-import type { ActionId } from '../../engine/types';
+import { itemEffect } from '../../content/items';
+import { isItemAction, type ActionId, type ItemActionId } from '../../engine/types';
 import type { MetricId } from '../../model/metrics';
 import { useStore } from '../store';
 import { Icon, NumberInput, Tip } from './common';
@@ -19,10 +20,24 @@ export function ActionIcon({ action, size = 24 }: { action: ActionId; size?: num
         AA
       </span>
     );
+  if (isItemAction(action)) return <Icon src={icons.item(itemIdOf(action))} size={size} />;
   return <Icon src={icons.kit(kit.abilities[action].icon)} size={size} badge={action} />;
 }
 
-const actionName = (champion: string, a: ActionId) => (a === 'AA' ? 'Basic attack' : kits[champion].abilities[a].name);
+const itemIdOf = (a: ItemActionId) => Number(a.slice('item:'.length));
+
+const actionName = (champion: string, a: ActionId) => {
+  if (a === 'AA') return 'Basic attack';
+  if (isItemAction(a)) {
+    const e = itemEffect(itemIdOf(a));
+    return `${e.name}: ${e.active?.name ?? 'active'}`;
+  }
+  return kits[champion].abilities[a].name;
+};
+
+/** Item actives available with the current build, as combo actions. */
+const buildActives = (items: number[]): ItemActionId[] =>
+  items.filter((id) => itemEffect(id).active).map((id) => `item:${id}` as ItemActionId);
 
 /** The scenario settings for one metric. */
 export function MetricConfig({ metric, combo }: { metric: MetricId; combo?: SimResult }) {
@@ -40,7 +55,7 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
     <section className="card">
       <header>
         Combo<span className="spacer" />
-        {ACTIONS.map((a) => (
+        {[...ACTIONS, ...buildActives(input.items)].map((a) => (
           <Tip key={a} tip={`Add ${actionName(input.champion, a)}`}>
             <button className="icon-btn" onClick={() => setScenario({ combo: [...seq, a] })}>
               <ActionIcon action={a} size={26} />

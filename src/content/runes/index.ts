@@ -156,7 +156,8 @@ const behaviors: Record<number, RuneBehavior> = {
   },
   9105: {
     options: [{ id: 'stacks', label: 'Legend stacks', type: 'number', default: 10, min: 0, max: 10, step: 1, affects: ['damage'] }],
-    modifiers: (ctx) => [{ stat: 'abilityHaste', op: 'add', value: 1.5 * ctx.opt<number>('stacks'), kind: 'rune' }],
+    // "Gain 1.5 basic ability haste per Legend stack" — basic abilities only, not R.
+    modifiers: (ctx) => [{ stat: 'basicAbilityHaste', op: 'add', value: 1.5 * ctx.opt<number>('stacks'), kind: 'rune' }],
   },
   8014: {
     notes: ['Uses simulated target health (see Enemy → starting health).'],

@@ -214,6 +214,8 @@ const SHEET_ROWS: { key: StatKey; label: string; digits?: number }[] = [
   { key: 'armor', label: 'Armor', digits: 1 },
   { key: 'mr', label: 'Magic Resist', digits: 1 },
   { key: 'abilityHaste', label: 'Ability Haste' },
+  { key: 'basicAbilityHaste', label: 'Basic Ability Haste' },
+  { key: 'ultimateHaste', label: 'Ultimate Haste' },
   { key: 'attackSpeed', label: 'Bonus Attack Speed %', digits: 1 },
   { key: 'magicPenFlat', label: 'Magic Pen' },
   { key: 'magicPenPct', label: 'Magic Pen %' },

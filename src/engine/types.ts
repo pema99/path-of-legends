@@ -18,6 +18,8 @@ export const STAT_KEYS = [
   'critChance', // percent
   'critDamage', // bonus crit damage percent on top of 175%
   'abilityHaste',
+  'basicAbilityHaste', // Q/W/E only (Legend: Haste, Spear of Shojin)
+  'ultimateHaste', // R only (Malignance, Experimental Hexplate)
   'lethality',
   'armorPenPct',
   'magicPenFlat',
@@ -308,12 +310,33 @@ export interface Effect {
   modifiers?(ctx: EffectContext): Modifier[];
   hooks?: SimHooks;
   defense?(ctx: DefenseContext): DefenseContribution | undefined;
+  /** An activated effect (item actives). Usable as an action: `item:<id>`. */
+  active?: ActiveDef;
+}
+
+/**
+ * An item active. In combos it is an explicit action; in the DPS rotation it is used on
+ * cooldown or ignored (global setting). Actives use *item haste*, and don't count as
+ * casting an ability (no Spellblade, no ability-damage triggers).
+ */
+export interface ActiveDef {
+  name: string;
+  /** Base cooldown in seconds (before item haste). */
+  cooldown: number;
+  /** Time the champion is locked out after using it. Default 0. */
+  lockout?: number;
+  /** Needs a targetable enemy (damaging actives). */
+  targetsEnemy: boolean;
+  cast(sim: SimApi): void;
 }
 
 // ------------------------------------------------------------ champion kits
 
 export type AbilitySlot = 'Q' | 'W' | 'E' | 'R';
-export type ActionId = AbilitySlot | 'AA';
+/** An item active, by effect id (e.g. `item:3146`). */
+export type ItemActionId = `item:${number}`;
+export type ActionId = AbilitySlot | 'AA' | ItemActionId;
+export const isItemAction = (a: string): a is ItemActionId => a.startsWith('item:');
 
 export interface AbilityDef {
   slot: AbilitySlot;

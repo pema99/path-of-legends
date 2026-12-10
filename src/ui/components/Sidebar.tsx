@@ -45,7 +45,9 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           const ab = kit.abilities[slot];
           const rank = input.ranks[slot];
           const max = slot === 'R' ? maxUltRank(input.level) : maxBasicRank(input.level);
-          const cd = (ab.cooldown(Math.max(1, rank)) * 100) / (100 + ev.sheet.total.abilityHaste);
+          const t = ev.sheet.total;
+          const haste = t.abilityHaste + (slot === 'R' ? t.ultimateHaste : t.basicAbilityHaste);
+          const cd = (ab.cooldown(Math.max(1, rank)) * 100) / (100 + haste);
           return (
             <div className="abil" key={slot}>
               <Tip
