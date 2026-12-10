@@ -50,3 +50,12 @@ describe('Thresh', () => {
     expect(cold.raw).toBeCloseTo(17, 6);
   });
 });
+
+describe('Thresh Shackled', () => {
+  it('without the recast, no attacks for 1.5 s after Death Sentence hits', () => {
+    const aaAfterQ = (opts: Record<string, unknown>) =>
+      setup(['Q', 'AA'], { soulMode: 'fixed', souls: 0, ...opts }).combo!.timeline.find((x) => x.action === 'AA')!.t;
+    expect(aaAfterQ({})).toBeCloseTo(0.5, 6);
+    expect(aaAfterQ({ qRecast: false })).toBeCloseTo(2, 6);
+  });
+});

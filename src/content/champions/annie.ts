@@ -157,15 +157,11 @@ const effect: Effect = {
   notes: [
     'Tibbers stays on the target for the chosen time: no chasing, retargeting or Revenge.',
     'Disintegrate lands at the end of its cast (no travel time).',
-    'Summon: Tibbers’ magic penetration applies in fights but is not shown in the stat sheet.',
   ],
-  hooks: {
-    init(sim) {
-      const rank = sim.rank('R');
-      // ENGINE-GAP: EffectContext has no ability ranks, so the rank-based passive magic
-      // penetration can't be a modifier; it is a permanent buff instead (not on the stat sheet).
-      if (rank > 0) sim.setBuff('annie.rPen', rPenMods(rankValue(R_PEN, rank)), Infinity);
-    },
+  // Summon: Tibbers passive: 10/15/20% magic penetration while R is learned.
+  modifiers: (ctx) => {
+    const rank = ctx.rank('R');
+    return rank > 0 ? rPenMods(rankValue(R_PEN, rank)) : [];
   },
   defense(ctx) {
     const rank = ctx.rank('E');

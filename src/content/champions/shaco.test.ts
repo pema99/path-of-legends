@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { CCKind } from '../../engine/types';
+import { kits } from './index';
+import { shaco } from './shaco';
 import { bonus } from '../../engine/types';
 import { defaultInput } from '../../model/defaults';
 import { evaluate } from '../../model/evaluate';
@@ -69,5 +72,17 @@ describe('Shaco kit', () => {
     const clone = row(ev, 'R · Clone attacks')!;
     expect(clone.count).toBeGreaterThanOrEqual(4);
     expect(clone.raw / clone.count).toBeCloseTo(0.6 * ev.sheet.total.ad, 6);
+  });
+});
+
+describe('Shaco kit fears', () => {
+  afterEach(() => {
+    kits.Shaco = shaco;
+  });
+  it('Jack in the Box and the mini-boxes fear', () => {
+    const cc: [CCKind, number][] = [];
+    kits.Shaco = { ...shaco, effect: { ...shaco.effect, hooks: { ...shaco.effect.hooks, onCC: (_s, k, d) => void cc.push([k, d]) } } };
+    run(input(['W', 'R'], { cloneTime: 2 }));
+    expect(cc).toEqual([['fear', 1.5], ['fear', 1]]);
   });
 });

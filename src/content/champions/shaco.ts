@@ -121,9 +121,8 @@ function summonClone(sim: SimApi, rank: number) {
     if (sim.target.targetable) {
       // The clone has Shaco's stats and deals 60% damage; it can crit. No Backstab (simplification).
       const inst = hit(ID, 'R', 'R · Clone attacks', 'physical', R_CLONE_AD * sim.sheet.total.ad * sim.critMultiplier(), []);
-      // ENGINE-GAP: strike can't scale on-hit effects to the clone's 60%; with the option on they
-      // apply at full strength (and every onAttack hook runs, not only on-hit ones).
-      if (onHit) sim.strike(inst, { isAttack: false });
+      // Wiki: the clone applies on-hit (not on-attack) effects; at its 60% share (V10.10).
+      if (onHit) sim.strike(inst, { isAttack: false, onHitScale: R_CLONE_AD });
       else sim.deal(inst);
     }
     sim.schedule(1 / attacksPerSecond(sim.sheet), attack, 'dot');
@@ -136,7 +135,7 @@ function summonClone(sim: SimApi, rank: number) {
     () => {
       if (s.cloneGen !== gen || !sim.target.targetable) return;
       sim.deal(hit(ID, 'R', 'R · Clone explosion', 'magic', explosion(rank, sim.sheet), ['ability', 'aoe']));
-      sim.applyCC('stun', R_MINIBOX_FEAR); // ENGINE-GAP: no fear CC kind; fear + root ≈ stun
+      sim.applyCC('fear', R_MINIBOX_FEAR);
       const n = boxAttackCount(sim, MINIBOX_MAX_ATTACKS);
       for (let b = 0; b < R_MINIBOXES; b++)
         boxAttacks(sim, n, 'R · Mini-boxes', 'R', () => miniBoxAttack(rank, sim.sheet));
@@ -198,17 +197,15 @@ const effect: Effect = {
     },
     {
       id: 'cloneOnHit',
-      label: 'Clone applies on-hit effects (at full strength)',
+      label: 'Clone applies on-hit effects (at 60%)',
       type: 'boolean',
-      default: false,
+      default: true,
       affects: ['damage'],
-      help: 'In game the clone applies Shaco’s on-hit effects at 60%; here they would apply at 100%.',
     },
   ],
   notes: [
     'Jack in the Box lands on the target and springs once armed (2 s after the cast).',
     'The clone stays on the target for the chosen time, then explodes; its attacks never Backstab.',
-    'Fear is treated as a stun for crowd-control effects (Aftershock...).',
   ],
   hooks: {
     onAttack(sim, h) {
@@ -301,7 +298,7 @@ export const shaco: ChampionKit = {
           CAST + W_ARM,
           () => {
             if (!sim.target.targetable) return;
-            sim.applyCC('stun', rankValue(W_FEAR, rank)); // ENGINE-GAP: no fear CC kind; fear + root ≈ stun
+            sim.applyCC('fear', rankValue(W_FEAR, rank));
             const n = boxAttackCount(sim, BOX_MAX_ATTACKS);
             for (let b = 0; b < boxes; b++) boxAttacks(sim, n, 'W · Jack In The Box', 'W', () => boxAttack(rank, sim.sheet));
           },

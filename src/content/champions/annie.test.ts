@@ -71,6 +71,13 @@ describe('Annie', () => {
     expect(stuns).toEqual([1.75]);
   });
 
+  it('Summon: Tibbers magic penetration stacks multiplicatively on the stat sheet', () => {
+    expect(evaluate(setup(), {}).sheet.total.magicPenPct).toBeCloseTo(20, 9);
+    const i = setup();
+    i.items = [3135]; // Void Staff: 40%
+    expect(evaluate(i, {}).sheet.total.magicPenPct).toBeCloseTo(100 * (1 - 0.6 * 0.8), 9);
+  });
+
   it('Molten Shield adds its shield to eHP', () => {
     const ev = evaluate(setup(), {});
     const c = annie.effect.defense!({

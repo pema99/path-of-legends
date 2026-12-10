@@ -47,6 +47,17 @@ describe('Garen kit', () => {
     expect(after).toBeGreaterThan(plain * 1.05);
   });
 
+  it('Judgment blocks attacks but not Q; R interrupts the spin', () => {
+    const ev = run(input(['E', 'Q', 'AA']));
+    const t = (a: string) => ev.combo!.timeline.find((x) => x.action === a)!.t;
+    expect(t('Q')).toBeCloseTo(0, 6); // castable mid-spin
+    expect(t('AA')).toBeGreaterThanOrEqual(3 - 1e-9); // the empowered attack waits for the spin to end
+    expect(row(ev, 'Q · Decisive Strike')!.raw).toBeCloseTo(ev.sheet.total.ad * 1.5 + 150, 6);
+    const spins = judgmentSpins(ev.sheet);
+    expect(row(run(input(['E', 'R'])), 'E · Judgment')).toBeUndefined();
+    expect(row(run(input(['E', 'AA', 'R'])), 'E · Judgment')!.count).toBe(spins);
+  });
+
   it('Demacian Justice rank 3: 275 + 35% missing health true damage', () => {
     expect(row(run(input(['R'])), 'R · Demacian Justice')!.total).toBeCloseTo(275, 6);
     const i = input(['R']);

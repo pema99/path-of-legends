@@ -74,3 +74,14 @@ describe('Jayce', () => {
     expect(early.combo!.notes.some((n) => n.startsWith('R skipped'))).toBe(true);
   });
 });
+
+describe('Jayce forms', () => {
+  it('cast times follow the form; R is not an ability cast', () => {
+    // Cannon E has no cast time, Hammer E 0.25 s; Hammer Q leaps 0.5 s, Cannon Q 0.2143 s.
+    const cannon = setup(['E', 'Q', 'W']).combo!.timeline.map((x) => x.t);
+    expect(cannon).toEqual([0, 0, expect.closeTo(0.2143, 6)]);
+    const hammer = setup(['E', 'Q', 'W'], { startForm: 'hammer' }).combo!.timeline.map((x) => x.t);
+    expect(hammer).toEqual([0, expect.closeTo(0.25, 6), expect.closeTo(0.75, 6)]);
+    expect(jayce.abilities.R.isCast).toBe(false);
+  });
+});

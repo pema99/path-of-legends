@@ -62,10 +62,13 @@ describe('Jinx kit', () => {
   });
 
   it('Fishbones: attacks deal 110% AD and lose 10% of bonus attack speed', () => {
+    const minigun = combo(input(), []).sheet;
     const r = combo(input(18, { weapon: 'rockets' }), ['AA', 'AA', 'AA']);
     expect(raw(r, 'Fishbones') / 3).toBeCloseTo(1.1 * r.sheet.total.ad, 6);
-    const t = r.combo!.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
+    // The penalty is a stat modifier: it shows on the sheet.
     const s = r.sheet;
-    expect(t[2] - t[1]).toBeCloseTo(1 / (s.baseAttackSpeed + s.attackSpeedRatio * ((0.9 * s.total.attackSpeed) / 100)), 6);
+    expect(s.total.attackSpeed).toBeCloseTo(0.9 * minigun.total.attackSpeed, 6);
+    const t = r.combo!.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
+    expect(t[2] - t[1]).toBeCloseTo(1 / (s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100)), 6);
   });
 });

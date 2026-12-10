@@ -25,7 +25,7 @@ const combo = (i: CalcInput, actions: string[]) => {
 const rows = (r: ReturnType<typeof combo>, source: string) => r.combo!.breakdown.filter((b) => b.source === source);
 const raw = (r: ReturnType<typeof combo>, source: string) => rows(r, source).reduce((a, b) => a + b.raw, 0);
 
-describe("Kai'Sa kit", () => {
+describe("Kaisa kit", () => {
   it('Icathian Rain rank 5 on an isolated target: 95 × (1 + 5 × 25%) = 213.75, 12 missiles when evolved', () => {
     // Level 18, no items: no bonus AD or AP, not evolved (44.2 AD from levels).
     const r = combo(input(), ['Q']);

@@ -92,6 +92,14 @@ const effect: Effect = {
       help: 'Flay charges over 10 s without attacking; each attack resets it, so later attacks get the charge built since the previous one.',
     },
     {
+      id: 'qRecast',
+      label: 'Recast Death Sentence (leap to the target)',
+      type: 'boolean',
+      default: true,
+      affects: ['damage'],
+      help: 'Without the recast, Thresh can\'t attack for 1.5 s while the target is Shackled.',
+    },
+    {
       id: 'lanternShield',
       label: 'Dark Passage shield in eHP',
       type: 'boolean',
@@ -101,7 +109,7 @@ const effect: Effect = {
   ],
   notes: [
     'Flay charges linearly over 10 s since the last attack.',
-    'Death Sentence is recast (leap) right after it hits, so Thresh can attack again at once.',
+    'The Death Sentence recast leaps at once on hit, after which Thresh can attack.',
     'Death Sentence and The Box hit at the end of their cast (no travel time; the target breaks a wall at once).',
   ],
   modifiers: (ctx) => {
@@ -161,9 +169,9 @@ export const thresh: ChampionKit = {
           sim.deal(hit(ID, 'Q', 'Q · Death Sentence', 'magic', qDamage(rank, sim.sheet)));
           sim.applyCC('stun', 1.5);
           sim.setCooldownRemaining('Q', sim.cooldownRemaining('Q') - Q_HIT_REFUND);
-          // ENGINE-GAP: while Shackled Thresh can't attack (1.5 s) unless he recasts; we assume the
-          // recast leap, after which he can attack. There is no API to block attacks for a while.
-          sim.dash();
+          // Shackled: no attacks for 1.5 s, unless Thresh leaps to the target (recast).
+          if (sim.opt<boolean>(ID, 'qRecast')) sim.dash();
+          else sim.blockAttacks(1.5);
         });
       },
       describe(rank, sheet) {

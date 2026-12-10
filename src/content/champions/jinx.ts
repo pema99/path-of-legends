@@ -8,7 +8,6 @@ import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Jinx';
 const REVD_UP = 'jinx.revdUp'; // Pow-Pow attack-speed buff
-const FISHBONES = 'jinx.fishbones'; // Fishbones attack-speed penalty
 
 // Q
 const Q_MINIGUN_AS = [30, 55, 80, 105, 130]; // MinigunAttackSpeedMax (bonus AS %, at 3 stacks)
@@ -33,6 +32,7 @@ const R_CAST = 0.6;
 const R_FULL_DISTANCE = 1500;
 // Passive
 const P_AS_PER_STACK = 0.25; // 25% total attack speed per stack
+const P_AS_CAP = 90; // attack-speed cap while Get Excited! is active (wiki)
 
 /**
  * Rev'd up: the first stack grants half of the maximum, each further stack a quarter
@@ -103,32 +103,31 @@ const effect: Effect = {
   ],
   notes: [
     'Fishbones splash and Zap!/Flame Chompers! travel times are ignored (single target, no travel delay).',
-    'Get Excited! stacks last the whole fight; the 2.5 attacks/s cap still applies.',
+    'Get Excited! stacks last the whole fight.',
   ],
   modifiers(ctx) {
+    const mods: Modifier[] = [];
+    // Fishbones: loses 10% of bonus attack speed (once Switcheroo! is learned).
+    if (ctx.rank('Q') > 0 && usingRockets((id) => ctx.opt(id)))
+      mods.push({ stat: 'attackSpeed', op: 'mul', value: 1 - Q_ROCKET_AS_PENALTY, stage: 3, kind: 'kit', source: 'Fishbones' });
     const n = Number(ctx.opt<number>('excited')) || 0;
-    if (n <= 0) return [];
-    // "+25% total attack speed" per stack: added as the bonus AS that multiplies the current
-    // attacks per second by (1 + 0.25n). Late stage, so it sees every other AS source.
-    // ENGINE-GAP: Get Excited! lets Jinx exceed the attack-speed cap; the engine caps at 2.5.
-    return [
-      {
+    if (n > 0) {
+      // "+25% total attack speed" per stack: added as the bonus AS that multiplies the current
+      // attacks per second by (1 + 0.25n). Late stage, so it sees every other AS source.
+      mods.push({
         stat: 'attackSpeed',
         op: 'add',
         stage: 4,
         kind: 'kit',
         source: 'Get Excited!',
         value: (s) => (P_AS_PER_STACK * n * 100 * (s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100))) / s.attackSpeedRatio,
-      },
-    ];
+      });
+      // Wiki: the attack-speed cap is raised to 90 attacks/s while Get Excited! is active.
+      mods.push({ stat: 'attackSpeedCap', op: 'add', value: P_AS_CAP - 2.5, kind: 'kit', source: 'Get Excited!' });
+    }
+    return mods;
   },
   hooks: {
-    init(sim) {
-      if (sim.rank('Q') > 0 && usingRockets((id) => sim.opt(ID, id))) {
-        const penalty: Modifier = { stat: 'attackSpeed', op: 'mul', value: 1 - Q_ROCKET_AS_PENALTY, stage: 3, source: 'Fishbones' };
-        sim.setBuff(FISHBONES, [penalty], Infinity);
-      }
-    },
     onAttack(sim, h) {
       const rank = sim.rank('Q');
       if (rank <= 0) return;
@@ -220,7 +219,7 @@ export const jinx: ChampionKit = {
         sim.schedule(0.25 + E_ARM_DELAY, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'E', 'E · Flame Chompers!', 'magic', rankValue(E_BASE, rank) + sim.sheet.total.ap, ['ability', 'aoe']));
-          sim.applyCC('stun', 1.5); // root: the engine's CC kinds have no root; stun is the closest immobilize
+          sim.applyCC('root', 1.5);
         });
       },
       describe(rank, sheet) {

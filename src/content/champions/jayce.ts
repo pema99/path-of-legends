@@ -12,7 +12,7 @@
  * Transform has a single rank; its values step up at levels 6/11/16 (game data
  * `levelBreakpoints`), so it is modeled as rank 1 from level 1, free, scaling with level.
  */
-import { bonus, simState, type AbilityDef, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, hit, kitIcon } from './shared';
 
@@ -121,13 +121,13 @@ const effect: Effect = {
     },
   ],
   notes: [
-    // ENGINE-GAP: lockout(rank, sheet) can't see the current form, so cast times are per slot.
-    'Cast times per slot, not per form: Q locks out 0.21 s (To the Skies! still lands after 0.5 s), E 0.25 s.',
     'Shock Blast hits at the end of its cast (no travel time); Acceleration Gate must be cast first.',
-    // ENGINE-GAP: sim.isMelee is fixed per champion (Jayce is "Ranged" in the data).
-    'Items and runes treat Jayce as ranged in both forms.',
+    'Transform waits until Hyper Charge attacks are used.',
   ],
   hooks: {
+    init(sim) {
+      sim.setMelee(sim.state(jayceState).form === 'hammer');
+    },
     onAttack(sim, h) {
       if (!h.basic) return; // abilities applying on-hit (none of Jayce's) don't consume these
       const st = sim.state(jayceState);
@@ -162,34 +162,39 @@ const effect: Effect = {
 interface FormSpell {
   name: string;
   cooldown(rank: number): number;
+  /** Cast time / leap: how long Jayce can't act. */
+  lockout: number;
   canCast?(sim: SimApi, rank: number, st: JayceState): boolean;
   cast(sim: SimApi, rank: number, st: JayceState): void;
   describe(rank: number, sheet: StatSheet, target: TargetProfile): string;
 }
 
 /** A slot whose def dispatches on the current form. */
-function formAbility(slot: Basic, lockout: number, targetsEnemy: boolean, hammer: FormSpell, cannon: FormSpell): AbilityDef {
+function formAbility(slot: Basic, targetsEnemy: boolean, hammer: FormSpell, cannon: FormSpell): AbilityDef {
   const of = (st: JayceState) => (st.form === 'hammer' ? hammer : cannon);
+  // Outside simulation (tooltips) there is no current form: show Hammer's values.
+  const current = (sim?: SimApi) => (sim ? of(sim.state(jayceState)) : hammer);
+  // Cannon spell icons aren't in kit-icons.json, so both forms share the slot's icon.
+  const icon = kitIcon('Jayce', slot);
   return {
     slot,
-    // ENGINE-GAP: one name/icon per slot; the UI can't show the current form's spell.
     name: `${hammer.name} / ${cannon.name}`,
-    icon: kitIcon('Jayce', slot),
+    icon,
+    forms: [
+      { name: hammer.name, icon },
+      { name: cannon.name, icon },
+    ],
     maxRank: 6,
     targetsEnemy,
-    // Display/haste estimate only: the cast sets its own form's cooldown.
-    cooldown: (rank) => hammer.cooldown(rank),
-    // ENGINE-GAP: lockout can't depend on the form (see notes).
-    lockout: () => lockout,
+    cooldown: (rank, _sheet, sim) => current(sim).cooldown(rank),
+    lockout: (_rank, _sheet, sim) => current(sim).lockout,
     canCast(sim, rank) {
       const st = sim.state(jayceState);
       return of(st).canCast?.(sim, rank, st) ?? true;
     },
     cast(sim, rank) {
       const st = sim.state(jayceState);
-      const spell = of(st);
-      sim.setCooldown(slot, spell.cooldown(rank));
-      spell.cast(sim, rank, st);
+      of(st).cast(sim, rank, st);
     },
     describe(rank, sheet, target) {
       return [
@@ -224,13 +229,13 @@ export const jayce: ChampionKit = {
   abilities: {
     Q: formAbility(
       'Q',
-      CQ_CAST,
       true,
       // To the Skies!: "leaps to the target enemy, dealing 60–310 (+135% bonus AD) physical
       // damage to nearby enemies on arrival and slowing them by 35–60% for 2 s."
       {
         name: 'To the Skies!',
         cooldown: (rank) => rankValue(HQ_CD, rank),
+        lockout: HQ_LEAP,
         cast(sim, rank) {
           sim.dash();
           sim.schedule(HQ_LEAP, () => {
@@ -246,6 +251,7 @@ export const jayce: ChampionKit = {
       {
         name: 'Shock Blast',
         cooldown: () => CQ_CD,
+        lockout: CQ_CAST,
         cast(sim, rank, st) {
           const gated = st.gateUntil >= sim.t && sim.opt<boolean>(ID, 'gateQ');
           sim.schedule(CQ_CAST, () => {
@@ -260,13 +266,13 @@ export const jayce: ChampionKit = {
     ),
     W: formAbility(
       'W',
-      0,
       false,
       // Lightning Field: "deals 35–110 (+25% AP) magic damage every second for 4 s to nearby
       // enemies (140–440 (+100% AP) total)."
       {
         name: 'Lightning Field',
         cooldown: () => HW_CD,
+        lockout: 0,
         cast(sim, rank) {
           if (!sim.target.targetable) return;
           const perTick = hwDamage(rank, sim.sheet) / HW_TICKS;
@@ -279,6 +285,7 @@ export const jayce: ChampionKit = {
       {
         name: 'Hyper Charge',
         cooldown: (rank) => rankValue(CW_CD, rank),
+        lockout: 0,
         cast(sim, rank, st) {
           st.hyperLeft = CW_ATTACKS;
           st.hyperRank = rank;
@@ -297,13 +304,13 @@ export const jayce: ChampionKit = {
     ),
     E: formAbility(
       'E',
-      HE_CAST,
       false,
       // Thundering Blow: "after 0.25 s, deals 8–22% of the target's max health (+100% bonus AD)
       // magic damage and knocks them back."
       {
         name: 'Thundering Blow',
         cooldown: (rank) => rankValue(HE_CD, rank),
+        lockout: HE_CAST,
         cast(sim, rank) {
           sim.schedule(HE_CAST, () => {
             if (!sim.target.targetable) return;
@@ -319,6 +326,7 @@ export const jayce: ChampionKit = {
       {
         name: 'Acceleration Gate',
         cooldown: () => CE_CD,
+        lockout: 0,
         canCast: (sim) => sim.cooldownRemaining('Q') <= 0,
         cast(sim, _rank, st) {
           st.gateUntil = sim.t + GATE_DURATION;
@@ -333,24 +341,29 @@ export const jayce: ChampionKit = {
       slot: 'R',
       name: 'Transform: Mercury Cannon / Mercury Hammer',
       icon: kitIcon('Jayce', 'R'),
+      forms: [
+        { name: 'Transform: Mercury Cannon', icon: kitIcon('Jayce', 'R') },
+        { name: 'Transform: Mercury Hammer', icon: kitIcon('Jayce', 'R') },
+      ],
       maxRank: 1,
       targetsEnemy: false,
+      isCast: false, // transforms don't count as casting an ability (no Spellblade)
       cooldown: () => R_CD,
       lockout: () => 0,
       // Don't throw away Hyper Charge attacks (the rotation would otherwise switch right after W).
       canCast: (sim) => sim.state(jayceState).hyperLeft === 0,
       cast(sim) {
-        // ENGINE-GAP: the engine fires onCast hooks (Spellblade...) for R; in game transforms don't.
         const st = sim.state(jayceState);
         if (st.hyperLeft > 0) endHyper(sim, st);
         const from = st.form;
         const to: Form = from === 'hammer' ? 'cannon' : 'hammer';
         for (const s of BASICS) {
-          st.readyAt[from][s] = sim.t + sim.cooldownRemaining(s as AbilitySlot);
+          st.readyAt[from][s] = sim.t + sim.cooldownRemaining(s);
           sim.setCooldownRemaining(s, st.readyAt[to][s] - sim.t);
         }
         st.form = to;
         st.empower = to;
+        sim.setMelee(to === 'hammer');
       },
       describe(_rank, sheet) {
         const t = tier(sheet.level);

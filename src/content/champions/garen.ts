@@ -11,6 +11,7 @@ const ID = 'kit:Garen';
 const Q_BASE = [30, 60, 90, 120, 150];
 const Q_AD = 0.5; // game data: TotalDamage = BaseDamage + 1.5 × AD, i.e. the attack (1.0 AD) + 0.5 AD bonus
 const Q_CD = 8;
+const Q_SILENCE = 1.5;
 
 const W_CD = [22, 19.5, 17, 14.5, 12];
 const W_DR = [0.25, 0.29, 0.33, 0.37, 0.41];
@@ -48,6 +49,8 @@ const eCritDamage = (sheet: StatSheet) => 1 + E_CRIT_MOD * (0.75 + sheet.total.c
 
 /** An empowered Decisive Strike waiting for the next basic attack (identified by its cast time). */
 const qState = simState(() => ({ pending: false, castAt: -1 }));
+/** The current Judgment spin (id cancels its remaining spins when Demacian Justice interrupts it). */
+const spinState = simState(() => ({ id: 0, until: -1 }));
 
 /** Decisive Strike's cooldown starts when the empowered attack lands (post-effect). */
 function startQCooldown(sim: SimApi, castAt: number) {
@@ -93,11 +96,12 @@ const effect: Effect = {
   ],
   notes: [
     'If no basic attack follows Decisive Strike, its bonus damage is still counted (as if the attack landed).',
-    'Judgment blocks all actions while spinning (in game, Garen can still cast Q, W and R).',
+    'Demacian Justice during Judgment ends the spin, but attacks stay blocked until it would have ended.',
     'Judgment spins count all bonus attack speed (in game, only items and level growth).',
   ],
   modifiers(ctx) {
-    const r = Math.min(W_RESIST_MAX, Math.max(0, ctx.opt<number>('courageResists')));
+    // The passive only stacks once Courage is learned (patch 25.23).
+    const r = ctx.rank('W') > 0 ? Math.min(W_RESIST_MAX, Math.max(0, ctx.opt<number>('courageResists'))) : 0;
     if (!r) return [];
     return [
       { stat: 'armor', op: 'add', value: r, kind: 'kit', source: 'Courage' },
@@ -112,6 +116,7 @@ const effect: Effect = {
       // The attack crits as normal; the bonus damage doesn't (wiki).
       h.basic.flat += qBonus(sim.rank('Q'), sim.sheet);
       h.basic.source = 'Q · Decisive Strike';
+      sim.applyCC('silence', Q_SILENCE);
       startQCooldown(sim, st.castAt);
     },
     resistReduction(sim, type) {
@@ -146,7 +151,8 @@ export const garen: ChampionKit = {
     },
   },
   defaultMaxOrder: ['E', 'Q', 'W'],
-  defaultCombo: ['AA', 'Q', 'AA', 'E', 'R'],
+  // R interrupts the spin, so the combo attacks once after it ends before casting R.
+  defaultCombo: ['AA', 'Q', 'AA', 'E', 'AA', 'R'],
   defaultPriority: ['R', 'Q', 'AA', 'E'],
   abilities: {
     // "Garen's next basic attack within 4.5 seconds [...] deals 30–150 (+50% AD) bonus physical
@@ -165,13 +171,18 @@ export const garen: ChampionKit = {
         st.pending = true;
         st.castAt = castAt;
         sim.resetAttack();
+        // Castable during Judgment, but the empowered attack waits for the spin to end.
+        const spinLeft = Math.max(0, sim.state(spinState).until - sim.t);
+        if (spinLeft > 0) sim.blockAttacks(spinLeft);
         // If no attack consumes the empowerment within one attack period (combo without AA, or
         // analytical mode), count the bonus damage anyway.
-        sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
+        sim.schedule(spinLeft + 1 / attacksPerSecond(sim.sheet), () => {
           if (!st.pending || st.castAt !== castAt) return;
           st.pending = false;
-          if (sim.target.targetable)
+          if (sim.target.targetable) {
             sim.deal(hit(ID, 'Q', 'Q · Decisive Strike', 'physical', qBonus(rank, sim.sheet), ['basic']));
+            sim.applyCC('silence', Q_SILENCE);
+          }
           startQCooldown(sim, castAt);
         });
       },
@@ -209,19 +220,22 @@ export const garen: ChampionKit = {
       maxRank: 5,
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
-      // ENGINE-GAP: Garen can't attack while spinning but can still cast abilities; the engine has
-      // a single lockout, so the whole spin blocks every action.
-      lockout: () => E_DURATION,
+      // No attacks while spinning; Q and W stay castable, R interrupts the spin (wiki).
+      lockout: () => 0,
       cast(sim, rank) {
         // Post-effect cooldown: the cooldown runs after the 3 s spin.
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_DURATION);
+        sim.blockAttacks(E_DURATION);
+        const spin = sim.state(spinState);
+        const id = ++spin.id;
+        spin.until = sim.t + E_DURATION;
         const spins = judgmentSpins(sim.sheet);
         const interval = E_DURATION / spins;
         const nearest = sim.opt<boolean>(ID, 'eNearest') ? 1 + E_NEAREST : 1;
         let hits = 0;
         for (let i = 1; i <= spins; i++)
           sim.schedule(i * interval, () => {
-            if (!sim.target.targetable) return;
+            if (spin.id !== id || !sim.target.targetable) return;
             const raw = eSpin(rank, sim.sheet) * nearest * sim.critMultiplier(eCritDamage(sim.sheet));
             sim.deal(hit(ID, 'E', 'E · Judgment', 'physical', raw, ['ability', 'aoe']));
             hits++;
@@ -246,6 +260,15 @@ export const garen: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
       cast(sim, rank) {
+        // Demacian Justice interrupts Judgment: the remaining spins are lost and E's post-effect
+        // cooldown starts now.
+        const spin = sim.state(spinState);
+        if (spin.until > sim.t) {
+          sim.setCooldownRemaining('E', sim.cooldownRemaining('E') - (spin.until - sim.t));
+          // ENGINE-GAP: attacks stay blocked until the spin would have ended (blockAttacks can't be lifted).
+          spin.id++;
+          spin.until = sim.t;
+        }
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
           const missing = Math.max(0, sim.target.maxHp - sim.target.hp);

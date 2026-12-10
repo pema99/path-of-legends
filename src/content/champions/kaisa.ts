@@ -233,8 +233,9 @@ export const kaisa: ChampionKit = {
       maxRank: 5,
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
-      lockout: (_rank, sheet) => chargeTime(sheet),
+      lockout: () => 0, // she can cast abilities while charging, but not attack
       cast(sim, rank) {
+        sim.blockAttacks(chargeTime(sim.sheet));
         sim.schedule(chargeTime(sim.sheet), () =>
           sim.setBuff(E_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, rank), source: 'Supercharge' }], E_DURATION),
         );

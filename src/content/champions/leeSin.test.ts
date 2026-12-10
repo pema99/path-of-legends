@@ -29,9 +29,9 @@ const row = (ev: ReturnType<typeof combo>, source: string) => ev.combo!.breakdow
 
 describe('LeeSin kit', () => {
   it('Q rank 5: Sonic Wave 180 + 90% bonus AD; Resonating Strike +1% per 1% missing health', () => {
-    const i = input({ recasts: 'immediate' });
+    const i = input();
     i.enemy.startHealthPct = 50;
-    const ev = combo(i, ['Q']);
+    const ev = combo(i, ['Q', 'Q']);
     const q1 = row(ev, 'Q · Sonic Wave')!;
     expect(q1.raw).toBeCloseTo(180 + 0.9 * bonus(ev.sheet, 'ad'), 6);
     const missing = 0.5 + q1.total / ev.target.maxHealth;
@@ -47,23 +47,15 @@ describe('LeeSin kit', () => {
     expect(row(kicked, 'R · Dragon’s Rage (collision)')!.raw).toBeCloseTo(550 + 2 * bonus(kicked.sheet, 'ad') + 180, 6);
   });
 
-  it('Flurry: 2 faster attacks after each cast; weaving the recast grants 2 more', () => {
-    const attackTimes = (recasts: string) =>
-      combo(input({ recasts }), ['W', 'AA', 'AA', 'AA', 'AA', 'AA', 'AA'])
-        .combo!.timeline.filter((e) => e.action === 'AA')
-        .map((e) => e.t);
-    const sheet = evaluate(input(), {}).sheet;
+  it('Flurry: 2 faster attacks after each cast, recasts included', () => {
+    const ev = combo(input(), ['W', 'AA', 'AA', 'W', 'AA', 'AA', 'AA', 'AA']);
+    const times = ev.combo!.timeline.filter((e) => e.action === 'AA').map((e) => e.t);
+    expect(ev.combo!.timeline.filter((e) => e.action === 'W')).toHaveLength(2);
+    const sheet = ev.sheet;
     const normal = 1 / attacksPerSecond(sheet);
     const flurry = 1 / attacksPerSecond({ ...sheet, total: { ...sheet.total, attackSpeed: sheet.total.attackSpeed + 40 } });
-    const gaps = (t: number[]) => t.slice(1).map((x, k) => x - t[k]);
-
-    const immediate = gaps(attackTimes('immediate'));
-    expect(immediate[0]).toBeCloseTo(flurry, 6);
-    expect(immediate[1]).toBeCloseTo(flurry, 6);
-    expect(immediate[2]).toBeCloseTo(normal, 6);
-
-    const weave = gaps(attackTimes('weave'));
-    for (let k = 0; k < 4; k++) expect(weave[k]).toBeCloseTo(flurry, 6);
-    expect(weave[4]).toBeCloseTo(normal, 6);
+    const gaps = times.slice(1).map((x, k) => x - times[k]);
+    for (let k = 0; k < 4; k++) expect(gaps[k]).toBeCloseTo(flurry, 6);
+    expect(gaps[4]).toBeCloseTo(normal, 6);
   });
 });

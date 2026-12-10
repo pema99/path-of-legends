@@ -32,7 +32,6 @@ const W_CD = 8;
 const E_BASE = [35, 60, 85, 110, 135];
 const E_CD = 8;
 const E_CAST = 0.25;
-const E2_DELAY = 0.1; // Cripple can be cast 0.1 s after Tempest hits
 
 // Dragon's Rage
 const R_BASE = [150, 350, 550];
@@ -50,54 +49,12 @@ export function targetBonusHealth(p: TargetProfile) {
   return c ? Math.max(0, p.maxHealth - statAtLevel(c.stats.hp, p.level)) : 0;
 }
 
-interface Recast {
-  until: number;
-  done: boolean;
-  fire(): void;
-}
-
-/** Flurry charges left, and recasts waiting for their moment (first in, first out). */
-const st = simState(() => ({ flurry: 0, pending: [] as Recast[] }));
+/** Flurry charges left; whether Sonic Wave / Tempest hit (their recasts need it). */
+const st = simState(() => ({ flurry: 0, qHit: false, eHit: false }));
 
 function grantFlurry(sim: SimApi) {
   sim.setBuff(FLURRY, [{ stat: 'attackSpeed', op: 'add', value: FLURRY_AS, kind: 'buff', source: 'Flurry' }], FLURRY_DURATION);
   sim.state(st).flurry = FLURRY_ATTACKS;
-}
-
-/** Cast the oldest recast still in its window. */
-function fireNextRecast(sim: SimApi) {
-  const s = sim.state(st);
-  while (s.pending.length) {
-    const r = s.pending.shift()!;
-    if (r.done || r.until < sim.t - 1e-9) continue;
-    r.done = true;
-    r.fire();
-    return;
-  }
-}
-
-/**
- * Make a recast (Q2, W2, E2) available from `delay` s from now for the rest of its window.
- * "Immediate": cast at once. "Weave": cast after Flurry's two attacks are used, or when the
- * window is about to close.
- * ENGINE-GAP: recasts are not actions of their own (the action list has one entry per slot),
- * so they fire automatically and don't trigger other effects' onCast hooks (Spellblade...).
- */
-function offerRecast(sim: SimApi, delay: number, window: number, fire: () => void) {
-  sim.schedule(delay, () => {
-    const r: Recast = { until: sim.t + window, done: false, fire };
-    if (sim.opt<string>(ID, 'recasts') === 'immediate') {
-      r.done = true;
-      fire();
-      return;
-    }
-    sim.state(st).pending.push(r);
-    sim.schedule(window, () => {
-      if (r.done) return;
-      r.done = true;
-      fire();
-    });
-  });
 }
 
 const effect: Effect = {
@@ -105,18 +62,6 @@ const effect: Effect = {
   name: 'Lee Sin',
   kind: 'kit',
   options: [
-    {
-      id: 'recasts',
-      label: 'Recast timing (Q2, W2, E2)',
-      type: 'select',
-      default: 'weave',
-      choices: [
-        { value: 'weave', label: 'After two Flurry attacks' },
-        { value: 'immediate', label: 'Right away' },
-      ],
-      affects: ['damage'],
-      help: 'Each Q, W and E action casts both parts. Weave: the recast comes after the two Flurry-empowered attacks (or as its 3 s window ends), as Lee players weave autos.',
-    },
     {
       id: 'wShield',
       label: 'Safeguard shield in eHP',
@@ -134,7 +79,7 @@ const effect: Effect = {
     },
   ],
   notes: [
-    'Q2, W2 and E2 are cast automatically within their 3 s window (see Recast timing).',
+    'Recasts (Q2, W2, E2) are a second press of the same key within 3 s.',
     'Resonating Strike’s dash and Sonic Wave’s travel time are instant.',
   ],
   hooks: {
@@ -148,9 +93,7 @@ const effect: Effect = {
         s.flurry = 0;
         return;
       }
-      if (--s.flurry > 0) return;
-      sim.clearBuff(FLURRY);
-      if (s.pending.length) sim.schedule(0, () => fireNextRecast(sim));
+      if (--s.flurry === 0) sim.clearBuff(FLURRY);
     },
   },
   defense(ctx) {
@@ -172,13 +115,15 @@ export const leeSin: ChampionKit = {
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],
-  defaultCombo: ['Q', 'AA', 'AA', 'E', 'AA', 'AA', 'R', 'W', 'AA', 'AA'],
+  // Recasts woven between autos, as Lee players do: each cast grants Flurry.
+  defaultCombo: ['Q', 'AA', 'Q', 'AA', 'E', 'AA', 'E', 'AA', 'R', 'W', 'AA', 'W', 'AA'],
   defaultPriority: ['R', 'Q', 'E', 'W', 'AA'],
   abilities: {
     /**
      * Sonic Wave: 60–180 (+90% bonus AD) physical damage to the first enemy hit, marking it
-     * for 3 s. Resonating Strike: dash to the marked enemy, 60–180 (+90% bonus AD) physical
-     * damage, +1% per 1% of its missing health (up to double). Cooldown starts on Sonic Wave.
+     * for 3 s. Resonating Strike (recast): dash to the marked enemy, 60–180 (+90% bonus AD)
+     * physical damage, +1% per 1% of its missing health (up to double). Cooldown starts on
+     * Sonic Wave.
      */
     Q: {
       slot: 'Q',
@@ -189,23 +134,28 @@ export const leeSin: ChampionKit = {
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
       cast(sim, rank) {
+        sim.state(st).qHit = false;
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Sonic Wave', 'physical', qDamage(rank, sim.sheet)));
-          offerRecast(sim, 0, RECAST_WINDOW, () => {
-            if (!sim.target.targetable) return;
-            sim.dash();
-            const missing = Math.min(1, Math.max(0, 1 - sim.target.hp / sim.target.maxHp));
-            sim.deal(hit(ID, 'Q', 'Q · Resonating Strike', 'physical', qDamage(rank, sim.sheet) * (1 + missing)));
-            grantFlurry(sim);
-          });
+          sim.state(st).qHit = true;
         });
+      },
+      recast: {
+        window: Q_CAST + RECAST_WINDOW, // the mark lasts 3 s from the hit
+        canRecast: (sim) => sim.state(st).qHit,
+        cast(sim, rank) {
+          sim.state(st).qHit = false;
+          sim.dash();
+          const missing = Math.min(1, Math.max(0, 1 - sim.target.hp / sim.target.maxHp));
+          sim.deal(hit(ID, 'Q', 'Q · Resonating Strike', 'physical', qDamage(rank, sim.sheet) * (1 + missing)));
+        },
       },
       describe(rank, sheet) {
         const d = qDamage(rank, sheet);
         return [
           `Sonic Wave: ${fmt(d)} physical`,
-          `Resonating Strike: ${fmt(d)}–${fmt(2 * d)} physical (by target missing health)`,
+          `Resonating Strike (recast): ${fmt(d)}–${fmt(2 * d)} physical (by target missing health)`,
         ];
       },
     },
@@ -221,16 +171,16 @@ export const leeSin: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      cast(sim) {
-        offerRecast(sim, 0, RECAST_WINDOW, () => grantFlurry(sim));
-      },
+      cast() {},
+      recast: { window: RECAST_WINDOW, cast() {} },
       describe(rank, sheet) {
         return [`Shield: ${fmt(rankValue(W_SHIELD, rank) + 0.8 * sheet.total.ap)} for 2 s`];
       },
     },
     /**
      * Tempest: 35–135 (+90% AD) magic damage to nearby enemies after a 0.25 s cast. Cripple
-     * (recast within 3 s, 0.1 s after the hit): decaying 35–75% slow for 4 s.
+     * (recast within 3 s of the hit): decaying 35–75% slow for 4 s. Its 0.1 s delay after
+     * the hit is ignored.
      */
     E: {
       slot: 'E',
@@ -241,14 +191,20 @@ export const leeSin: ChampionKit = {
       cooldown: () => E_CD,
       lockout: () => E_CAST,
       cast(sim, rank) {
+        sim.state(st).eHit = false;
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'E', 'E · Tempest', 'magic', eDamage(rank, sim.sheet), ['ability', 'aoe']));
-          offerRecast(sim, E2_DELAY, RECAST_WINDOW, () => {
-            sim.applyCC('slow', 4);
-            grantFlurry(sim);
-          });
+          sim.state(st).eHit = true;
         });
+      },
+      recast: {
+        window: E_CAST + RECAST_WINDOW,
+        canRecast: (sim) => sim.state(st).eHit,
+        cast(sim) {
+          sim.state(st).eHit = false;
+          sim.applyCC('slow', 4);
+        },
       },
       describe(rank, sheet) {
         return [`Magic damage: ${fmt(eDamage(rank, sheet))}`];

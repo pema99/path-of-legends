@@ -54,6 +54,7 @@ describe('Yasuo kit', () => {
     expect(qCooldown(sheetWithBonusAs(200))).toBeCloseTo(qCooldown(sheetWithBonusAs(1000 / 9)), 9);
     expect(qCastTime(sheetWithBonusAs(13.72))).toBeCloseTo(0.33, 3);
     expect(qCastTime(sheetWithBonusAs(300))).toBeCloseTo(0.175, 6);
+    expect(qCastTime(sheetWithBonusAs(300), true)).toBeCloseTo(0.28, 6); // whirlwind: −20% cap
   });
 
   it('Last Breath needs the whirlwind knock-up; Sweeping Blade stacks', () => {

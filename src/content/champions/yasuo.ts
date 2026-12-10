@@ -39,9 +39,6 @@ const R_BONUS_ARMOR_IGNORED = 0.6;
 
 const AIRBORNE = 'knockup'; // sim.applyCC sets a target debuff named after the CC kind
 
-/** Total haste that applies to a basic ability (used to undo it on static cooldowns). */
-const basicHaste = (s: StatSheet) => s.total.abilityHaste + s.total.basicAbilityHaste;
-
 /**
  * Steel Tempest cooldown: 4 s reduced by 1% per 1.67% bonus attack speed, at most ~66.5%
  * (reached at 111.1% bonus attack speed). Not affected by ability haste (wiki: static).
@@ -51,10 +48,13 @@ export function qCooldown(sheet: StatSheet) {
   return Q_CD * (1 - Math.min(bas, 1000 / 9) / 167);
 }
 
-/** Thrust cast time: 0.35 s, −10% per 24% bonus attack speed, at most −50% (at 120%). */
-export function qCastTime(sheet: StatSheet) {
+/**
+ * Cast time: 0.35 s, −10% per 24% bonus attack speed, at most −50% (at 120%) for the thrust
+ * and −20% (at 48%) for the whirlwind.
+ */
+export function qCastTime(sheet: StatSheet, whirlwind = false) {
   const bas = Math.max(0, sheet.total.attackSpeed);
-  return Q_CAST * (1 - Math.min(bas, 120) / 240);
+  return Q_CAST * (1 - Math.min(bas, whirlwind ? 48 : 120) / 240);
 }
 
 /** Flow shield: 125–600 by level on the champion stat growth curve (CDragon mScaleByStatProgressionMultiplier). */
@@ -78,6 +78,12 @@ const st = simState((sim) => ({
   qStacksUntil: Infinity,
   rUntil: -1,
 }));
+
+/** Is the next Steel Tempest the whirlwind (2 unexpired Gathering Storm stacks)? */
+const whirlwindReady = (sim: SimApi) => {
+  const s = sim.state(st);
+  return s.qStacks >= 2 && sim.t <= s.qStacksUntil;
+};
 
 /**
  * Last Breath: crits ignore 60% of the target's bonus armor (additive with % armor pen,
@@ -223,17 +229,15 @@ export const yasuo: ChampionKit = {
       icon: kitIcon('Yasuo', 'Q'),
       maxRank: 5,
       targetsEnemy: true,
-      // Static cooldown: the engine applies ability haste, so undo it here.
-      cooldown: (_rank, sheet) => (sheet ? qCooldown(sheet) * (1 + basicHaste(sheet) / 100) : Q_CD),
-      // ENGINE-GAP: lockout can't know whether this cast is the whirlwind, whose cast time
-      // is capped at −20% (48% bonus AS) instead of −50%; the thrust's cast time is used.
-      lockout: (_rank, sheet) => (sheet ? qCastTime(sheet) : Q_CAST),
+      noHaste: true, // wiki: static cooldown (only bonus attack speed shortens it)
+      cooldown: (_rank, sheet) => (sheet ? qCooldown(sheet) : Q_CD),
+      // Called before cast(): the stacks still show whether this cast is the whirlwind.
+      lockout: (_rank, sheet, sim) => (sheet ? qCastTime(sheet, !!sim && whirlwindReady(sim)) : Q_CAST),
       cast(sim, rank) {
         const s = sim.state(st);
-        if (sim.t > s.qStacksUntil) s.qStacks = 0;
-        const whirlwind = s.qStacks >= 2;
-        if (whirlwind) s.qStacks = 0;
-        sim.schedule(qCastTime(sim.sheet), () => {
+        const whirlwind = whirlwindReady(sim);
+        if (whirlwind || sim.t > s.qStacksUntil) s.qStacks = 0;
+        sim.schedule(qCastTime(sim.sheet, whirlwind), () => {
           if (!sim.target.targetable) return;
           // Wiki: the first target takes basic damage (no spell effects), so tag it as basic.
           sim.strike(hit(ID, 'Q', whirlwind ? 'Q · Whirlwind' : 'Q · Steel Tempest', 'physical', qDamage(rank, sim), ['basic']));
@@ -251,7 +255,7 @@ export const yasuo: ChampionKit = {
         const crit = 1.75 + sheet.total.critDamage / 100;
         return [
           `Physical damage: ${fmt(rankValue(Q_BASE, rank) + ad)} (crit ${fmt(rankValue(Q_BASE, rank) + ad * crit)}), applies on-hit`,
-          `Cooldown ${fmt(qCooldown(sheet), 2)} s, cast time ${fmt(qCastTime(sheet), 3)} s (bonus attack speed)`,
+          `Cooldown ${fmt(qCooldown(sheet), 2)} s, cast time ${fmt(qCastTime(sheet), 3)} s (whirlwind ${fmt(qCastTime(sheet, true), 3)} s)`,
           'Third cast: whirlwind that knocks up for 0.9 s.',
         ];
       },
@@ -282,8 +286,8 @@ export const yasuo: ChampionKit = {
       icon: kitIcon('Yasuo', 'E'),
       maxRank: 5,
       targetsEnemy: true,
-      // The per-target cooldown is static (wiki): undo the engine's ability haste.
-      cooldown: (rank, sheet) => rankValue(E_PER_TARGET_CD, rank) * (sheet ? 1 + basicHaste(sheet) / 100 : 1),
+      noHaste: true, // the per-target cooldown is static (wiki)
+      cooldown: (rank) => rankValue(E_PER_TARGET_CD, rank),
       lockout: (_rank, sheet) => eDashTime(sheet),
       cast(sim, rank) {
         sim.dash();
