@@ -167,7 +167,8 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
     const block = statsToBlock(getItem(id)?.stats ?? {});
     const b = info?.behavior;
     // Hooks and actives both add damage beyond the stat vector, so either makes it non-linear.
-    let linear = metric.kind === 'damage' ? !b?.hooks && !b?.active : !b?.defense;
+    const damageLinear = !b?.hooks && !b?.active;
+    let linear = metric.kind === 'damage' ? damageLinear : metric.kind === 'ehp' ? !b?.defense : damageLinear && !b?.defense;
     for (const m of evaluator.itemModifiers(id)) {
       if (!relevantSet.has(m.stat)) continue;
       const constantAdd = m.op === 'add' && typeof m.value === 'number' && (m.stage ?? 1) <= 1;

@@ -206,7 +206,7 @@ function ResultsTable({
               <col style={{ width: 84 }} />
               <col style={{ width: 96 }} />
               {METRIC_LIST.map((m) => (
-                <col key={m.id} style={{ width: 84 }} />
+                <col key={m.id} style={{ width: m.id === 'dpsEhp' ? 110 : 84 }} />
               ))}
               <col style={{ width: 72 }} />
             </colgroup>

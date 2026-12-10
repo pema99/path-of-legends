@@ -156,7 +156,7 @@ describe('eHP', () => {
 
 describe('optimizer pruning', () => {
   const pool = [3068, 6664, 3084, 3083, 3075, 3143, 3065, 3089, 6653, 3041, 2504, 6665, 3869, 3115];
-  for (const metric of ['combo', 'dps', 'ehp'] as const)
+  for (const metric of ['combo', 'dps', 'ehp', 'dpsEhp'] as const)
     for (const perGold of [false, true])
       it(`finds the same best build with and without pruning (${metric}${perGold ? ', per gold' : ''})`, () => {
         const req = { input: defaultInput(), pool, locked: [3047], slots: 4, metric, perGold, topK: 3 };

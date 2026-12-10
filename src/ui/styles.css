@@ -191,7 +191,7 @@ label.field > span { color: var(--ink-2); }
 .build-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
 .build-row .item-options { flex: 1; min-width: 320px; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap); }
 .tile {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px;
   text-align: left; cursor: pointer; color: inherit; font: inherit;

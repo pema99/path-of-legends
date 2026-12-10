@@ -1,7 +1,7 @@
 import type { StatKey } from '../engine/types';
 import type { Evaluation, Want } from './evaluate';
 
-export type MetricId = 'combo' | 'dps' | 'ehp';
+export type MetricId = 'combo' | 'dps' | 'ehp' | 'dpsEhp';
 
 export interface MetricDef {
   id: MetricId;
@@ -10,8 +10,8 @@ export interface MetricDef {
   want: Want;
   get(e: Evaluation): number;
   digits: number;
-  /** Which effect behaviors can influence the metric: sim hooks (damage) or defense (eHP). */
-  kind: 'damage' | 'ehp';
+  /** Which effect behaviors can influence the metric: sim hooks (damage), defense (eHP), or both. */
+  kind: 'damage' | 'ehp' | 'both';
   /**
    * Stats the metric depends on, for dominance pruning. Must include every stat that
    * any modeled effect reads when computing this metric.
@@ -75,6 +75,20 @@ export const METRICS: Record<MetricId, MetricDef> = {
     digits: 0,
     kind: 'ehp',
     relevantStats: ['health', 'armor', 'mr'],
+    exactStats: [],
+  },
+  // Proportional to the damage you deal before dying, for a fixed enemy damage rate:
+  // time to die = eHP / enemy raw DPS, so damage dealt = DPS × eHP / enemy raw DPS.
+  // Both factors only grow with more stats, so dominance pruning stays exact.
+  dpsEhp: {
+    id: 'dpsEhp',
+    label: 'DPS × eHP',
+    short: 'DPS × eHP',
+    want: { dps: true, ehp: true },
+    get: (e) => (e.dps?.dps ?? 0) * (e.ehp?.ehp ?? 0),
+    digits: 0,
+    kind: 'both',
+    relevantStats: [...DAMAGE_STATS, 'armor', 'mr'],
     exactStats: [],
   },
 };
