@@ -6,14 +6,18 @@ import { byLevel, fmt } from '../util';
 import type { ItemBehavior } from './types';
 
 // Warmog's Vitality: "Gain bonus health equal to 12% bonus health from items."
+// In game it is 12% of ALL flat bonus health (runes and shards too): measured in the Practice Tool,
+// Tahm Kench level 11 with Heartsteel (279 stacks), Warmog's, Dusk and Dawn, Riftmaker, Titanic
+// Hydra, 2 health-scaling shards and Overgrowth: 5730 health, matching 12% of all bonus health and
+// not 12% of item health only (5694).
 export const warmogs: ItemBehavior = {
   id: 3083,
   notes: [
-    'Assumption: "bonus health from items" includes Heartsteel/Grasp-style stack health granted by items (Heartsteel yes, Grasp no).',
+    "12% of all bonus health (runes and shards too), as measured in game; the tooltip says \"from items\".",
     "Warmog's Heart regeneration is not part of any metric.",
   ],
   modifiers: () => [
-    { stat: 'health', op: 'add', stage: 2, kind: 'item', value: (s) => 0.12 * (s.flatByKind.item?.health ?? 0) },
+    { stat: 'health', op: 'add', stage: 2, kind: 'item', value: (s) => 0.12 * (s.total.health - s.base.health) },
   ],
 };
 
