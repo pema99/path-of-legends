@@ -429,7 +429,7 @@ table.t.fixed td { overflow: hidden; }
 .order-parts { display: grid; grid-template-columns: repeat(2, 26px); gap: 2px; align-content: start; margin-top: 2px; }
 .order-toggle { display: flex; align-items: center; gap: 6px; line-height: 52px; color: var(--ink-2); cursor: pointer; }
 .metric-advanced {
-  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  display: flex; align-items: center; gap: 6px; width: 100%;
   background: none; border: none; border-top: 1px solid var(--line); padding: 10px 0 0; cursor: pointer;
   color: var(--gold); font: inherit; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
 }

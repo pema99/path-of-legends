@@ -95,7 +95,7 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
       </div>
 
       <button className={`metric-advanced ${advanced ? 'on' : ''}`} onClick={() => setAdvanced(!advanced)}>
-        Advanced <span className="caret">{advanced ? '▴' : '▾'}</span>
+        <span className="caret">{advanced ? '▾' : '▸'}</span> Advanced
       </button>
 
       {advanced && (
