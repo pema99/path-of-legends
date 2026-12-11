@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:JarvanIV';
 
@@ -131,7 +131,7 @@ export const jarvanIV: ChampionKit = {
   defaultMaxOrder: ['Q', 'E', 'W'],
   defaultCombo: ['E', 'Q', 'AA', 'R', 'AA', 'AA'],
   // E before Q so that Dragon Strike pulls to the flag in the rotation.
-  defaultPriority: ['R', 'E', 'Q', 'AA'],
+  defaultPriority: ['R', 'E', 'Q', 'AA', 'W'],
   abilities: {
     // "Jarvan extends his lance, dealing 90–250 (+145% bonus AD) physical damage and reducing
     // the armor of enemies hit by 10–26% for 3 s (after the damage). If the lance reaches
@@ -172,8 +172,9 @@ export const jarvanIV: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 9,
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        shield(sim, 'JarvanIV', 'W', 'W · Golden Aegis', wShield(rank, sim.sheet, 1), { inEhp: sim.opt<boolean>(ID, 'wShield') });
+      },
       describe(rank, sheet) {
         return [`Shield: ${fmt(wShield(rank, sheet, 1))} with one enemy champion hit`];
       },

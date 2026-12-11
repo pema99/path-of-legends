@@ -10,7 +10,7 @@
  */
 import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { dot, formIcon, hit, kitIcon } from './shared';
+import { dot, formIcon, heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Nidalee';
 type Form = 'human' | 'cougar';
@@ -304,6 +304,8 @@ export const nidalee: ChampionKit = {
         cooldown: () => PS_CD,
         lockout: PS_CAST,
         cast(sim, rank) {
+          const amp = 1 + Math.min(1, (100 - sim.setting<number>('selfHealthPct')) / 95);
+          heal(sim, 'Nidalee', 'E', 'E · Primal Surge', ([50, 75, 100, 125, 150][rank - 1] + 0.35 * sim.sheet.total.ap) * amp);
           const v = rankValue(PS_AS, rank);
           sim.setBuff(SURGE, [{ stat: 'attackSpeed', op: 'add', value: v, kind: 'buff', source: 'Primal Surge' }], PS_DURATION);
         },

@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, SimApi, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Lux';
 const ILLUM = 'lux.illumination';
@@ -89,7 +89,7 @@ export const lux: ChampionKit = {
   },
   defaultMaxOrder: ['E', 'Q', 'W'],
   defaultCombo: ['Q', 'AA', 'E', 'AA', 'R', 'AA'],
-  defaultPriority: ['R', 'E', 'Q', 'AA'],
+  defaultPriority: ['R', 'E', 'Q', 'AA', 'W'],
   abilities: {
     // Light Binding: "deals 80–240 (+75% AP) magic damage to the first two enemies hit and roots
     // them for 2 seconds." Cast time 0.25 s, 1200 speed.
@@ -123,8 +123,12 @@ export const lux: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => CAST,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        sim.schedule(CAST, () => {
+          shield(sim, 'Lux', 'W', 'W · Prismatic Barrier', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
+          shield(sim, 'Lux', 'W', 'W · Prismatic Barrier', wShield(rank, sim.sheet), { ally: true });
+        });
+      },
       describe(rank, sheet) {
         return [`Shield: ${fmt(wShield(rank, sheet))} per pass (up to 2 passes)`];
       },

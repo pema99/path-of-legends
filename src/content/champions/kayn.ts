@@ -11,7 +11,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kayn';
 type Form = 'base' | 'assassin' | 'darkin';
@@ -100,6 +100,8 @@ const effect: Effect = {
   hooks: {
     onDamage(sim, d) {
       if (d.final <= 0) return;
+      if (form(sim) === 'darkin' && d.effectId === ID && d.tags.includes('ability'))
+        heal(sim, 'Kayn', 'P', 'P · The Darkin Scythe', (0.25 + 0.00005 * bonus(sim.sheet, 'health')) * d.final);
       const st = sim.state(kaynState);
       st.lastHitAt = sim.t;
       if (form(sim) !== 'assassin' || d.type === 'true') return;
@@ -126,13 +128,13 @@ export const kayn: ChampionKit = {
     describe(_sheet, level) {
       return [
         `Shadow Assassin: for 3 s after entering champion combat, +${fmt(assassinBonus(level) * 100, 1)}% of physical and magic damage dealt as bonus magic damage.`,
-        'Rhaast: heals for part of ability damage dealt to champions (healing is not part of any metric).',
+        'Rhaast: heals for 25% (+0.5% per 100 bonus health) of ability damage dealt to champions.',
       ];
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],
   defaultCombo: ['W', 'AA', 'Q', 'AA', 'R', 'AA'],
-  defaultPriority: ['R', 'Q', 'W', 'AA'],
+  defaultPriority: ['R', 'Q', 'W', 'AA', 'E'],
   abilities: {
     // Reaping Slash: "Kayn dashes, dealing 75–195 (+85% bonus AD) physical damage to enemies he
     // passes through, then swings, dealing the same damage again. Darkin: instead 65% AD
@@ -200,8 +202,9 @@ export const kayn: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank, _sheet, sim) => (sim && form(sim) === 'assassin' ? E_CD_ASSASSIN : rankValue(E_CD, rank)),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        heal(sim, 'Kayn', 'E', 'E · Shadow Step', [90, 100, 110, 120, 130][rank - 1] + 0.45 * bonus(sim.sheet, 'ad'));
+      },
       describe() {
         return ['Walks through terrain with bonus movement speed (no damage). Shadow Assassin: 10 s cooldown.'];
       },

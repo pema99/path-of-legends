@@ -4,7 +4,7 @@
  */
 import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Nunu';
 
@@ -159,6 +159,7 @@ export const nunu: ChampionKit = {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Consume', 'magic', qDamage(rank, sim.sheet)));
+          heal(sim, 'Nunu', 'Q', 'Q · Consume', 0.6 * ([65, 95, 125, 155, 185][rank - 1] + 0.1 * bonus(sim.sheet, 'health') + 0.9 * sim.sheet.total.ap));
         });
       },
       describe(rank, sheet) {
@@ -239,6 +240,7 @@ export const nunu: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? channelTime(sim) : R_CHANNEL),
       cast(sim, rank) {
+        shield(sim, 'Nunu', 'R', 'R · Absolute Zero', rShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'rShield') });
         const t = channelTime(sim);
         sim.setCooldownRemaining('R', sim.cooldownRemaining('R') + t); // post-effect cooldown
         sim.schedule(t, () => {

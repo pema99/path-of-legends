@@ -5,7 +5,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Milio';
 
@@ -132,7 +132,7 @@ export const milio: ChampionKit = {
   },
   defaultMaxOrder: ['E', 'W', 'Q'],
   defaultCombo: ['W', 'AA', 'Q', 'AA'],
-  defaultPriority: ['Q', 'W', 'E', 'AA'],
+  defaultPriority: ['R', 'Q', 'W', 'E', 'AA'],
   abilities: {
     // "Kick a ball that knocks back the first enemy hit; it then falls on them, dealing 80–320
     // (+120% AP) magic damage in an area and slowing."
@@ -187,17 +187,17 @@ export const milio: ChampionKit = {
       cooldown: () => E_CD,
       lockout: () => 0,
       canCast(sim, rank) {
-        if (!sim.opt<boolean>(ID, 'eSelf')) return false;
         updateCharges(sim, rank);
         return sim.state(st).charges > 0;
       },
       cast(sim, rank) {
-        if (!sim.opt<boolean>(ID, 'eSelf')) return;
+        const self = sim.opt<boolean>(ID, 'eSelf');
         updateCharges(sim, rank);
         const s = sim.state(st);
         if (s.charges >= E_CHARGES) s.nextChargeAt = sim.t + rechargeTime(sim, rank);
         s.charges = Math.max(0, s.charges - 1);
-        enchant(sim);
+        shield(sim, 'Milio', 'E', 'E · Warm Hugs', eShield(rank, sim.sheet), { ally: !self });
+        if (self) enchant(sim);
         // Out of charges: the slot is unavailable until the next one is back.
         if (s.charges === 0) sim.setCooldownRemaining('E', Math.max(sim.cooldownRemaining('E'), s.nextChargeAt - sim.t));
       },
@@ -214,10 +214,13 @@ export const milio: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Heals and cleanses allies (healing is not part of any metric).'];
+      cast(sim, rank) {
+        const amount = [150, 250, 350][rank - 1] + 0.5 * sim.sheet.total.ap;
+        heal(sim, 'Milio', 'R', 'R · Breath of Life', amount);
+        heal(sim, 'Milio', 'R', 'R · Breath of Life', amount, { ally: true });
+      },
+      describe(rank, sheet) {
+        return [`Heals and cleanses allies: ${fmt([150, 250, 350][rank - 1] + 0.5 * sheet.total.ap)}`];
       },
     },
   },

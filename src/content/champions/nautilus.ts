@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Nautilus';
 
@@ -162,7 +162,8 @@ export const nautilus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      cast(sim) {
+      cast(sim, rank) {
+        shield(sim, 'Nautilus', 'W', "W · Titan's Wrath", wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         sim.state(wState).until = sim.t + W_DURATION;
         sim.resetAttack();
       },

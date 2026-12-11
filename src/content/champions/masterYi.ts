@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:MasterYi';
 
@@ -171,8 +171,12 @@ export const masterYi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        sim.blockAttacks(4);
+        const amp = 1 + (100 - sim.setting<number>('selfHealthPct')) / 100;
+        for (let i = 1; i <= 8; i++)
+          sim.schedule(i * 0.5, () => heal(sim, 'MasterYi', 'W', 'W · Meditate', (([120, 200, 280, 360, 440][rank - 1] + sim.sheet.total.ap) * amp) / 8), 'dot');
+      },
       describe(rank) {
         return [`Damage reduction while channelling: ${fmt(rankValue(W_DR, rank) * 100, 1)}%`];
       },

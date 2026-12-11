@@ -5,7 +5,7 @@
 import { champions } from '../../data';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = "kit:Kaisa";
 const PLASMA = 'kaisa.plasma';
@@ -257,7 +257,9 @@ export const kaisa: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
       canCast: (sim) => sim.t - sim.state(plasmaSeen).lastAt <= PLASMA_DURATION,
-      cast(sim) {
+      cast(sim, rank) {
+        const s = sim.sheet.total;
+        shield(sim, 'Kaisa', 'R', 'R · Killer Instinct', rankValue(R_BASE, rank) + rankValue(R_AD, rank) * s.ad + R_AP * s.ap, { inEhp: sim.opt<boolean>(ID, 'rShield') });
         sim.dash();
         sim.resetAttack();
       },

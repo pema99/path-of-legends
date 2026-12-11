@@ -4,7 +4,7 @@
  */
 import { type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Janna';
 
@@ -113,7 +113,7 @@ export const janna: ChampionKit = {
   },
   defaultMaxOrder: ['E', 'W', 'Q'],
   defaultCombo: ['E', 'W', 'AA', 'Q', 'AA', 'AA'],
-  defaultPriority: ['E', 'W', 'Q', 'AA'],
+  defaultPriority: ['E', 'W', 'Q', 'AA', 'R'],
   abilities: {
     // "Janna charges a whirlwind for up to 3 s, then releases it: 55–195 (+50% AP) magic damage,
     // +10–30 (+10% AP) per second charged, and a 0.5–1.25 s knockup." Slowing or knocking up a
@@ -173,9 +173,10 @@ export const janna: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
-      canCast: (sim) => sim.opt<boolean>(ID, 'eSelf'),
       cast(sim, rank) {
-        if (!sim.opt<boolean>(ID, 'eSelf')) return;
+        const self = sim.opt<boolean>(ID, 'eSelf');
+        shield(sim, 'Janna', 'E', 'E · Eye of the Storm', eShield(rank, sim.sheet), { ally: !self });
+        if (!self) return;
         sim.setBuff(E_BUFF, [{ stat: 'ad', op: 'add', value: eAD(rank, sim.sheet), kind: 'buff', source: 'Eye of the Storm' }], E_DURATION);
       },
       describe(rank, sheet) {
@@ -191,10 +192,17 @@ export const janna: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Knocks nearby enemies back and heals allies over 3 s (no damage).'];
+      cast(sim, rank) {
+        sim.blockAttacks(3);
+        const perTick = () => ([100, 150, 200][rank - 1] + 0.5 * sim.sheet.total.ap) / 2;
+        for (let i = 1; i <= 6; i++)
+          sim.schedule(i * 0.5, () => {
+            heal(sim, 'Janna', 'R', 'R · Monsoon', perTick());
+            heal(sim, 'Janna', 'R', 'R · Monsoon', perTick(), { ally: true });
+          }, 'dot');
+      },
+      describe(rank, sheet) {
+        return [`Knocks nearby enemies back; heals ${fmt([100, 150, 200][rank - 1] + 0.5 * sheet.total.ap)} per second for 3 s`];
       },
     },
   },

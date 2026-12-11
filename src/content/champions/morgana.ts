@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Morgana';
 
@@ -79,6 +79,7 @@ const effect: Effect = {
     onDamage(sim, d) {
       // Tormented Shadow passive: each Soul Siphon trigger (ability damage to a champion).
       if (d.effectId === ID && d.final > 0 && sim.rank('W') > 0) sim.refundCooldown('W', W_REFUND);
+      if (d.effectId === ID && d.tags.includes('ability')) heal(sim, 'Morgana', 'P', 'P · Soul Siphon', 0.18 * d.final);
     },
   },
   defense(ctx) {
@@ -97,14 +98,14 @@ export const morgana: ChampionKit = {
     icon: kitIcon('Morgana', 'P'),
     describe() {
       return [
-        'Heals for 18% of ability damage dealt (healing is not part of any metric).',
+        'Heals for 18% of ability damage dealt to champions.',
         'Each trigger reduces Tormented Shadow’s cooldown by 5%.',
       ];
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],
   defaultCombo: ['Q', 'W', 'R', 'AA', 'AA'],
-  defaultPriority: ['R', 'Q', 'W', 'AA'],
+  defaultPriority: ['R', 'Q', 'W', 'AA', 'E'],
   abilities: {
     // Dark Binding: "Morgana fires a bolt that deals 80–300 (+90% AP) magic damage to the first
     // enemy hit and roots it for 2–3 s."
@@ -168,8 +169,10 @@ export const morgana: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        const self = sim.opt<boolean>(ID, 'eSelf');
+        shield(sim, 'Morgana', 'E', 'E · Black Shield', eShield(rank, sim.sheet), self ? { inEhp: true } : { ally: true });
+      },
       describe(rank, sheet) {
         return [`Magic shield: ${fmt(eShield(rank, sheet))} for 5 s`];
       },

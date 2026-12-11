@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Nami';
 
@@ -136,6 +136,7 @@ export const nami: ChampionKit = {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
           abilityHit(sim, 'W', 'W · Ebb and Flow', wDamage(rank, sim.sheet.total.ap));
+          heal(sim, 'Nami', 'W', 'W · Ebb and Flow', [55, 80, 105, 130, 155][rank - 1] + 0.4 * sim.sheet.total.ap, { ally: true });
         });
       },
       describe(rank, sheet) {

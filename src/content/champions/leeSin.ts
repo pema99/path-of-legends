@@ -6,7 +6,7 @@ import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:LeeSin';
 
@@ -171,8 +171,17 @@ export const leeSin: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      cast() {},
-      recast: { window: RECAST_WINDOW, cast() {} },
+      cast(sim, rank) {
+        shield(sim, 'LeeSin', 'W', 'W · Safeguard', rankValue(W_SHIELD, rank) + 0.8 * sim.sheet.total.ap, { inEhp: sim.opt<boolean>(ID, 'wShield') });
+      },
+      recast: {
+        window: RECAST_WINDOW,
+        cast(sim, rank) {
+          const v = [10, 14, 18, 22, 26][rank - 1];
+          // Life steal and spell vamp together: omnivamp on every Lee Sin hit.
+          sim.setBuff('leeSin.ironWill', [{ stat: 'omnivamp', op: 'add', value: v, kind: 'buff', source: 'Iron Will' }], 4);
+        },
+      },
       describe(rank, sheet) {
         return [`Shield: ${fmt(rankValue(W_SHIELD, rank) + 0.8 * sheet.total.ap)} for 2 s`];
       },

@@ -3,8 +3,8 @@
  * mechanics from the League Wiki.
  */
 import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { byLevel, fmt, rankValue } from '../util';
+import { dot, heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Nocturne';
 
@@ -96,6 +96,7 @@ const effect: Effect = {
         h.basic.canCrit = false;
         h.basic.source = 'Passive · Umbra Blades';
         st.readyAt = sim.t + P_CD;
+        heal(sim, 'Nocturne', 'P', 'Passive · Umbra Blades', byLevel(13, 32, sim.level) + 0.3 * sim.sheet.total.ap);
       } else {
         st.readyAt -= P_CHAMP_CDR;
       }

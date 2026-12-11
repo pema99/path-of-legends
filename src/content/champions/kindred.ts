@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { add, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kindred';
 
@@ -217,10 +217,14 @@ export const kindred: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Units in the zone can’t fall below 10% max health for 4 s.'];
+      cast(sim, rank) {
+        sim.schedule(4, () => {
+          heal(sim, 'Kindred', 'R', "R · Lamb's Respite", [225, 300, 375][rank - 1]);
+          heal(sim, 'Kindred', 'R', "R · Lamb's Respite", [225, 300, 375][rank - 1], { ally: true });
+        });
+      },
+      describe(rank) {
+        return [`Units in the zone can’t fall below 10% max health for 4 s, then heal ${[225, 300, 375][rank - 1]}`];
       },
     },
   },

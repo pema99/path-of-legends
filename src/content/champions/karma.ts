@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Karma';
 
@@ -117,7 +117,7 @@ export const karma: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
   defaultCombo: ['R', 'Q', 'W', 'AA', 'AA', 'Q'],
-  defaultPriority: ['R', 'Q', 'W', 'AA'],
+  defaultPriority: ['R', 'Q', 'W', 'AA', 'E'],
   abilities: {
     // "Fires a bolt dealing 60–260 (+70% AP) magic damage. Mantra (Soulflare): +40/100/160/220
     // (+30% AP) on impact and leaves a field that ruptures after 1.5 s for 40/130/220/310 (+50% AP)."
@@ -196,8 +196,9 @@ export const karma: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        shield(sim, 'Karma', 'E', 'E · Inspire', eShield(rank, sim.sheet.total.ap), { ally: true });
+      },
       describe(rank, sheet) {
         const ap = sheet.total.ap;
         return [`Shield: ${fmt(eShield(rank, ap))} for 2.5 s (Mantra rank 4: +${fmt(reShield(4, ap))})`];

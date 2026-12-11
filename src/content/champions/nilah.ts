@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Nilah';
 
@@ -101,6 +101,10 @@ const effect: Effect = {
     ];
   },
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID || d.slot !== 'R') return;
+      heal(sim, 'Nilah', 'R', 'R · Apotheosis', (0.2 + (0.1 * Math.min(100, sim.sheet.total.critChance)) / 100) * d.final);
+    },
     init(sim) {
       sim.state(eState); // create the charge state at the simulation's start time
     },

@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Olaf';
 
@@ -104,7 +104,10 @@ const effect: Effect = {
     const mods: Modifier[] = [];
     const f = missingFraction(ctx.selfHealthPct);
     if (f > 0)
-      mods.push({ stat: 'attackSpeed', op: 'add', value: f * rageMaxAS(ctx.level), kind: 'kit', source: 'Berserker Rage' });
+      mods.push(
+        { stat: 'attackSpeed', op: 'add', value: f * rageMaxAS(ctx.level), kind: 'kit', source: 'Berserker Rage' },
+        { stat: 'lifeSteal', op: 'add', value: f * byLevelGrowth(8, 25, ctx.level), kind: 'kit', source: 'Berserker Rage' },
+      );
     const r = ctx.rank('R');
     if (r > 0) {
       const v = rankValue(R_RESISTS, r);
@@ -187,6 +190,7 @@ export const olaf: ChampionKit = {
       lockout: () => 0,
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Tough It Out' }], W_DURATION);
+        shield(sim, 'Olaf', 'W', 'W · Tough It Out', wShield(rank, sim.sheet.total.health, sim.setting<number>('selfHealthPct')), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         sim.resetAttack();
       },
       describe(rank, sheet) {

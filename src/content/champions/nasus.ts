@@ -94,6 +94,10 @@ const effect: Effect = {
     'If no basic attack follows Siphoning Strike, its bonus damage is still counted (as if the attack landed).',
     'Siphoning Strike bonus is a separate ability-damage instance landing with the attack.',
   ],
+  modifiers(ctx) {
+    const ls = 10 + (ctx.level >= 7 ? 5 : 0) + (ctx.level >= 13 ? 5 : 0);
+    return [{ stat: 'lifeSteal', op: 'add', value: ls, kind: 'kit', source: 'Soul Eater' }];
+  },
   hooks: {
     onAttack(sim, h) {
       const s = sim.state(st);
@@ -132,7 +136,7 @@ export const nasus: ChampionKit = {
     icon: kitIcon('Nasus', 'P'),
     describe(_sheet, level) {
       const ls = 10 + (level >= 7 ? 5 : 0) + (level >= 13 ? 5 : 0);
-      return [`${ls}% life steal (healing is not part of any metric)`];
+      return [`${ls}% life steal`];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],

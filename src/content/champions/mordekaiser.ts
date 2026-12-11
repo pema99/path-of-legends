@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Mordekaiser';
 
@@ -133,7 +133,7 @@ export const mordekaiser: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
   defaultCombo: ['E', 'Q', 'AA', 'R', 'AA', 'Q', 'AA', 'AA'],
-  defaultPriority: ['R', 'Q', 'E', 'AA'],
+  defaultPriority: ['R', 'Q', 'E', 'AA', 'W'],
   abilities: {
     // Obliterate: "Mordekaiser smashes his mace after 0.5 s, dealing 80–220 (+0–63 by level)
     // (+120% bonus AD)(+70% AP) magic damage, increased by 30–50% if it hits only one enemy."
@@ -170,8 +170,10 @@ export const mordekaiser: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim) {
+        const pct = Math.max(W_MIN, Math.min(W_MAX, sim.opt<number>(ID, 'wShield')));
+        shield(sim, 'Mordekaiser', 'W', 'W · Indestructible', (pct / 100) * sim.sheet.total.health, { inEhp: sim.opt<number>(ID, 'wShield') > 0 });
+      },
       describe(_rank, sheet) {
         return [`Shield: ${fmt((W_MIN / 100) * sheet.total.health)}–${fmt((W_MAX / 100) * sheet.total.health)} (5–30% max health)`];
       },

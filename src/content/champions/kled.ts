@@ -11,7 +11,7 @@
 import { champions } from '../../data';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
-import { formIcon, hit, kitIcon } from './shared';
+import { formIcon, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Kled';
 
@@ -382,6 +382,7 @@ export const kled: ChampionKit = {
       cast(sim, rank) {
         sim.dash();
         const charge = sim.opt<number>(ID, 'rCharge');
+        shield(sim, 'Kled', 'R', 'R · Chaaaaaaaarge!!!', rShield(rank, sim.sheet, charge), { inEhp: sim.opt<boolean>(ID, 'rShieldEhp') });
         sim.schedule(R_DASH, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'R', 'R · Chaaaaaaaarge!!!', 'magic', rPct(rank, sim.sheet, charge) * sim.target.maxHp));

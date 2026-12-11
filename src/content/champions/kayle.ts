@@ -8,7 +8,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kayle';
 
@@ -127,7 +127,7 @@ export const kayle: ChampionKit = {
   },
   defaultMaxOrder: ['E', 'Q', 'W'],
   defaultCombo: ['Q', 'AA', 'E', 'AA', 'AA', 'R', 'AA', 'AA'],
-  defaultPriority: ['R', 'E', 'Q', 'AA'],
+  defaultPriority: ['R', 'E', 'Q', 'AA', 'W'],
   abilities: {
     // "After 0.25 s a sword launches forward, dealing 60–180 (+60% bonus AD) (+50% AP) magic
     // damage, slowing, and reducing armor and MR by 15% for 4 s. Cast time = attack windup."
@@ -162,10 +162,13 @@ export const kayle: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0.25,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Heal and movement speed (not part of any metric).'];
+      cast(sim, rank) {
+        const amount = [55, 80, 105, 130, 155][rank - 1] + 0.25 * sim.sheet.total.ap;
+        heal(sim, 'Kayle', 'W', 'W · Celestial Blessing', amount);
+        heal(sim, 'Kayle', 'W', 'W · Celestial Blessing', amount, { ally: true });
+      },
+      describe(rank, sheet) {
+        return [`Heals her and an ally for ${fmt([55, 80, 105, 130, 155][rank - 1] + 0.25 * sheet.total.ap)}; movement speed`];
       },
     },
     // "Passive: 15–35 (+10% bonus AD) (+20% AP) bonus magic damage on-hit. Active: the next attack
