@@ -28,6 +28,16 @@ describe('Nunu & Willump kit', () => {
     expect(half.combo!.timeline.find((x) => x.action === 'R')).toBeDefined();
   });
 
+  it('Consume heals 60% of 185 against champions, +50% below half health', () => {
+    const healed = (pct: number) => {
+      const i = input(['Q']);
+      i.settings = { selfHealthPct: pct };
+      return run(i).combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'Q · Consume')!.total;
+    };
+    expect(healed(100)).toBeCloseTo(0.6 * 185, 6);
+    expect(healed(40)).toBeCloseTo(1.5 * 0.6 * 185, 6);
+  });
+
   it('Snowball: 72 uncharged, 360 after a 5 s roll, linear in between', () => {
     expect(row(run(input(['W'], { wRoll: 1 })), 'W · Biggest Snowball Ever!')!.raw).toBeCloseTo(72, 6);
     expect(row(run(input(['W'], { wRoll: 5 })), 'W · Biggest Snowball Ever!')!.raw).toBeCloseTo(360, 6);

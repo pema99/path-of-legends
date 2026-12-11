@@ -159,7 +159,9 @@ export const nunu: ChampionKit = {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Consume', 'magic', qDamage(rank, sim.sheet)));
-          heal(sim, 'Nunu', 'Q', 'Q · Consume', 0.6 * ([65, 95, 125, 155, 185][rank - 1] + 0.1 * bonus(sim.sheet, 'health') + 0.9 * sim.sheet.total.ap));
+          // 60% against champions; +50% below half health.
+          const low = sim.setting<number>('selfHealthPct') < 50 ? 1.5 : 1;
+          heal(sim, 'Nunu', 'Q', 'Q · Consume', low * 0.6 * ([65, 95, 125, 155, 185][rank - 1] + 0.1 * bonus(sim.sheet, 'health') + 0.9 * sim.sheet.total.ap));
         });
       },
       describe(rank, sheet) {
