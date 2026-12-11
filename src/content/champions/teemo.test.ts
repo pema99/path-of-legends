@@ -22,6 +22,14 @@ const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.
 
 
 describe('Teemo kit', () => {
+  it('Analytical DPS casts mushrooms at their recharge rate, not every 0.25 s', () => {
+    const i = input([]);
+    const sim = evaluate(i, { dps: true }).dps!;
+    const expr = evaluate(i, { dps: true, mode: 'expr' }).dps!;
+    const trap = (r: typeof sim) => r.breakdown.find((b) => b.source === 'R · Noxious Trap')!.total / r.duration;
+    expect(trap(expr)).toBeLessThan(2 * trap(sim));
+  });
+
   it('Blinding Dart rank 5: 260 magic; Noxious Trap rank 3: 450 over 4 s', () => {
     expect(row(run(input(['Q'])), 'Q · Blinding Dart')!.raw).toBeCloseTo(260, 6);
     const r = row(run(input(['R'])), 'R · Noxious Trap')!;

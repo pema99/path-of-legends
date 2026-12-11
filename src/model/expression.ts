@@ -61,7 +61,28 @@ const fullUse = (cfg: SimConfig, a: AbilitySlot | ItemActionId): ActionId[] =>
  */
 function abilityTerm(cfg: SimConfig, action: AbilitySlot | ItemActionId) {
   const { result, sim } = isolated(cfg, fullUse(cfg, action));
-  return { rows: result.breakdown, cooldown: sim.effectiveCooldown(action) };
+  const cooldown = sim.effectiveCooldown(action);
+  return { rows: result.breakdown, cooldown: Math.max(cooldown, chargeInterval(cfg, action)) };
+}
+
+/** Length of the charge-rate probe and the part of it that is measured (after spending stored charges). */
+const CHARGE_PROBE = 240;
+const CHARGE_MEASURE = 120;
+
+/**
+ * Abilities with charges or ammo (Teemo's mushrooms, Gangplank's barrels) are limited by their
+ * cast condition, which the isolated run ignores: its cooldown is only the short one between
+ * charges. Cast alone on cooldown with conditions honored, the long-run interval between casts
+ * is the recharge. 0 when the ability can't be cast alone (it needs other actions first, like
+ * Devour's stacks): then the isolated cooldown stands.
+ */
+function chargeInterval(cfg: SimConfig, action: AbilitySlot | ItemActionId): number {
+  if (isItemAction(action) || !cfg.kit.abilities[action].canCast) return 0;
+  const sim = new Simulator({ ...cfg, startTime: 0, noPeriodic: true, setting: (id) => (id === 'itemActives' ? 'off' : cfg.setting(id)) });
+  const r = sim.runSteadyState([action], { warmup: 0, minWindow: CHARGE_PROBE, maxHorizon: CHARGE_PROBE });
+  const from = CHARGE_PROBE - CHARGE_MEASURE;
+  const casts = r.timeline.filter((x) => x.action === action && x.t >= from).length / fullUse(cfg, action).length;
+  return casts >= 1 ? CHARGE_MEASURE / casts : 0;
 }
 
 /** Can this action be used at all with this build (learned ability / item in the build)? */
