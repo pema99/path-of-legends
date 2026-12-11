@@ -164,9 +164,9 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
               if (!metricDef(e.target.value).error) onChange(e.target.value);
             }}
           />
-          <div className="row wrap small" style={{ gap: 8, minHeight: 18 }}>
-            {textDef.error ? <span className="bad">{textDef.error}</span> : !textDef.monotone && <span className="warn">Slower search</span>}
-          </div>
+          {(textDef.error || !textDef.monotone) && (
+            <div className="small">{textDef.error ? <span className="bad">{textDef.error}</span> : <span className="warn">Slower search</span>}</div>
+          )}
           <div className="var-chips">
             {RESULT_VARS.map((v) => (
               <Tip key={v} tip={<div className="tip-title">{metricDef(v).label}</div>}>
