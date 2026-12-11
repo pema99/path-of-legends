@@ -74,6 +74,17 @@ describe('build order with components', () => {
     expect(res.average).toBeGreaterThan(plain.average * 0.5);
     expect(ms).toBeLessThan(20000);
   }, 60_000);
+
+  it('a finished item uses up its nested parts: the last step is worth the whole build', () => {
+    // Sterak's Gage (Tunneler: Long Sword + Ruby Crystal) and Black Cleaver (Phage, Kindlegem):
+    // buying the item outright with deep parts held used to leave them in the inventory.
+    const input = defaultInput();
+    const items = [3071, 3053, 6333, 3065, 3742, 3075];
+    input.items = items;
+    const res = bestBuildOrder({ input, items, metric: 'dps', components: true });
+    const full = metricValue(makeEvaluator(input)(items, metricDef('dps').want), 'dps', false);
+    expect(res.steps.at(-1)!.value).toBeCloseTo(full, 6);
+  }, 60_000);
 });
 
 describe('rune search', () => {

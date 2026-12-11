@@ -117,16 +117,18 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
    * Buying item i with `mask` already finished: the area (metric × gold) along the way and the
    * purchases. Without components, one purchase at the item's price.
    */
-  const stepMemo = new Map<number, { area: number; path: OrderStep[] }>();
+  /** A purchase, with the parts of the build item held right after it (the item itself once finished). */
+  type Purchase = OrderStep & { held: number[] };
+  const stepMemo = new Map<number, { area: number; path: Purchase[] }>();
   const step = (mask: number, i: number) => {
     const key = mask * SLOTS + i;
     let s = stepMemo.get(key);
     if (!s) stepMemo.set(key, (s = stepUncached(mask, i)));
     return s;
   };
-  const stepUncached = (mask: number, i: number): { area: number; path: OrderStep[] } => {
+  const stepUncached = (mask: number, i: number): { area: number; path: Purchase[] } => {
     const owned = finished(mask);
-    if (!req.components) return { area: valueOf(owned) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0 }] };
+    if (!req.components) return { area: valueOf(owned) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0, held: [items[i]] }] };
     const t = trees[i];
     const m = t.ids.length;
     const full = (1 << m) - 1;
@@ -156,10 +158,10 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
       const spent = t.ids.reduce((s, id, k) => s + (isHeld(d, k) ? itemCost(id) : 0), 0);
       relax(full, 0, Math.max(0, costs[i] - spent));
     }
-    const path: OrderStep[] = [];
+    const path: Purchase[] = [];
     for (let d = full; d !== 0; ) {
       const b = best.get(d)!;
-      path.unshift({ item: t.ids[b.node], cost: b.cost, gold: 0, value: 0, component: b.node !== 0 });
+      path.unshift({ item: t.ids[b.node], cost: b.cost, gold: 0, value: 0, component: b.node !== 0, held: held(d) });
       d = b.prev;
     }
     return { area: best.get(full)!.area, path };
@@ -168,7 +170,7 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   // best[mask]: largest metric × gold area to finish `mask`; prev / via for the path.
   const best = new Array<number>(1 << n).fill(-Infinity);
   const prev = new Array<number>(1 << n).fill(-1);
-  const via = new Array<OrderStep[]>(1 << n);
+  const via = new Array<Purchase[]>(1 << n);
   best[0] = 0;
   for (let mask = 0; mask < 1 << n; mask++) {
     if (best[mask] === -Infinity) continue;
@@ -186,22 +188,21 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
     }
   }
 
-  const groups: OrderStep[][] = [];
+  const groups: Purchase[][] = [];
   for (let mask = (1 << n) - 1; mask; mask = prev[mask]) groups.unshift(via[mask]);
-  // Replay the purchases: buying an item uses up the owned parts it's built from (as the shop does).
+  // Replay the purchases: what's owned is the finished items plus the parts held toward the next
+  // one. Buying an item uses up every owned part of its recipe tree, as the shop does (removing
+  // only its direct recipe left deeper parts, such as a Long Sword under a Tunneler, owned).
   const steps: OrderStep[] = [];
   let gold = 0;
-  const inventory: number[] = [];
-  for (const group of groups)
-    for (const p of group) {
+  const done: number[] = [];
+  for (const group of groups) {
+    for (const { held, ...p } of group) {
       gold += p.cost;
-      for (const name of itemData[String(p.item)]?.recipe ?? []) {
-        const at = inventory.lastIndexOf(idByName.get(name) ?? -1);
-        if (at >= 0) inventory.splice(at, 1);
-      }
-      inventory.push(p.item);
-      steps.push({ ...p, gold, value: valueOf(inventory) });
+      steps.push({ ...p, gold, value: valueOf([...done, ...held]) });
     }
+    done.push(...group[group.length - 1].held);
+  }
 
   // The current slot order, for comparison.
   let currentArea = 0;
