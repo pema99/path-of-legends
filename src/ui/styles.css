@@ -56,6 +56,28 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 }
 .content { overflow-y: auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 
+/* Narrow windows (half a 1920 screen or less): one column, sidebar first, the page scrolls. */
+@media (max-width: 1000px) {
+  .app { height: auto; min-height: 100vh; }
+  .topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 16px; }
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    overflow: visible; border-right: none; border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); align-items: start;
+  }
+  .content { overflow: visible; padding: 16px 16px 40px; }
+}
+@media (max-width: 560px) {
+  .topbar { gap: 10px; padding: 8px 10px; }
+  .topbar .spacer { display: none; }
+  .tab { padding: 8px 10px; }
+  .sidebar { padding: 10px; }
+  .content { padding: 12px 10px 32px; }
+  .card > header { flex-wrap: wrap; row-gap: 6px; }
+  /* Wide tables scroll sideways inside their card instead of squeezing their columns. */
+  table.t { display: block; overflow-x: auto; }
+}
+
 .tabs { display: flex; gap: 4px; }
 .tab {
   background: none; border: none; padding: 10px 18px; cursor: pointer; color: var(--ink-2);
@@ -83,7 +105,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 .card > .body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px 24px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 10px 24px; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .grid4 input[type='number'] { width: 100%; }
 @media (max-width: 1100px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
@@ -190,10 +212,10 @@ label.field > span { color: var(--ink-2); }
 }
 .slot:hover .x { display: block; }
 .build-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
-.build-row > .slots { flex: none; }
-.build-row .item-options { flex: 1; min-width: 320px; }
+.build-row > .slots { flex: 0 1 auto; min-width: 0; }
+.build-row .item-options { flex: 1; min-width: min(320px, 100%); }
 
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--gap); }
 .tile {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px;
   text-align: left; cursor: pointer; color: inherit; font: inherit;
