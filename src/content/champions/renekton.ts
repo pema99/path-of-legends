@@ -200,6 +200,7 @@ export const renekton: ChampionKit = {
         const st = sim.state(furyState);
         const emp = empower(st);
         sim.schedule(W_CAST, () => {
+          sim.restartCooldown('W'); // cooldown starts after the strikes (wiki: post-effect)
           if (!sim.target.targetable) return;
           const strikes = emp ? 3 : 2;
           const name = emp ? 'W · Ruthless Predator (Fury)' : 'W · Ruthless Predator';

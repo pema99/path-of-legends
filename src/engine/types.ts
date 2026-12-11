@@ -297,7 +297,15 @@ export interface AttackHit {
    * raw = AD × multiplier (× expected crit when canCrit) + flat. Undefined for `sim.strike`
    * (an ability applying on-hits), whose damage the ability sets itself.
    */
-  readonly basic?: { multiplier: number; flat: number; type: DamageType; canCrit: boolean; source: string };
+  readonly basic?: {
+    multiplier: number;
+    flat: number;
+    type: DamageType;
+    canCrit: boolean;
+    source: string;
+    /** Also tagged as spell damage (Darius W, Nasus Q...): triggers ability-damage effects too. */
+    spell?: boolean;
+  };
 }
 
 export interface SimHooks {
@@ -413,8 +421,12 @@ export const isItemAction = (a: string): a is ItemActionId => a.startsWith('item
  * slot again while the window is open performs the recast instead of the first cast.
  */
 export interface RecastDef {
-  /** Seconds after the first cast during which the recast is available. */
-  window: number;
+  /** Seconds after the first cast during which the recast is available (a function: from the cast). */
+  window: number | ((sim: SimApi, rank: number) => number);
+  /** Recasts available within the window (Evelynn Q: 3). Default 1. */
+  count?: number;
+  /** Minimum time between two recasts (Evelynn's barrage cooldown). Default 0. */
+  gap?(sim: SimApi, rank: number): number;
   /** Extra condition (e.g. "Q1 hit"). Default: always. */
   canRecast?(sim: SimApi, rank: number): boolean;
   lockout?(rank: number, sheet?: StatSheet, sim?: SimApi): number;

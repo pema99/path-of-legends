@@ -168,6 +168,7 @@ const effect: Effect = {
       const s = sim.state(st);
       if (!s.qPending) return;
       s.qPending = false;
+      sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
       // The bonus is separate proc damage; it doesn't crit.
       h.addOnHit(hit(ID, 'Q', 'Q · Crushing Blow', 'physical', qBonus(sim.rank('Q'), sim.sheet)));
       shred(sim, sim.rank('Q'));
@@ -223,6 +224,7 @@ export const monkeyKing: ChampionKit = {
         sim.schedule(Math.min(Q_BUFF_DURATION, 1 / attacksPerSecond(sim.sheet)), () => {
           if (!s.qPending || s.qCastAt !== castAt) return;
           s.qPending = false;
+          sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Crushing Blow', 'physical', qBonus(rank, sim.sheet)));
           shred(sim, rank);

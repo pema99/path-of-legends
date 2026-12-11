@@ -51,7 +51,11 @@ const eDamage = (rank: number, sheet: StatSheet, maxHp: number, empowered: boole
   rankValue(empowered ? E_EMP : E_BASE, rank) + ePct(sheet, empowered) * maxHp;
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + R_AP * sheet.total.ap;
 
+const hasteFactor = (sim: SimApi) => 100 / (100 + sim.sheet.total.abilityHaste + sim.sheet.total.basicAbilityHaste);
+
 const st = simState((sim) => ({
+  /** Hate Spike recasts used since the last dart. */
+  spikes: 0,
   /** Hate Spike marks left on the target and their expiry. */
   marks: 0,
   markUntil: -1,
@@ -122,7 +126,7 @@ const effect: Effect = {
     },
   ],
   notes: [
-    'One Hate Spike recast fires all three spikes, 0.5 s apart.',
+    'Hate Spike: each recast fires one spike (up to 3, each its own ability cast), 0.5 s apart (hasted), until Q is off cooldown.',
     'Demon Shade does not return mid-fight: only the first Whiplash is empowered.',
   ],
   hooks: {
@@ -152,7 +156,7 @@ export const evelynn: ChampionKit = {
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
-  defaultCombo: ['W', 'E', 'Q', 'Q', 'AA', 'AA', 'R'],
+  defaultCombo: ['W', 'E', 'Q', 'Q', 'Q', 'Q', 'AA', 'AA', 'R'],
   defaultPriority: ['R', 'Q', 'E', 'W', 'AA'],
   abilities: {
     // "Evelynn strikes out with her Lasher, dealing 25–45 (+25% AP) magic damage to the first unit
@@ -173,20 +177,22 @@ export const evelynn: ChampionKit = {
           consumeAllure(sim);
           sim.deal(hit(ID, 'Q', 'Q · Hate Spike', 'magic', spike(rank, sim.sheet)));
           const s = sim.state(st);
+          s.spikes = 0;
           s.marks = Q_MARKS;
           s.markUntil = sim.t + Q_MARK_DURATION;
         });
       },
-      // ENGINE-GAP: one recast per ability; the recast fires all three spikes 0.5 s apart.
+      // "Hate Spike may be recast up to 3 times at no cost until the ability comes off cooldown";
+      // each recast is its own ability cast, 0.5 s apart (barrage cooldown, affected by haste).
       recast: {
-        window: Q_CD,
+        window: (sim) => sim.cooldownRemaining('Q'),
+        count: Q_SPIKES,
+        gap: (sim) => Q_SPIKE_GAP * hasteFactor(sim),
         cast(sim, rank) {
-          const n = Math.max(0, Math.min(Q_SPIKES, Math.round(sim.opt<number>(ID, 'spikes'))));
-          for (let i = 0; i < n; i++)
-            sim.schedule(i * Q_SPIKE_GAP, () => {
-              if (!sim.target.targetable) return;
-              abilityHit(sim, hit(ID, 'Q', 'Q · Hate Spike', 'magic', spike(rank, sim.sheet)));
-            });
+          const s = sim.state(st);
+          const hits = Math.max(0, Math.min(Q_SPIKES, Math.round(sim.opt<number>(ID, 'spikes'))));
+          if (++s.spikes > hits || !sim.target.targetable) return; // this spike misses
+          abilityHit(sim, hit(ID, 'Q', 'Q · Hate Spike', 'magic', spike(rank, sim.sheet)));
         },
       },
       describe(rank, sheet) {

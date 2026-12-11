@@ -51,13 +51,16 @@ function isolated(cfg: SimConfig, actions: ActionId[]): { result: SimResult; sim
 
 /** Does this action have a recast (pressing it twice is one full use)? */
 const hasRecast = (cfg: SimConfig, a: AbilitySlot | ItemActionId) => !isItemAction(a) && !!cfg.kit.abilities[a].recast;
+/** One full use: the cast and every recast. */
+const fullUse = (cfg: SimConfig, a: AbilitySlot | ItemActionId): ActionId[] =>
+  hasRecast(cfg, a) ? Array(1 + (cfg.kit.abilities[a as AbilitySlot].recast!.count ?? 1)).fill(a) : [a];
 
 /**
  * Isolated use of one ability (both casts if it has a recast) or item active: damage and
  * effective cooldown (after haste and refunds).
  */
 function abilityTerm(cfg: SimConfig, action: AbilitySlot | ItemActionId) {
-  const { result, sim } = isolated(cfg, hasRecast(cfg, action) ? [action, action] : [action]);
+  const { result, sim } = isolated(cfg, fullUse(cfg, action));
   return { rows: result.breakdown, cooldown: sim.effectiveCooldown(action) };
 }
 
@@ -201,7 +204,7 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     const share = castRate > autoRate && castRate > 0 ? autoRate / castRate : 1;
     const single = isolated(cfg, ['AA']).result.breakdown;
     for (const a of abilities) {
-      const use: ActionId[] = hasRecast(cfg, a) ? [a, a] : [a];
+      const use = fullUse(cfg, a);
       const extra = minus(isolated(cfg, [...use, 'AA']).result.breakdown, alone.get(a)!, single);
       parts.push({ rows: extra, scale: rates.get(a)! * share });
     }

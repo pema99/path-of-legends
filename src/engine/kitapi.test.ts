@@ -190,6 +190,22 @@ describe('kit API: forms, recasts and cast rules', () => {
     expect(seen).toEqual([true, false]);
   });
 
+  it('basic.spell tags an empowered attack as spell damage too', () => {
+    const tags: string[][] = [];
+    useKit({}, {
+      hooks: {
+        onAttack: (_sim, h) => {
+          if (h.basic) h.basic.spell = true;
+        },
+        onDamage: (_sim, d) => {
+          if (d.tags.includes('basic')) tags.push([...d.tags]);
+        },
+      },
+    });
+    combo(['AA']);
+    expect(tags).toEqual([['basic', 'ability']]);
+  });
+
   it('attackSpeedCap lifts the 3.003 attacks/s cap', () => {
     const fast = { modifiers: () => [{ stat: 'attackSpeed' as const, op: 'add' as const, value: 1000 }] };
     useKit({}, fast);

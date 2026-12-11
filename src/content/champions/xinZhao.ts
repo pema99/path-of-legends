@@ -82,7 +82,10 @@ function qAttackEffects(sim: SimApi) {
   s.qLeft--;
   s.qUntil = sim.t + Q_DURATION;
   for (const slot of ['W', 'E', 'R'] as const) sim.setCooldownRemaining(slot, sim.cooldownRemaining(slot) - Q_CDR);
-  if (s.qLeft === 0) sim.applyCC('knockup', Q_KNOCKUP);
+  if (s.qLeft === 0) {
+    sim.applyCC('knockup', Q_KNOCKUP);
+    sim.restartCooldown('Q'); // cooldown starts after the third attack (wiki: post-effect)
+  }
 }
 
 const effect: Effect = {
@@ -148,6 +151,7 @@ export const xinZhao: ChampionKit = {
         sim.schedule(0.5 + 1 / attacksPerSecond(sim.sheet), () => {
           if (s.qCast !== id || s.qLeft !== Q_HITS) return;
           s.qLeft = 0;
+          sim.restartCooldown('Q');
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Three Talon Strike', 'physical', qBonus(rank, sim.sheet), ['basic']));
         });
       },

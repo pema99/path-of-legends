@@ -129,6 +129,7 @@ const effect: Effect = {
         sim.restartCooldown('W'); // cooldown starts after the empowered attack (wiki)
         h.basic.multiplier = rankValue(W_RATIO, sim.rank('W'));
         h.basic.source = 'W · Crippling Strike';
+        h.basic.spell = true; // also spell damage: triggers spell effects (wiki)
         sim.applyCC('slow', 1);
       }
       // After this hit's damage: Noxian Might from this stack helps the next hits.
@@ -210,7 +211,7 @@ export const darius: ChampionKit = {
           sim.restartCooldown('W');
           if (!sim.target.targetable) return;
           const bonusRaw = (rankValue(W_RATIO, rank) - 1) * sim.sheet.total.ad;
-          sim.deal(hit(ID, 'W', 'W · Crippling Strike', 'physical', bonusRaw, ['basic']));
+          sim.deal(hit(ID, 'W', 'W · Crippling Strike', 'physical', bonusRaw, ['basic', 'ability']));
           sim.applyCC('slow', 1);
         });
       },

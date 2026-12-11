@@ -264,7 +264,7 @@ class AttackHitCollector implements AttackHit {
   readonly onHits: DamageInstance[] = [];
   constructor(
     readonly isFirstAttack: boolean,
-    readonly basic?: { multiplier: number; flat: number; type: DamageType; canCrit: boolean; source: string },
+    readonly basic?: AttackHit['basic'],
   ) {}
   addOnHit(inst: DamageInstance) {
     this.onHits.push(inst);
@@ -376,6 +376,9 @@ class Action {
   lastCastAt = 0;
   /** Recast window end (abilities with a recast), -1 when none is pending. */
   recastUntil = -1;
+  /** Recasts still available in the window, and when the next one can go. */
+  recastsLeft = 0;
+  recastReadyAt = 0;
   /** Full cooldown (after haste) of the most recent cast, before refunds. */
   total = 0;
   constructor(
@@ -773,6 +776,7 @@ export class Simulator implements SimApi {
     const ability = a.ability;
     if (!ability) return this.target.targetable ? null : 'wait';
     if (ability.targetsEnemy && !this.target.targetable) return 'wait';
+    if (recast && this.t + 1e-9 < a.recastReadyAt) return 'wait';
     if (recast) return !ability.recast!.canRecast || this.cfg.ignoreCastConditions || ability.recast!.canRecast(this, a.rank) ? null : 'cast';
     if (ability.canCast && !this.cfg.ignoreCastConditions && !ability.canCast(this, a.rank)) return 'cast';
     return null;
@@ -794,8 +798,9 @@ export class Simulator implements SimApi {
     }
     const recast = ability.recast;
     if (recast && this.t <= a.recastUntil + 1e-9) {
-      // Second cast within the window.
-      a.recastUntil = -1;
+      // A recast within the window.
+      if (--a.recastsLeft <= 0) a.recastUntil = -1;
+      a.recastReadyAt = this.t + (recast.gap?.(this, a.rank) ?? 0);
       if (recast.cooldownOnRecast) {
         a.total = this.abilityCooldown(a);
         a.readyAt = this.t + a.total;
@@ -814,7 +819,9 @@ export class Simulator implements SimApi {
     a.lastCastAt = this.t;
     this.lockoutUntil = this.t + ability.lockout(a.rank, this.sheet, this);
     if (recast) {
-      a.recastUntil = this.t + recast.window;
+      a.recastUntil = this.t + (typeof recast.window === 'function' ? recast.window(this, a.rank) : recast.window);
+      a.recastsLeft = recast.count ?? 1;
+      a.recastReadyAt = this.t;
       // Cooldown starting on the recast: hold it until the window closes at the latest.
       if (recast.cooldownOnRecast) a.readyAt = a.recastUntil + a.total;
     }
@@ -827,7 +834,7 @@ export class Simulator implements SimApi {
   private landAttack() {
     if (!this.target.targetable) return;
     const s = this.sheet.total;
-    const basic = { multiplier: 1, flat: 0, type: 'physical' as DamageType, canCrit: true, source: 'Basic Attack' };
+    const basic = { multiplier: 1, flat: 0, type: 'physical' as DamageType, canCrit: true, source: 'Basic Attack', spell: false };
     const hit = new AttackHitCollector(this.attacks === 0, basic);
     this.attacks++;
     for (const h of this.attackHooks) h(this, hit);
@@ -836,7 +843,7 @@ export class Simulator implements SimApi {
       effectId: 'basic',
       type: basic.type,
       raw: s.ad * basic.multiplier * (basic.canCrit ? expectedCritMultiplier(s.critChance, s.critDamage) : 1) + basic.flat,
-      tags: BASIC_TAGS,
+      tags: basic.spell ? BASIC_SPELL_TAGS : BASIC_TAGS,
     });
     for (const i of hit.onHits) this.deal(i);
   }
@@ -849,7 +856,10 @@ export class Simulator implements SimApi {
     const future = (x: number) => (x > this.t + 1e-9 ? x : Infinity);
     let next = Infinity;
     for (const a of candidates)
-      if (a.rank > 0 || a.ability?.usableUnranked?.(this)) next = Math.min(next, future(a.readyAt));
+      if (a.rank > 0 || a.ability?.usableUnranked?.(this)) {
+        next = Math.min(next, future(a.readyAt));
+        if (a.recastUntil > this.t) next = Math.min(next, future(a.recastReadyAt));
+      }
     if (!this.target.targetable) next = Math.min(next, future(this.target.untargetableUntil));
     if (this.queue.size) next = Math.min(next, Math.max(this.t, this.queue.nextTime()));
     next = Math.min(next, future(this.lockoutUntil));
@@ -997,5 +1007,7 @@ export class Simulator implements SimApi {
 }
 
 const BASIC_TAGS: DamageInstance['tags'] = ['basic'];
+/** An empowered attack that is also spell damage. */
+const BASIC_SPELL_TAGS: DamageInstance['tags'] = ['basic', 'ability'];
 
 export const ALL_SLOTS = SLOTS;

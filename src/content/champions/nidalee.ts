@@ -149,6 +149,7 @@ const effect: Effect = {
       h.basic.type = 'magic';
       h.basic.flat = takedownDamage(sim.rank('R'), s, missing, hunted) + crit;
       h.basic.source = hunted ? 'Q · Takedown (Hunted)' : 'Q · Takedown';
+      h.basic.spell = true; // also spell damage: triggers spell effects (wiki)
     },
   },
 };

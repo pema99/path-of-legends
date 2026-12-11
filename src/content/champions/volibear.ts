@@ -123,6 +123,7 @@ const effect: Effect = {
       // The attack can crit; the bonus damage can't (wiki).
       h.basic.flat += qBonus(sim.rank('Q'), sim.sheet);
       h.basic.source = 'Q · Thundering Smash';
+      h.basic.spell = true; // also spell damage: triggers spell effects (wiki)
       sim.applyCC('stun', Q_STUN);
       // The empowered attack doesn't start the attack timer (wiki: effectively a double reset).
       sim.resetAttack();
@@ -187,7 +188,7 @@ export const volibear: ChampionKit = {
           if (!st.pending || st.castAt !== castAt) return;
           st.pending = false;
           if (sim.target.targetable) {
-            sim.deal(hit(ID, 'Q', 'Q · Thundering Smash', 'physical', qBonus(rank, sim.sheet), ['basic']));
+            sim.deal(hit(ID, 'Q', 'Q · Thundering Smash', 'physical', qBonus(rank, sim.sheet), ['basic', 'ability']));
             addStormStack(sim);
             sim.applyCC('stun', Q_STUN);
           }

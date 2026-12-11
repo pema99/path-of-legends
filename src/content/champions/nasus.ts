@@ -99,6 +99,7 @@ const effect: Effect = {
       const s = sim.state(st);
       if (!s.qPending || !h.basic) return;
       s.qPending = false;
+      h.basic.spell = true; // the attack is also spell damage (wiki)
       h.addOnHit(qInstance(sim));
       startQCooldown(sim, s.qCastAt);
     },

@@ -97,6 +97,7 @@ const effect: Effect = {
       const s = sim.state(qState);
       if (!s.pending || !h.basic) return;
       s.pending = false;
+      sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
       h.addOnHit(hit(ID, 'Q', 'Q · Shield of Daybreak', 'magic', qBonus(sim.rank('Q'), sim.sheet)));
       shieldOfDaybreak(sim);
     },
@@ -146,6 +147,7 @@ export const leona: ChampionKit = {
         sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
           if (!s.pending || s.castAt !== castAt) return;
           s.pending = false;
+          sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Shield of Daybreak', 'magic', qBonus(rank, sim.sheet)));
           shieldOfDaybreak(sim);

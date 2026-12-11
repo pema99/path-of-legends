@@ -168,6 +168,7 @@ const effect: Effect = {
       if (s.q !== 'none' && h.basic) {
         const emp = s.q === 'emp';
         s.q = 'none';
+        sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
         h.basic.flat += emp ? qEmpBonus(sim.sheet) : qBonus(sim.rank('Q'), sim.sheet);
         h.basic.source = emp ? 'Q · Savagery (empowered)' : 'Q · Savagery';
         if (emp)
@@ -228,6 +229,7 @@ export const rengar: ChampionKit = {
         sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
           if (s.q === 'none' || s.qCastAt !== castAt) return;
           s.q = 'none';
+          sim.restartCooldown('Q');
           if (!sim.target.targetable) return;
           const raw = emp ? qEmpBonus(sim.sheet) : qBonus(rank, sim.sheet);
           sim.deal(hit(ID, 'Q', emp ? 'Q · Savagery (empowered)' : 'Q · Savagery', 'physical', raw, ['basic']));

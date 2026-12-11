@@ -126,6 +126,7 @@ const effect: Effect = {
       }
       if (q) {
         s.qAttacks--;
+        if (s.qAttacks === 0) sim.restartCooldown('Q'); // cooldown starts after the 2nd attack (wiki: post-effect)
         h.basic.flat += knuckleDownBonus(sim.rank('Q'), sim.sheet, sim.target.maxHp);
         h.basic.source = 'Q · Knuckle Down';
       }

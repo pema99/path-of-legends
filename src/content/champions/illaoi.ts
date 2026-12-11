@@ -108,6 +108,7 @@ const effect: Effect = {
       if (!s.wPending || !h.basic) return;
       s.wPending = false;
       sim.restartCooldown('W'); // cooldown starts after the empowered attack (post-effect)
+      h.basic.spell = true; // the attack is also spell damage (wiki)
       h.addOnHit(hit(ID, 'W', 'W · Harsh Lesson', 'physical', harshLesson(sim.rank('W'), sim.sheet, sim.target.maxHp)));
       commandTentacles(sim);
     },

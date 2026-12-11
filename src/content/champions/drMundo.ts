@@ -94,9 +94,9 @@ const effect: Effect = {
       const s = sim.state(st);
       if (!s.ePending || !h.basic) return;
       s.ePending = false;
-      // ENGINE-GAP: the empowered attack is also spell damage in game; it is dealt as a plain basic attack.
       h.basic.flat += eDamage(sim.rank('E'), sim.sheet, missingPct(sim));
       h.basic.source = 'E · Blunt Force Trauma';
+      h.basic.spell = true; // also spell damage: triggers spell effects (wiki)
       startECooldown(sim, s.eCastAt);
     },
   },

@@ -3,7 +3,7 @@
  * mechanics from the League Wiki.
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
+import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Yorick';
@@ -13,8 +13,11 @@ const MAX_GRAVES = 4;
 const MAX_WALKERS = 4; // per summoner: Yorick's own, and the Maiden's
 const AWAKEN_GRAVES = 3;
 const SPAWN_DELAY = 1;
-/** Mist Walker attack speed 0.54 → 0.96 by level (wiki; game data gives only the bonus part). */
-const walkerAS = (level: number) => byLevel(0.54, 0.96, level);
+/**
+ * Mist Walker attack speed: 0.5 base, 0.5 ratio, +8–80% bonus attack speed on the stat growth
+ * curve (V25.12; game data BonusAttackSpeed): 0.54 at level 1, 0.90 at 18.
+ */
+const walkerAS = (level: number) => 0.5 + 0.5 * byLevelGrowth(0.08, 0.8, level);
 /** Mist Walker AD: 15 → 100 by level (+20% bonus AD) (game data; the wiki lists 15–113). */
 export const walkerAD = (s: StatSheet) => byLevelGrowth(15, 100, s.level) + 0.2 * bonus(s, 'ad');
 
@@ -154,6 +157,7 @@ const effect: Effect = {
       const s = sim.state(st);
       if (s.qPending) {
         s.qPending = false;
+        sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
         h.basic.flat += qBonus(sim.rank('Q'), sim.sheet);
         h.basic.source = 'Q · Last Rites';
         lastRitesHit(sim);
@@ -204,6 +208,7 @@ export const yorick: ChampionKit = {
         sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
           if (!s.qPending || s.qCast !== id) return;
           s.qPending = false;
+          sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Last Rites', 'physical', qBonus(rank, sim.sheet), ['basic']));
           lastRitesHit(sim);

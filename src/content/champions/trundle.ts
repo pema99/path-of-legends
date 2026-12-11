@@ -78,6 +78,7 @@ const effect: Effect = {
       const s = sim.state(st);
       if (!s.qPending || !h.basic) return;
       s.qPending = false;
+      sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
       // The attack crits as normal; the bonus doesn't.
       h.addOnHit(hit(ID, 'Q', 'Q · Chomp', 'physical', qBonus(sim.rank('Q'), sim.sheet)));
       // The AD gain applies after this hit.
@@ -130,6 +131,7 @@ export const trundle: ChampionKit = {
         sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
           if (!s.qPending || s.qCastAt !== castAt) return;
           s.qPending = false;
+          sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Chomp', 'physical', qBonus(rank, sim.sheet)));
           chompLands(sim);

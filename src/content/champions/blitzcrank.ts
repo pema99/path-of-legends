@@ -81,10 +81,12 @@ const effect: Effect = {
       const f = sim.state(fist);
       if (f.pending) {
         f.pending = false;
+        sim.restartCooldown('E'); // cooldown starts after the empowered attack (wiki: post-effect)
         // Bonus damage is affected by crit modifiers (wiki): it rides on the attack multiplier.
         h.basic.multiplier += 1;
         h.basic.flat += E_AP * sim.sheet.total.ap;
         h.basic.source = 'E · Power Fist';
+        h.basic.spell = true; // also spell damage: triggers spell effects (wiki)
         knockUp(sim);
       }
       // Static Field passive: only while R is learned and off cooldown.
@@ -183,8 +185,9 @@ export const blitzcrank: ChampionKit = {
         sim.schedule(Math.min(E_WINDOW, 1 / attacksPerSecond(sim.sheet)), () => {
           if (!f.pending || f.castAt !== castAt) return;
           f.pending = false;
+          sim.restartCooldown('E'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
-          sim.deal(hit(ID, 'E', 'E · Power Fist', 'physical', sim.sheet.total.ad * sim.critMultiplier() + E_AP * sim.sheet.total.ap, ['basic']));
+          sim.deal(hit(ID, 'E', 'E · Power Fist', 'physical', sim.sheet.total.ad * sim.critMultiplier() + E_AP * sim.sheet.total.ap, ['basic', 'ability']));
           knockUp(sim);
         });
       },

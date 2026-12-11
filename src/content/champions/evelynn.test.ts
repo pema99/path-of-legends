@@ -21,15 +21,24 @@ const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.
 
 describe('Evelynn kit', () => {
   it('Hate Spike rank 5: dart + 3 spikes of 45, the spikes consume 3 marks of 55 (wiki total 345)', () => {
-    const ev = run(input(['Q', 'Q']));
+    const ev = run(input(['Q', 'Q', 'Q', 'Q']));
     expect(row(ev, 'Q · Hate Spike')!.raw).toBeCloseTo(4 * 45, 6);
     const mark = row(ev, 'Q · Hate Spike mark')!;
     expect(mark.count).toBe(3);
     expect(mark.raw).toBeCloseTo(165, 6);
     // Spikes that miss leave the marks for attacks.
-    const ev2 = run(input(['Q', 'Q', 'AA'], { spikes: 1 }));
+    const ev2 = run(input(['Q', 'Q', 'Q', 'Q', 'AA'], { spikes: 1 }));
     expect(row(ev2, 'Q · Hate Spike')!.count).toBe(2);
     expect(row(ev2, 'Q · Hate Spike mark')!.count).toBe(2);
+  });
+
+  it('Hate Spike: up to 3 recasts, one spike each, 0.5 s apart (barrage cooldown)', () => {
+    const ev = run(input(['Q', 'Q', 'Q', 'Q', 'Q']));
+    const qs = ev.combo!.timeline.filter((x) => x.action === 'Q').map((x) => x.t);
+    expect(qs[2] - qs[1]).toBeCloseTo(0.5, 6);
+    expect(qs[3] - qs[2]).toBeCloseTo(0.5, 6);
+    // A 4th press is a new dart once Q is off cooldown (4 s after the first).
+    expect(qs[4]).toBeCloseTo(qs[0] + 4, 6);
   });
 
   it('Whiplash rank 5: 180 + 3% max health; empowered from Demon Shade 240 + 4%', () => {
