@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Cassiopeia';
 const POISON = 'cassiopeia.poison';
@@ -164,6 +164,7 @@ export const cassiopeia: ChampionKit = {
           if (!sim.target.targetable) return;
           const raw = eBase(sim.sheet) + (poisoned(sim) ? eBonus(rank, sim.sheet) : 0);
           sim.deal(hit(ID, 'E', 'E · Twin Fang', 'magic', raw));
+          if (poisoned(sim)) heal(sim, 'Cassiopeia', 'E', 'E · Twin Fang', [0.1, 0.115, 0.13, 0.145, 0.16][rank - 1] * sim.sheet.total.ap);
         });
       },
       describe(rank, sheet) {

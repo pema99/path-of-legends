@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Galio';
 
@@ -110,6 +110,10 @@ const effect: Effect = {
     'Shield of Durand is one press: charge for the chosen time, then release.',
   ],
   hooks: {
+    init(sim) {
+      const rank = sim.rank('W');
+      if (rank > 0) shield(sim, 'Galio', 'W', 'W · Shield of Durand (passive)', rankValue(W_SHIELD, rank) * sim.sheet.total.health, { inEhp: sim.opt<boolean>(ID, 'wShield') });
+    },
     onAttack(sim, h) {
       const s = sim.state(smashState);
       if (!h.basic || sim.t + 1e-9 < s.readyAt) return;

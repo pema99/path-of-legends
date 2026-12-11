@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Camille';
 
@@ -57,7 +57,8 @@ const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + 0.75 *
 /**
  * q1: first empowered attack waiting (cast time); firstAt: when it landed; q2: recast waiting.
  */
-const st = simState(() => ({ q1: false, q1At: -1, firstAt: -1, q2: false, q2At: -1 }));
+const st = simState(() => ({ q1: false, q1At: -1, firstAt: -1, q2: false, q2At: -1, shieldAt: -Infinity }));
+const P_SHIELD_CD = 20;
 
 /** Precision Protocol's cooldown starts when the first empowered attack lands. */
 function startQCooldown(sim: SimApi, castAt: number) {
@@ -107,6 +108,10 @@ const effect: Effect = {
         h.addOnHit(hit(ID, 'R', 'R · The Hextech Ultimatum', 'magic', rankValue(R_PCT, sim.rank('R')) * sim.target.hp, ['onHit']));
       const s = sim.state(st);
       if (!h.basic) return;
+      if (sim.t >= s.shieldAt + P_SHIELD_CD) {
+        s.shieldAt = sim.t;
+        shield(sim, 'Camille', 'P', 'P · Adaptive Defenses', shieldRatio(sim.level) * sim.sheet.total.health, { inEhp: sim.opt<string>(ID, 'shield') !== 'off' });
+      }
       const rank = sim.rank('Q');
       if (s.q1) {
         s.q1 = false;
@@ -253,7 +258,10 @@ export const camille: ChampionKit = {
         sim.schedule(W_DELAY, () => {
           if (!sim.target.targetable) return;
           const outer = sim.opt<boolean>(ID, 'wOuter') ? wOuterRatio(rank, sim.sheet) * sim.target.maxHp : 0;
-          sim.deal(hit(ID, 'W', 'W · Tactical Sweep', 'physical', wBase(rank, sim.sheet) + outer, ['ability', 'aoe']));
+          const raw = wBase(rank, sim.sheet) + outer;
+          const final = sim.deal(hit(ID, 'W', 'W · Tactical Sweep', 'physical', raw, ['ability', 'aoe']));
+          // "healed for 100% of this bonus damage post-mitigation"
+          if (outer) heal(sim, 'Camille', 'W', 'W · Tactical Sweep', (final * outer) / raw);
           if (outer) sim.applyCC('slow', 2);
         });
       },

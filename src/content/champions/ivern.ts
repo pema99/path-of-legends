@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Ivern';
 
@@ -200,6 +200,7 @@ export const ivern: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
       cast(sim, rank) {
+        shield(sim, 'Ivern', 'E', 'E · Triggerseed', eShield(rank, sim.sheet), { ally: true });
         sim.schedule(E_DELAY, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'E', 'E · Triggerseed', 'magic', eDamage(rank, sim.sheet), ['ability', 'aoe']));

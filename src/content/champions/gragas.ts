@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Gragas';
 
@@ -47,7 +47,8 @@ const eDamage = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + E_
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + R_AP * sheet.total.ap;
 
 /** Drunken Rage's empowered attack, identified by its cast time (-1 = none). */
-const st = simState(() => ({ wPendingAt: -1, wExpires: -1 }));
+const st = simState(() => ({ wPendingAt: -1, wExpires: -1, happyAt: -Infinity }));
+const happyHourCd = (level: number) => (level >= 16 ? 6 : level >= 11 ? 8 : level >= 6 ? 10 : 12);
 
 function rageHit(sim: SimApi, rank: number) {
   sim.state(st).wPendingAt = -1;
@@ -85,6 +86,12 @@ const effect: Effect = {
     'Body Slam is assumed to hit (its cooldown is refunded by 40%).',
   ],
   hooks: {
+    onCast(sim) {
+      const s = sim.state(st);
+      if (sim.t < s.happyAt + happyHourCd(sim.level)) return;
+      s.happyAt = sim.t;
+      heal(sim, 'Gragas', 'P', 'P · Happy Hour', 0.055 * sim.sheet.total.health);
+    },
     onAttack(sim, h) {
       const s = sim.state(st);
       if (!h.basic || s.wPendingAt < 0 || sim.t > s.wExpires + 1e-9) return;

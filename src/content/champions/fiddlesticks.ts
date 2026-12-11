@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Fiddlesticks';
 
@@ -55,7 +55,9 @@ function fear(sim: SimApi, duration: number) {
 
 /** A Fiddlesticks ability damaging the target: the first one consumes Dread and fears. */
 function abilityHit(sim: SimApi, inst: DamageInstance) {
-  sim.deal(inst);
+  const final = sim.deal(inst);
+  if (inst.source === 'W · Bountiful Harvest')
+    heal(sim, 'Fiddlesticks', 'W', 'W · Bountiful Harvest', [0.25, 0.325, 0.4, 0.475, 0.55][sim.rank('W') - 1] * final);
   const s = sim.state(st);
   const qRank = sim.rank('Q');
   if (s.dread && qRank > 0) {

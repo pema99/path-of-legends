@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Fiora';
 
@@ -54,6 +54,18 @@ const st = simState(() => ({
   eUntil: -1,
 }));
 
+const vitalHeal = (sim: SimApi) => heal(sim, 'Fiora', 'P', "P · Duelist's Dance", byLevel(35, 100, sim.level));
+/** Victory Zone: heals Fiora and allies inside every 0.25 s for 5 s: 80–130 (+ 70% bonus AD) per second. */
+function victoryZone(sim: SimApi) {
+  const rank = sim.rank('R');
+  const perTick = () => ([80, 105, 130][rank - 1] + 0.7 * bonus(sim.sheet, 'ad')) / 4;
+  for (let i = 1; i <= 20; i++)
+    sim.schedule(i * 0.25, () => {
+      heal(sim, 'Fiora', 'R', 'R · Grand Challenge', perTick());
+      heal(sim, 'Fiora', 'R', 'R · Grand Challenge', perTick(), { ally: true });
+    }, 'dot');
+}
+
 /** A Fiora hit on the target: strikes a Vital if one is up. */
 function vital(sim: SimApi): DamageInstance | undefined {
   const s = sim.state(st);
@@ -63,11 +75,16 @@ function vital(sim: SimApi): DamageInstance | undefined {
     // During Grand Challenge no passive Vitals are identified.
     if (sim.t < s.rFrom) return undefined;
     s.rLeft--;
-    if (s.rLeft === 0) s.nextVital = sim.t + gap;
+    vitalHeal(sim);
+    if (s.rLeft === 0) {
+      s.nextVital = sim.t + gap;
+      victoryZone(sim);
+    }
     return hit(ID, 'R', 'R · Grand Challenge Vital', 'true', raw, ['proc']);
   }
   if (!sim.opt<boolean>(ID, 'vitals') || sim.t < s.nextVital) return undefined;
   s.nextVital = sim.t + gap;
+  vitalHeal(sim);
   return hit(ID, 'P', 'Passive · Vital', 'true', raw, ['proc']);
 }
 
@@ -143,7 +160,7 @@ export const fiora: ChampionKit = {
     describe(sheet, level) {
       return [
         `Vital: ${fmt(vitalPct(sheet) * 100, 2)}% of the target's max health as true damage`,
-        `Heals ${fmt(byLevel(35, 100, level))} per Vital (not part of any metric).`,
+        `Heals ${fmt(byLevel(35, 100, level))} per Vital`,
       ];
     },
   },

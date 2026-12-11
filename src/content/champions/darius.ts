@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, missingHealth } from './shared';
 
 const ID = 'kit:Darius';
 const HEMO = 'darius.hemo';
@@ -180,6 +180,7 @@ export const darius: ChampionKit = {
           const raw = qBlade(rank, sim.sheet) * (blade ? 1 : Q_HANDLE);
           sim.deal(hit(ID, 'Q', 'Q · Decimate', 'physical', raw, ['ability', 'aoe']));
           if (blade) applyHemo(sim);
+          if (blade) heal(sim, 'Darius', 'Q', 'Q · Decimate', 0.17 * missingHealth(sim));
         });
       },
       describe(rank, sheet) {

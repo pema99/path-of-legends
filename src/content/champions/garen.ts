@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Garen';
 
@@ -153,7 +153,7 @@ export const garen: ChampionKit = {
   defaultMaxOrder: ['E', 'Q', 'W'],
   // R interrupts the spin, so the combo attacks once after it ends before casting R.
   defaultCombo: ['AA', 'Q', 'AA', 'E', 'AA', 'R'],
-  defaultPriority: ['R', 'Q', 'AA', 'E'],
+  defaultPriority: ['R', 'Q', 'AA', 'E', 'W'],
   abilities: {
     // "Garen's next basic attack within 4.5 seconds [...] deals 30–150 (+50% AD) bonus physical
     // damage and silences the target. Resets Garen's basic attack timer." Cooldown 8 s, post-effect.
@@ -202,8 +202,9 @@ export const garen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        shield(sim, 'Garen', 'W', 'W · Courage', rankValue(W_SHIELD, rank) + W_SHIELD_HP * bonus(sim.sheet, 'health'), { inEhp: sim.opt<string>(ID, 'courageActive') === 'full' });
+      },
       describe(rank, sheet) {
         const shield = rankValue(W_SHIELD, rank) + W_SHIELD_HP * bonus(sheet, 'health');
         return [`Damage reduction: ${fmt(rankValue(W_DR, rank) * 100)}% for 4 s; shield ${fmt(shield)} for 0.75 s`];

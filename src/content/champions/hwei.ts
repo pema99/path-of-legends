@@ -15,7 +15,7 @@
  */
 import { byLevel, fmt, rankValue } from '../util';
 import { isImmobilize, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Hwei';
 
@@ -340,10 +340,15 @@ export const hwei: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => W_CAST[wSpell(sim)],
-      // Only Stirring Lights matters for damage; the others are cast for utility.
-      canCast: (sim) => wSpell(sim) === 'WE',
+      // Stirring Lights for damage, Pool of Reflection for its shields; Fleeting Current is movement.
+      canCast: (sim) => wSpell(sim) !== 'WQ',
       cast(sim, rank) {
         newCast(sim);
+        if (wSpell(sim) === 'WW') {
+          const amount = rankValue(WW_SHIELD, rank) + 0.6 * sim.sheet.total.ap;
+          shield(sim, 'Hwei', 'W', 'W · Pool of Reflection', amount, { inEhp: true });
+          shield(sim, 'Hwei', 'W', 'W · Pool of Reflection', amount, { ally: true });
+        }
         if (wSpell(sim) !== 'WE') return;
         const st = sim.state(hweiState);
         st.lightsLeft = WE_CHARGES;

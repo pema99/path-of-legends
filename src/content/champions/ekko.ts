@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Ekko';
 
@@ -205,6 +205,7 @@ export const ekko: ChampionKit = {
       cast(sim) {
         if (!sim.opt<boolean>(ID, 'wStun')) return;
         sim.schedule(W_STUN_AT, () => {
+          shield(sim, 'Ekko', 'W', 'W · Parallel Convergence', rankValue(W_SHIELD, sim.rank('W')) + W_SHIELD_AP * sim.sheet.total.ap, { inEhp: sim.opt<boolean>(ID, 'wShield') });
           if (sim.target.targetable) sim.applyCC('stun', W_STUN);
         });
       },
@@ -257,6 +258,8 @@ export const ekko: ChampionKit = {
       cast(sim, rank) {
         sim.schedule(R_CAST, () => sim.dash());
         sim.schedule(R_CAST + R_DASH, () => {
+          const missingPct = 100 - sim.setting<number>('selfHealthPct');
+          heal(sim, 'Ekko', 'R', 'R · Chronobreak', ([100, 150, 200][rank - 1] + 0.6 * sim.sheet.total.ap) * (1 + 0.03 * missingPct));
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'R', 'R · Chronobreak', 'magic', rDamage(rank, sim.sheet), ['ability', 'aoe']));
         });

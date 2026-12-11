@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, missingHealth } from './shared';
 
 const ID = 'kit:Illaoi';
 
@@ -56,6 +56,7 @@ function slam(sim: SimApi, slot: string, source: string, raw: number, tags: ('ab
   const mult = 1 - Math.min(SLAM_REDUCTION_MAX, SLAM_REDUCTION * s.slams.length);
   s.slams.push(sim.t);
   sim.deal(hit(ID, slot, source, 'physical', raw * mult, tags));
+  heal(sim, 'Illaoi', 'P', 'P · Prophet of an Elder God', 0.05 * missingHealth(sim));
 }
 
 /** Tentacles near Illaoi: the option, plus the one Leap of Faith spawns on the champion it hits. */

@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:DrMundo';
 
@@ -114,7 +114,7 @@ export const drMundo: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
   defaultCombo: ['Q', 'W', 'E', 'AA', 'AA', 'Q', 'AA', 'AA'],
-  defaultPriority: ['Q', 'W', 'E', 'AA'],
+  defaultPriority: ['R', 'Q', 'W', 'E', 'AA'],
   abilities: {
     // "Throws a bonesaw that deals 20–30% of the target's current health as magic damage
     // (minimum 80–280) to the first enemy hit and slows it by 40% for 2 s." Cast time 0.25 s.
@@ -234,8 +234,12 @@ export const drMundo: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => R_CD,
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        // "Bonus health regeneration: 20–60% maximum health" over 10 s (every 0.5 s).
+        const pct = [0.2, 0.4, 0.6][rank - 1];
+        for (let i = 1; i <= 20; i++)
+          sim.schedule(i * 0.5, () => heal(sim, 'DrMundo', 'R', 'R · Maximum Dosage', (pct / 20) * sim.sheet.total.health), 'dot');
+      },
       describe() {
         return ['Heals 15–25% missing health and regenerates 20–60% max health over 10 s.'];
       },

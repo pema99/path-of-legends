@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Irelia';
 
@@ -172,6 +172,7 @@ export const irelia: ChampionKit = {
         sim.schedule(Q_DASH, () => {
           if (!sim.target.targetable) return;
           sim.strike(hit(ID, 'Q', 'Q · Bladesurge', 'physical', qDamage(rank, sim.sheet)), { isAttack: false });
+          heal(sim, 'Irelia', 'Q', 'Q · Bladesurge', [0.09, 0.1, 0.11, 0.12, 0.13][rank - 1] * sim.sheet.total.ad);
           addFervor(sim);
           if (sim.target.getStacks(MARK) > 0) {
             sim.target.clearStacks(MARK);

@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, heal, hit, kitIcon, missingHealth } from './shared';
 
 const ID = 'kit:Gangplank';
 
@@ -170,7 +170,7 @@ export const gangplank: ChampionKit = {
   defaultMaxOrder: ['Q', 'E', 'W'],
   // Keg, shoot it, burn with an attack, barrage, second keg detonated by an attack.
   defaultCombo: ['E', 'Q', 'AA', 'R', 'E', 'AA'],
-  defaultPriority: ['R', 'E', 'Q', 'AA'],
+  defaultPriority: ['R', 'E', 'Q', 'AA', 'W'],
   abilities: {
     // "Gangplank shoots the target for 10–130 (+100% AD) physical damage. Applies on-hit effects
     // and can critically strike."
@@ -208,10 +208,11 @@ export const gangplank: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue([22, 20, 18, 16, 14], rank),
       lockout: () => 0.25,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Cleanses crowd control and heals (not part of any metric).'];
+      cast(sim, rank) {
+        heal(sim, 'Gangplank', 'W', 'W · Remove Scurvy', [45, 70, 95, 120, 145][rank - 1] + 0.9 * sim.sheet.total.ap + 0.13 * missingHealth(sim));
+      },
+      describe(rank, sheet) {
+        return [`Cleanses crowd control; heals ${fmt([45, 70, 95, 120, 145][rank - 1] + 0.9 * sheet.total.ap)} + 13% missing health`];
       },
     },
     // "Places a keg (3–5 charges, 17–13 s recharge). When Gangplank attacks it, it explodes,

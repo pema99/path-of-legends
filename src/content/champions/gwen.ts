@@ -3,8 +3,8 @@
  * mechanics from the League Wiki.
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { byLevel, fmt, rankValue } from '../util';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Gwen';
 
@@ -133,6 +133,11 @@ const effect: Effect = {
     'Needlework’s third cast lands 1 s after the second and does not lock Gwen out.',
   ],
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID || !d.source.endsWith('A Thousand Cuts')) return;
+      const cap = byLevel(12, 40, sim.level) + 0.07 * sim.sheet.total.ap;
+      heal(sim, 'Gwen', 'P', 'P · A Thousand Cuts', Math.min(cap, 0.67 * d.final));
+    },
     // Create the state at fight start, so mid-combat (analytical) runs are told apart.
     init(sim) {
       sim.state(st);

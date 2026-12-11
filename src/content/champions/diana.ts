@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Diana';
 
@@ -198,6 +198,7 @@ export const diana: ChampionKit = {
       cast(sim, rank) {
         // The analytical contract runs W alone: at least one orb so it deals damage.
         const n = orbsHit(sim);
+        shield(sim, 'Diana', 'W', 'W · Pale Cascade', shieldValue(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         const last = n >= 3 ? W_CAST + W_ORB_TIMES[2] : W_DURATION;
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + last);
         for (let i = 0; i < n; i++)

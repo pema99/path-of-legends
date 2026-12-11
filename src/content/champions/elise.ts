@@ -13,7 +13,7 @@
  */
 import { simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { formIcon, hit, kitIcon } from './shared';
+import { formIcon, heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Elise';
 type Form = 'human' | 'spider';
@@ -174,6 +174,7 @@ const effect: Effect = {
       const amp = sim.t <= st.rappelUntil + 1e-9 ? st.rappelAmp : 0;
       const raw = spiderOnHit(sim.rank('R'), sim.sheet) * (1 + amp);
       h.addOnHit(hit(ID, 'R', amp ? 'R · Spider Form attack (Rappel)' : 'R · Spider Form attack', 'magic', raw, ['onHit']));
+      heal(sim, 'Elise', 'R', 'R · Spider Form', [6, 8, 10, 12][Math.max(0, sim.rank('R') - 1)] + 0.08 * sim.sheet.total.ap);
     },
   },
 };
