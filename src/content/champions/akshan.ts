@@ -16,6 +16,9 @@ const DF_LEVELS = [1, 6, 11, 16];
 const DF_DAMAGE = [15, 40, 80, 150];
 const DF_AP = 0.6;
 const DF_SHIELD_BONUS_AD = 0.35;
+const DF_SHIELD_DURATION = 2;
+// PassiveCooldown: 16/12/8/4 s (levels 1/6/11/16), no haste, starting when the shield expires.
+const DF_SHIELD_CD = [16, 12, 8, 4];
 // Game data SecondAutoADRatio. Going Rogue's PassiveSecondAutoRatio (46–70%) is unused (wiki: 50%).
 const SECOND_SHOT_AD = 0.5;
 const SECOND_SHOT_DELAY = 0.35; // −0.075 s per 100% bonus attack speed
@@ -77,7 +80,7 @@ export const rBullet = (rank: number, sheet: StatSheet) =>
 export const rMissingMultiplier = (missingFraction: number) => 1 + Math.min(2, 2 * Math.max(0, missingFraction));
 
 /** Re-entrancy guards for strikes; when the swing ends. */
-const st = simState(() => ({ inAbility: false, inSecondShot: false, swingEnd: -1 }));
+const st = simState(() => ({ inAbility: false, inSecondShot: false, swingEnd: -1, shieldReadyAt: -Infinity }));
 
 /** One Dirty Fighting hit: the third consumes the stacks for bonus magic damage. */
 function dirtyFighting(sim: SimApi) {
@@ -85,7 +88,11 @@ function dirtyFighting(sim: SimApi) {
   if (sim.target.addStacks(DF, 1, DF_MAX, DF_DURATION) < DF_MAX) return;
   sim.target.clearStacks(DF);
   sim.deal(hit(ID, 'P', 'P · Dirty Fighting', 'magic', dfDamage(sim.sheet), ['proc']));
-  // "...and grants him a shield if the target was a champion."
+  // "...and grants him a shield if the target was a champion", at most once per cooldown
+  // (counted from when the 2 s shield expires).
+  const s = sim.state(st);
+  if (sim.t + 1e-9 < s.shieldReadyAt) return;
+  s.shieldReadyAt = sim.t + DF_SHIELD_DURATION + atLevel(DF_LEVELS, DF_SHIELD_CD, sim.level);
   shield(sim, 'Akshan', 'P', 'P · Dirty Fighting', dfShield(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'dfShield') });
 }
 
@@ -173,7 +180,7 @@ export const akshan: ChampionKit = {
     icon: kitIcon('Akshan', 'P'),
     describe(sheet) {
       return [
-        `Every 3rd hit: +${fmt(dfDamage(sheet))} magic damage and a ${fmt(dfShield(sheet))} shield`,
+        `Every 3rd hit: +${fmt(dfDamage(sheet))} magic damage and a ${fmt(dfShield(sheet))} shield (cooldown ${atLevel(DF_LEVELS, DF_SHIELD_CD, sheet.level)} s)`,
         `Attacks fire a second shot for 50% AD (${fmt(SECOND_SHOT_AD * sheet.total.ad)}) after ${fmt(secondShotDelay(sheet), 2)} s`,
       ];
     },

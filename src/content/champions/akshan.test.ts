@@ -56,4 +56,11 @@ describe('Akshan kit', () => {
     expect(r.raw).toBeGreaterThan(7 * b);
     expect(r.raw).toBeLessThan(7 * 3 * b);
   });
+
+  it('Dirty Fighting shield: once per 2 s + 4 s cooldown at level 18', () => {
+    // Four attacks = 8 hits: two procs 0.4 s apart, one shield.
+    const ev = run(input(['AA', 'AA', 'AA', 'AA']));
+    expect(row(ev, 'P · Dirty Fighting')!.count).toBe(2);
+    expect(ev.combo!.breakdown.find((b) => b.type === 'shield')!.count).toBe(1);
+  });
 });
