@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Akali kit', () => {
   it('Five Point Strike rank 5: 145 + 65% AD; Shuriken Flip rank 5: 30% + 70% of 350 + 100% AD', () => {

@@ -16,8 +16,8 @@
  * the sequence is handled here with cooldown gates.
  */
 import { attacksPerSecond, bonus, simState, type AttackHit, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { byLevel, fmt, rankValue } from '../util';
+import { dot, heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Shyvana';
 const DRAGON_BUFF = 'shyvana.dragon';
@@ -205,6 +205,9 @@ function explode(sim: SimApi, rank: number, st: WState) {
   if (!sim.target.targetable) return;
   sim.deal(hit(ID, 'W', 'W · Inferno Aegis', 'magic', wDamage(rank, sim.sheet), ['ability', 'aoe']));
   gainFury(sim);
+  // Heals 75–200 (+10% bonus AD) (+5% AP), up to doubled by missing health.
+  const missing = 1 - sim.setting<number>('selfHealthPct') / 100;
+  heal(sim, 'Shyvana', 'W', 'W · Inferno Aegis', (byLevel(75, 200, sim.level) + 0.1 * bonus(sim.sheet, 'ad') + 0.05 * sim.sheet.total.ap) * (1 + missing));
 }
 
 // ENGINE-GAP: RecastDef allows one recast, so Emberstrike's 2–3 casts are gated by hand; the
@@ -376,6 +379,7 @@ export const shyvana: ChampionKit = {
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
       cast(sim, rank) {
+        shield(sim, 'Shyvana', 'W', 'W · Inferno Aegis', wShield(rank, bonus(sim.sheet, 'health'), sim.opt<number>(ID, 'wShieldChamps')), { inEhp: true });
         const st = sim.state(wState);
         const id = ++st.id;
         st.castAt = sim.t;

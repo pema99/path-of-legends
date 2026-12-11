@@ -17,7 +17,7 @@ function input(combo: string[], level = 18): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Kayle kit', () => {
   it('Radiant Blast rank 5: 180 (+60% bonus AD) (+50% AP), then shreds 15% armor', () => {

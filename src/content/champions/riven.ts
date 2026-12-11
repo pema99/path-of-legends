@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Riven';
 
@@ -233,7 +233,8 @@ export const riven: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
-      cast(sim) {
+      cast(sim, rank) {
+        shield(sim, 'Riven', 'E', 'E · Valor', rankValue(E_SHIELD, rank) + E_SHIELD_BONUS_AD * bonus(sim.sheet, 'ad'), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.dash();
       },
       describe(rank, sheet) {

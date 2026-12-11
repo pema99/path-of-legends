@@ -4,7 +4,7 @@
  */
 import { bonus, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Sion';
 
@@ -226,6 +226,7 @@ export const sion: ChampionKit = {
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
       cast(sim, rank) {
+        shield(sim, 'Sion', 'W', 'W · Soul Furnace', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         // The cooldown starts once the shield is removed (at the detonation).
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + W_RECAST);
         sim.schedule(W_RECAST, () => {

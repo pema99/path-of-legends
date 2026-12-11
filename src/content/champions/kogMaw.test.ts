@@ -18,7 +18,7 @@ function input(combo: string[], items: number[] = [1058]): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('KogMaw kit', () => {
   it('Caustic Spittle rank 5: 260 + 90% AP, passive +25% attack speed', () => {

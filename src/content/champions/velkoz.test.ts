@@ -16,7 +16,7 @@ function input(combo: string[]): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe("Vel'Koz kit", () => {
   it('Plasma Fission rank 5: 240 magic; Void Rift rank 5: 110 + 165', () => {

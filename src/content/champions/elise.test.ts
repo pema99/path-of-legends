@@ -18,7 +18,7 @@ function setup(combo: ActionId[], options: Record<string, unknown> = {}) {
   i.scenario.combo = combo;
   return evaluate(i, { combo: true });
 }
-const row = (ev: ReturnType<typeof setup>, source: string) => ev.combo!.breakdown.find((b) => b.source === source)!;
+const row = (ev: ReturnType<typeof setup>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield')!;
 const times = (ev: ReturnType<typeof setup>, action: string) => ev.combo!.timeline.filter((x) => x.action === action).map((x) => x.t);
 
 describe('Elise', () => {

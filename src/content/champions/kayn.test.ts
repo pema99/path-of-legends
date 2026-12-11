@@ -18,7 +18,7 @@ function setup(combo: ActionId[], options: Record<string, unknown> = {}) {
   return evaluate(i, { combo: true });
 }
 type Ev = ReturnType<typeof setup>;
-const row = (ev: Ev, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: Ev, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Kayn', () => {
   it('base form: Reaping Slash hits twice, Umbral Trespass at rank 3', () => {

@@ -6,7 +6,7 @@ import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Sett';
 
@@ -193,6 +193,7 @@ export const sett: ChampionKit = {
       lockout: () => W_CAST,
       cast(sim, rank) {
         const grit = gritSpent(sim.sheet, gritFraction(sim));
+        if (grit > 0) shield(sim, 'Sett', 'W', 'W · Haymaker', grit, { inEhp: sim.opt<boolean>(ID, 'wShield') });
         const type = sim.opt<boolean>(ID, 'wCenter') ? 'true' : 'physical';
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;

@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Skarner';
 
@@ -239,6 +239,7 @@ export const skarner: ChampionKit = {
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
       cast(sim, rank) {
+        shield(sim, 'Skarner', 'W', 'W · Seismic Bastion', W_SHIELD * sim.sheet.total.health, { inEhp: sim.opt<boolean>(ID, 'wShield') });
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Seismic Bastion', 'magic', wDamage(rank, sim.sheet), ['ability', 'aoe']));

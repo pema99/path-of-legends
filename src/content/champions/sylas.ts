@@ -2,9 +2,9 @@
  * Sylas — numbers from CommunityDragon game data (reference/kits/Sylas.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Sylas/*).
  */
-import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Sylas';
 
@@ -191,6 +191,8 @@ export const sylas: ChampionKit = {
         sim.schedule(W_TIME, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Kingslayer', 'magic', wDamage(rank, sim.sheet)));
+          const amp = 1 + Math.min(1, (100 - sim.setting<number>('selfHealthPct')) / 60);
+          heal(sim, 'Sylas', 'W', 'W · Kingslayer', ([20, 40, 60, 80, 100][rank - 1] + 0.3 * sim.sheet.total.ap + 0.05 * bonus(sim.sheet, 'health')) * amp);
         });
       },
       describe(rank, sheet) {

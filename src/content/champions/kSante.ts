@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:KSante';
 
@@ -190,7 +190,7 @@ export const kSante: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
   defaultCombo: ['Q', 'AA', 'Q', 'AA', 'W', 'AA', 'R', 'Q', 'AA', 'W', 'AA', 'Q', 'AA'],
-  defaultPriority: ['R', 'W', 'Q', 'AA'],
+  defaultPriority: ['R', 'W', 'Q', 'AA', 'E'],
   abilities: {
     // "Slams his ntofo, dealing 70–190 (+40% bonus armor) (+40% bonus MR) physical damage and
     // slowing. On hit, a stack for 6 s; at 2 stacks the next cast is a shockwave that pulls
@@ -281,7 +281,8 @@ export const kSante: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank, _sheet, sim) => rankValue(E_CD, rank) * (sim && allOut(sim) ? E_AO_CD : 1),
       lockout: () => 0,
-      cast(sim) {
+      cast(sim, rank) {
+        shield(sim, 'KSante', 'E', 'E · Footwork', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.dash();
       },
       describe(rank, sheet) {

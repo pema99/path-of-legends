@@ -2,9 +2,9 @@
  * Swain — values from CommunityDragon swain.bin.json (reference/kits/Swain.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Swain';
 
@@ -206,7 +206,9 @@ export const swain: ChampionKit = {
           sim.schedule(
             i * R_TICK,
             () => {
-              if (sim.target.targetable) sim.deal(hit(ID, 'R', 'R · Drain', 'magic', drainTick(rank, sim.sheet), ['ability', 'aoe', 'dot']));
+              if (!sim.target.targetable) return;
+              sim.deal(hit(ID, 'R', 'R · Drain', 'magic', drainTick(rank, sim.sheet), ['ability', 'aoe', 'dot']));
+              heal(sim, 'Swain', 'R', 'R · Drain', ([15, 30, 45][rank - 1] + 0.05 * sim.sheet.total.ap + 0.015 * bonus(sim.sheet, 'health')) * R_TICK);
             },
             'dot',
           );

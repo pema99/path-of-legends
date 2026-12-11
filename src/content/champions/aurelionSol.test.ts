@@ -17,7 +17,7 @@ function input(combo: string[], items: number[] = [], opts: Record<string, unkno
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, dps: false });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('AurelionSol kit', () => {
   it('Singularity rank 5 over 5 s: 170 + 80% AP; Falling Star rank 3: 350 + 75% AP (Skies ×1.25)', () => {

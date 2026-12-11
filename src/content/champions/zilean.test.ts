@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Zilean kit', () => {
   it('Time Bomb rank 5 with 65 AP explodes once after its fuse', () => {

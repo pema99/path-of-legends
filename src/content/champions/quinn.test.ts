@@ -18,7 +18,7 @@ function input(combo: string[], ranks = { Q: 5, W: 5, E: 5, R: 3 }): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Quinn kit', () => {
   it('Harrier at level 18: 120 + 40% bonus AD, once per mark (7 s cooldown without crit)', () => {

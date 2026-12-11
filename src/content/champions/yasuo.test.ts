@@ -26,7 +26,7 @@ const combo = (i: CalcInput, actions: string[]) => {
   i.scenario.combo = actions as never;
   return evaluate(i, { combo: true });
 };
-const row = (ev: ReturnType<typeof combo>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof combo>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 const sheetWithBonusAs = (attackSpeed: number) => ({ total: { attackSpeed } }) as unknown as StatSheet;
 
 describe('Yasuo kit', () => {

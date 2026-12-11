@@ -18,7 +18,7 @@ function input(combo: string[], level = 18, opts: Record<string, unknown> = {}):
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Renata kit', () => {
   it('rank 5 numbers: Handshake 260, Loyalty Program 185 magic (no AP)', () => {

@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, startHealthP
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Locke kit', () => {
   it('Ritual Nails: 3 × 72 nails, then the attack consumes 3 stacks for 3 × 1.4 × 43', () => {

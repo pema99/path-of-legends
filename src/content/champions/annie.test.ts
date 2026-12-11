@@ -29,7 +29,7 @@ const combo = (actions: string[], options: Record<string, unknown> = {}) => {
   expect(ev.sheet.total.ap).toBe(65);
   return ev.combo!;
 };
-const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source)!;
+const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield')!;
 
 describe('Annie', () => {
   it('Disintegrate and Incinerate at rank 5 with 65 AP', () => {

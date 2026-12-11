@@ -7,7 +7,7 @@
  */
 import { type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Renata';
 
@@ -138,6 +138,8 @@ export const renata: ChampionKit = {
           sim.deal(hit(ID, 'E', 'E · Loyalty Program', 'magic', eDamage(rank, sim.sheet), ['ability', 'aoe']));
           sim.applyCC('slow', 2);
         });
+        shield(sim, 'Renata', 'E', 'E · Loyalty Program', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
+        shield(sim, 'Renata', 'E', 'E · Loyalty Program', eShield(rank, sim.sheet), { ally: true });
       },
       describe: (rank, sheet) => [`Magic damage: ${fmt(eDamage(rank, sheet))}; shield ${fmt(eShield(rank, sheet))} for 3 s`],
     },

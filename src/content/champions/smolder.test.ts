@@ -18,7 +18,7 @@ function input(combo: string[], stacks: number, opts: Record<string, unknown> = 
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Smolder kit', () => {
   it('Super Scorcher Breath rank 5: 100 physical + 25% × stacks magic', () => {

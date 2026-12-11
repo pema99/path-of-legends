@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Orianna';
 
@@ -165,6 +165,7 @@ export const orianna: ChampionKit = {
       cooldown: () => E_CD,
       lockout: () => 0,
       cast(sim, rank) {
+        shield(sim, 'Orianna', 'E', 'E · Command: Protect', eShield(rank, sim.sheet), { ally: true });
         if (!sim.opt<boolean>(ID, 'eHits')) {
           sim.note('Command: Protect: the ball does not pass through the target (option).');
           return;

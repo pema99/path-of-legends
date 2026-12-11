@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 const casts = (ev: ReturnType<typeof run>, a: string) => ev.combo!.timeline.filter((x) => x.action === a).map((x) => x.t);
 
 describe('Nasus kit', () => {

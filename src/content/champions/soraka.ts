@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Soraka';
 
@@ -55,7 +55,7 @@ export const soraka: ChampionKit = {
   },
   defaultMaxOrder: ['W', 'Q', 'E'],
   defaultCombo: ['Q', 'E', 'AA', 'AA'],
-  defaultPriority: ['Q', 'E', 'AA'],
+  defaultPriority: ['R', 'Q', 'E', 'AA', 'W'],
   abilities: {
     // Starcall: "a star falls at the target location after 0.25–1 s, dealing 85–225 (+35% AP)
     // magic damage and slowing by 30% for 1.5 s."
@@ -72,6 +72,8 @@ export const soraka: ChampionKit = {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Starcall', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
           sim.applyCC('slow', 1.5);
+          const hot = [60, 75, 90, 105, 120][rank - 1] + 0.3 * sim.sheet.total.ap;
+          for (let i = 1; i <= 5; i++) sim.schedule(i * 0.5, () => heal(sim, 'Soraka', 'Q', 'Q · Starcall', hot / 5), 'dot');
         });
       },
       describe(rank, sheet) {
@@ -87,8 +89,9 @@ export const soraka: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0.25,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        heal(sim, 'Soraka', 'W', 'W · Astral Infusion', rankValue(W_HEAL, rank) + 0.5 * sim.sheet.total.ap, { ally: true });
+      },
       describe(rank, sheet) {
         return [`Heals an ally for ${fmt(rankValue(W_HEAL, rank) + 0.5 * sheet.total.ap)} (ally only)`];
       },
@@ -132,8 +135,11 @@ export const soraka: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        const amount = rankValue(R_HEAL, rank) + 0.5 * sim.sheet.total.ap;
+        heal(sim, 'Soraka', 'R', 'R · Wish', amount);
+        heal(sim, 'Soraka', 'R', 'R · Wish', amount, { ally: true });
+      },
       describe(rank, sheet) {
         return [`Heals all allies for ${fmt(rankValue(R_HEAL, rank) + 0.5 * sheet.total.ap)} (×1.5 below 40% health)`];
       },

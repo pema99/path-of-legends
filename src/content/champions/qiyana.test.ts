@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, startHealthP
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Qiyana kit', () => {
   it('Edge of Ixtal rank 5: 190 + 90% bonus AD, plus Royal Privilege 83 + 25% bonus AD at level 18', () => {

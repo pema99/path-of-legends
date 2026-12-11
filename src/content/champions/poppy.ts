@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Poppy';
 
@@ -110,6 +110,7 @@ const effect: Effect = {
       if (!h.basic || sim.t + 1e-9 < st.readyAt) return;
       st.readyAt = sim.t + bucklerCd(sim.level);
       h.addOnHit(hit(ID, 'P', 'Passive · Iron Ambassador', 'magic', bucklerDamage(sim.level), ['proc']));
+      if (sim.opt<boolean>(ID, 'bucklerShield')) shield(sim, 'Poppy', 'P', 'Passive · Iron Ambassador', bucklerShield(sim.sheet), { inEhp: true });
     },
   },
   defense(ctx) {

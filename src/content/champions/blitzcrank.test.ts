@@ -17,7 +17,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Blitzcrank kit', () => {
   it('Rocket Grab rank 5 is 310 + 120% AP; Static Field active rank 3 is 525 + 100% AP', () => {

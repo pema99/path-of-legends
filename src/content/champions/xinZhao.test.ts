@@ -17,7 +17,7 @@ function input(combo: string[]): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('XinZhao kit', () => {
   it('Three Talon Strike rank 5: three attacks with +75 (+45% bonus AD), cooldowns −1 s each', () => {

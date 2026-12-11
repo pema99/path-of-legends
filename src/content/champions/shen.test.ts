@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Shen kit', () => {
   it('Twilight Assault flat on-hit: 10 at level 1, +6 at 4/7/10/13/16 (40 at 18)', () => {

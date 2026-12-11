@@ -19,7 +19,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, ranks = { Q:
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Urgot kit', () => {
   it('Corrosive Charge rank 5: 205 (+70% AD); Disdain rank 5: 210 (+100% bonus AD)', () => {

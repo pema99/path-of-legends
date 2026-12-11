@@ -25,7 +25,7 @@ const combo = (i: CalcInput, actions: string[]) => {
   i.scenario.combo = actions as never;
   return evaluate(i, { combo: true });
 };
-const row = (ev: ReturnType<typeof combo>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof combo>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('LeeSin kit', () => {
   it('Q rank 5: Sonic Wave 180 + 90% bonus AD; Resonating Strike +1% per 1% missing health', () => {

@@ -19,7 +19,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, selfHealthPc
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Tryndamere kit', () => {
   it('Spinning Slash rank 5: 240 + 100% bonus AD + 80% AP (no bonus AD: 240)', () => {

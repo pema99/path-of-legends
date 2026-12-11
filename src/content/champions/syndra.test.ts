@@ -20,7 +20,7 @@ function combo(actions: string[], options: Record<string, unknown> = {}) {
   i.scenario.combo = actions as never;
   return evaluate(i, { combo: true }).combo!;
 }
-const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source);
+const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Syndra', () => {
   it('Dark Sphere and Force of Will (with its 60-Splinter true damage) at rank 5, 65 AP', () => {

@@ -18,7 +18,7 @@ function input(combo: string[], items: number[] = []): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 const sheet = (ad: number, critChance: number, critDamage: number, attackSpeed = 0) =>
   ({ total: { ad, critChance, critDamage, attackSpeed } }) as unknown as StatSheet;
 

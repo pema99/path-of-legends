@@ -4,7 +4,7 @@
  */
 import { simState, type AbilitySlot, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Sona';
 
@@ -171,8 +171,13 @@ export const sona: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      cast(sim) {
+      cast(sim, rank) {
         songCast(sim, 'W');
+        const amount = [30, 45, 60, 75, 90][rank - 1] + 0.3 * sim.sheet.total.ap;
+        heal(sim, 'Sona', 'W', 'W · Aria of Perseverance', amount);
+        heal(sim, 'Sona', 'W', 'W · Aria of Perseverance', amount, { ally: true });
+        shield(sim, 'Sona', 'W', 'W · Aria of Perseverance', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
+        shield(sim, 'Sona', 'W', 'W · Aria of Perseverance', wShield(rank, sim.sheet), { ally: true });
       },
       describe(rank, sheet) {
         return [`Shield: ${fmt(wShield(rank, sheet))} for 1.5 s (healing is not part of any metric)`];

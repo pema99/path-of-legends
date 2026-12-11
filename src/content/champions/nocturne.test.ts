@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, items: numbe
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Nocturne kit', () => {
   it('Duskbringer 225, Paranoia 400, Unspeakable Horror 260 over 4 ticks (no bonus AD / AP)', () => {

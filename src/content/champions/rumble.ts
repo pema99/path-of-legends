@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Rumble';
 
@@ -265,7 +265,8 @@ export const rumble: ChampionKit = {
       cooldown: () => W_CD,
       lockout: () => 0,
       canCast: canCastBasic,
-      cast(sim) {
+      cast(sim, rank) {
+        shield(sim, 'Rumble', 'W', 'W · Scrap Shield', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         castHeat(sim);
       },
       describe(rank, sheet) {

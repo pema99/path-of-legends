@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Rakan';
 
@@ -88,6 +88,11 @@ export const rakan: ChampionKit = {
         sim.schedule(Q_HIT, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Gleaming Quill', 'magic', qDamage(rank, sim.sheet)));
+          sim.schedule(3, () => {
+            const amount = byLevel(40, 210, sim.level) + 0.55 * sim.sheet.total.ap;
+            heal(sim, 'Rakan', 'Q', 'Q · Gleaming Quill', amount);
+            heal(sim, 'Rakan', 'Q', 'Q · Gleaming Quill', amount, { ally: true });
+          });
         });
       },
       describe(rank, sheet) {
@@ -125,8 +130,9 @@ export const rakan: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        shield(sim, 'Rakan', 'E', 'E · Battle Dance', rankValue(E_SHIELD, rank) + E_AP * sim.sheet.total.ap, { ally: true });
+      },
       describe(rank, sheet) {
         return [`Ally shield: ${fmt(rankValue(E_SHIELD, rank) + E_AP * sheet.total.ap)} (allies only)`];
       },

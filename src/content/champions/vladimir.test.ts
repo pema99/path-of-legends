@@ -18,7 +18,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, items: numbe
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Vladimir kit', () => {
   it('Crimson Pact: 1 AP per 30 bonus health, 1.6 health per AP; with Rabadon’s as on the wiki', () => {

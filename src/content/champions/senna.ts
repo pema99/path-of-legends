@@ -4,7 +4,7 @@
  */
 import { bonus, totalCritDamage, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Senna';
 
@@ -182,6 +182,7 @@ export const senna: ChampionKit = {
         sim.schedule(qCast(sim), () => {
           // Applies on-attack and on-hit effects to its target (wiki), so it counts as an attack.
           sim.strike(hit(ID, 'Q', 'Q · Piercing Darkness', 'physical', qDamage(rank, sim.sheet), ['ability', 'aoe']));
+          heal(sim, 'Senna', 'Q', 'Q · Piercing Darkness', [40, 60, 80, 100, 120][rank - 1] + 0.35 * sim.sheet.total.ap + 0.4 * bonus(sim.sheet, 'ad'), { ally: true });
         });
       },
       describe(rank, sheet) {
@@ -237,6 +238,7 @@ export const senna: ChampionKit = {
       lockout: () => R_CAST,
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
+          shield(sim, 'Senna', 'R', 'R · Dawning Shadow', [120, 160, 200][rank - 1] + 0.5 * sim.sheet.total.ap, { ally: true });
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'R', 'R · Dawning Shadow', 'physical', rDamage(rank, sim.sheet), ['ability', 'aoe']));
           soulOnAbility(sim, 'R');

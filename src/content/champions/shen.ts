@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Shen';
 
@@ -42,6 +42,7 @@ export const qOnHit = (rank: number, sheet: StatSheet, targetMaxHp: number, empo
   qFlat(sheet.level) +
   (empowered ? rankValue(Q_EMP_PCT, rank) + Q_EMP_PCT_AP * sheet.total.ap : rankValue(Q_PCT, rank) + Q_PCT_AP * sheet.total.ap) * targetMaxHp;
 
+const kiState = simState(() => ({ readyAt: 0 }));
 export const kiBarrier = (sheet: StatSheet) => byLevel(P_SHIELD_FROM, P_SHIELD_TO, sheet.level) + P_SHIELD_BONUS_HP * bonus(sheet, 'health');
 const eDamage = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + E_BONUS_HP * bonus(sheet, 'health');
 
@@ -71,6 +72,12 @@ const effect: Effect = {
   ],
   notes: ['Twilight Assault empowers attacks as soon as it is cast (the blade’s return trip is ignored).'],
   hooks: {
+    onCast(sim) {
+      const s = sim.state(kiState);
+      if (sim.t < s.readyAt) return;
+      s.readyAt = sim.t + 11;
+      shield(sim, 'Shen', 'P', 'P · Ki Barrier', kiBarrier(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'kiBarrier') });
+    },
     onAttack(sim, h) {
       const s = sim.state(st);
       if (s.attacks <= 0 || sim.t > s.until + 1e-9) return;
@@ -178,10 +185,11 @@ export const shen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        shield(sim, 'Shen', 'R', 'R · Stand United', rankValue(R_SHIELD, rank) + 1.35 * sim.sheet.total.ap + 0.15 * bonus(sim.sheet, 'health'), { ally: true });
+      },
       describe(rank, sheet) {
-        return [`Ally shield: ${fmt(rankValue(R_SHIELD, rank) + 1.35 * sheet.total.ap + 0.15 * bonus(sheet, 'health'))} (ally effect, not counted)`];
+        return [`Ally shield: ${fmt(rankValue(R_SHIELD, rank) + 1.35 * sheet.total.ap + 0.15 * bonus(sheet, 'health'))}`];
       },
     },
   },

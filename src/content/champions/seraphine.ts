@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Seraphine';
 
@@ -182,7 +182,9 @@ export const seraphine: ChampionKit = {
       cooldown: () => W_CD,
       lockout: () => W_CAST,
       // No damage, but it counts toward the echo and gives a note.
-      cast(sim) {
+      cast(sim, rank) {
+        shield(sim, 'Seraphine', 'W', 'W · Surround Sound', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
+        shield(sim, 'Seraphine', 'W', 'W · Surround Sound', wShield(rank, sim.sheet), { ally: true });
         withEcho(sim, () => {});
       },
       describe(rank, sheet) {

@@ -8,7 +8,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Renekton';
 
@@ -179,6 +179,8 @@ export const renekton: ChampionKit = {
         const emp = empower(st);
         sim.blockAttacks(Q_NO_ATTACK);
         sim.deal(hit(ID, 'Q', emp ? 'Q · Cull the Meek (Fury)' : 'Q · Cull the Meek', 'physical', qDamage(rank, sim.sheet, emp), ['ability', 'aoe']));
+        const qHeal = ([12, 20, 28, 36, 44][rank - 1] + 0.17 * bonus(sim.sheet, 'ad')) * (emp ? 3 : 1);
+        heal(sim, 'Renekton', 'Q', 'Q · Cull the Meek', Math.min(qHeal, (emp ? [200, 300, 400, 500, 600] : [50, 75, 100, 125, 150])[rank - 1]));
         if (!emp) gain(st, Q_FURY);
       },
       describe(rank, sheet) {

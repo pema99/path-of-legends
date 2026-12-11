@@ -115,6 +115,10 @@ const effect: Effect = {
     'Wild Rush explosives (Flair during the dash) are modelled like a normal Flair.',
   ],
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID || (d.slot !== 'Q' && d.slot !== 'R')) return;
+      sim.heal((sim.sheet.total.lifeSteal / 100) * d.final, { source: 'Life steal', effectId: ID, power: false });
+    },
     onAttack(sim, h) {
       if (!h.basic) return;
       style(sim, 'AA');

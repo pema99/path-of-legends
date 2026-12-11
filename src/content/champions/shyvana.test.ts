@@ -18,7 +18,7 @@ function setup(combo: ActionId[], options: Record<string, unknown> = {}) {
   return evaluate(i, { combo: true, ehp: true });
 }
 type Ev = ReturnType<typeof setup>;
-const row = (ev: Ev, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: Ev, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Shyvana', () => {
   it('Emberstrike at rank 5: empowered attack and on-hit % max health', () => {

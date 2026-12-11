@@ -16,7 +16,7 @@ function input(combo: string[], items: number[] = [], opts: Record<string, unkno
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Azir kit', () => {
   it('Soldier attack at level 18, W rank 5: 110 + 72 + 65% AP magic; a second soldier adds 25%', () => {

@@ -7,7 +7,7 @@
  */
 import { byLevel, fmt, rankValue } from '../util';
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { dot, formIcon, hit, kitIcon } from './shared';
+import { dot, formIcon, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Rell';
 
@@ -240,6 +240,7 @@ export const rell: ChampionKit = {
           return;
         }
         st.dismounted = true;
+        shield(sim, 'Rell', 'W', 'W · Crash Down', crashShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'crashShield') });
         sim.dash();
         sim.schedule(W_CRASH_CAST, () => {
           sim.setBuff(

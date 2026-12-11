@@ -19,7 +19,7 @@ function input(combo: string[], items: number[] = [], opts: Record<string, unkno
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Zeri kit', () => {
   it('Burst Fire rank 5 with a B. F. Sword: 38 + 110% AD physical', () => {

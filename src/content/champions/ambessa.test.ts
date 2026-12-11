@@ -17,7 +17,7 @@ function input(combo: string[], opts: Record<string, unknown> = {}, ranks = { Q:
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Ambessa kit', () => {
   it('Cunning Sweep edge 120 + 6% max health, Sundering Slam 150 + 6% max health at rank 5', () => {

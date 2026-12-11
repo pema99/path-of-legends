@@ -28,7 +28,7 @@ const run = (i: CalcInput) => {
   expect(ev.sheet.total.critChance).toBe(0);
   return ev;
 };
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Shaco kit', () => {
   it('Two-Shiv Poison rank 5: 170 + 80% bonus AD + 60% AP, ×1.5 below 30% health', () => {

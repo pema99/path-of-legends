@@ -16,7 +16,7 @@ function input(combo: string[], items: number[] = []): CalcInput {
   return i;
 }
 const run = (i: CalcInput) => evaluate(i, { combo: true });
-const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Ryze kit', () => {
   it('rank 5 damage: Overload 155, Rune Prison 180, Spell Flux 180', () => {

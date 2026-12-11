@@ -18,7 +18,7 @@ function combo(actions: string[], options: Record<string, unknown> = {}) {
   expect(ev.sheet.total.ap).toBe(65);
   return ev.combo!;
 }
-const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source);
+const row = (r: ReturnType<typeof combo>, source: string) => r.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Taliyah', () => {
   it('Threaded Volley: all five shards = 260% of one rock (325 + 130% AP at rank 5)', () => {
