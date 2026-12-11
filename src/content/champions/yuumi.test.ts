@@ -39,4 +39,15 @@ describe('Yuumi kit', () => {
     expect(run(input([])).ehp!.shield).toBeCloseTo(0, 6);
     expect(run(input([], { attached: false })).ehp!.shield).toBeCloseTo(165, 6);
   });
+
+  it('Zoomies shields the ally while attached, Yuumi when detached', () => {
+    const shields = (o: Record<string, unknown>) => run(input(['E'], o)).combo!.breakdown.filter((b) => b.type === 'shield');
+    expect(shields({}).map((b) => [b.total, !!b.ally])).toEqual([[165, true]]);
+    expect(shields({ attached: false }).map((b) => [b.total, !!b.ally])).toEqual([[165, false]]);
+  });
+
+  it('Feline Friendship: a detached attack heals 110 at level 18, then 8 s cooldown', () => {
+    const heals = run(input(['AA', 'AA'], { attached: false })).combo!.breakdown.filter((b) => b.type === 'heal');
+    expect(heals.map((b) => [b.total, b.count])).toEqual([[110, 1]]);
+  });
 });

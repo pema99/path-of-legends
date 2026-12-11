@@ -40,8 +40,12 @@ const eAttackSpeed = (rank: number, sheet: StatSheet) => rankValue(E_AS, rank) +
 const eShield = (rank: number, sheet: StatSheet) => rankValue(E_SHIELD, rank) + 0.4 * sheet.total.ap;
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + 0.25 * sheet.total.ap;
 
-/** Final Chapter channel end (Prowling Projectile is disabled meanwhile). */
-const st = simState(() => ({ channelUntil: -1 }));
+/** Feline Friendship heal: 20–110 (by level) (+30% AP); cooldown 20 s at level 1 to 8 s at 13. */
+const pHeal = (sheet: StatSheet) => 20 + (90 / 17) * (Math.min(18, sheet.level) - 1) + 0.3 * sheet.total.ap;
+const pCooldown = (level: number) => Math.max(8, 21 - level);
+
+/** Final Chapter channel end (Prowling Projectile is disabled meanwhile); Feline Friendship ready. */
+const st = simState(() => ({ channelUntil: -1, pReadyAt: 0 }));
 
 const effect: Effect = {
   id: ID,
@@ -89,6 +93,13 @@ const effect: Effect = {
       // Attached: no basic attacks at all.
       if (attached(sim)) sim.blockAttacks(1e9);
     },
+    onAttack(sim, h) {
+      // Detached: periodically an attack on a champion heals Yuumi.
+      const s = sim.state(st);
+      if (!h.basic || sim.t + 1e-9 < s.pReadyAt) return;
+      s.pReadyAt = sim.t + pCooldown(sim.level);
+      heal(sim, 'Yuumi', 'P', 'P · Feline Friendship', pHeal(sim.sheet));
+    },
   },
   defense(ctx) {
     const rank = ctx.rank('E');
@@ -104,8 +115,8 @@ export const yuumi: ChampionKit = {
   passive: {
     name: 'Feline Friendship',
     icon: kitIcon('Yuumi', 'P'),
-    describe() {
-      return ['Periodically empowers an attack or Prowling Projectile hit to heal Yuumi and her ally (healing is not part of any metric).'];
+    describe(sheet) {
+      return [`Every ${pCooldown(sheet.level)} s an attack on a champion heals Yuumi for ${fmt(pHeal(sheet))} (her ally too when attached)`];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
@@ -165,9 +176,11 @@ export const yuumi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
-      canCast: (sim) => !attached(sim),
       cast(sim, rank) {
-        if (attached(sim)) return;
+        if (attached(sim)) {
+          shield(sim, 'Yuumi', 'E', 'E · Zoomies', eShield(rank, sim.sheet), { ally: true });
+          return;
+        }
         shield(sim, 'Yuumi', 'E', 'E · Zoomies', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         const as = eAttackSpeed(rank, sim.sheet);
         sim.setBuff('yuumi.zoomies', [{ stat: 'attackSpeed', op: 'add', value: as, kind: 'buff', source: 'Zoomies' }], E_DURATION);
