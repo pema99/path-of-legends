@@ -106,10 +106,10 @@ export function sanitizePersisted(s: Partial<State>): Partial<State> {
   }
   const known = (id: number) => itemInfo.has(id);
   if (s.input) {
-    const sc = s.input.scenario;
+    const sc = s.input.scenario ?? initialInput().scenario;
     s.input = {
       ...s.input,
-      items: s.input.items.filter(known),
+      items: (s.input.items ?? []).filter(known),
       scenario: {
         ...sc,
         allyItems: (sc.allyItems ?? []).filter((id) => ALLY_ITEMS.some((a) => a.id === id)),
@@ -117,7 +117,7 @@ export function sanitizePersisted(s: Partial<State>): Partial<State> {
       },
     };
   }
-  if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
+  if (s.optimizer) s.optimizer = { ...s.optimizer, pool: (s.optimizer.pool ?? []).filter(known), locked: (s.optimizer.locked ?? []).filter(known) };
   return s;
 }
 
@@ -266,7 +266,7 @@ export const useStore = create<State>()(
         if (version < 7) {
           const known = (id: number) => itemInfo.has(id);
           if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
-          if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
+          if (s.optimizer) s.optimizer = { ...s.optimizer, pool: (s.optimizer.pool ?? []).filter(known), locked: (s.optimizer.locked ?? []).filter(known) };
         }
         // v11: incoming physical damage has basic-attack and crit shares.
         if (version < 11 && s.input?.scenario?.ehp) s.input.scenario.ehp = { ...{ basicPct: 50, critPct: 50 }, ...(s.input.scenario.ehp as Partial<typeof s.input.scenario.ehp>) } as typeof s.input.scenario.ehp;
