@@ -2,9 +2,9 @@
  * Maokai — values from CommunityDragon maokai.bin.json (reference/kits/Maokai.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { byLevel, fmt, rankValue } from '../util';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Maokai';
 
@@ -32,8 +32,12 @@ const R_CAST = 0.5;
 const R_TRAVEL = 1;
 const R_ROOT = 1.5;
 
-/** Sap Magic heal: 4% + 0.2%/level until 6, then +0.65%/level max health (healing: display only). */
+/** Sap Magic heal: 4% + 0.2%/level until 6, then +0.65%/level max health. */
 const sapHealPct = (level: number) => 3.8 + 0.2 * Math.min(level, 6) + 0.65 * Math.max(0, level - 6);
+/** Sap Magic cooldown 30 → 20 s by level, 4 s shorter per ability cast; it won't trigger above 95% health. */
+const sapCooldown = (level: number) => byLevel(30, 20, level);
+const SAP_REFUND = 4;
+const sapState = simState(() => ({ readyAt: 0 }));
 
 const qDamage = (rank: number, s: StatSheet, maxHp: number) =>
   rankValue(Q_BASE, rank) + 0.5 * s.total.ap + rankValue(Q_PCT, rank) * maxHp;
@@ -64,6 +68,17 @@ const effect: Effect = {
   notes: [
     'Saplings reach the target 1 s after the cast; Nature’s Grasp hits 1 s after its cast.',
   ],
+  hooks: {
+    onCast(sim) {
+      sim.state(sapState).readyAt -= SAP_REFUND;
+    },
+    onAttack(sim, h) {
+      const s = sim.state(sapState);
+      if (!h.basic || sim.t + 1e-9 < s.readyAt || sim.setting<number>('selfHealthPct') > 95) return;
+      s.readyAt = sim.t + sapCooldown(sim.level);
+      heal(sim, 'Maokai', 'P', 'P · Sap Magic', (sapHealPct(sim.level) / 100) * sim.sheet.total.health);
+    },
+  },
 };
 
 export const maokai: ChampionKit = {
@@ -73,7 +88,7 @@ export const maokai: ChampionKit = {
     name: 'Sap Magic',
     icon: kitIcon('Maokai', 'P'),
     describe(_sheet, level) {
-      return [`Periodically, the next attack heals ${fmt(sapHealPct(level), 2)}% max health (healing is not part of any metric).`];
+      return [`Every ${fmt(sapCooldown(level), 1)} s (−4 s per ability cast) the next attack heals ${fmt(sapHealPct(level), 2)}% max health, below 95% health`];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],

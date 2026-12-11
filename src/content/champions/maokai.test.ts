@@ -21,6 +21,20 @@ const run = (i: CalcInput) => evaluate(i, { combo: true });
 const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source && b.type !== 'heal' && b.type !== 'shield');
 
 describe('Maokai kit', () => {
+  it('Sap Magic: the next attack heals 12.8% max health at level 18, only below 95% health', () => {
+    const heals = (pct: number, combo: string[]) => {
+      const i = input(combo);
+      i.settings = { selfHealthPct: pct };
+      const ev = run(i);
+      return { ev, rows: ev.combo!.breakdown.filter((b) => b.type === 'heal') };
+    };
+    const { ev, rows } = heals(50, ['AA', 'AA']);
+    expect(rows.map((b) => b.count)).toEqual([1]);
+    expect(rows[0].total).toBeCloseTo(0.128 * ev.sheet.total.health, 6);
+    expect(heals(100, ['AA']).rows).toEqual([]);
+  });
+
+
   it('Bramble Smash rank 5: 255 + 50% AP + 4.5% target max health', () => {
     const ev = run(input(['Q']));
     expect(ev.sheet.total.ap).toBe(65);
