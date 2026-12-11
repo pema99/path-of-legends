@@ -370,6 +370,8 @@ export interface DefenseContext {
 export interface DefenseContribution {
   /** Generic shield that absorbs any damage (or a heal counted once): scaled by heal and shield power. */
   shield?: number;
+  /** An ally's shield or heal on you: only healing and shielding received scales it, not your power. */
+  allyShield?: number;
   /** Bonus or temporary health (Mega Gnar, Dominus): like a shield, but heal and shield power don't scale it. */
   health?: number;
   /** Shields restricted to one damage type. */

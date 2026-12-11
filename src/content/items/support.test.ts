@@ -11,8 +11,8 @@ const row = (rows: { source: string; raw: number; total: number; count: number; 
 
 describe('support items', () => {
   it('every support item has a behavior; ally-only items are statsComplete', () => {
-    const modeled = [3871, 3876, 3504, 3107, 3050];
-    const stats = [3867, 3870, 6620, 3109, 3190, 3222, 6617, 2065];
+    const modeled = [3871, 3876, 3504, 3107, 3050, 3190, 3222, 6620, 6617];
+    const stats = [3867, 3870, 3109, 2065];
     for (const id of modeled) expect(itemInfo.get(id)?.status, String(id)).toBe('modeled');
     for (const id of stats) expect(itemInfo.get(id)?.status, String(id)).toBe('stats');
   });

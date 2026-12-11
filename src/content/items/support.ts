@@ -3,17 +3,21 @@
  * Bloodsong live in defense.ts / offense.ts) and the enchanter/tank support legendaries.
  * Values are current-patch wiki values (Module:ItemData). See DESIGN.md §7.1 for conventions.
  *
- * Most of these items act on allies (heals, shields, ally buffs), which no current metric
- * covers, so they are fully modeled by their stats.
+ * Their heals and shields on allies count in the healing and shielding metrics; ally buffs and
+ * wards don't count anywhere.
  */
 import { simState, type DamageTag, type SimApi } from '../../engine/types';
-import { fmt } from '../util';
+import { byLevel, fmt } from '../util';
 import type { ItemBehavior } from './types';
 
 const ZAZZAK = 'item:3871';
 const CENSER = 'item:3504';
 const REDEMPTION = 'item:3107';
 const ZEKES = 'item:3050';
+const LOCKET = 'item:3190';
+const MIKAELS = 'item:3222';
+const HELIA = 'item:6620';
+const MOONSTONE = 'item:6617';
 
 const ITEM_PROC_AOE: DamageTag[] = ['item', 'aoe', 'proc'];
 const ITEM_AOE: DamageTag[] = ['item', 'aoe'];
@@ -188,16 +192,89 @@ export const zekesConvergence: ItemBehavior = {
   },
 };
 
+/** Devotion's shield: 290 until level 8, then +7 per level to 360 at 18 (wiki: "290 to 360 for 11 | 1;9 to 18"). */
+export const devotionShield = (level: number) => 290 + 7 * Math.max(0, Math.min(18, level) - 8);
+
+// Devotion (active, 90 s): "Grants you and allied champions within 850 units a shield for 290 – 360
+//  (based on target's level) that decays over 2.5 seconds."
+export const locket: ItemBehavior = {
+  id: 3190,
+  notes: ['Devotion shields you and one ally of your level.'],
+  active: {
+    name: 'Devotion',
+    cooldown: 90,
+    targetsEnemy: false,
+    cast(sim) {
+      const s = devotionShield(sim.level);
+      sim.shield(s, { source: 'Locket of the Iron Solari', effectId: LOCKET });
+      sim.shield(s, { source: 'Locket of the Iron Solari', effectId: LOCKET, ally: true });
+    },
+  },
+};
+
+// Purify (active, 120 s): "Remove all crowd control debuffs ... from yourself or the target allied
+//  champion and heal the target for 100 – 250 (based on target's level)."
+export const mikaelsBlessing: ItemBehavior = {
+  id: 3222,
+  notes: ['Purify heals an ally of your level.'],
+  active: {
+    name: 'Purify',
+    cooldown: 120,
+    targetsEnemy: false,
+    cast(sim) {
+      sim.heal(byLevel(100, 250, sim.level), { source: "Mikael's Blessing", effectId: MIKAELS, ally: true });
+    },
+  },
+};
+
+// Soul Siphon: "Gain 30% of pre-mitigation damage dealt to champions as Soul Charges, up to 80 – 250
+//  (based on level). Healing or shielding an allied champion (excluding yourself) consumes all
+//  charges to heal them equal to the consumed amount."
+const heliaState = simState(() => ({ charges: 0 }));
+export const echoesOfHelia: ItemBehavior = {
+  id: 6620,
+  hooks: {
+    onDamage(sim, d) {
+      const st = sim.state(heliaState);
+      st.charges = Math.min(byLevel(80, 250, sim.level), st.charges + 0.3 * d.raw);
+    },
+    onRestore(sim, _type, _amount, ally) {
+      const st = sim.state(heliaState);
+      if (!ally || st.charges <= 0) return;
+      const charges = st.charges;
+      st.charges = 0;
+      sim.heal(charges, { source: 'Echoes of Helia', effectId: HELIA, ally: true });
+    },
+  },
+};
+
+// Starlit Grace: "Healing or shielding an allied champion chains the effect to the other nearest
+//  and most wounded allied champion within 800 units of them (excluding yourself), granting them
+//  30% of the heal or 35% of the shield's initial strength. If no other allied champions are in
+//  the radius, grant the same target an additional 30% of the heal or 35% of the shield."
+const moonstoneState = simState(() => ({ chaining: false }));
+export const moonstoneRenewer: ItemBehavior = {
+  id: 6617,
+  notes: ['Starlit Grace adds 30% of each ally heal and 35% of each ally shield, as already amplified.'],
+  hooks: {
+    onRestore(sim, type, amount, ally) {
+      const st = sim.state(moonstoneState);
+      if (!ally || st.chaining) return;
+      st.chaining = true;
+      const opts = { source: 'Moonstone Renewer', effectId: MOONSTONE, ally: true, power: false };
+      if (type === 'heal') sim.heal(0.3 * amount, opts);
+      else sim.shield(0.35 * amount, opts);
+      st.chaining = false;
+    },
+  },
+};
+
 /** Items whose passives and actives don't touch any current metric: fully modeled by stats. */
 const statsComplete = (id: number, note: string): ItemBehavior => ({ id, statsComplete: true, notes: [note] });
 
 export const supportStatsComplete: ItemBehavior[] = [
   statsComplete(3867, 'Wards and the support-quest upgrade are not part of any metric.'),
   statsComplete(3870, 'Dream Bubbles go to an ally you heal or shield; wards are not part of any metric.'),
-  statsComplete(6620, 'Soul Siphon heals allies, which is not part of any metric.'),
-  statsComplete(3109, 'Pledge/Sacrifice act on a tethered ally, which is not part of any metric.'),
-  statsComplete(3190, 'Devotion (active shield, mostly for allies) is ignored.'),
-  statsComplete(3222, 'Purify (active cleanse and heal) is not part of any metric.'),
-  statsComplete(6617, 'Starlit Grace chains heals/shields to allies, which is not part of any metric.'),
+  statsComplete(3109, "Sacrifice heals for the tethered ally's damage, which isn't simulated."),
   statsComplete(2065, 'Inspiring Speech (active movement speed) is not part of any metric.'),
 ];

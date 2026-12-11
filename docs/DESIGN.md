@@ -203,7 +203,9 @@ metric by build cost (× 1000).
   attacks and their on-hits) and omnivamp (all damage) heal from damage dealt. Your own health
   isn't simulated, so there's no overheal cap. Modeled sources: life steal, omnivamp, Grasp,
   Conqueror, Fleet Footwork, Taste of Blood, Font of Life (self and ally), Sundered Sky, Dusk and
-  Dawn, Eclipse, Redemption (ally), Unending Despair, Riftmaker, and every champion kit's heals and
+  Dawn, Eclipse, Redemption (ally), Locket's Devotion (self and ally), Mikael's Purify (ally),
+  Echoes of Helia and Moonstone Renewer (on ally heals and shields), Unending Despair, Riftmaker,
+  Immortal Path (received below half health), and every champion kit's heals and
   shields (kit helpers `heal()` / `shield()`). Conventions: a restore is recorded when the
   ability lands; missing-health heals read the health setting; an ally-targeted heal or shield
   counts on the ally, an area one on yourself and one ally; a self-shield already in the kit's
@@ -271,7 +273,10 @@ to their shares.
 Bloodletter's Curse, Abyssal Mask, Locket, Mikael's, Knight's Vow) and allied champions' buffs
 (Lulu W, Yuumi E, Janna E, Renata W, Jarvan IV E as stats; Nami E and Sona Q as empowered
 attacks on their cooldowns), at max rank without the ally's AP. Buffs count as always up and
-shred at full stacks; Locket and Mikael's count once in eHP (`content/allies.ts`).
+shred at full stacks; Locket and Mikael's count once in eHP (`content/allies.ts`), scaled by your
+healing and shielding received but not by your heal and shield power (it's the ally's). An ally's
+item you also own adds nothing (the same buff or debuff doesn't stack with itself; Knight's Vow
+tethers exclude each other), except Mikael's Blessing (yours heals the ally, theirs heals you).
 Type-restricted shields (Kaenic Rookern) count only while the incoming damage of that
 type would break them. Tahm's Thick Skin grey health is an assumption setting.
 
@@ -543,8 +548,8 @@ as settings.
     application (fixed).
 28. **Redemption** (active): the target is assumed to stay in the beam, which lands 2.5 s
     after use (fixed).
-29. **Locket of the Iron Solari's** self-shield is ignored for now; it could become an eHP
-    option like Celestial Opposition's Blessed.
+29. **Locket of the Iron Solari's** Devotion is an active used on cooldown in the rotation (self and
+    ally shield); it isn't counted in eHP.
 30. **Black Cleaver** Carve stacks are pre-applied (5 stacks) by default, matching
     Bloodletter's Curse; "simulated from 0" is an option.
 31. **Death's Dance** in eHP: damage is assumed to arrive evenly over a configurable time

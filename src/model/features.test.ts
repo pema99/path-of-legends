@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemCost } from '../content/items';
 import { runeTrees } from '../data';
 import { kits } from '../content/champions';
+import type { ActionId } from '../engine/types';
 import { bestBuildOrder, levelAtGold } from './buildOrder';
 import { autoRanks } from './ranks';
 import { defaultInput } from './defaults';
@@ -210,6 +211,64 @@ describe('ally items', () => {
 
   it('allied shields, heals and redirection raise your eHP', () => {
     for (const id of [3190, 3222, 3109]) expect(run([id]).ehp).toBeGreaterThan(none.ehp);
+  });
+
+  it("an ally's shield isn't scaled by your heal and shield power; Locket is 290 until level 8, +7 per level after", () => {
+    const shieldOf = (level: number, items: number[]) => {
+      const input = defaultInput();
+      input.level = level;
+      input.scenario.allyItems = [3190];
+      return makeEvaluator(input)(items, { ehp: true }).ehp!.shield;
+    };
+    expect(shieldOf(8, [])).toBeCloseTo(290, 6);
+    expect(shieldOf(18, [])).toBeCloseTo(360, 6);
+    // Moonstone Renewer: +heal and shield power, the ally's Locket unchanged.
+    expect(shieldOf(18, [6617])).toBeCloseTo(360, 6);
+    // Spirit Visage: healing and shielding received does scale it.
+    expect(shieldOf(18, [3065])).toBeCloseTo(360 * 1.25, 6);
+  });
+
+  it("an ally's item adds nothing when you own it too (except Mikael's Blessing)", () => {
+    const input = defaultInput();
+    input.items = [3071];
+    const own = makeEvaluator(input)(input.items, { combo: true });
+    input.scenario.allyItems = [3071];
+    expect(makeEvaluator(input)(input.items, { combo: true }).combo!.total).toBeCloseTo(own.combo!.total, 6);
+    input.items = [];
+    expect(makeEvaluator(input)([], { combo: true }).combo!.total).toBeGreaterThan(0);
+    input.scenario.allyItems = [3222];
+    const ehp = (items: number[]) => makeEvaluator(input)(items, { ehp: true }).ehp!.shield;
+    expect(ehp([3222])).toBeCloseTo(ehp([]), 6);
+    expect(ehp([])).toBeGreaterThan(0);
+  });
+});
+
+describe('support items: heals and shields on allies', () => {
+  const restores = (items: number[], priority: ActionId[] = ['Q', 'AA']) => {
+    const input = defaultInput();
+    input.items = items;
+    input.scenario.priority = priority;
+    const d = makeEvaluator(input)(items, { dps: true }).dps!;
+    const per = (source: string, type: 'heal' | 'shield', ally: boolean) =>
+      d.breakdown.filter((b) => b.source === source && b.type === type && !!b.ally === ally).reduce((s, b) => s + b.total, 0) / d.duration;
+    return per;
+  };
+
+  it("Locket's Devotion shields you and an ally; Mikael's Purify heals an ally (used on cooldown)", () => {
+    const r = restores([3190, 3222]);
+    expect(r('Locket of the Iron Solari', 'shield', false)).toBeGreaterThan(0);
+    expect(r('Locket of the Iron Solari', 'shield', true)).toBeCloseTo(r('Locket of the Iron Solari', 'shield', false), 6);
+    expect(r("Mikael's Blessing", 'heal', true)).toBeGreaterThan(0);
+  });
+
+  it('Moonstone Renewer chains 30% of ally heals; Echoes of Helia turns damage dealt into an ally heal', () => {
+    const base = restores([3222]);
+    const moon = restores([3222, 6617]);
+    // Mikael's heal (with Moonstone's heal and shield power) and its 30% chain.
+    expect(moon('Moonstone Renewer', 'heal', true)).toBeCloseTo(0.3 * moon("Mikael's Blessing", 'heal', true), 6);
+    expect(base('Moonstone Renewer', 'heal', true)).toBe(0);
+    expect(restores([3222, 6620])('Echoes of Helia', 'heal', true)).toBeGreaterThan(0);
+    expect(restores([6620])('Echoes of Helia', 'heal', true)).toBe(0); // no ally heal to trigger it
   });
 });
 

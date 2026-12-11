@@ -1,7 +1,7 @@
 import { kits, isMeleeAt } from '../content/champions';
 import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
-import { allyBuffEffects, allyEffects } from '../content/allies';
+import { allyBuffEffects, allyEffects, allyItemStacksWithOwn } from '../content/allies';
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SheetMemo, type SimConfig, type SimResult } from '../engine/sim';
@@ -158,13 +158,16 @@ export function makeEvaluator(input: CalcInput) {
 
   const shardEffects = input.runes.shards.map((sh) => SHARDS[sh]?.effect).filter((e): e is Effect => !!e);
   const runeEffects = runeIds(input.runes).map(runeEffect);
-  const allyFx = [...allyEffects(input.scenario.allyItems), ...allyBuffEffects(input.scenario.allyBuffs)];
-  for (const e of [kit.effect, ...runeEffects, ...shardEffects, ...allyFx]) byId.set(e.id, e);
+  const allyBuffFx = allyBuffEffects(input.scenario.allyBuffs);
+  // Allies' items, with their item ids: most add nothing when you own the item too.
+  const allyItemFx = allyEffects(input.scenario.allyItems).map((e) => ({ e, item: Number(e.id.slice('ally:'.length)) }));
+  for (const e of [kit.effect, ...runeEffects, ...shardEffects, ...allyBuffFx, ...allyItemFx.map((a) => a.e)]) byId.set(e.id, e);
 
   // Modifiers that never depend on the item set.
   const noItems = new Set<string>();
   const fixedMods: Modifier[] = [];
-  for (const e of [kit.effect, ...shardEffects, ...allyFx]) if (e.modifiers) fixedMods.push(...e.modifiers(ctxFor(e, [], noItems)));
+  for (const e of [kit.effect, ...shardEffects, ...allyBuffFx]) if (e.modifiers) fixedMods.push(...e.modifiers(ctxFor(e, [], noItems)));
+  const allyItemMods = allyItemFx.map(({ e }) => (e.modifiers ? e.modifiers(ctxFor(e, [], noItems)) : []));
   // Item modifiers depend only on the item's own options and level: cache per item.
   const itemModCache = new Map<number, Modifier[]>();
   const itemMods = (id: number) => {
@@ -181,12 +184,18 @@ export function makeEvaluator(input: CalcInput) {
   function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
     const itemEffects = items.map(itemEffect);
     for (const e of itemEffects) byId.set(e.id, e);
+    const allyFx = [...allyBuffFx];
+    const mods: Modifier[] = [...fixedMods];
+    allyItemFx.forEach((a, i) => {
+      if (items.includes(a.item) && !allyItemStacksWithOwn(a.item)) return;
+      allyFx.push(a.e);
+      mods.push(...allyItemMods[i]);
+    });
     const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects, ...allyFx];
 
     const itemStatKeys = new Set<string>();
     for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
 
-    const mods: Modifier[] = [...fixedMods];
     for (const id of items) mods.push(...itemMods(id));
     // Rune modifiers may depend on the items (Jack of All Trades), so they're per build.
     for (const e of runeEffects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e, items, itemStatKeys)));

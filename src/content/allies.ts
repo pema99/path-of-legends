@@ -5,6 +5,7 @@
  */
 import { simState, type Effect } from '../engine/types';
 import { kitIcon } from './champions/shared';
+import { devotionShield } from './items/support';
 import { byLevel, fmt } from './util';
 
 export interface AllyItem {
@@ -48,18 +49,19 @@ export const ALLY_ITEMS: AllyItem[] = [
   ally(8020, 'Abyssal Mask', {
     hooks: { amp: (_sim, inst) => (inst.type === 'magic' ? 0.12 : 0) },
   }),
-  // Devotion: "a shield for 290 – 360 (based on target's level)".
+  // Devotion: "a shield for 290 – 360 (based on target's level)". The ally's heal and shield power
+  // isn't known; yours doesn't apply to it.
   ally(3190, 'Locket of the Iron Solari', {
     defense(ctx) {
-      const s = byLevel(290, 360, ctx.sheet.level);
-      return { shield: s, describe: () => [`Ally Locket of the Iron Solari: ${fmt(s)} shield`] };
+      const s = devotionShield(ctx.sheet.level);
+      return { allyShield: s, describe: () => [`Ally Locket of the Iron Solari: ${fmt(s)} shield`] };
     },
   }),
   // Purify: "heal the target for 100 – 250 (based on target's level)".
   ally(3222, "Mikael's Blessing", {
     defense(ctx) {
       const h = byLevel(100, 250, ctx.sheet.level);
-      return { shield: h, describe: () => [`Ally Mikael's Blessing: ${fmt(h)} heal`] };
+      return { allyShield: h, describe: () => [`Ally Mikael's Blessing: ${fmt(h)} heal`] };
     },
   }),
   // Sacrifice: "redirect 14% of the pre-mitigation physical and magic damage they take to you".
@@ -70,6 +72,13 @@ export const ALLY_ITEMS: AllyItem[] = [
 
 export const allyEffects = (ids: readonly number[] = []): Effect[] =>
   ALLY_ITEMS.filter((a) => ids.includes(a.id)).map((a) => a.effect);
+
+/**
+ * An ally's item adds nothing when you own it too: the same buff or debuff doesn't stack with
+ * itself, and a Knight's Vow tether excludes being tethered. Except Mikael's Blessing: yours
+ * heals your ally, theirs heals you.
+ */
+export const allyItemStacksWithOwn = (id: number) => id === 3222;
 
 // ------------------------------------------------------------ allied champions' buffs
 
