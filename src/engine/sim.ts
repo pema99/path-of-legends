@@ -133,6 +133,8 @@ export interface SimResult {
   notes: string[];
   /** Combo runs: when each combo step was performed, null if it was skipped (aligned with the combo). */
   steps?: (number | null)[];
+  /** Combo runs: an action's cooldown after its last cast (haste and refunds applied), 0 if never cast. */
+  cooldownOf?(action: ActionId): number;
 }
 
 // ------------------------------------------------------------ event queue
@@ -1042,6 +1044,7 @@ export class Simulator implements SimApi {
         return actions.toArray();
       },
       notes: this.notes,
+      cooldownOf: (action) => this.effectiveCooldown(action),
     };
   }
 

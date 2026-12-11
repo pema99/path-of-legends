@@ -237,27 +237,19 @@ metric by build cost (× 1000).
   - **Combo** runs the combo in order through the simulator, ignoring only cast conditions
     (Devour without stacks still counts). A short fixed sequence is cheap to simulate, so
     every interaction is kept: Spellblade, Electrocute, passive stacks, item cooldowns.
-  - **DPS** is a closed-form rate model, computed from short isolated simulations
-    mid-combat (in-combat ramps maxed), against the DPS target-health setting:
-    - each ability / item active: one cast's damage ÷ effective cooldown;
-    - autos: steady-state damage per auto (stacking effects fully ramped) × attack rate,
-      minus autos lost to cast time (a cast only costs the time past when the next attack
-      would have been ready, averaged over where in the attack cycle it starts);
-    - an auto right after each ability (Spellblade, empowered attacks): the extra damage
-      of [cast, auto] over the two alone, at the ability's cast rate, with each auto
-      following at most one cast;
-    - periodic items: tick damage ÷ interval;
-    - then every item and rune effect's proc rate is capped at its maximum, measured by a
-      *saturation probe*: the rotation back to back with ability cooldowns ignored, so
-      only the effects' own internal cooldowns limit them.
-
-  No effect needs a second hand-written formula; every number comes from the simulator.
-  Cost: about 0.17 ms per DPS evaluation, versus about 0.35 ms for a steady-state
-  simulation. Across all items and runes on a reference Tahm Kench build, the DPS each
-  one adds is within 15% of the simulation for all but ~25, which are effects that need
-  several *different* actions to interact (Navori's cooldown refunds from autos,
-  Bandlepipes from crowd control, Conqueror from mixed stacks, Press the Attack) or
-  small absolute differences (ability haste).
+  - **DPS** simulates the priority rotation over a short steady-state window (60 s after a
+    5 s warmup, against 240 s or more for Simulated), so every interaction between actions is
+    kept. Abilities with a cooldown over 30 s (ultimates) would only be cast in the warmup: the
+    window is run once without them, and once with them coming off cooldown mid-window; what
+    they add counts once per cooldown. Cast conditions are honored (unlike Analytical combos).
+  - This replaced a closed-form per-action model (isolated casts ÷ cooldown, autos, one auto
+    after each cast, proc caps from a saturation probe) that missed buffs over several attacks
+    and kit passives with internal cooldowns: a third of the champions were off by over 15%.
+    The short window is within 5% of the full simulation for all but two (Shyvana, Olaf:
+    ultimates lasting longer than half the window), and faster (about 0.38 ms against 0.57 ms
+    per DPS evaluation). The cost: a 60 s window samples the beat between the attack timer and
+    cooldowns, a few % noise per DPS, more on the difference between two builds (item values
+    within ~25% of the simulation's).
 
 **eHP**: with incoming split `p/m/t` and effective resists after enemy penetration,
 `raw damage to kill = (HP + shields) / (p·mulA·(1−DRphys) + m·mulM·(1−DRmag) + t·(1−DRtrue))`.

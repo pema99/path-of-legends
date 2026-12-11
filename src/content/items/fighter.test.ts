@@ -24,12 +24,12 @@ const combo = (input: CalcInput, actions: CalcInput['scenario']['combo']) => {
   return evaluate(input, { combo: true }).combo!;
 };
 /** Effective cooldown of one action, from expression mode: one isolated cast's damage / DPS. */
+/** An action's effective cooldown after one use (Analytical combos ignore cast conditions). */
 const effectiveCooldown = (input: CalcInput, action: CalcInput['scenario']['combo'][number]) => {
-  input.scenario.priority = [action];
-  input.scenario.combo = [action];
-  const dps = evaluate(input, { dps: true, mode: 'expr' }).dps!.dps;
-  const perCast = evaluate(input, { combo: true, mode: 'expr' }).combo!.total;
-  return perCast / dps;
+  // An ability with a recast (Devour → Regurgitate) is pressed twice per use.
+  const presses = action !== 'AA' && !action.startsWith('item:') && tahm.abilities[action as 'Q'].recast ? 2 : 1;
+  input.scenario.combo = new Array(presses).fill(action);
+  return evaluate(input, { combo: true, mode: 'expr' }).combo!.cooldownOf!(action);
 };
 
 describe('Black Cleaver', () => {
