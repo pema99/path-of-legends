@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AmbessaPassive",
+     "icon": "Icon_Ambessa_Passive",
      "cooldown": 0,
      "castRange": 350,
      "values": {
@@ -43,10 +44,12 @@
      "useAnimatorFramerate": true
     },
     {
-     "name": "{e0c413bf}"
+     "name": "{e0c413bf}",
+     "icon": "Icon_Ambessa_Passive"
     },
     {
-     "name": "{f1a0ac27}"
+     "name": "{f1a0ac27}",
+     "icon": "Mel_Passive"
     }
    ]
   },
@@ -78,6 +81,10 @@
    "spells": [
     {
      "name": "AmbessaQ",
+     "icon": [
+      "Icon_Ambessa_Q1",
+      "Icon_Ambessa_Q2"
+     ],
      "cooldown": [
       14,
       13,
@@ -166,6 +173,7 @@
     },
     {
      "name": "AmbessaQEmpowerReady",
+     "icon": "Icon_Ambessa_Q2",
      "cooldown": 0
     }
    ]
@@ -198,6 +206,7 @@
    "spells": [
     {
      "name": "AmbessaW",
+     "icon": "Icon_Ambessa_W",
      "cooldown": [
       18,
       17,
@@ -232,6 +241,7 @@
     },
     {
      "name": "AmbessaWShield",
+     "icon": "Icon_Ambessa_W",
      "cooldown": 0
     }
    ]
@@ -264,6 +274,7 @@
    "spells": [
     {
      "name": "AmbessaE",
+     "icon": "Icon_Ambessa_E",
      "cooldown": [
       13,
       12,
@@ -295,6 +306,7 @@
     },
     {
      "name": "AmbessaESlow",
+     "icon": "Icon_Ambessa_E",
      "cooldown": 0
     }
    ]
@@ -321,6 +333,7 @@
    "spells": [
     {
      "name": "AmbessaR",
+     "icon": "Icon_Ambessa_R",
      "cooldown": [
       130,
       115,
@@ -361,10 +374,12 @@
     },
     {
      "name": "AmbessaRBuffSuppressing",
+     "icon": "Icon_Ambessa_R",
      "cooldown": 0
     },
     {
      "name": "AmbessaRSuppressionDebuff",
+     "icon": "Icon_Ambessa_R",
      "cooldown": 0
     }
    ]

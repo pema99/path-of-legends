@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VelkozPassive",
+     "icon": "VelKoz_Passive",
      "values": {
       "Duration": 7,
       "MaxStacks": 3
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "VelkozQ",
+     "icon": "VelKoz_Q1",
      "cooldown": 7,
      "cost": [
       45,
@@ -94,6 +96,7 @@
     },
     {
      "name": "VelkozQMissile",
+     "icon": "",
      "castTime": 0.251,
      "castRange": 1100,
      "missileSpeed": 1300,
@@ -103,6 +106,7 @@
     },
     {
      "name": "VelkozQMissileSplit",
+     "icon": "",
      "castRange": 1100,
      "missileSpeed": 2100,
      "castRadius": 100,
@@ -127,6 +131,7 @@
     },
     {
      "name": "VelkozQSplitActivate",
+     "icon": "VelKoz_Q2",
      "cooldown": 0,
      "castRange": 300,
      "castRadius": 300,
@@ -162,6 +167,7 @@
    "spells": [
     {
      "name": "VelkozW",
+     "icon": "Velkoz_W",
      "cooldown": 1.5,
      "cost": [
       55,
@@ -227,6 +233,7 @@
     },
     {
      "name": "VelkozWMissile",
+     "icon": "",
      "castTime": 0.251,
      "castRange": 1200,
      "missileSpeed": 1700,
@@ -264,6 +271,7 @@
    "spells": [
     {
      "name": "VelkozE",
+     "icon": "Velkoz_E",
      "cooldown": [
       12,
       11.5,
@@ -330,6 +338,7 @@
    "spells": [
     {
      "name": "VelkozR",
+     "icon": "Velkoz_R",
      "cooldown": [
       100,
       90,

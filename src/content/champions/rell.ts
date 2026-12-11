@@ -7,7 +7,7 @@
  */
 import { byLevel, fmt, rankValue } from '../util';
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { dot, hit, kitIcon } from './shared';
+import { dot, formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Rell';
 
@@ -224,7 +224,7 @@ export const rell: ChampionKit = {
       icon: kitIcon('Rell', 'W'),
       forms: [
         { name: 'Ferromancy: Crash Down', icon: kitIcon('Rell', 'W') },
-        { name: 'Ferromancy: Mount Up', icon: kitIcon('Rell', 'W') },
+        { name: 'Ferromancy: Mount Up', icon: formIcon('Rell', 'RellMount') },
       ],
       maxRank: 5,
       targetsEnemy: true,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ShyvanaPassive",
+     "icon": "Shyvana_Passive",
      "values": {
       "BonusArmor": 0.3,
       "BonusMagicResist": 0.3,
@@ -54,6 +55,7 @@
    "spells": [
     {
      "name": "ShyvanaQ",
+     "icon": "Shyvana_Q1",
      "cooldown": [
       10,
       9,
@@ -94,10 +96,12 @@
      }
     },
     {
-     "name": "ShyvanaQ2"
+     "name": "ShyvanaQ2",
+     "icon": "Shyvana_Q2"
     },
     {
-     "name": "ShyvanaQ3"
+     "name": "ShyvanaQ3",
+     "icon": "Shyvana_Q3"
     }
    ]
   },
@@ -129,6 +133,7 @@
    "spells": [
     {
      "name": "ShyvanaW",
+     "icon": "Shyvana_W1",
      "cooldown": [
       13,
       12.25,
@@ -202,6 +207,7 @@
    "spells": [
     {
      "name": "ShyvanaE",
+     "icon": "Shyvana_E",
      "cooldown": [
       12,
       11,
@@ -263,6 +269,7 @@
     },
     {
      "name": "ShyvanaEDragon",
+     "icon": "Shyvana_E",
      "cooldown": [
       12,
       11,
@@ -277,10 +284,12 @@
      "useAnimatorFramerate": true
     },
     {
-     "name": "ShyvanaESlow"
+     "name": "ShyvanaESlow",
+     "icon": "Shyvana_E"
     },
     {
-     "name": "ShyvanaEDragonSlow"
+     "name": "ShyvanaEDragonSlow",
+     "icon": "Shyvana_E"
     }
    ]
   },
@@ -306,6 +315,7 @@
    "spells": [
     {
      "name": "ShyvanaR",
+     "icon": "Shyvana_R",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1050,
@@ -358,7 +368,8 @@
      }
     },
     {
-     "name": "ShyvanaRTransform"
+     "name": "ShyvanaRTransform",
+     "icon": "Shyvana_R"
     }
    ]
   }

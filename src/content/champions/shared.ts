@@ -4,6 +4,15 @@
 import { kitIcons } from '../../data';
 import type { DamageInstance, DamageTag, DamageType, SimApi } from '../../engine/types';
 
+/**
+ * A spell icon from the game files (CommunityDragon), by file stem, for second-form spells that
+ * Data Dragon has no icon for (Jayce's cannon, Nidalee's cougar...). Stems are listed as `icon`
+ * on each spell in reference/kits/<Key>.json, e.g. formIcon('Jayce', 'JayceQ_Ranged').
+ */
+export function formIcon(champion: string, stem: string): string {
+  return `https://raw.communitydragon.org/latest/game/assets/characters/${champion.toLowerCase()}/hud/icons2d/${stem.toLowerCase()}.png`;
+}
+
 /** Ability art for a champion: 'P' for the passive, else Q/W/E/R. */
 export function kitIcon(key: string, slot: 'P' | 'Q' | 'W' | 'E' | 'R'): string {
   const k = kitIcons[key];

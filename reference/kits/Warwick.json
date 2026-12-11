@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "WarwickP",
+     "icon": "WarwickP",
      "values": {
       "HealingThreshold": 0.5,
       "EmpoweredHealingThreshold": 0.25,
@@ -53,6 +54,10 @@
    "spells": [
     {
      "name": "WarwickQ",
+     "icon": [
+      "WarwickQ",
+      ""
+     ],
      "cooldown": [
       8,
       7.5,
@@ -137,6 +142,7 @@
    "spells": [
     {
      "name": "WarwickW",
+     "icon": "WarwickW",
      "cooldown": [
       80,
       70,
@@ -198,14 +204,17 @@
     },
     {
      "name": "WarwickWPassiveAS",
+     "icon": "WarwickW",
      "castRange": 25550,
      "castRadius": 210
     },
     {
-     "name": "WarwickWActive"
+     "name": "WarwickWActive",
+     "icon": "WarwickW"
     },
     {
      "name": "WarwickWActiveHit",
+     "icon": "WarwickW",
      "cooldown": 1,
      "castRange": 25550,
      "missileSpeed": 20,
@@ -214,6 +223,7 @@
     },
     {
      "name": "WarwickWActiveMiss",
+     "icon": "WarwickW",
      "cooldown": 1,
      "castRange": 25550,
      "missileSpeed": 20,
@@ -250,6 +260,10 @@
    "spells": [
     {
      "name": "WarwickE",
+     "icon": [
+      "WarwickE",
+      "WarwickE2"
+     ],
      "cooldown": [
       15,
       14,
@@ -299,6 +313,7 @@
    "spells": [
     {
      "name": "WarwickR",
+     "icon": "WarwickR",
      "cooldown": [
       110,
       90,

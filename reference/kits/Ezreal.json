@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "EzrealPassive",
+     "icon": "Ezreal_Passive",
      "values": {
       "AttackSpeedPerStack": 0.1,
       "StackDuration": 6,
@@ -17,7 +18,8 @@
      }
     },
     {
-     "name": "EzrealPassiveStacks"
+     "name": "EzrealPassiveStacks",
+     "icon": "Ezreal_Passive"
     }
    ]
   },
@@ -49,6 +51,7 @@
    "spells": [
     {
      "name": "EzrealQ",
+     "icon": "Ezreal_Q",
      "cooldown": [
       5.5,
       5.25,
@@ -114,6 +117,7 @@
    "spells": [
     {
      "name": "EzrealW",
+     "icon": "Ezreal_W",
      "cooldown": 8,
      "cost": 50,
      "castRange": 1200,
@@ -167,6 +171,7 @@
    "spells": [
     {
      "name": "EzrealE",
+     "icon": "Ezreal_E",
      "cooldown": [
       26,
       23,
@@ -252,6 +257,7 @@
    "spells": [
     {
      "name": "EzrealR",
+     "icon": "Ezreal_R",
      "cooldown": [
       120,
       105,

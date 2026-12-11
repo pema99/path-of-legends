@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "BraumPassive",
+     "icon": "Braum_Passive",
      "values": {
       "StackDuration": 4,
       "StackCap": 4,
@@ -23,7 +24,8 @@
      }
     },
     {
-     "name": "BraumMark"
+     "name": "BraumMark",
+     "icon": "Braum_Passive"
     }
    ]
   },
@@ -55,6 +57,7 @@
    "spells": [
     {
      "name": "BraumQ",
+     "icon": "Braum_Q",
      "cooldown": [
       8,
       7.5,
@@ -110,6 +113,7 @@
     },
     {
      "name": "BraumQMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1050,
@@ -156,6 +160,7 @@
    "spells": [
     {
      "name": "BraumW",
+     "icon": "Braum_W",
      "cooldown": [
       12,
       11,
@@ -196,6 +201,7 @@
     },
     {
      "name": "BraumWDummySpell",
+     "icon": "OlafRagnarok",
      "cooldown": 0,
      "castRadius": 20,
      "cantCancelWhileWindingUp": true,
@@ -253,6 +259,7 @@
    "spells": [
     {
      "name": "BraumE",
+     "icon": "Braum_E",
      "cooldown": [
       16,
       14,
@@ -331,6 +338,7 @@
    "spells": [
     {
      "name": "BraumRWrapper",
+     "icon": "Braum_R",
      "cooldown": [
       130,
       115,
@@ -376,6 +384,7 @@
     },
     {
      "name": "BraumRMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": [
       140,
       120,

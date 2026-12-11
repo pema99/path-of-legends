@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SionPassive",
+     "icon": "Sion_Passive1",
      "values": {
       "Lifesteal": 1,
       "PercentMaxHP": 0.1,
@@ -19,6 +20,7 @@
     },
     {
      "name": "SionPassiveSpeed",
+     "icon": "Sion_Passive2",
      "cooldown": 100,
      "castRange": 25000,
      "castRadius": 400,
@@ -76,6 +78,7 @@
    "spells": [
     {
      "name": "SionQ",
+     "icon": "Sion_Q",
      "cooldown": [
       10,
       9,
@@ -165,6 +168,7 @@
    "spells": [
     {
      "name": "SionW",
+     "icon": "Sion_W1",
      "cooldown": [
       15,
       14,
@@ -256,6 +260,7 @@
     },
     {
      "name": "SionWDetonate",
+     "icon": "Sion_W2",
      "cooldown": 11,
      "castRange": 500,
      "castRadius": 400,
@@ -318,6 +323,7 @@
    "spells": [
     {
      "name": "SionE",
+     "icon": "Sion_E",
      "cooldown": [
       12,
       11,
@@ -429,6 +435,10 @@
    "spells": [
     {
      "name": "SionR",
+     "icon": [
+      "Sion_R1",
+      "Sion_R2"
+     ],
      "cooldown": [
       140,
       100,

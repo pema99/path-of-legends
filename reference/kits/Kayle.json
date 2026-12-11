@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "KaylePassive",
+     "icon": [
+      "Kayle_P",
+      "Kayle_P_AttackSpeed"
+     ],
      "cooldown": 0,
      "canMoveWhileChanneling": true,
      "values": {
@@ -90,6 +94,10 @@
    "spells": [
     {
      "name": "KayleQ",
+     "icon": [
+      "Kayle_Q",
+      "Kayle_Q_Shred"
+     ],
      "cooldown": [
       12,
       11,
@@ -141,6 +149,7 @@
     },
     {
      "name": "KayleQMis",
+     "icon": "Kayle_Q",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 2000,
@@ -148,6 +157,7 @@
     },
     {
      "name": "KayleQMisVFX",
+     "icon": "Kayle_Q",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 2000,
@@ -186,6 +196,7 @@
    "spells": [
     {
      "name": "KayleW",
+     "icon": "Kayle_W",
      "cooldown": 15,
      "cost": [
       75,
@@ -225,6 +236,7 @@
     },
     {
      "name": "KayleWHeal",
+     "icon": "Kayle_W",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 900,
@@ -263,6 +275,10 @@
    "spells": [
     {
      "name": "KayleE",
+     "icon": [
+      "Kayle_E",
+      "Kayle_E2"
+     ],
      "cooldown": [
       8,
       7.5,
@@ -303,6 +319,7 @@
     },
     {
      "name": "KayleEAttack",
+     "icon": "Kayle_E",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1750,
@@ -311,6 +328,7 @@
     },
     {
      "name": "KayleEAttackMelee",
+     "icon": "Kayle_E",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 100,
@@ -318,6 +336,7 @@
     },
     {
      "name": "KayleEAttackUpgrade",
+     "icon": "Kayle_E",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1750,
@@ -348,6 +367,7 @@
    "spells": [
     {
      "name": "KayleR",
+     "icon": "Kayle_R",
      "cooldown": [
       160,
       120,

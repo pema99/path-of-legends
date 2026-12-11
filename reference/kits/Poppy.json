@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "PoppyPassive",
+     "icon": "Poppy_Passive",
      "values": {
       "BonusRange": 350,
       "ShieldDuration": 3,
@@ -68,6 +69,10 @@
    "spells": [
     {
      "name": "PoppyQ",
+     "icon": [
+      "Poppy_Q",
+      ""
+     ],
      "cooldown": [
       8,
       7,
@@ -123,6 +128,7 @@
     },
     {
      "name": "PoppyQSpell",
+     "icon": "",
      "cooldown": 0,
      "castRange": 430,
      "cantCancelWhileWindingUp": true,
@@ -158,6 +164,10 @@
    "spells": [
     {
      "name": "PoppyW",
+     "icon": [
+      "Poppy_W",
+      ""
+     ],
      "cooldown": [
       20,
       18,
@@ -232,6 +242,10 @@
    "spells": [
     {
      "name": "PoppyE",
+     "icon": [
+      "Poppy_E",
+      ""
+     ],
      "cooldown": [
       14,
       13,
@@ -320,6 +334,10 @@
    "spells": [
     {
      "name": "PoppyR",
+     "icon": [
+      "Poppy_R",
+      ""
+     ],
      "cooldown": [
       140,
       120,

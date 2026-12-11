@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GarenPassive",
+     "icon": "Garen_Passive",
      "values": {
       "DamageTimer": 8
      },
@@ -47,6 +48,7 @@
    "spells": [
     {
      "name": "GarenQ",
+     "icon": "Garen_Q",
      "cooldown": 8,
      "castRange": 300,
      "castRadius": 210,
@@ -129,6 +131,7 @@
    "spells": [
     {
      "name": "GarenW",
+     "icon": "Garen_W",
      "cooldown": [
       22,
       19.5,
@@ -199,6 +202,7 @@
    "spells": [
     {
      "name": "GarenE",
+     "icon": "Garen_E1",
      "cooldown": [
       9,
       8.25,
@@ -242,6 +246,7 @@
     },
     {
      "name": "GarenECancel",
+     "icon": "Garen_E2",
      "cooldown": 0,
      "castRadius": 100,
      "cantCancelWhileWindingUp": true
@@ -270,6 +275,7 @@
    "spells": [
     {
      "name": "GarenR",
+     "icon": "Garen_R",
      "cooldown": [
       120,
       100,

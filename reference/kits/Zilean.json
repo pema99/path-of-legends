@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "HeightenedLearning",
+     "icon": "Zilean_Passive",
      "castRange": 825,
      "values": {
       "PassiveCooldown": 120,
@@ -23,6 +24,7 @@
     },
     {
      "name": "ZileanPassiveChannel",
+     "icon": "Yeti_Shatter",
      "cooldown": 2,
      "castTime": 0.5,
      "castRange": 875,
@@ -94,6 +96,7 @@
    "spells": [
     {
      "name": "ZileanQ",
+     "icon": "Zilean_Q",
      "cooldown": [
       10,
       9.5,
@@ -154,6 +157,7 @@
     },
     {
      "name": "ZileanQAllyBomb",
+     "icon": "Zilean_Q",
      "cost": [
       85,
       100,
@@ -178,6 +182,7 @@
     },
     {
      "name": "ZileanQAttachAudio",
+     "icon": "Zilean_E",
      "cooldown": 15,
      "castRange": 25550,
      "missileSpeed": 20,
@@ -186,6 +191,7 @@
     },
     {
      "name": "ZileanQAttachMissile",
+     "icon": "Chronokeeper_Chronoblast",
      "cooldown": [
       12,
       11,
@@ -216,6 +222,7 @@
     },
     {
      "name": "ZileanQAttachMissileMinion",
+     "icon": "Chronokeeper_Chronoblast",
      "cooldown": [
       12,
       11,
@@ -246,6 +253,7 @@
     },
     {
      "name": "ZileanQAttachMissileShort",
+     "icon": "Chronokeeper_Chronoblast",
      "cooldown": [
       12,
       11,
@@ -276,6 +284,7 @@
     },
     {
      "name": "ZileanQAttachMissileTall",
+     "icon": "Chronokeeper_Chronoblast",
      "cooldown": [
       12,
       11,
@@ -306,6 +315,7 @@
     },
     {
      "name": "ZileanQBuffer",
+     "icon": "Zilean_Q",
      "cooldown": [
       10,
       9.5,
@@ -345,6 +355,7 @@
     },
     {
      "name": "ZileanQEnemyBomb",
+     "icon": "Zilean_Q",
      "cost": [
       85,
       100,
@@ -369,6 +380,7 @@
     },
     {
      "name": "ZileanQGround",
+     "icon": "",
      "cooldown": 8,
      "cost": [
       70,
@@ -393,6 +405,7 @@
     },
     {
      "name": "ZileanQLandingAudio",
+     "icon": "Zilean_E",
      "cooldown": 15,
      "castRange": 550,
      "missileSpeed": 20,
@@ -401,6 +414,7 @@
     },
     {
      "name": "ZileanQMissile",
+     "icon": "Chronokeeper_Chronoblast",
      "cooldown": [
       12,
       11,
@@ -431,6 +445,7 @@
     },
     {
      "name": "ZileanQMissileImplementor",
+     "icon": "Chronokeeper_Chronoblast",
      "castRange": 1400,
      "missileSpeed": 1100,
      "castRadius": 710,
@@ -485,6 +500,10 @@
    "spells": [
     {
      "name": "ZileanW",
+     "icon": [
+      "Zilean_W",
+      "Zilean_W_Disabled"
+     ],
      "cooldown": [
       14,
       12,
@@ -542,6 +561,7 @@
    "spells": [
     {
      "name": "TimeWarp",
+     "icon": "Zilean_E",
      "cooldown": 15,
      "cost": 50,
      "castRange": 550,
@@ -595,6 +615,7 @@
    "spells": [
     {
      "name": "ChronoShift",
+     "icon": "Zilean_R",
      "cooldown": [
       120,
       90,

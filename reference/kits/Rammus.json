@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RammusP",
+     "icon": "Armordillo_ScavengeArmor",
      "values": {
       "ArmorRatio": 0.15,
       "MagicResistRatio": 0.15,
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "PowerBall",
+     "icon": "Armordillo_Powerball",
      "cooldown": [
       12,
       10.5,
@@ -97,6 +99,7 @@
     },
     {
      "name": "PowerBallCancel",
+     "icon": "Armordillo_Powerball",
      "cooldown": [
       16,
       13.5,
@@ -163,6 +166,7 @@
    "spells": [
     {
      "name": "DefensiveBallCurl",
+     "icon": "Armordillo_ShellBash",
      "cooldown": 7,
      "cost": 40,
      "castRange": 300,
@@ -239,6 +243,7 @@
    "spells": [
     {
      "name": "PuncturingTaunt",
+     "icon": "Armordillo_ScaledPlating",
      "cooldown": 12,
      "cost": 50,
      "castTime": 0.25,
@@ -290,6 +295,7 @@
    "spells": [
     {
      "name": "Tremors2",
+     "icon": "Armordillo_RecklessCharge",
      "cooldown": [
       120,
       105,

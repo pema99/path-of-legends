@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "XinZhaoP",
+     "icon": "XinZhaoReworkP",
      "missileSpeed": 347.8,
      "castRadius": 210,
      "cantCancelWhileWindingUp": true,
@@ -50,6 +51,7 @@
    "spells": [
     {
      "name": "XinZhaoQ",
+     "icon": "XinZhaoReworkQ",
      "cooldown": [
       7,
       6.5,
@@ -106,6 +108,7 @@
    "spells": [
     {
      "name": "XinZhaoW",
+     "icon": "XinZhaoReworkW",
      "cooldown": [
       12,
       11,
@@ -163,6 +166,7 @@
     },
     {
      "name": "XinZhaoWMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 7500,
@@ -216,6 +220,7 @@
    "spells": [
     {
      "name": "XinZhaoE",
+     "icon": "XinZhaoReworkE",
      "cooldown": 11,
      "cost": 50,
      "castRange": 650,
@@ -273,6 +278,7 @@
    "spells": [
     {
      "name": "XinZhaoR",
+     "icon": "XinZhaoReworkR",
      "cooldown": [
       120,
       110,

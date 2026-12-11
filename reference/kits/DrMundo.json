@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "DrMundoP",
+     "icon": "DrMundo_P",
      "cooldown": 0,
      "values": {
       "CannisterGroundDuration": 7,
@@ -27,7 +28,8 @@
      }
     },
     {
-     "name": "DrMundoPImmunity"
+     "name": "DrMundoPImmunity",
+     "icon": "DrMundo_P"
     },
     {
      "name": "DrMundoPObjectMissile",
@@ -72,6 +74,7 @@
    "spells": [
     {
      "name": "DrMundoQ",
+     "icon": "DrMundo_Q",
      "cooldown": 4,
      "castRange": 1050,
      "missileSpeed": 1500,
@@ -147,6 +150,7 @@
    "spells": [
     {
      "name": "DrMundoW",
+     "icon": "DrMundo_W",
      "cooldown": [
       17,
       16.5,
@@ -187,6 +191,7 @@
     },
     {
      "name": "DrMundoWRecast",
+     "icon": "DrMundo_W2",
      "cooldown": [
       6,
       5.5,
@@ -253,6 +258,7 @@
    "spells": [
     {
      "name": "DrMundoE",
+     "icon": "DrMundo_E",
      "cooldown": [
       9,
       8.25,
@@ -352,6 +358,7 @@
    "spells": [
     {
      "name": "DrMundoR",
+     "icon": "DrMundo_R",
      "cooldown": 120,
      "castRange": 20,
      "missileSpeed": 828.5,

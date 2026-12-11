@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VaynePassive",
+     "icon": "Vayne_P",
      "castRange": 2000,
      "values": {
       "MovementSpeed": 30,
@@ -46,6 +47,7 @@
    "spells": [
     {
      "name": "VayneTumble",
+     "icon": "Vayne_Q",
      "cooldown": [
       6,
       5,
@@ -103,6 +105,7 @@
    "spells": [
     {
      "name": "VayneSilveredBolts",
+     "icon": "Vayne_W",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 1200,
@@ -166,6 +169,7 @@
    "spells": [
     {
      "name": "VayneCondemn",
+     "icon": "Vayne_E",
      "cooldown": [
       20,
       18,
@@ -197,6 +201,7 @@
     },
     {
      "name": "VayneCondemnMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2200,
@@ -236,6 +241,7 @@
    "spells": [
     {
      "name": "VayneInquisition",
+     "icon": "Vayne_R",
      "cooldown": [
       100,
       85,

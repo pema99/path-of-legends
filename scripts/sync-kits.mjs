@@ -128,6 +128,9 @@ const SPELL_FIELDS = {
 
 function digestSpell(path, s, maxRank) {
   const out = { name: path.split('/').pop() };
+  // Icon file stems (for kitIcon/cdragonIcon in kits), e.g. JayceQ_Ranged.
+  const icons = [...new Set((s.mImgIconName ?? []).map((p) => p.split('/').pop().replace(/\.(dds|tex|png)$/i, '')))];
+  if (icons.length) out.icon = icons.length === 1 ? icons[0] : icons;
   const cd = ranks(s.cooldownTime, maxRank);
   if (cd !== undefined) out.cooldown = cd;
   const cost = ranks(s.mana, maxRank);

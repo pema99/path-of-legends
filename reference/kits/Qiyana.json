@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "QiyanaPassive",
+     "icon": "Qiyana_Passive",
      "values": {
       "BurnDuration": 4,
       "SlowDuration": 1.5,
@@ -58,6 +59,12 @@
    "spells": [
     {
      "name": "QiyanaQ",
+     "icon": [
+      "Qiyana_Q2_Red",
+      "Qiyana_Q2_Green",
+      "Qiyana_Q2_Blue",
+      "Qiyana_Q1"
+     ],
      "cooldown": 7,
      "cost": 35,
      "castTime": 0.25,
@@ -103,6 +110,12 @@
     },
     {
      "name": "QiyanaQ_Grass",
+     "icon": [
+      "Qiyana_Q2_Red",
+      "Qiyana_Q2_Green",
+      "Qiyana_Q2_Blue",
+      "Qiyana_Q1"
+     ],
      "cooldown": 7,
      "cost": 35,
      "castTime": 0.25,
@@ -148,6 +161,12 @@
     },
     {
      "name": "QiyanaQ_Water",
+     "icon": [
+      "Qiyana_Q2_Red",
+      "Qiyana_Q2_Green",
+      "Qiyana_Q2_Blue",
+      "Qiyana_Q1"
+     ],
      "cooldown": 7,
      "cost": 35,
      "castTime": 0.25,
@@ -193,6 +212,12 @@
     },
     {
      "name": "QiyanaQ_Rock",
+     "icon": [
+      "Qiyana_Q2_Red",
+      "Qiyana_Q2_Green",
+      "Qiyana_Q2_Blue",
+      "Qiyana_Q1"
+     ],
      "cooldown": 7,
      "cost": 35,
      "castTime": 0.25,
@@ -266,6 +291,7 @@
    "spells": [
     {
      "name": "QiyanaW",
+     "icon": "Qiyana_W",
      "cooldown": 7,
      "cost": [
       30,
@@ -318,6 +344,7 @@
     },
     {
      "name": "QiyanaWMis_Grass",
+     "icon": "",
      "castRange": 9000,
      "missileSpeed": 2000,
      "castRadius": 710,
@@ -328,6 +355,7 @@
     },
     {
      "name": "QiyanaWMis_Rock",
+     "icon": "",
      "castRange": 9000,
      "missileSpeed": 2000,
      "castRadius": 710,
@@ -338,6 +366,7 @@
     },
     {
      "name": "QiyanaWMis_Water",
+     "icon": "",
      "castRange": 9000,
      "missileSpeed": 2000,
      "castRadius": 710,
@@ -376,6 +405,7 @@
    "spells": [
     {
      "name": "QiyanaE",
+     "icon": "Qiyana_E",
      "cooldown": [
       11,
       10,
@@ -434,6 +464,7 @@
    "spells": [
     {
      "name": "QiyanaR",
+     "icon": "Qiyana_R",
      "cooldown": 120,
      "cost": 100,
      "castTime": 0.25,
@@ -478,6 +509,7 @@
     },
     {
      "name": "QiyanaRMis",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,
@@ -487,6 +519,7 @@
     },
     {
      "name": "QiyanaRWallHitMis",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1050,
@@ -496,6 +529,7 @@
     },
     {
      "name": "QiyanaRWallFollowMis",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,
@@ -505,6 +539,7 @@
     },
     {
      "name": "QiyanaRWallFollowMisShadow",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,
@@ -514,6 +549,7 @@
     },
     {
      "name": "QiyanaRWallFollowMisShadowCounterClockwise",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,

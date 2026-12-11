@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ViPassive",
+     "icon": "ViPassive",
      "values": {
       "ShieldDuration": 3,
       "CDReductionOn3Hit": 4
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "ViQ",
+     "icon": "ViQ",
      "cooldown": [
       12,
       10.5,
@@ -131,6 +133,7 @@
    "spells": [
     {
      "name": "ViW",
+     "icon": "ViW",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 1200,
@@ -192,6 +195,7 @@
    "spells": [
     {
      "name": "ViE",
+     "icon": "ViE",
      "cooldown": 1,
      "cost": [
       32,
@@ -258,6 +262,7 @@
    "spells": [
     {
      "name": "ViR",
+     "icon": "ViR",
      "cooldown": [
       140,
       115,
@@ -295,6 +300,7 @@
  "otherSpells": [
   {
    "name": "{1cbfc886}",
+   "icon": "JhinQuestVictory",
    "values": {
     "BonusDamagePerc": 0.1,
     "Distance": 1000,

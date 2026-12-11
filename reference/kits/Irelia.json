@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "IreliaPassive",
+     "icon": "Irelia_Passive",
      "cooldown": 0,
      "values": {
       "BuffDuration": 6,
@@ -53,6 +54,7 @@
    "spells": [
     {
      "name": "IreliaQ",
+     "icon": "Irelia_Q",
      "cooldown": [
       10,
       9,
@@ -116,6 +118,7 @@
    "spells": [
     {
      "name": "IreliaW",
+     "icon": "Irelia_W",
      "cooldown": [
       20,
       18,
@@ -199,6 +202,7 @@
    "spells": [
     {
      "name": "IreliaE",
+     "icon": "Irelia_E",
      "cooldown": [
       16,
       14.5,
@@ -232,6 +236,7 @@
     },
     {
      "name": "IreliaE2",
+     "icon": "Irelia_E2",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true
@@ -280,6 +285,7 @@
    "spells": [
     {
      "name": "IreliaR",
+     "icon": "Irelia_R",
      "cooldown": [
       125,
       105,

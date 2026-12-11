@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MonkeyKingPassive",
+     "icon": "MonkeyKingStoneSkin",
      "cooldown": 20,
      "values": {
       "CombatDuration": 3,
@@ -56,6 +57,7 @@
    "spells": [
     {
      "name": "MonkeyKingDoubleAttack",
+     "icon": "MonkeyKingCrushingBlow",
      "cooldown": [
       8,
       7.5,
@@ -133,6 +135,7 @@
    "spells": [
     {
      "name": "MonkeyKingDecoy",
+     "icon": "MonkeyKingDecoy",
      "cooldown": [
       22,
       21,
@@ -194,6 +197,7 @@
    "spells": [
     {
      "name": "MonkeyKingNimbus",
+     "icon": "MonkeyKingNimbusStrike",
      "cooldown": [
       10,
       9.25,
@@ -263,6 +267,11 @@
    "spells": [
     {
      "name": "MonkeyKingSpinToWin",
+     "icon": [
+      "MonkeyKingCyclone",
+      "MonkeyKingCycloneCancel",
+      "MonkeyKingCyclone2"
+     ],
      "cooldown": [
       130,
       110,
@@ -298,6 +307,10 @@
     },
     {
      "name": "MonkeyKingSpinToWinLeave",
+     "icon": [
+      "MonkeyKingCyclone",
+      "MonkeyKingCycloneCancel"
+     ],
      "cooldown": [
       120,
       105,

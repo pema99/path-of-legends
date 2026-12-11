@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KSanteP",
+     "icon": "Icons_KSante_P",
      "useAnimatorFramerate": true,
      "values": {
       "MarkDuration": 4,
@@ -70,6 +71,10 @@
    "spells": [
     {
      "name": "KSanteQ",
+     "icon": [
+      "Icons_KSante_Q1",
+      "Icons_KSante_Q2"
+     ],
      "cooldown": 3.5,
      "cost": 20,
      "castTime": 0.35,
@@ -116,6 +121,7 @@
     },
     {
      "name": "KSanteQ3",
+     "icon": "Icons_KSante_Q3",
      "cooldown": 4,
      "cost": 20,
      "castTime": 0.45,
@@ -195,6 +201,7 @@
     },
     {
      "name": "KSanteQ3Missile",
+     "icon": "OrnnQ",
      "cooldown": 4,
      "castRange": 825,
      "missileSpeed": 1800,
@@ -235,6 +242,7 @@
    "spells": [
     {
      "name": "KSanteW",
+     "icon": "Icons_KSante_W",
      "cooldown": [
       14,
       13,
@@ -334,6 +342,7 @@
    "spells": [
     {
      "name": "KSanteE",
+     "icon": "Icons_KSante_E",
      "cooldown": [
       10,
       9.5,
@@ -379,6 +388,7 @@
     },
     {
      "name": "KSanteEAllyDash",
+     "icon": "Icons_KSante_E",
      "cooldown": 6,
      "castRange": 550,
      "castRadius": 700,
@@ -438,6 +448,7 @@
    "spells": [
     {
      "name": "KSanteR",
+     "icon": "Icons_KSante_R1",
      "cooldown": [
       120,
       100,
@@ -515,6 +526,7 @@
     },
     {
      "name": "KSanteREndEarly",
+     "icon": "Icons_KSante_R2",
      "cooldown": 1.5,
      "castRange": 20,
      "missileSpeed": 943.8,
@@ -542,6 +554,7 @@
   },
   {
    "name": "KSanteESelfDash",
+   "icon": "Icons_KSante_E",
    "cooldown": [
     9,
     8.5,
@@ -586,6 +599,7 @@
   },
   {
    "name": "KSanteW_AllOut",
+   "icon": "Icons_KSante_W",
    "cooldown": [
     14,
     13,

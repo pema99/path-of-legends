@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GwenP",
+     "icon": "Gwen_Passive",
      "cooldown": 0,
      "values": {
       "ExecuteThreshold": 0.4
@@ -58,6 +59,7 @@
    "spells": [
     {
      "name": "GwenQ",
+     "icon": "Gwen_Q",
      "cooldown": [
       6.5,
       5.75,
@@ -102,7 +104,8 @@
      }
     },
     {
-     "name": "GwenQStacker"
+     "name": "GwenQStacker",
+     "icon": "Gwen_Q"
     }
    ]
   },
@@ -134,6 +137,7 @@
    "spells": [
     {
      "name": "GwenW",
+     "icon": "Gwen_W",
      "cooldown": [
       22,
       21,
@@ -168,6 +172,7 @@
     },
     {
      "name": "GwenWRecast",
+     "icon": "Gwen_W",
      "cooldown": [
       30,
       27,
@@ -209,6 +214,7 @@
    "spells": [
     {
      "name": "GwenE",
+     "icon": "Gwen_E",
      "cooldown": [
       13,
       12.5,
@@ -249,6 +255,7 @@
     },
     {
      "name": "GwenEAttackBuff",
+     "icon": "Gwen_E",
      "cooldown": 0
     },
     {
@@ -292,6 +299,11 @@
    "spells": [
     {
      "name": "GwenR",
+     "icon": [
+      "Gwen_R",
+      "Gwen_R2",
+      "Gwen_R3"
+     ],
      "cooldown": [
       120,
       100,
@@ -331,6 +343,7 @@
     },
     {
      "name": "GwenRMis",
+     "icon": "Gwen_R3",
      "cooldown": 0,
      "channelDuration": 1,
      "castRange": 1350,
@@ -339,6 +352,7 @@
     },
     {
      "name": "GwenRMis_VisualOnly",
+     "icon": "Gwen_R3",
      "cooldown": 0,
      "channelDuration": 1,
      "castRange": 1300,
@@ -347,6 +361,7 @@
     },
     {
      "name": "GwenRMis3_VisualOnly",
+     "icon": "Gwen_R3",
      "cooldown": 0,
      "channelDuration": 1,
      "castRange": 1300,
@@ -355,6 +370,11 @@
     },
     {
      "name": "GwenRRecast",
+     "icon": [
+      "Gwen_R",
+      "Gwen_R2",
+      "Gwen_R3"
+     ],
      "cooldown": 0.1,
      "castTime": 0.5,
      "castRange": 1300,

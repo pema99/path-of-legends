@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MasterYiPassive",
+     "icon": "MasterYi_Passive1",
      "values": {
       "StackDuration": 4,
       "AttackCount": 4
@@ -20,6 +21,7 @@
     },
     {
      "name": "MasterYiDoubleStrike",
+     "icon": "MasterYi_Passive1",
      "cooldown": 0,
      "castRange": 20,
      "castRadius": 100
@@ -54,6 +56,7 @@
    "spells": [
     {
      "name": "AlphaStrike",
+     "icon": "MasterYi_Q",
      "cooldown": [
       20,
       19.5,
@@ -105,6 +108,7 @@
     },
     {
      "name": "AlphaStrikeBounce",
+     "icon": "MasterYi_Q",
      "cooldown": [
       18,
       16.5,
@@ -139,6 +143,7 @@
     },
     {
      "name": "AlphaStrikeMissile",
+     "icon": "MasterYi_Q",
      "cooldown": 0,
      "castTime": 0.1,
      "castRange": 2000,
@@ -148,6 +153,7 @@
     },
     {
      "name": "AlphaStrikeMissileReturn",
+     "icon": "MasterYi_Q",
      "cooldown": 0,
      "castTime": 0.1,
      "castRange": 2000,
@@ -191,6 +197,7 @@
    "spells": [
     {
      "name": "Meditate",
+     "icon": "MasterYi_W",
      "cost": 40,
      "castRange": 20,
      "missileSpeed": 828.5,
@@ -263,6 +270,7 @@
    "spells": [
     {
      "name": "WujuStyle",
+     "icon": "MasterYi_E1",
      "cooldown": 14,
      "castRange": 20,
      "missileSpeed": 347.8,
@@ -308,6 +316,7 @@
    "spells": [
     {
      "name": "Highlander",
+     "icon": "MasterYi_R",
      "cooldown": 85,
      "cost": 100,
      "castRange": 1,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MordekaiserPassive",
+     "icon": "MordekaiserPassive",
      "cooldown": 0,
      "missileSpeed": 347.8,
      "castRadius": 210,
@@ -62,6 +63,7 @@
    "spells": [
     {
      "name": "MordekaiserQ",
+     "icon": "MordekaiserQ",
      "cooldown": [
       8,
       7,
@@ -135,6 +137,10 @@
    "spells": [
     {
      "name": "MordekaiserW",
+     "icon": [
+      "MordekaiserW",
+      "MordekaiserW2"
+     ],
      "cooldown": [
       12,
       11,
@@ -198,6 +204,7 @@
    "spells": [
     {
      "name": "MordekaiserE",
+     "icon": "MordekaiserE",
      "cooldown": [
       18,
       16,
@@ -261,6 +268,7 @@
    "spells": [
     {
      "name": "MordekaiserR",
+     "icon": "MordekaiserR",
      "cooldown": [
       140,
       120,

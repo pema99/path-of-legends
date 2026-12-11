@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AkshanPassive",
+     "icon": "akshan_p",
      "values": {
       "MaxStacks": 3,
       "DebuffDuration": 4.5,
@@ -39,7 +40,8 @@
      "castRadius": 100
     },
     {
-     "name": "AkshanPassiveShield"
+     "name": "AkshanPassiveShield",
+     "icon": "akshan_p"
     }
    ]
   },
@@ -71,6 +73,7 @@
    "spells": [
     {
      "name": "AkshanQ",
+     "icon": "akshan_q",
      "cooldown": [
       9,
       8,
@@ -159,6 +162,7 @@
    "spells": [
     {
      "name": "AkshanW",
+     "icon": "akshan_w",
      "cooldown": [
       18,
       14,
@@ -244,6 +248,7 @@
    "spells": [
     {
      "name": "AkshanE",
+     "icon": "akshan_e",
      "cooldown": [
       18,
       16.5,
@@ -284,11 +289,13 @@
     },
     {
      "name": "AkshanE2",
+     "icon": "akshan_e2",
      "cooldown": 0,
      "castRange": 800
     },
     {
      "name": "AkshanE3",
+     "icon": "akshan_e2",
      "cooldown": 0,
      "castRange": 350
     },
@@ -339,6 +346,7 @@
    "spells": [
     {
      "name": "AkshanR",
+     "icon": "Akshan_R",
      "cooldown": [
       100,
       85,
@@ -382,11 +390,16 @@
     },
     {
      "name": "AkshanRCancel",
+     "icon": "Akshan_R",
      "cooldown": 0,
      "castRange": 250
     },
     {
      "name": "AkshanRMissile",
+     "icon": [
+      "Akshan_R",
+      ""
+     ],
      "cooldown": 0,
      "castTime": 0.125,
      "castRange": 25000,

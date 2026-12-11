@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZiggsPassiveBuff",
+     "icon": "ZiggsPassiveReady",
      "cooldown": 12,
      "values": {
       "APRatio": 0.5,
@@ -33,6 +34,7 @@
     },
     {
      "name": "ZiggsPassiveAttack",
+     "icon": "ZiggsPassiveReady",
      "cooldown": 0,
      "castRange": 575.1,
      "missileSpeed": 1500,
@@ -68,6 +70,7 @@
    "spells": [
     {
      "name": "ZiggsQ",
+     "icon": "ZiggsQ",
      "cooldown": [
       6,
       5.5,
@@ -124,6 +127,7 @@
     },
     {
      "name": "ZiggsQSpell",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1625,
      "missileSpeed": 1700,
@@ -148,6 +152,7 @@
     },
     {
      "name": "ZiggsQSpell2",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 1600,
@@ -172,6 +177,7 @@
     },
     {
      "name": "ZiggsQSpell3",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 1600,
@@ -224,6 +230,7 @@
    "spells": [
     {
      "name": "ZiggsW",
+     "icon": "ZiggsW",
      "cooldown": [
       20,
       18,
@@ -268,6 +275,7 @@
     },
     {
      "name": "ZiggsWToggle",
+     "icon": "ZiggsW",
      "cooldown": [
       20,
       18,
@@ -327,6 +335,7 @@
    "spells": [
     {
      "name": "ZiggsE",
+     "icon": "ZiggsE",
      "cooldown": 16,
      "cost": [
       80,
@@ -383,6 +392,7 @@
     },
     {
      "name": "ZiggsE2",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1675,
      "missileSpeed": 1550,
@@ -406,6 +416,7 @@
     },
     {
      "name": "ZiggsE3",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 1500,
@@ -473,6 +484,7 @@
     },
     {
      "name": "ZiggsESlow",
+     "icon": "Annie_Disintegrate",
      "cooldown": 60,
      "castRange": 650,
      "missileSpeed": 1600,
@@ -512,6 +524,7 @@
    "spells": [
     {
      "name": "ZiggsR",
+     "icon": "ZiggsR",
      "cooldown": [
       120,
       95,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "IllaoiPassive",
+     "icon": "Illaoi_P",
      "values": {
       "MissingHPPercentHeal": 0.05,
       "TentacleDisabledLifetime": 30,
@@ -55,6 +56,7 @@
    "spells": [
     {
      "name": "IllaoiQ",
+     "icon": "Illaoi_Q",
      "cooldown": [
       10,
       9,
@@ -121,6 +123,7 @@
    "spells": [
     {
      "name": "IllaoiW",
+     "icon": "Illaoi_W",
      "cooldown": 4,
      "cost": 30,
      "castRange": 350,
@@ -192,6 +195,7 @@
    "spells": [
     {
      "name": "IllaoiE",
+     "icon": "Illaoi_E",
      "cooldown": [
       16,
       15,
@@ -270,6 +274,7 @@
    "spells": [
     {
      "name": "IllaoiR",
+     "icon": "Illaoi_R",
      "cooldown": [
       120,
       95,

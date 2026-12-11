@@ -12,7 +12,7 @@
 import { growthFactor } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Gnar';
 type Form = 'mini' | 'mega';
@@ -296,7 +296,7 @@ export const gnar: ChampionKit = {
       icon: icon('Q'),
       forms: [
         { name: 'Boomerang Throw', icon: icon('Q') },
-        { name: 'Boulder Toss', icon: icon('Q') },
+        { name: 'Boulder Toss', icon: formIcon('Gnar', 'GnarBig_Q') },
       ],
       maxRank: 5,
       targetsEnemy: true,
@@ -347,7 +347,7 @@ export const gnar: ChampionKit = {
       icon: icon('W'),
       forms: [
         { name: 'Hyper', icon: icon('W') },
-        { name: 'Wallop', icon: icon('W') },
+        { name: 'Wallop', icon: formIcon('Gnar', 'GnarBig_W') },
       ],
       maxRank: 5,
       targetsEnemy: true,
@@ -378,7 +378,7 @@ export const gnar: ChampionKit = {
       icon: icon('E'),
       forms: [
         { name: 'Hop', icon: icon('E') },
-        { name: 'Crunch', icon: icon('E') },
+        { name: 'Crunch', icon: formIcon('Gnar', 'GnarBig_E') },
       ],
       maxRank: 5,
       targetsEnemy: true,

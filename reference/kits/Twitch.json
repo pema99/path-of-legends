@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TwitchDeadlyVenomMarker",
+     "icon": "Twitch_Passive",
      "values": {
       "Duration": 6,
       "MaxStacks": 6,
@@ -22,7 +23,8 @@
      }
     },
     {
-     "name": "TwitchDeadlyVenom"
+     "name": "TwitchDeadlyVenom",
+     "icon": "Twitch_Passive"
     }
    ]
   },
@@ -54,6 +56,10 @@
    "spells": [
     {
      "name": "TwitchHideInShadows",
+     "icon": [
+      "Twitch_Q",
+      "Twitch_Q_Stealth"
+     ],
      "cooldown": 16,
      "cost": 40,
      "castRange": 20,
@@ -87,6 +93,7 @@
     },
     {
      "name": "TwitchHideInShadowsImproved",
+     "icon": "Twitch_Q",
      "cooldown": 16,
      "cost": 40,
      "castRange": 20,
@@ -144,6 +151,7 @@
    "spells": [
     {
      "name": "TwitchVenomCask",
+     "icon": "Twitch_W",
      "cooldown": [
       13,
       12,
@@ -258,6 +266,7 @@
    "spells": [
     {
      "name": "TwitchExpunge",
+     "icon": "Twitch_E",
      "cooldown": [
       12,
       11,
@@ -333,6 +342,7 @@
    "spells": [
     {
      "name": "TwitchFullAutomatic",
+     "icon": "Twitch_R",
      "cooldown": 90,
      "cost": [
       100,

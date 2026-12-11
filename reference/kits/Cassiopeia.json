@@ -10,12 +10,14 @@
    "spells": [
     {
      "name": "CassiopeiaPassive",
+     "icon": "Cassiopeia_Passive",
      "formulas": {
       "PercentHasteMod": "levelBreakpoints(L1 0.05, +0.018/lvl)  [shown as %]"
      }
     },
     {
      "name": "CassiopeiaPassive_Feats",
+     "icon": "Cassiopeia_Passive_Feats_Upgrade",
      "values": {
       "ModesMSMod": 1
      },
@@ -54,6 +56,7 @@
    "spells": [
     {
      "name": "CassiopeiaQ",
+     "icon": "Cassiopeia_Q",
      "cooldown": 3.5,
      "cost": [
       55,
@@ -138,6 +141,7 @@
    "spells": [
     {
      "name": "CassiopeiaW",
+     "icon": "Cassiopeia_W",
      "cooldown": [
       24,
       22,
@@ -199,6 +203,7 @@
     },
     {
      "name": "CassiopeiaWMissile",
+     "icon": "Cassiopeia_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 3000,
@@ -208,6 +213,7 @@
     },
     {
      "name": "CassiopeiaWSlow",
+     "icon": "Cassiopeia_W",
      "cooldown": [
       130,
       120,
@@ -273,6 +279,7 @@
    "spells": [
     {
      "name": "CassiopeiaE",
+     "icon": "Cassiopeia_E",
      "cooldown": 0.75,
      "cost": 40,
      "castRange": 700,
@@ -330,6 +337,7 @@
    "spells": [
     {
      "name": "CassiopeiaR",
+     "icon": "Cassiopeia_R",
      "cooldown": [
       120,
       100,
@@ -359,6 +367,7 @@
     },
     {
      "name": "CassiopeiaRStun",
+     "icon": "Cassiopeia_R",
      "cooldown": [
       130,
       120,

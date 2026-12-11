@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SwainPassive",
+     "icon": "Swain_P",
      "castRange": 1150,
      "values": {
       "SoulCollectionRange": 1100,
@@ -51,6 +52,7 @@
    "spells": [
     {
      "name": "SwainQ",
+     "icon": "Swain_Q",
      "cooldown": [
       7,
       6,
@@ -117,6 +119,7 @@
    "spells": [
     {
      "name": "SwainW",
+     "icon": "Swain_W",
      "cooldown": [
       22,
       21,
@@ -192,6 +195,7 @@
    "spells": [
     {
      "name": "SwainE",
+     "icon": "Swain_E",
      "cooldown": [
       12,
       11.5,
@@ -230,6 +234,7 @@
     },
     {
      "name": "SwainE2",
+     "icon": "Swain_e2",
      "cooldown": [
       12,
       11.5,
@@ -241,6 +246,7 @@
     },
     {
      "name": "SwainEReturnMissile",
+     "icon": "Swain_E",
      "cooldown": [
       13,
       12,
@@ -278,6 +284,11 @@
    "spells": [
     {
      "name": "SwainR",
+     "icon": [
+      "Swain_R",
+      "Swain_R2",
+      "Swain_R2_No_Charge"
+     ],
      "cooldown": 120,
      "cost": 100,
      "castRange": 600,
@@ -327,6 +338,10 @@
     },
     {
      "name": "SwainRSoulFlare",
+     "icon": [
+      "Swain_R2",
+      "Swain_R2_No_Charge"
+     ],
      "cooldown": 8,
      "castRange": 1100,
      "canMoveWhileChanneling": true,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KogMawIcathianSurpriseReady",
+     "icon": "KogMaw_IcathianSurprise",
      "values": {
       "TooltipPassiveMS": 0.5,
       "TooltipPassiveDuration": 4
@@ -20,6 +21,7 @@
     },
     {
      "name": "KogMawIcathianDisplay",
+     "icon": "KogMaw_IcathianSurprise",
      "values": {
       "TooltipPassiveMS": 0.4,
       "TooltipPassiveDuration": 4
@@ -30,6 +32,7 @@
     },
     {
      "name": "KogMawIcathianSurprise",
+     "icon": "KogMaw_IcathianSurprise",
      "cooldown": 8,
      "cost": 70,
      "castRange": 600,
@@ -92,6 +95,7 @@
    "spells": [
     {
      "name": "KogMawQ",
+     "icon": "KogMaw_CausticSpittle",
      "cooldown": 7,
      "cost": 40,
      "castRange": 1200,
@@ -134,6 +138,7 @@
     },
     {
      "name": "KogMawQMis",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1200,
@@ -160,6 +165,7 @@
     },
     {
      "name": "KogMawCausticSpittle",
+     "icon": "KogMaw_CausticSpittle",
      "cooldown": 7,
      "cost": 60,
      "castRange": 625,
@@ -221,6 +227,7 @@
    "spells": [
     {
      "name": "KogMawBioArcaneBarrage",
+     "icon": "KogMaw_BioArcaneBarrage",
      "cooldown": 17,
      "cost": 40,
      "castRange": 530,
@@ -251,6 +258,7 @@
     },
     {
      "name": "KogMawBioArcaneBarrageAttack",
+     "icon": "KogMaw_BioArcaneBarrage",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 1800,
@@ -288,6 +296,7 @@
    "spells": [
     {
      "name": "KogMawVoidOoze",
+     "icon": "KogMaw_VoidOoze",
      "cooldown": 12,
      "cost": [
       55,
@@ -325,6 +334,7 @@
     },
     {
      "name": "KogMawVoidOozeMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1360,
      "missileSpeed": 1400,
@@ -364,6 +374,7 @@
    "spells": [
     {
      "name": "KogMawLivingArtillery",
+     "icon": "KogMaw_LivingArtillery",
      "cooldown": [
       2,
       1.5,

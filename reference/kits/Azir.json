@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AzirPassive",
+     "icon": "Azir_Passive",
      "cooldown": 90,
      "castRange": 700,
      "values": {
@@ -25,6 +26,7 @@
     },
     {
      "name": "AzirTowerClickChannel",
+     "icon": "Azir_Passive",
      "cooldown": 0,
      "castTime": 0.5,
      "castRange": 850,
@@ -61,6 +63,10 @@
    "spells": [
     {
      "name": "AzirQWrapper",
+     "icon": [
+      "Azir_Q",
+      "Azir_Q_Gray"
+     ],
      "cooldown": [
       14,
       12,
@@ -109,6 +115,7 @@
     },
     {
      "name": "AzirQ",
+     "icon": "Azir_Q",
      "cooldown": [
       10,
       9,
@@ -160,6 +167,7 @@
    "spells": [
     {
      "name": "AzirW",
+     "icon": "Azir_W",
      "cooldown": 1.5,
      "cost": [
       35,
@@ -214,6 +222,7 @@
     },
     {
      "name": "AzirWSelfMissile",
+     "icon": "Annie_Disintegrate",
      "cooldown": 60,
      "castRange": 1200,
      "missileSpeed": 1800,
@@ -231,6 +240,7 @@
     },
     {
      "name": "AzirWSpawnSoldier",
+     "icon": "Azir_W",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 2500,
@@ -277,6 +287,10 @@
    "spells": [
     {
      "name": "AzirEWrapper",
+     "icon": [
+      "Azir_E",
+      "Azir_E_Gray"
+     ],
      "cooldown": [
       22,
       20.5,
@@ -329,6 +343,7 @@
     },
     {
      "name": "AzirE",
+     "icon": "Azir_E",
      "cooldown": [
       19,
       18,
@@ -396,6 +411,7 @@
    "spells": [
     {
      "name": "AzirR",
+     "icon": "Azir_R",
      "cooldown": [
       120,
       105,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LuxIlluminationPassive",
+     "icon": "LuxIlluminatingFraulein",
      "cooldown": 0,
      "missileSpeed": 1400,
      "castRadius": 100,
@@ -23,6 +24,10 @@
     },
     {
      "name": "LuxIlluminatingFraulein",
+     "icon": [
+      "LuxIlluminatingFraulein",
+      ""
+     ],
      "cooldown": 0,
      "castRange": 622.7,
      "missileSpeed": 1400,
@@ -58,6 +63,10 @@
    "spells": [
     {
      "name": "LuxLightBinding",
+     "icon": [
+      "LuxCrashingBlitz2",
+      ""
+     ],
      "cost": 50,
      "castRange": 10000,
      "missileSpeed": 1200,
@@ -127,6 +136,10 @@
    "spells": [
     {
      "name": "LuxPrismaticWave",
+     "icon": [
+      "LuxPrismaWrap",
+      ""
+     ],
      "cooldown": [
       12,
       11.5,
@@ -225,6 +238,10 @@
    "spells": [
     {
      "name": "LuxLightStrikeKugel",
+     "icon": [
+      "LuxLightStrikeKugel",
+      ""
+     ],
      "cooldown": [
       10,
       9.5,
@@ -287,6 +304,10 @@
     },
     {
      "name": "LuxLightstrikeToggle",
+     "icon": [
+      "LuxLightStrikeKugel",
+      ""
+     ],
      "cooldown": [
       10,
       9.5,
@@ -340,6 +361,10 @@
    "spells": [
     {
      "name": "LuxR",
+     "icon": [
+      "LuxFinaleFunkeln",
+      ""
+     ],
      "cooldown": [
       60,
       50,
@@ -391,6 +416,10 @@
     },
     {
      "name": "LuxRMis",
+     "icon": [
+      "LuxFinaleFunkeln",
+      ""
+     ],
      "cooldown": 60,
      "castRange": 3500,
      "missileSpeed": 3000,

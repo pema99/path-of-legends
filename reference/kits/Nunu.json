@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NunuPassive",
+     "icon": "NunuPassive",
      "cooldown": 20,
      "cost": 40,
      "castRange": 20,
@@ -64,6 +65,7 @@
    "spells": [
     {
      "name": "NunuQ",
+     "icon": "NunuQ",
      "cooldown": [
       13,
       12,
@@ -142,6 +144,10 @@
    "spells": [
     {
      "name": "NunuW",
+     "icon": [
+      "NunuW1",
+      "NunuW2"
+     ],
      "cooldown": 14,
      "cost": [
       55,
@@ -207,6 +213,7 @@
     },
     {
      "name": "NunuW_Recast",
+     "icon": "NunuW2",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 1850,
@@ -285,6 +292,7 @@
    "spells": [
     {
      "name": "NunuE",
+     "icon": "NunuE",
      "cooldown": [
       14,
       13,
@@ -340,6 +348,7 @@
     },
     {
      "name": "NunuESnowballBurstFire",
+     "icon": "NunuE",
      "cooldown": 0.9,
      "castRange": 700,
      "missileSpeed": 1850,
@@ -353,6 +362,7 @@
     },
     {
      "name": "NunuESnowballMissile",
+     "icon": "NunuE",
      "cooldown": 0.6,
      "castRange": 700,
      "missileSpeed": 2000,
@@ -400,6 +410,7 @@
    "spells": [
     {
      "name": "NunuR",
+     "icon": "Nunu_R",
      "cooldown": [
       110,
       100,
@@ -444,6 +455,7 @@
     },
     {
      "name": "NunuR_Recast",
+     "icon": "NunuR",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 1850,

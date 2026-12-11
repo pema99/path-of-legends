@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MalphiteShield",
+     "icon": "Malphite_Passive",
      "formulas": {
       "PassiveCooldown": "levelBreakpoints(L1 8, +0/lvl; L7:+-1, L13:+-1)",
       "TotalShield": "0.1 × max health"
@@ -45,6 +46,7 @@
    "spells": [
     {
      "name": "SeismicShard",
+     "icon": "Malphite_Q",
      "cooldown": 8,
      "cost": [
       75,
@@ -96,7 +98,8 @@
      }
     },
     {
-     "name": "SeismicShardBuff"
+     "name": "SeismicShardBuff",
+     "icon": "Malphite_Q"
     }
    ]
   },
@@ -128,6 +131,7 @@
    "spells": [
     {
      "name": "Obduracy",
+     "icon": "Malphite_W",
      "cooldown": [
       10,
       9.5,
@@ -193,6 +197,7 @@
     },
     {
      "name": "MalphiteThunderclap",
+     "icon": "Malphite_W",
      "cooldown": 16,
      "cost": [
       55,
@@ -223,6 +228,7 @@
     },
     {
      "name": "MalphiteCleave",
+     "icon": "Malphite_W",
      "cooldown": 16,
      "cost": [
       55,
@@ -281,6 +287,7 @@
    "spells": [
     {
      "name": "Landslide",
+     "icon": "Malphite_E",
      "cooldown": 7,
      "cost": [
       55,
@@ -338,6 +345,7 @@
    "spells": [
     {
      "name": "UFSlash",
+     "icon": "Malphite_R",
      "cooldown": [
       130,
       115,
@@ -379,6 +387,7 @@
     },
     {
      "name": "UnstoppableForceStun",
+     "icon": "Malphite_R",
      "cooldown": 75,
      "cost": [
       100,

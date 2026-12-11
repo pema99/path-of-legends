@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "OrnnP",
+     "icon": "OrnnP",
      "cooldown": 0,
      "channelDuration": 4,
      "castRange": 600,
@@ -69,6 +70,7 @@
     },
     {
      "name": "OrnnPAllyItemGive",
+     "icon": "OrnnP",
      "cooldown": 0,
      "channelDuration": 4,
      "castRange": 600,
@@ -82,6 +84,7 @@
     },
     {
      "name": "OrnnPAllyItemReady",
+     "icon": "OrnnP",
      "cooldown": [
       150,
       115,
@@ -156,6 +159,7 @@
    "spells": [
     {
      "name": "OrnnQ",
+     "icon": "OrnnQ",
      "cooldown": [
       9,
       8.5,
@@ -229,6 +233,7 @@
    "spells": [
     {
      "name": "OrnnW",
+     "icon": "OrnnW",
      "cooldown": [
       12,
       11.5,
@@ -299,6 +304,7 @@
     },
     {
      "name": "OrnnVulnerableDebuff",
+     "icon": "OrnnR1",
      "cooldown": [
       150,
       115,
@@ -364,6 +370,7 @@
    "spells": [
     {
      "name": "OrnnE",
+     "icon": "OrnnE",
      "cooldown": [
       14,
       13.5,
@@ -428,6 +435,7 @@
    "spells": [
     {
      "name": "OrnnR",
+     "icon": "OrnnR1",
      "cooldown": [
       140,
       120,
@@ -467,6 +475,7 @@
     },
     {
      "name": "OrnnRCharge",
+     "icon": "OrnnR2",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1600,

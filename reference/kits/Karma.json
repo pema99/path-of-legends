@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KarmaPassive",
+     "icon": "Karma_Passive",
      "cooldown": [
       8,
       7,
@@ -62,6 +63,10 @@
    "spells": [
     {
      "name": "KarmaQ",
+     "icon": [
+      "Karma_Q1",
+      "Karma_Q2"
+     ],
      "cooldown": [
       9,
       8,
@@ -109,6 +114,7 @@
     },
     {
      "name": "KarmaQMissileMantra",
+     "icon": "Karma_Q2",
      "cooldown": 0,
      "castRange": 950,
      "missileSpeed": 1700,
@@ -116,6 +122,10 @@
     },
     {
      "name": "KarmaQMissileMantraSlow",
+     "icon": [
+      "Karma_E1",
+      "Karma_E2"
+     ],
      "cooldown": 12,
      "cost": [
       70,
@@ -155,6 +165,10 @@
     },
     {
      "name": "KarmaQMissileSlow",
+     "icon": [
+      "Karma_E1",
+      "Karma_E2"
+     ],
      "cooldown": 12,
      "cost": [
       70,
@@ -222,6 +236,10 @@
    "spells": [
     {
      "name": "KarmaSpiritBind",
+     "icon": [
+      "Karma_W1",
+      "Karma_W2"
+     ],
      "cooldown": 12,
      "cost": [
       55,
@@ -289,6 +307,10 @@
    "spells": [
     {
      "name": "KarmaSolKimShield",
+     "icon": [
+      "Karma_E1",
+      "Karma_E2"
+     ],
      "cooldown": [
       10,
       9.5,
@@ -326,6 +348,10 @@
     },
     {
      "name": "KarmaSolKimShieldLocket",
+     "icon": [
+      "Karma_E1",
+      "Karma_E2"
+     ],
      "cooldown": 12,
      "cost": [
       70,
@@ -417,6 +443,7 @@
    "spells": [
     {
      "name": "KarmaMantra",
+     "icon": "Karma_R",
      "cooldown": [
       40,
       38,

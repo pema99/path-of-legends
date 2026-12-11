@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "JinxPassiveMarker",
+     "icon": "Jinx_Passive",
      "values": {
       "BuffDuration": 6,
       "ASBuff": 25,
@@ -19,7 +20,8 @@
      }
     },
     {
-     "name": "JinxPassiveKillAttackSpeed"
+     "name": "JinxPassiveKillAttackSpeed",
+     "icon": "Jinx_Passive"
     }
    ]
   },
@@ -51,6 +53,10 @@
    "spells": [
     {
      "name": "JinxQ",
+     "icon": [
+      "Jinx_Q1",
+      "Jinx_Q2"
+     ],
      "cooldown": 0.9,
      "cost": 20,
      "castTime": 0.25,
@@ -85,6 +91,7 @@
     },
     {
      "name": "JinxQAttack",
+     "icon": "Jinx_Q1",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2000,
@@ -101,6 +108,7 @@
     },
     {
      "name": "JinxQAttack2",
+     "icon": "Jinx_Q1",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2000,
@@ -117,6 +125,7 @@
     },
     {
      "name": "JinxQCritAttack",
+     "icon": "Jinx_Q1",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2000,
@@ -161,6 +170,7 @@
    "spells": [
     {
      "name": "JinxW",
+     "icon": "Jinx_W",
      "cooldown": [
       8,
       7,
@@ -206,6 +216,7 @@
     },
     {
      "name": "JinxWMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.6,
      "castRange": 1500,
@@ -260,6 +271,7 @@
    "spells": [
     {
      "name": "JinxE",
+     "icon": "Jinx_E",
      "cooldown": [
       24,
       20.5,
@@ -291,10 +303,12 @@
      }
     },
     {
-     "name": "JinxEFireBurn"
+     "name": "JinxEFireBurn",
+     "icon": "Jinx_E_Debuff"
     },
     {
      "name": "JinxEMine",
+     "icon": "Caitlyn_YordleSnapTrap",
      "cooldown": 0,
      "castRange": 800,
      "missileSpeed": 1450,
@@ -314,10 +328,12 @@
      }
     },
     {
-     "name": "JinxEMineSnare"
+     "name": "JinxEMineSnare",
+     "icon": "Jinx_E"
     },
     {
      "name": "JinxEHit",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1200,
      "missileSpeed": 1100
@@ -346,6 +362,7 @@
    "spells": [
     {
      "name": "JinxR",
+     "icon": "Jinx_R",
      "cooldown": [
       85,
       65,
@@ -389,6 +406,7 @@
  "otherSpells": [
   {
    "name": "{9b5aa500}",
+   "icon": "JinxEkko64",
    "values": {
     "AH": 10
    }

@@ -10,6 +10,12 @@
    "spells": [
     {
      "name": "JaxPassive",
+     "icon": [
+      "JaxP",
+      "Jax_Fishing",
+      "Fish_1",
+      "Fish_2"
+     ],
      "useAnimatorFramerate": true,
      "values": {
       "BuffDuration": 2.5,
@@ -54,6 +60,7 @@
    "spells": [
     {
      "name": "JaxQ",
+     "icon": "JaxQ",
      "cooldown": [
       8,
       7.5,
@@ -108,6 +115,7 @@
    "spells": [
     {
      "name": "JaxW",
+     "icon": "JaxW",
      "cooldown": [
       7,
       6,
@@ -165,6 +173,7 @@
    "spells": [
     {
      "name": "JaxE",
+     "icon": "JaxE",
      "cooldown": [
       17,
       15,
@@ -230,6 +239,7 @@
    "spells": [
     {
      "name": "JaxR",
+     "icon": "JaxR",
      "cooldown": [
       110,
       100,
@@ -281,6 +291,7 @@
     },
     {
      "name": "JaxRPassiveAttack",
+     "icon": "JaxR",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 20,

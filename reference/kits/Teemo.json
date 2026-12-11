@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TeemoPassive",
+     "icon": "TeemoPassive",
      "values": {
       "AttackSpeedDuration": 5,
       "StealthCooldownDuration": 1.5
@@ -19,7 +20,8 @@
      }
     },
     {
-     "name": "TeemoPAttackSpeedBuff"
+     "name": "TeemoPAttackSpeedBuff",
+     "icon": "TeemoPassive_Buff"
     }
    ]
   },
@@ -51,6 +53,7 @@
    "spells": [
     {
      "name": "TeemoQ",
+     "icon": "TeemoQ",
      "cooldown": 7,
      "cost": [
       75,
@@ -117,6 +120,7 @@
    "spells": [
     {
      "name": "TeemoW",
+     "icon": "TeemoW",
      "cooldown": 14,
      "cost": 40,
      "castRange": 20,
@@ -141,7 +145,8 @@
      }
     },
     {
-     "name": "TeemoWPassiveCooldown"
+     "name": "TeemoWPassiveCooldown",
+     "icon": "TeemoW_Grey"
     }
    ]
   },
@@ -173,6 +178,7 @@
    "spells": [
     {
      "name": "TeemoE",
+     "icon": "TeemoE",
      "cooldown": 0,
      "castRange": 680,
      "missileSpeed": 1500,
@@ -211,6 +217,7 @@
     },
     {
      "name": "TeemoEAttack",
+     "icon": "1041_Long_Staff",
      "cooldown": 0,
      "castRange": 600,
      "missileSpeed": 1300,
@@ -219,6 +226,7 @@
     },
     {
      "name": "TeemoEDot",
+     "icon": "",
      "cooldown": 8,
      "cost": [
       35,
@@ -256,6 +264,7 @@
    "spells": [
     {
      "name": "TeemoR",
+     "icon": "TeemoR",
      "cooldown": 0.25,
      "cost": [
       55,
@@ -322,6 +331,7 @@
     },
     {
      "name": "TeemoRTrap",
+     "icon": "Teemo_R",
      "cooldown": 0.25,
      "castRange": 2000,
      "missileSpeed": 1000,

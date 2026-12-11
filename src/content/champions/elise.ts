@@ -13,7 +13,7 @@
  */
 import { simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Elise';
 type Form = 'human' | 'spider';
@@ -198,7 +198,7 @@ function formAbility(slot: Basic, targetsEnemy: boolean, human: FormSpell, spide
     icon,
     forms: [
       { name: human.name, icon },
-      { name: spider.name, icon },
+      { name: spider.name, icon: formIcon('Elise', `EliseSpider${slot}`) },
     ],
     maxRank: 5,
     targetsEnemy,

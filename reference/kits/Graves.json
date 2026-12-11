@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GravesPassive",
+     "icon": "GravesP",
      "values": {
       "CritDamageRatio": 0.5,
       "StructureDamageReduction": 0.25
@@ -54,6 +55,10 @@
    "spells": [
     {
      "name": "GravesQLineSpell",
+     "icon": [
+      "GravesQ",
+      ""
+     ],
      "cooldown": [
       13,
       11.25,
@@ -105,6 +110,10 @@
     },
     {
      "name": "GravesQZoneSpell",
+     "icon": [
+      "GravesBuckshot",
+      ""
+     ],
      "cooldown": 9,
      "cost": [
       55,
@@ -204,6 +213,10 @@
    "spells": [
     {
      "name": "GravesSmokeGrenade",
+     "icon": [
+      "GravesW",
+      ""
+     ],
      "cooldown": [
       26,
       24,
@@ -305,6 +318,10 @@
    "spells": [
     {
      "name": "GravesMove",
+     "icon": [
+      "GravesE",
+      ""
+     ],
      "cooldown": [
       16,
       15,
@@ -384,6 +401,10 @@
    "spells": [
     {
      "name": "GravesChargeShot",
+     "icon": [
+      "GravesR",
+      ""
+     ],
      "cooldown": [
       100,
       80,
@@ -449,6 +470,7 @@
     },
     {
      "name": "GravesChargeShotShot",
+     "icon": "GravesHighNoon",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1100,
@@ -466,6 +488,7 @@
     },
     {
      "name": "GravesChargeShotXplode",
+     "icon": "GravesHighNoon",
      "cooldown": 6,
      "castRadius": 700,
      "cantCancelWhileWindingUp": true,

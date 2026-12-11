@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AurelionSolPassive",
+     "icon": "AurelionSolP",
      "cooldown": 0,
      "values": {
       "QMaxHealthTrueDamagePerStack": 0.00031,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "AurelionSolQ",
+     "icon": "AurelionSolQ",
      "cooldown": 3,
      "cost": [
       40,
@@ -143,6 +145,10 @@
    "spells": [
     {
      "name": "AurelionSolW",
+     "icon": [
+      "AurelionSolW1",
+      "AurelionSolW2"
+     ],
      "cooldown": [
       22,
       20.5,
@@ -194,6 +200,7 @@
     },
     {
      "name": "AurelionSolWToggle",
+     "icon": "AurelionSolW2",
      "cooldown": 0,
      "missileSpeed": 828.5,
      "castRadius": 350,
@@ -259,6 +266,7 @@
    "spells": [
     {
      "name": "AurelionSolE",
+     "icon": "AurelionSolE",
      "cooldown": 12,
      "cost": 90,
      "castTime": 0.2,
@@ -320,6 +328,7 @@
     },
     {
      "name": "AurelionSolEToggle",
+     "icon": "AurelionSolE",
      "cooldown": [
       10,
       9.5,
@@ -373,6 +382,10 @@
    "spells": [
     {
      "name": "AurelionSolR",
+     "icon": [
+      "AurelionSolR1",
+      "AurelionSolR2"
+     ],
      "cooldown": [
       120,
       110,
@@ -417,6 +430,7 @@
     },
     {
      "name": "AurelionSolR2",
+     "icon": "AurelionSolR2",
      "cooldown": [
       120,
       110,

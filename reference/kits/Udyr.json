@@ -40,6 +40,7 @@
    "spells": [
     {
      "name": "UdyrQ",
+     "icon": "Udyr_Q",
      "cooldown": 6,
      "cost": 20,
      "castRange": 600,
@@ -109,7 +110,8 @@
      }
     },
     {
-     "name": "UdyrQActivation"
+     "name": "UdyrQActivation",
+     "icon": "Udyr_Q"
     },
     {
      "name": "UdyrQBounceMis",
@@ -172,6 +174,7 @@
    "spells": [
     {
      "name": "UdyrW",
+     "icon": "Udyr_W",
      "cooldown": 6,
      "cost": 40,
      "cantCancelWhileWindingUp": true,
@@ -223,7 +226,8 @@
      }
     },
     {
-     "name": "UdyrWActivation"
+     "name": "UdyrWActivation",
+     "icon": "Udyr_W"
     },
     {
      "name": "UdyrWAttack1",
@@ -272,6 +276,7 @@
    "spells": [
     {
      "name": "UdyrE",
+     "icon": "Udyr_E",
      "cooldown": 6,
      "cost": 40,
      "castRange": 600,
@@ -307,10 +312,12 @@
      }
     },
     {
-     "name": "UdyrEActivation"
+     "name": "UdyrEActivation",
+     "icon": "Udyr_E"
     },
     {
      "name": "UdyrEAttack",
+     "icon": "Udyr_E",
      "cooldown": 0,
      "castRange": 625,
      "missileSpeed": 467,
@@ -318,7 +325,8 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "UdyrEStunCheck"
+     "name": "UdyrEStunCheck",
+     "icon": "Udyr_E"
     }
    ]
   },
@@ -353,6 +361,7 @@
    "spells": [
     {
      "name": "UdyrR",
+     "icon": "Udyr_R",
      "cooldown": 6,
      "cost": 40,
      "castTime": 0.1,
@@ -394,6 +403,7 @@
     },
     {
      "name": "UdyrRActivation",
+     "icon": "Udyr_R",
      "cooldown": 6,
      "cost": [
       50,
@@ -435,6 +445,7 @@
     },
     {
      "name": "UdyrR2Activation",
+     "icon": "Udyr_R",
      "cooldown": 6,
      "cost": [
       50,
@@ -494,6 +505,7 @@
  "otherSpells": [
   {
    "name": "UdyrPassive",
+   "icon": "Udyr_P",
    "values": {
     "UdyrAHAmountPerCloudDragon": 6,
     "GlobalCD": 1.5,

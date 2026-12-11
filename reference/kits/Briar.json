@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "BriarP",
+     "icon": "BriarP",
      "values": {
       "BleedDuration": 5,
       "BleedTickRate": 0.5,
@@ -59,6 +60,7 @@
    "spells": [
     {
      "name": "BriarQ",
+     "icon": "BriarQ",
      "cooldown": [
       13,
       12,
@@ -125,6 +127,11 @@
    "spells": [
     {
      "name": "BriarW",
+     "icon": [
+      "BriarW",
+      "BriarW2",
+      "BriarWBuff"
+     ],
      "cooldown": [
       14,
       13,
@@ -204,6 +211,7 @@
     },
     {
      "name": "BriarWAttackSpell",
+     "icon": "BriarW2",
      "cooldown": 0,
      "castTime": 1,
      "missileSpeed": 20,
@@ -241,6 +249,7 @@
    "spells": [
     {
      "name": "BriarE",
+     "icon": "BriarE",
      "cooldown": 16,
      "channelDuration": 1,
      "canMoveWhileChanneling": true,
@@ -327,6 +336,10 @@
    "spells": [
     {
      "name": "BriarR",
+     "icon": [
+      "BriarR",
+      "BriarWBuff"
+     ],
      "cooldown": [
       120,
       100,

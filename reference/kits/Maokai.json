@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MaokaiPassive",
+     "icon": "Maokai_Passive",
      "values": {
       "PassiveCooldownReduction": 4,
       "PassiveHealthThreshold": 0.95,
@@ -56,6 +57,7 @@
    "spells": [
     {
      "name": "MaokaiQ",
+     "icon": "Maokai_Q",
      "cooldown": [
       7,
       6.5,
@@ -106,6 +108,7 @@
     },
     {
      "name": "MaokaiQMissile",
+     "icon": "Maokai_Q",
      "cooldown": 0,
      "castRange": 650,
      "missileSpeed": 1600,
@@ -142,6 +145,7 @@
    "spells": [
     {
      "name": "MaokaiW",
+     "icon": "Maokai_W",
      "cooldown": [
       14,
       13,
@@ -222,6 +226,7 @@
    "spells": [
     {
      "name": "MaokaiE",
+     "icon": "Maokai_E",
      "cooldown": [
       18,
       17,
@@ -275,6 +280,7 @@
     },
     {
      "name": "MaokaiEMissile",
+     "icon": "",
      "cooldown": 0,
      "castRange": 20000,
      "missileSpeed": 1500,
@@ -282,6 +288,7 @@
     },
     {
      "name": "MaokaiEMissileBrush",
+     "icon": "",
      "cooldown": 0,
      "castRange": 20000,
      "missileSpeed": 1500,
@@ -289,12 +296,14 @@
     },
     {
      "name": "MaokaiEMissileBrushTiny",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1500
     },
     {
      "name": "MaokaiEMissileBrushTiny2",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1500
@@ -323,6 +332,7 @@
    "spells": [
     {
      "name": "MaokaiR",
+     "icon": "Maokai_R",
      "cooldown": [
       130,
       110,
@@ -359,6 +369,7 @@
     },
     {
      "name": "MaokaiRMis",
+     "icon": "Maokai_R",
      "cooldown": 0,
      "castRange": 3000,
      "missileSpeed": 50,
@@ -367,6 +378,7 @@
     },
     {
      "name": "MaokaiRMisExtra",
+     "icon": "Maokai_R",
      "cooldown": 0,
      "castRange": 3000,
      "missileSpeed": 50,
@@ -375,6 +387,7 @@
     },
     {
      "name": "MaokaiRSoundMis",
+     "icon": "Maokai_R",
      "cooldown": 0,
      "castRange": 2200,
      "missileSpeed": 150,
@@ -382,7 +395,8 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "MaokaiRMoveSpeed"
+     "name": "MaokaiRMoveSpeed",
+     "icon": "Maokai_R"
     }
    ]
   }

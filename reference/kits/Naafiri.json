@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NaafiriP",
+     "icon": "Icons_Naafiri_P",
      "values": {
       "CooldownReduceOnKill": 1,
       "CooldownReduceOnAbilityHit": 4,
@@ -45,10 +46,12 @@
      }
     },
     {
-     "name": "NaafiriPackmateTaunt"
+     "name": "NaafiriPackmateTaunt",
+     "icon": ""
     },
     {
-     "name": "NaafiriPackmateRecalling"
+     "name": "NaafiriPackmateRecalling",
+     "icon": ""
     }
    ]
   },
@@ -80,6 +83,7 @@
    "spells": [
     {
      "name": "NaafiriQ",
+     "icon": "Icons_Naafiri_Q",
      "cooldown": [
       9,
       8.5,
@@ -150,6 +154,7 @@
     },
     {
      "name": "NaafiriQRecast",
+     "icon": "Icons_Naafiri_Q",
      "cooldown": [
       11,
       10,
@@ -163,7 +168,8 @@
      "useAnimatorFramerate": true
     },
     {
-     "name": "NaafiriQBleed"
+     "name": "NaafiriQBleed",
+     "icon": "Icons_Naafiri_Q"
     }
    ]
   },
@@ -195,6 +201,7 @@
    "spells": [
     {
      "name": "NaafiriR",
+     "icon": "Icons_Naafiri_R",
      "cooldown": [
       26,
       24,
@@ -259,6 +266,7 @@
    "spells": [
     {
      "name": "NaafiriE",
+     "icon": "Icons_Naafiri_E",
      "cooldown": [
       11,
       10,
@@ -323,6 +331,7 @@
    "spells": [
     {
      "name": "NaafiriW",
+     "icon": "Icons_Naafiri_W",
      "cooldown": [
       110,
       95,

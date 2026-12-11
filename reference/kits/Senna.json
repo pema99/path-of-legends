@@ -10,6 +10,14 @@
    "spells": [
     {
      "name": "SennaPassive",
+     "icon": [
+      "Senna_Passive",
+      "Senna_PassiveHaste",
+      "Senna_Quest_Lucian",
+      "Senna_Quest_Senna",
+      "Senna_Quest_Thresh",
+      "Senna_Quest_Active"
+     ],
      "values": {
       "ADPerStack": 0.75,
       "StacksForBonus": 20,
@@ -75,6 +83,7 @@
    "spells": [
     {
      "name": "SennaQ",
+     "icon": "Senna_Q",
      "cooldown": 15,
      "cost": [
       80,
@@ -156,6 +165,7 @@
    "spells": [
     {
      "name": "SennaW",
+     "icon": "Senna_W",
      "cooldown": 11,
      "cost": [
       55,
@@ -220,6 +230,10 @@
    "spells": [
     {
      "name": "SennaE",
+     "icon": [
+      "Senna_E",
+      "Senna_E2"
+     ],
      "cooldown": [
       26,
       24.5,
@@ -279,6 +293,10 @@
    "spells": [
     {
      "name": "SennaR",
+     "icon": [
+      "Senna_R",
+      "Senna_R2"
+     ],
      "cooldown": [
       140,
       120,
@@ -312,6 +330,7 @@
     },
     {
      "name": "SennaRAlly",
+     "icon": "Senna_R",
      "cooldown": 0,
      "castTime": 0.5,
      "castRange": 25000,
@@ -321,6 +340,7 @@
     },
     {
      "name": "SennaRWarningMis",
+     "icon": "Senna_R",
      "cooldown": 0,
      "castTime": 0.5,
      "castRange": 25000,

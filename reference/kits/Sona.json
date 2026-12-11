@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SonaPassive",
+     "icon": "Sona_Passive_Charged",
      "values": {
       "TempoDuration": 2,
       "PowerChordPassiveCountMax": 3,
@@ -24,12 +25,14 @@
     },
     {
      "name": "SonaPassiveAttack",
+     "icon": "Sona_Passive_Charged",
      "cooldown": 0,
      "castRange": 550,
      "missileSpeed": 1500
     },
     {
      "name": "SonaPMissile3",
+     "icon": "Sona_Passive_Charged",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1300,
@@ -37,6 +40,7 @@
     },
     {
      "name": "SonaPMissile2",
+     "icon": "Sona_Passive_Charged",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1300,
@@ -44,6 +48,7 @@
     },
     {
      "name": "SonaPMissile",
+     "icon": "Sona_Passive_Charged",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1300,
@@ -79,6 +84,7 @@
    "spells": [
     {
      "name": "SonaQ",
+     "icon": "Sona_Q",
      "cooldown": 8,
      "cost": [
       55,
@@ -122,6 +128,7 @@
     },
     {
      "name": "SonaQMissile",
+     "icon": "Sona_Q",
      "cooldown": 4,
      "castRange": 10000,
      "missileSpeed": 1300,
@@ -158,6 +165,7 @@
    "spells": [
     {
      "name": "SonaW",
+     "icon": "Sona_W",
      "cost": [
       85,
       90,
@@ -244,6 +252,7 @@
    "spells": [
     {
      "name": "SonaE",
+     "icon": "Sona_E",
      "cooldown": 14,
      "cost": 65,
      "castRange": 1000,
@@ -297,6 +306,7 @@
    "spells": [
     {
      "name": "SonaR",
+     "icon": "Sona_R",
      "cooldown": [
       140,
       120,

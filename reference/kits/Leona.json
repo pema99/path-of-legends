@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LeonaSunlightPassive",
+     "icon": "LeonaP",
      "values": {
       "MarkDuration": 2.5
      },
@@ -18,7 +19,8 @@
      }
     },
     {
-     "name": "LeonaSunlight"
+     "name": "LeonaSunlight",
+     "icon": "LeonaP"
     }
    ]
   },
@@ -50,6 +52,7 @@
    "spells": [
     {
      "name": "LeonaShieldOfDaybreak",
+     "icon": "LeonaQ",
      "cooldown": 5,
      "cost": [
       35,
@@ -143,6 +146,7 @@
    "spells": [
     {
      "name": "LeonaSolarBarrier",
+     "icon": "LeonaW",
      "cooldown": [
       14,
       13,
@@ -249,6 +253,7 @@
    "spells": [
     {
      "name": "LeonaZenithBlade",
+     "icon": "LeonaE",
      "cooldown": [
       12,
       10.5,
@@ -295,6 +300,7 @@
     },
     {
      "name": "LeonaZenithBladeMissile",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -348,6 +354,7 @@
    "spells": [
     {
      "name": "LeonaSolarFlare",
+     "icon": "LeonaR",
      "cooldown": [
       90,
       75,

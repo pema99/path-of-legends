@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "FioraPassive",
+     "icon": "Fiora_P",
      "castRange": 1100,
      "values": {
       "PassiveDamageADRatio": 0.0004,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "FioraQ",
+     "icon": "Fiora_Q",
      "cooldown": [
       13,
       11.25,
@@ -113,6 +115,7 @@
    "spells": [
     {
      "name": "FioraW",
+     "icon": "Fiora_W",
      "cooldown": [
       24,
       22,
@@ -187,6 +190,7 @@
    "spells": [
     {
      "name": "FioraE",
+     "icon": "Fiora_E",
      "cooldown": [
       11,
       10,
@@ -258,6 +262,7 @@
    "spells": [
     {
      "name": "FioraR",
+     "icon": "Fiora_R",
      "cooldown": [
       110,
       90,

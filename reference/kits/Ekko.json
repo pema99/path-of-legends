@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "EkkoPassive",
+     "icon": "Ekko_P",
      "values": {
       "ModesMultiplier": 1,
       "MonsterMod": 2.7,
@@ -54,6 +55,7 @@
    "spells": [
     {
      "name": "EkkoQ",
+     "icon": "Ekko_Q",
      "cooldown": [
       9,
       8.5,
@@ -221,6 +223,7 @@
    "spells": [
     {
      "name": "EkkoW",
+     "icon": "Ekko_W",
      "cooldown": [
       22,
       20,
@@ -282,7 +285,8 @@
      }
     },
     {
-     "name": "EkkoWPassive"
+     "name": "EkkoWPassive",
+     "icon": "Ekko_W"
     },
     {
      "name": "EkkoWShield"
@@ -317,6 +321,7 @@
    "spells": [
     {
      "name": "EkkoE",
+     "icon": "Ekko_E",
      "cooldown": [
       9,
       8.5,
@@ -412,6 +417,7 @@
    "spells": [
     {
      "name": "EkkoR",
+     "icon": "Ekko_R",
      "cooldown": [
       110,
       80,
@@ -450,6 +456,7 @@
  "otherSpells": [
   {
    "name": "{a42ed704}",
+   "icon": "JinxEkko64",
    "values": {
     "AH": 10
    }

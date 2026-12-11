@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KarthusDeathDefied",
+     "icon": "Karthus_Passive",
      "values": {
       "PassiveDuration": 7
      }
@@ -44,6 +45,10 @@
    "spells": [
     {
      "name": "KarthusLayWasteA1",
+     "icon": [
+      "Karthus_Q",
+      "Karthus_Q_OnCooldown"
+     ],
      "cooldown": 0,
      "cost": [
       25,
@@ -87,6 +92,7 @@
     },
     {
      "name": "KarthusLayWaste2",
+     "icon": "",
      "cooldown": 1,
      "cost": [
       26,
@@ -113,6 +119,7 @@
     },
     {
      "name": "KarthusLayWasteA2",
+     "icon": "Karthus_Q",
      "cooldown": 1,
      "cost": [
       26,
@@ -139,6 +146,7 @@
     },
     {
      "name": "KarthusLayWasteA3",
+     "icon": "Karthus_Q",
      "cooldown": 1,
      "cost": [
       26,
@@ -165,6 +173,7 @@
     },
     {
      "name": "KarthusLayWasteDeadA1",
+     "icon": "Karthus_Q",
      "cooldown": 1,
      "cost": [
       26,
@@ -191,6 +200,7 @@
     },
     {
      "name": "KarthusLayWasteDeadA2",
+     "icon": "Karthus_Q",
      "cooldown": 1,
      "cost": [
       26,
@@ -217,6 +227,7 @@
     },
     {
      "name": "KarthusLayWasteDeadA3",
+     "icon": "Karthus_Q",
      "cooldown": 1,
      "cost": [
       26,
@@ -243,6 +254,7 @@
     },
     {
      "name": "KarthusLayWasteExtra",
+     "icon": "",
      "cooldown": 1,
      "castRange": 900,
      "missileSpeed": 20,
@@ -288,6 +300,7 @@
    "spells": [
     {
      "name": "KarthusWallOfPain",
+     "icon": "Karthus_W",
      "cooldown": 15,
      "cost": 70,
      "castTime": 0.25,
@@ -337,6 +350,7 @@
     },
     {
      "name": "KarthusWallOfPain2",
+     "icon": "Karthus_W",
      "cooldown": 15,
      "cost": 70,
      "castTime": 0.25,
@@ -367,6 +381,7 @@
     },
     {
      "name": "KarthusWallofPainExtra",
+     "icon": "",
      "cooldown": 22,
      "castRange": 1000,
      "missileSpeed": 1600,
@@ -398,6 +413,7 @@
     },
     {
      "name": "KarthusWallOfPainExtra2",
+     "icon": "",
      "cooldown": 22,
      "castRange": 1000,
      "missileSpeed": 1600,
@@ -457,6 +473,7 @@
    "spells": [
     {
      "name": "KarthusDefile",
+     "icon": "Karthus_E",
      "cooldown": 0.5,
      "cost": [
       42,
@@ -512,6 +529,7 @@
     },
     {
      "name": "KarthusDefileSoundDummy2",
+     "icon": "Karthus_E",
      "cooldown": 0.5,
      "castTime": 0.25,
      "castRange": 550,
@@ -539,6 +557,7 @@
     },
     {
      "name": "KarthusDefile2",
+     "icon": "Karthus_E",
      "cooldown": 0.5,
      "cost": [
       42,
@@ -595,6 +614,7 @@
    "spells": [
     {
      "name": "KarthusFallenOne",
+     "icon": "Karthus_R",
      "cooldown": [
       200,
       180,
@@ -620,6 +640,7 @@
     },
     {
      "name": "KarthusFallenOne2",
+     "icon": "Karthus_R",
      "cooldown": [
       200,
       180,
@@ -650,6 +671,7 @@
     },
     {
      "name": "KarthusFallenOneExtra",
+     "icon": "",
      "cooldown": [
       180,
       150,
@@ -673,6 +695,7 @@
     },
     {
      "name": "KarthusFallenOneExtra2",
+     "icon": "",
      "cooldown": [
       180,
       150,
@@ -696,6 +719,7 @@
     },
     {
      "name": "KarthusLayWaste",
+     "icon": "",
      "cooldown": 1,
      "cost": [
       26,

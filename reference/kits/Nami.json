@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NamiPassive",
+     "icon": "NamiPassive",
      "values": {
       "FlatMS": 100,
       "BuffDuration": 1.5,
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "NamiQ",
+     "icon": "NamiQ",
      "cooldown": [
       12,
       11,
@@ -90,6 +92,7 @@
     },
     {
      "name": "NamiQDebuff",
+     "icon": "ZiggsQ",
      "cooldown": [
       6,
       5.5,
@@ -121,6 +124,7 @@
     },
     {
      "name": "NamiQMissile",
+     "icon": "",
      "cooldown": 0,
      "castRange": 1625,
      "missileSpeed": 2500,
@@ -157,6 +161,7 @@
    "spells": [
     {
      "name": "NamiW",
+     "icon": "NamiW",
      "cost": [
       75,
       80,
@@ -198,6 +203,7 @@
     },
     {
      "name": "NamiWAlly",
+     "icon": "NamiW",
      "cooldown": 9,
      "castTime": 0.25,
      "castRange": 2000,
@@ -207,6 +213,7 @@
     },
     {
      "name": "NamiWEnemy",
+     "icon": "NamiW",
      "cooldown": 9,
      "castTime": 0.25,
      "castRange": 2000,
@@ -262,6 +269,7 @@
    "spells": [
     {
      "name": "NamiE",
+     "icon": "NamiE",
      "cooldown": 11,
      "cost": [
       60,
@@ -345,6 +353,7 @@
    "spells": [
     {
      "name": "NamiR",
+     "icon": "NamiR",
      "cooldown": [
       120,
       110,
@@ -392,6 +401,7 @@
     },
     {
      "name": "NamiRMissile",
+     "icon": "",
      "cooldown": 0,
      "castRange": 2750,
      "missileSpeed": 850,

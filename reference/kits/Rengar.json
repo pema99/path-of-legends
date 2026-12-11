@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RengarPassive",
+     "icon": "Rengar_P",
      "values": {
       "MaxFerocity": 4,
       "InCombatTimer": 10,
@@ -53,6 +54,7 @@
    "spells": [
     {
      "name": "RengarQ",
+     "icon": "RengarQ",
      "cooldown": 0.25,
      "castRange": 25000,
      "missileSpeed": 3000,
@@ -94,6 +96,7 @@
     },
     {
      "name": "RengarQEmp",
+     "icon": "RengarQEmp",
      "cooldown": 0.25,
      "castRange": 25000,
      "missileSpeed": 3000,
@@ -131,6 +134,7 @@
    "spells": [
     {
      "name": "RengarW",
+     "icon": "Rengar_W",
      "cooldown": 0.25,
      "castRange": 450,
      "castRadius": 400,
@@ -166,6 +170,7 @@
     },
     {
      "name": "RengarWEmp",
+     "icon": "Rengar_W_Emp",
      "cooldown": 0.5,
      "castRange": 450,
      "castRadius": 400,
@@ -202,6 +207,7 @@
    "spells": [
     {
      "name": "RengarE",
+     "icon": "Rengar_E",
      "cooldown": 0.25,
      "castTime": 0.25,
      "castRange": 25000,
@@ -236,6 +242,7 @@
     },
     {
      "name": "RengarEMis",
+     "icon": "Rengar_E",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1000,
@@ -270,6 +277,7 @@
    "spells": [
     {
      "name": "RengarR",
+     "icon": "Rengar_R",
      "cooldown": [
       100,
       90,

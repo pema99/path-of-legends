@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "HeimerdingerPassive",
+     "icon": "Heimerdinger_Passive",
      "values": {
       "MovementSpeed": 0.2
      },
@@ -19,6 +20,7 @@
     },
     {
      "name": "HeimerdingerPassiveSpeed",
+     "icon": "Heimerdinger_Passive",
      "values": {
       "MovementSpeed": 0.2
      },
@@ -56,6 +58,10 @@
    "spells": [
     {
      "name": "HeimerdingerQ",
+     "icon": [
+      "Heimerdinger_Q1",
+      "Heimerdinger_Q2"
+     ],
      "cooldown": 1,
      "cost": 20,
      "castRange": 350,
@@ -149,6 +155,10 @@
    "spells": [
     {
      "name": "HeimerdingerW",
+     "icon": [
+      "Heimerdinger_W1",
+      "Heimerdinger_W2"
+     ],
      "cooldown": [
       11,
       10,
@@ -279,6 +289,10 @@
    "spells": [
     {
      "name": "HeimerdingerE",
+     "icon": [
+      "Heimerdinger_E1",
+      "Heimerdinger_E2"
+     ],
      "cooldown": 11,
      "cost": 85,
      "castTime": 0.25,
@@ -305,6 +319,7 @@
     },
     {
      "name": "HeimerdingerESpell",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -335,6 +350,7 @@
     },
     {
      "name": "HeimerdingerESpell_ult",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -365,6 +381,7 @@
     },
     {
      "name": "HeimerdingerESpell_ult2",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -395,6 +412,10 @@
     },
     {
      "name": "HeimerdingerE_Ult",
+     "icon": [
+      "Heimerdinger_E1",
+      "Heimerdinger_E2"
+     ],
      "cooldown": [
       18,
       16,
@@ -428,6 +449,7 @@
     },
     {
      "name": "HeimerdingerESpell_ult3",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -480,6 +502,7 @@
    "spells": [
     {
      "name": "HeimerdingerR",
+     "icon": "Heimerdinger_R",
      "cooldown": [
       100,
       85,
@@ -585,6 +608,7 @@
     },
     {
      "name": "HeimerdingerQUlt",
+     "icon": "Heimerdinger_Q2",
      "cooldown": 1,
      "castRange": 450,
      "missileSpeed": 1450,
@@ -594,6 +618,7 @@
     },
     {
      "name": "HeimerdingerEUlt",
+     "icon": "Heimerdinger_E2",
      "cooldown": [
       18,
       16,
@@ -616,6 +641,7 @@
     },
     {
      "name": "HeimerdingerWUlt",
+     "icon": "Heimerdinger_W2",
      "cooldown": [
       11,
       10,
@@ -655,6 +681,7 @@
  "otherSpells": [
   {
    "name": "{b4cf2b74}",
+   "icon": "JhinQuestVictory",
    "values": {
     "ShieldMaxPer": 0.15,
     "TurretRange": 300

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "EvelynnPassive",
+     "icon": "Evelynn_Passive",
      "values": {
       "DemonShadeTimer": 4,
       "StealthDropTimer": 1.5
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "EvelynnQ",
+     "icon": "Evelynn_Q1",
      "cooldown": 4,
      "cost": [
       45,
@@ -123,6 +125,7 @@
     },
     {
      "name": "EvelynnQ2",
+     "icon": "Evelynn_Q2",
      "cooldown": 0.5,
      "castRange": 550,
      "cantCancelWhileWindingUp": true,
@@ -205,6 +208,7 @@
    "spells": [
     {
      "name": "EvelynnW",
+     "icon": "Evelynn_W",
      "cooldown": [
       15,
       14,
@@ -366,6 +370,7 @@
    "spells": [
     {
      "name": "EvelynnE",
+     "icon": "Evelynn_E1",
      "cooldown": 8,
      "cost": [
       45,
@@ -450,6 +455,7 @@
     },
     {
      "name": "EvelynnE2",
+     "icon": "Evelynn_E2",
      "cooldown": 8,
      "cost": [
       45,
@@ -505,6 +511,7 @@
     },
     {
      "name": "EvelynnE2Dash",
+     "icon": "Evelynn_Ravage",
      "cooldown": 0,
      "castRange": 1000,
      "useAnimatorFramerate": true,
@@ -536,6 +543,7 @@
    "spells": [
     {
      "name": "EvelynnR",
+     "icon": "Evelynn_R",
      "cooldown": [
       120,
       100,

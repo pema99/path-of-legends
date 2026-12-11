@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ShacoPassive",
+     "icon": "Jester_CarefulStrikes",
      "cooldown": 0,
      "values": {
       "PerUnitCD": 3,
@@ -58,6 +59,7 @@
    "spells": [
     {
      "name": "Deceive",
+     "icon": "Jester_ManiacalCloak2",
      "cooldown": [
       13,
       12.5,
@@ -124,6 +126,7 @@
    "spells": [
     {
      "name": "JackInTheBox",
+     "icon": "Jester_DeathWard",
      "cooldown": 15,
      "cost": [
       65,
@@ -208,6 +211,7 @@
    "spells": [
     {
      "name": "TwoShivPoison",
+     "icon": "Jester_IncrediblyPrecise",
      "cooldown": 8,
      "cost": 75,
      "castRange": 625,
@@ -264,6 +268,7 @@
    "spells": [
     {
      "name": "HallucinateFull",
+     "icon": "Jester_HallucinogenBomb",
      "cooldown": [
       100,
       90,
@@ -312,6 +317,7 @@
     },
     {
      "name": "Hallucinate",
+     "icon": "Jester_HallucinogenBomb",
      "cooldown": [
       100,
       90,
@@ -339,6 +345,7 @@
     },
     {
      "name": "HallucinateGuide",
+     "icon": "Jester_HallucinogenBomb_R",
      "cooldown": 0,
      "castRange": 20000,
      "castRadius": 250.3,

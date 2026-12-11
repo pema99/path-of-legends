@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "MilioPassive",
+     "icon": [
+      "Milio_P",
+      "Milio_P2"
+     ],
      "cooldown": 0,
      "castRange": 25000,
      "canMoveWhileChanneling": true,
@@ -54,6 +58,7 @@
    "spells": [
     {
      "name": "MilioQ",
+     "icon": "Milio_Q",
      "cost": [
       55,
       60,
@@ -99,16 +104,19 @@
     },
     {
      "name": "MilioQHit",
+     "icon": "Milio_Q",
      "cooldown": 0,
      "castRange": 1000
     },
     {
      "name": "MilioQHitMinion",
+     "icon": "Milio_Q",
      "cooldown": 0,
      "castRange": 1000
     },
     {
-     "name": "MilioQSlow"
+     "name": "MilioQSlow",
+     "icon": "Milio_Q"
     }
    ]
   },
@@ -140,6 +148,7 @@
    "spells": [
     {
      "name": "MilioW",
+     "icon": "Milio_W",
      "cooldown": [
       29,
       27,
@@ -186,6 +195,7 @@
     },
     {
      "name": "MilioWRetarget",
+     "icon": "Milio_W2",
      "cooldown": 0.5,
      "castRange": 3000,
      "canMoveWhileChanneling": true
@@ -220,6 +230,7 @@
    "spells": [
     {
      "name": "MilioE",
+     "icon": "Milio_E",
      "cooldown": 0.5,
      "cost": [
       60,
@@ -287,6 +298,7 @@
    "spells": [
     {
      "name": "MilioR",
+     "icon": "Milio_R",
      "cooldown": [
       160,
       145,

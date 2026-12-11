@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RapidReload",
+     "icon": "Corki_RapidReload",
      "values": {
       "AttackConversion": 0.2,
       "InitialCD": 10,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "PhosphorusBomb",
+     "icon": "Corki_PhosphorusBomb",
      "cooldown": [
       9,
       8.5,
@@ -87,6 +89,7 @@
     },
     {
      "name": "PhosphorusBombMissile",
+     "icon": "Corki_PhosphorusBomb",
      "cooldown": [
       12,
       11,
@@ -101,6 +104,7 @@
     },
     {
      "name": "PhosphorusBombMissileMin",
+     "icon": "Corki_PhosphorusBomb",
      "cooldown": [
       12,
       11,
@@ -143,6 +147,7 @@
    "spells": [
     {
      "name": "CarpetBomb",
+     "icon": "Corki_Valkyrie",
      "cooldown": [
       20,
       18,
@@ -215,6 +220,7 @@
    "spells": [
     {
      "name": "GGun",
+     "icon": "Corki_GatlingGun",
      "cooldown": 12,
      "cost": [
       55,
@@ -254,6 +260,7 @@
     },
     {
      "name": "GGSpray",
+     "icon": "Annie_Incinerate",
      "cooldown": 0,
      "castRange": 450,
      "missileSpeed": 1500,
@@ -293,6 +300,10 @@
    "spells": [
     {
      "name": "MissileBarrage",
+     "icon": [
+      "Corki_MissileBarrage",
+      "Corki_R_BigOne"
+     ],
      "cooldown": 2,
      "cost": 35,
      "castRange": 25000,

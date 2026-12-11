@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KhazixPassive",
+     "icon": "Khazix_P",
      "cooldown": 0,
      "castRadius": 20,
      "cantCancelWhileWindingUp": true,
@@ -24,7 +25,8 @@
      }
     },
     {
-     "name": "KhazixPDamage"
+     "name": "KhazixPDamage",
+     "icon": "Khazix_P"
     }
    ]
   },
@@ -56,6 +58,7 @@
    "spells": [
     {
      "name": "KhazixQ",
+     "icon": "Khazix_Q",
      "cooldown": 4,
      "cost": 20,
      "castTime": 0.25,
@@ -89,10 +92,12 @@
      }
     },
     {
-     "name": "KhazixQDR"
+     "name": "KhazixQDR",
+     "icon": "Khazix_Q"
     },
     {
      "name": "KhazixQLong",
+     "icon": "Khazix_Q_red",
      "cooldown": 4,
      "cost": 20,
      "castTime": 0.25,
@@ -116,6 +121,7 @@
     },
     {
      "name": "KhazixQEvo",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
@@ -164,6 +170,7 @@
    "spells": [
     {
      "name": "KhazixW",
+     "icon": "Khazix_W",
      "cooldown": 9,
      "cost": [
       60,
@@ -222,16 +229,19 @@
     },
     {
      "name": "KhazixWEvo",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
      "useAnimatorFramerate": true
     },
     {
-     "name": "KhazixWEvoSlow"
+     "name": "KhazixWEvoSlow",
+     "icon": "Khazix_W_red"
     },
     {
      "name": "KhazixWLong",
+     "icon": "Khazix_W_red",
      "cooldown": 9,
      "cost": [
       60,
@@ -337,6 +347,7 @@
    "spells": [
     {
      "name": "KhazixE",
+     "icon": "Khazix_E",
      "cooldown": [
       20,
       18,
@@ -389,6 +400,7 @@
     },
     {
      "name": "KhazixELong",
+     "icon": "Khazix_E_red",
      "cooldown": [
       20,
       18,
@@ -422,6 +434,7 @@
     },
     {
      "name": "KhazixEEvo",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
@@ -493,6 +506,10 @@
    "spells": [
     {
      "name": "KhazixR",
+     "icon": [
+      "Khazix_R",
+      "Khazix_R_red"
+     ],
      "cooldown": [
       100,
       85,
@@ -526,6 +543,7 @@
     },
     {
      "name": "KhazixREvo",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,

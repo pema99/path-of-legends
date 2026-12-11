@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RyzePassive",
+     "icon": "Ryze_P",
      "cooldown": 0,
      "castRange": 625,
      "missileSpeed": 1200,
@@ -72,6 +73,7 @@
    "spells": [
     {
      "name": "RyzeQWrapper",
+     "icon": "Ryze_Q",
      "cooldown": 5,
      "cost": [
       38,
@@ -118,6 +120,7 @@
     },
     {
      "name": "RyzeQ",
+     "icon": "Ryze_Q",
      "cooldown": 6,
      "castTime": 0.25,
      "castRange": 1000,
@@ -150,6 +153,7 @@
     },
     {
      "name": "RyzeQMissile",
+     "icon": "Ryze_Q",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -170,6 +174,7 @@
     },
     {
      "name": "RyzeQMS",
+     "icon": "Ryze_Q_Shield",
      "cooldown": 0,
      "castRange": 625,
      "missileSpeed": 1200,
@@ -222,6 +227,7 @@
    "spells": [
     {
      "name": "RyzeW",
+     "icon": "Ryze_W",
      "cooldown": [
       11,
       10.5,
@@ -286,6 +292,7 @@
    "spells": [
     {
      "name": "RyzeE",
+     "icon": "Ryze_E",
      "cooldown": [
       3.5,
       3.25,
@@ -361,6 +368,7 @@
    "spells": [
     {
      "name": "RyzeR",
+     "icon": "Ryze_R",
      "cooldown": [
       180,
       160,
@@ -395,6 +403,7 @@
     },
     {
      "name": "RyzeR2",
+     "icon": "Ryze_P",
      "cooldown": 0,
      "castTime": 0.75,
      "castRange": 2500,
@@ -421,6 +430,7 @@
     },
     {
      "name": "RyzeRChannel",
+     "icon": "Ryze_R",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 1700,

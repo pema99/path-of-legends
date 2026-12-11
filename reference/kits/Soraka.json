@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "Consecration_Self",
+     "icon": "Soraka_Passive",
      "castRange": 2500,
      "values": {
       "MovementSpeed": 0.9,
@@ -46,6 +47,7 @@
    "spells": [
     {
      "name": "SorakaQ",
+     "icon": "Soraka_Q",
      "cooldown": [
       8,
       7,
@@ -157,6 +159,7 @@
    "spells": [
     {
      "name": "SorakaW",
+     "icon": "Soraka_W",
      "cooldown": [
       6,
       5,
@@ -229,6 +232,7 @@
    "spells": [
     {
      "name": "SorakaE",
+     "icon": "Soraka_E",
      "cooldown": [
       20,
       19,
@@ -293,6 +297,7 @@
    "spells": [
     {
      "name": "SorakaR",
+     "icon": "Soraka_R",
      "cooldown": [
       150,
       135,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KatarinaPassive",
+     "icon": "Katarina_Passive",
      "castRange": 340,
      "values": {
       "ResetWindow": 3,
@@ -25,6 +26,7 @@
     },
     {
      "name": "KatarinaDaggerPickupPBAoE",
+     "icon": "Katarina_DaggerSpin",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -62,6 +64,7 @@
    "spells": [
     {
      "name": "KatarinaQ",
+     "icon": "Katarina_Q",
      "cooldown": [
       11,
       10,
@@ -157,6 +160,7 @@
    "spells": [
     {
      "name": "KatarinaW",
+     "icon": "Katarina_W",
      "cooldown": [
       15,
       14,
@@ -190,6 +194,7 @@
     },
     {
      "name": "KatarinaWDaggerArc",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 225
@@ -224,6 +229,7 @@
    "spells": [
     {
      "name": "KatarinaEWrapper",
+     "icon": "Katarina_E",
      "cooldown": [
       12,
       11,
@@ -261,6 +267,7 @@
     },
     {
      "name": "KatarinaE",
+     "icon": "Katarina_E",
      "cooldown": 1,
      "castTime": 0.15,
      "castRange": 725,
@@ -269,6 +276,7 @@
     },
     {
      "name": "KatarinaEDagger",
+     "icon": "Katarina_E",
      "cooldown": 1,
      "castTime": 0.15,
      "castRange": 800,
@@ -306,6 +314,10 @@
    "spells": [
     {
      "name": "KatarinaR",
+     "icon": [
+      "Katarina_R",
+      "Katarina_R_CannotCast"
+     ],
      "cooldown": [
       75,
       60,
@@ -341,6 +353,7 @@
     },
     {
      "name": "KatarinaRMis",
+     "icon": "Katarina_DeathLotus",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2400,
@@ -349,6 +362,7 @@
     },
     {
      "name": "KatarinaRTrigger",
+     "icon": "Katarina_DeathLotus",
      "cooldown": 0,
      "castRange": 11100,
      "missileSpeed": 1600,
@@ -369,6 +383,7 @@
     },
     {
      "name": "KatarinaRTriggerSound",
+     "icon": "Katarina_DeathLotus",
      "cooldown": 0,
      "castRange": 11100,
      "missileSpeed": 1600,

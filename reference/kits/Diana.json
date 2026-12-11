@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "DianaPassive",
+     "icon": "Diana_Passive_LunarBlade",
      "cooldown": [
       28,
       24,
@@ -34,7 +35,8 @@
      }
     },
     {
-     "name": "DianaAttackSpeed"
+     "name": "DianaAttackSpeed",
+     "icon": "Diana_Passive_LunarBlade"
     }
    ]
   },
@@ -66,6 +68,7 @@
    "spells": [
     {
      "name": "DianaQ",
+     "icon": "Diana_Q_MoonsEdge",
      "cooldown": [
       8,
       7.5,
@@ -99,6 +102,7 @@
     },
     {
      "name": "DianaQInnerMissile",
+     "icon": "DianaNew_Q_MoonsEdge",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 1500,
@@ -106,6 +110,7 @@
     },
     {
      "name": "DianaQOuterMissile",
+     "icon": "DianaNew_Q_MoonsEdge",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 1700,
@@ -141,6 +146,7 @@
    "spells": [
     {
      "name": "DianaOrbs",
+     "icon": "Diana_W_LunarShower",
      "cooldown": [
       15,
       13.5,
@@ -280,6 +286,7 @@
    "spells": [
     {
      "name": "DianaTeleport",
+     "icon": "Diana_E_FasterThanLight",
      "cooldown": [
       22,
       20,
@@ -362,6 +369,7 @@
    "spells": [
     {
      "name": "DianaR",
+     "icon": "Diana_R_MoonFall",
      "cooldown": [
       100,
       90,

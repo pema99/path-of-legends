@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "XayahPassive",
+     "icon": "XayahPassive",
      "cooldown": 0,
      "castRange": 1000,
      "values": {
@@ -65,6 +66,7 @@
    "spells": [
     {
      "name": "XayahQ",
+     "icon": "XayahQ",
      "cooldown": [
       10,
       9.5,
@@ -117,6 +119,7 @@
     },
     {
      "name": "XayahQMissile1",
+     "icon": "XayahQ",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1100,
@@ -137,6 +140,7 @@
     },
     {
      "name": "XayahQMissile2",
+     "icon": "XayahQ",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1100,
@@ -185,6 +189,7 @@
    "spells": [
     {
      "name": "XayahW",
+     "icon": "XayahW",
      "cooldown": [
       18,
       17,
@@ -234,10 +239,12 @@
      }
     },
     {
-     "name": "XayahWHaste"
+     "name": "XayahWHaste",
+     "icon": "XayahW"
     },
     {
      "name": "XayahWMissile1",
+     "icon": "XayahW",
      "cooldown": [
       10,
       9,
@@ -254,6 +261,7 @@
     },
     {
      "name": "XayahWMissile2",
+     "icon": "XayahW",
      "cooldown": [
       10,
       9,
@@ -270,6 +278,7 @@
     },
     {
      "name": "XayahWRakanMissile",
+     "icon": "XayahW",
      "cooldown": [
       10,
       9,
@@ -314,6 +323,7 @@
    "spells": [
     {
      "name": "XayahE",
+     "icon": "XayahE",
      "cooldown": [
       12,
       11,
@@ -347,6 +357,7 @@
     },
     {
      "name": "XayahEMissile",
+     "icon": "XayahE",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 4000,
@@ -354,6 +365,7 @@
     },
     {
      "name": "XayahEMissileSFX",
+     "icon": "XayahE",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1,
@@ -383,6 +395,7 @@
    "spells": [
     {
      "name": "XayahR",
+     "icon": "XayahR",
      "cooldown": [
       140,
       120,
@@ -408,6 +421,7 @@
     },
     {
      "name": "XayahRMissile",
+     "icon": "XayahR",
      "cooldown": 7,
      "castRange": 1100,
      "missileSpeed": 4000,

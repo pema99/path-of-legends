@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VarusPassive",
+     "icon": "VarusPassive",
      "castRange": 650,
      "missileSpeed": 1600,
      "castRadius": 710,
@@ -64,6 +65,7 @@
    "spells": [
     {
      "name": "VarusQ",
+     "icon": "VarusQ",
      "cooldown": [
       16,
       15,
@@ -109,6 +111,7 @@
     },
     {
      "name": "VarusQMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 1900,
@@ -127,6 +130,7 @@
     },
     {
      "name": "VarusQLaunch",
+     "icon": "VarusQ",
      "cooldown": [
       12,
       11,
@@ -186,6 +190,10 @@
    "spells": [
     {
      "name": "VarusW",
+     "icon": [
+      "VarusW",
+      "VarusW2"
+     ],
      "cooldown": 40,
      "castRange": 10000,
      "missileSpeed": 1200,
@@ -262,6 +270,7 @@
    "spells": [
     {
      "name": "VarusE",
+     "icon": "VarusE",
      "cooldown": [
       18,
       16,
@@ -308,6 +317,7 @@
     },
     {
      "name": "VarusEMissile",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -331,6 +341,7 @@
     },
     {
      "name": "VarusEMissileDummy",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -354,6 +365,7 @@
     },
     {
      "name": "VarusEMissileDummy1",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -377,6 +389,7 @@
     },
     {
      "name": "VarusEMissileDummy2",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -400,6 +413,7 @@
     },
     {
      "name": "VarusEMissileDummy3",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -423,6 +437,7 @@
     },
     {
      "name": "VarusEMissileDummy4",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -446,6 +461,7 @@
     },
     {
      "name": "VarusEMissileDummy5",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -469,6 +485,7 @@
     },
     {
      "name": "VarusEMissileDummy6",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -492,6 +509,7 @@
     },
     {
      "name": "VarusEMissileDummy7",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -515,6 +533,7 @@
     },
     {
      "name": "VarusEMissileDummy8",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -538,6 +557,7 @@
     },
     {
      "name": "VarusEMissileDummyMedium",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1500,
      "missileSpeed": 1500,
@@ -583,6 +603,7 @@
    "spells": [
     {
      "name": "VarusR",
+     "icon": "VarusR",
      "cooldown": [
       100,
       80,
@@ -629,6 +650,7 @@
     },
     {
      "name": "VarusRMissile",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1250,

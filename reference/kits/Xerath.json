@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "XerathAscended2",
+     "icon": "Xerath_Passive1",
      "values": {
       "CooldownKillRefund": 3.5
      },
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "XerathArcanopulseChargeUp",
+     "icon": "Xerath_Q1",
      "cooldown": [
       9,
       8,
@@ -143,6 +145,7 @@
    "spells": [
     {
      "name": "XerathArcaneBarrage2",
+     "icon": "Xerath_W1",
      "cooldown": [
       14,
       13,
@@ -218,6 +221,7 @@
    "spells": [
     {
      "name": "XerathMageSpear",
+     "icon": "Xerath_E1",
      "cooldown": [
       13,
       12.5,
@@ -302,6 +306,7 @@
    "spells": [
     {
      "name": "XerathLocusOfPower2",
+     "icon": "Xerath_R1",
      "cooldown": [
       130,
       115,
@@ -361,6 +366,7 @@
     },
     {
      "name": "XerathRMissileWrapper",
+     "icon": "Xerath_R1",
      "cooldown": 0.6,
      "castRange": 25000,
      "castRadius": [
@@ -393,6 +399,7 @@
     },
     {
      "name": "XerathLocusPulse",
+     "icon": "Xerath_R1",
      "cooldown": 0,
      "castTime": 0.01,
      "castRange": 25000,

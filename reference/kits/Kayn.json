@@ -10,6 +10,11 @@
    "spells": [
     {
      "name": "KaynPassive",
+     "icon": [
+      "Kayn_Passive_Primary",
+      "Kayn_Passive_Ass",
+      "Kayn_Passive_Slay"
+     ],
      "values": {
       "TransformationVariable": 0.6,
       "PAmpCooldownAss": 8,
@@ -66,6 +71,11 @@
    "spells": [
     {
      "name": "KaynQ",
+     "icon": [
+      "Kayn_Q_Primary",
+      "Kayn_Q_Ass",
+      "Kayn_Q_Slay"
+     ],
      "cooldown": [
       7,
       6.5,
@@ -158,6 +168,10 @@
    "spells": [
     {
      "name": "KaynW",
+     "icon": [
+      "Kayn_W_Primary",
+      "Kayn_W_Slay"
+     ],
      "cooldown": [
       13,
       12,
@@ -209,6 +223,7 @@
     },
     {
      "name": "KaynAssW",
+     "icon": "Kayn_W_Ass",
      "cooldown": [
       13,
       12,
@@ -280,6 +295,11 @@
    "spells": [
     {
      "name": "KaynE",
+     "icon": [
+      "Kayn_E_Primary",
+      "Kayn_E_Ass",
+      "Kayn_E_Slay"
+     ],
      "cooldown": [
       21,
       19,
@@ -362,6 +382,11 @@
    "spells": [
     {
      "name": "KaynR",
+     "icon": [
+      "Kayn_R1_Primary",
+      "Kayn_R1_Disabled",
+      "Kayn_R1_Slay"
+     ],
      "cooldown": [
       120,
       100,
@@ -412,6 +437,11 @@
     },
     {
      "name": "KaynRJumpOut",
+     "icon": [
+      "Kayn_R2_Primary",
+      "Kayn_R2_Ass",
+      "Kayn_R2_Slay"
+     ],
      "cooldown": 0,
      "channelDuration": 2,
      "castRange": 450,
@@ -424,6 +454,7 @@
  "otherSpells": [
   {
    "name": "KaynPassiveAss",
+   "icon": "Kayn_Passive_Ass",
    "values": {
     "PAmpCooldown": 8,
     "PAmpDuration": 3,

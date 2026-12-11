@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LockePassive",
+     "icon": "Locke_Passive",
      "cooldown": 0,
      "values": {
       "MinOnHitStartValue": 5,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "LockeQ",
+     "icon": "Locke_Q",
      "cooldown": [
       10,
       9,
@@ -108,6 +110,7 @@
     },
     {
      "name": "LockeQMissile",
+     "icon": "Locke_Q",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 950,
@@ -146,6 +149,7 @@
    "spells": [
     {
      "name": "LockeW",
+     "icon": "Locke_W",
      "cooldown": [
       20,
       18,
@@ -194,6 +198,7 @@
     },
     {
      "name": "LockeWRecast",
+     "icon": "Locke_W2",
      "cooldown": 0,
      "castRadius": 175,
      "ammoRechargeTime": [
@@ -275,6 +280,10 @@
    "spells": [
     {
      "name": "LockeE",
+     "icon": [
+      "Locke_E",
+      "Locke_E2"
+     ],
      "cost": [
       40,
       50,
@@ -314,6 +323,7 @@
     },
     {
      "name": "LockeEDashOut",
+     "icon": "Locke_E2",
      "cooldown": [
       10,
       9.5,
@@ -326,10 +336,12 @@
      "useAnimatorFramerate": true
     },
     {
-     "name": "LockeEAttackReady"
+     "name": "LockeEAttackReady",
+     "icon": "Locke_E2"
     },
     {
      "name": "LockeEAttack",
+     "icon": "Locke_E2",
      "castTime": 0.25,
      "canMoveWhileChanneling": true,
      "cantCancelWhileWindingUp": true,
@@ -359,6 +371,7 @@
    "spells": [
     {
      "name": "LockeR",
+     "icon": "Locke_R",
      "cooldown": [
       120,
       100,

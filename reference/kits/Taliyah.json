@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TaliyahPassive",
+     "icon": "Taliyah_Passive",
      "values": {
       "FallOffTime": 3
      },
@@ -47,6 +48,10 @@
    "spells": [
     {
      "name": "TaliyahQ",
+     "icon": [
+      "Taliyah_Q",
+      "Taliyah_Q2"
+     ],
      "cooldown": [
       7,
       6,
@@ -116,6 +121,7 @@
     },
     {
      "name": "TaliyahQMis",
+     "icon": "Taliyah_Q",
      "castTime": 0.25,
      "castRange": 4000,
      "missileSpeed": 3600,
@@ -123,6 +129,7 @@
     },
     {
      "name": "TaliyahQMisBig",
+     "icon": "Taliyah_Q",
      "castTime": 0.25,
      "castRange": 4000,
      "missileSpeed": 3600,
@@ -158,6 +165,7 @@
    "spells": [
     {
      "name": "TaliyahWVC",
+     "icon": "Taliyah_W",
      "cooldown": [
       14,
       12.5,
@@ -187,6 +195,7 @@
     },
     {
      "name": "TaliyahW",
+     "icon": "Taliyah_W",
      "cooldown": [
       16,
       14,
@@ -218,6 +227,7 @@
     },
     {
      "name": "TaliyahWNoClick",
+     "icon": "Taliyah_W2",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 200,
@@ -253,6 +263,7 @@
    "spells": [
     {
      "name": "TaliyahE",
+     "icon": "Taliyah_E",
      "cooldown": 14,
      "cost": 90,
      "castTime": 0.25,
@@ -329,6 +340,7 @@
    "spells": [
     {
      "name": "TaliyahR",
+     "icon": "Taliyah_R",
      "cooldown": [
       180,
       150,
@@ -373,6 +385,7 @@
     },
     {
      "name": "TaliyahRNoClick",
+     "icon": "Taliyah_R2",
      "cooldown": [
       140,
       120,
@@ -402,6 +415,7 @@
     },
     {
      "name": "TaliyahRBlowUp",
+     "icon": "Taliyah_R",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 900,
@@ -410,6 +424,7 @@
     },
     {
      "name": "TaliyahRBlowUpSoundMis",
+     "icon": "Taliyah_R",
      "cooldown": [
       140,
       120,
@@ -439,6 +454,7 @@
     },
     {
      "name": "TaliyahRMis",
+     "icon": "Taliyah_R",
      "cooldown": [
       140,
       120,
@@ -473,6 +489,7 @@
     },
     {
      "name": "TaliyahRPreMis",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": [
       140,
       120,
@@ -498,6 +515,7 @@
     },
     {
      "name": "TaliyahRSurfOptIn",
+     "icon": "Taliyah_R2",
      "cooldown": 0
     }
    ]

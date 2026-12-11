@@ -109,7 +109,8 @@ export const icons = {
       : `${DD}/${V}/img/champion/${champions[key]?.icon ?? key + '.png'}`,
   item: (id: number) => `${DD}/${V}/img/item/${id}.png`,
   rune: (path: string) => `${DD}/img/${path}`,
-  kit: (path: string) => `${DD}/${V}/img/${path}`,
+  /** Data Dragon path, or a full URL (second-form spell icons from CommunityDragon). */
+  kit: (path: string) => (path.startsWith('http') ? path : `${DD}/${V}/img/${path}`),
   shard: (file: string) =>
     `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/${file}`,
   gold: `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/icon-gold.png`,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NasusPassive",
+     "icon": "Nasus_Passive",
      "formulas": {
       "LifestealTooltip": "levelBreakpoints(L1 10, +0/lvl; L7:+5, L13:+5)"
      }
@@ -44,6 +45,7 @@
    "spells": [
     {
      "name": "NasusQ",
+     "icon": "Nasus_Q",
      "cooldown": [
       7.5,
       6.5,
@@ -75,6 +77,7 @@
     },
     {
      "name": "NasusQAttack",
+     "icon": "",
      "cooldown": [
       8,
       7,
@@ -159,6 +162,7 @@
    "spells": [
     {
      "name": "NasusW",
+     "icon": "Nasus_W",
      "cooldown": [
       15,
       14,
@@ -221,6 +225,7 @@
    "spells": [
     {
      "name": "NasusE",
+     "icon": "Nasus_E",
      "cooldown": 12,
      "cost": [
       70,
@@ -311,6 +316,7 @@
    "spells": [
     {
      "name": "NasusR",
+     "icon": "Nasus_R",
      "cooldown": [
       120,
       100,

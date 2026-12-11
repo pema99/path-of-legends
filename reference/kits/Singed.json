@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SingedP",
+     "icon": "Singed_Passive",
      "castRange": 225,
      "missileSpeed": 347.8,
      "castRadius": 210,
@@ -51,6 +52,10 @@
    "spells": [
     {
      "name": "PoisonTrail",
+     "icon": [
+      "Singed_Q",
+      "Singed_Q_Off"
+     ],
      "cooldown": 0,
      "cost": 13,
      "castRange": 20,
@@ -107,6 +112,7 @@
    "spells": [
     {
      "name": "MegaAdhesive",
+     "icon": "Singed_W",
      "cooldown": [
       17,
       16,
@@ -140,6 +146,7 @@
     },
     {
      "name": "SingedWParticleMissile",
+     "icon": "Singed_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 100
@@ -174,6 +181,7 @@
    "spells": [
     {
      "name": "Fling",
+     "icon": "Singed_E",
      "cooldown": [
       10,
       9.5,
@@ -271,6 +279,7 @@
    "spells": [
     {
      "name": "InsanityPotion",
+     "icon": "Singed_R",
      "cooldown": 100,
      "cost": 100,
      "castRange": 20,

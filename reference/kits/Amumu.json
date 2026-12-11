@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AmumuP",
+     "icon": "Amumu_Passive",
      "cooldown": 0,
      "values": {
       "DebuffDuration": 3,
@@ -46,6 +47,7 @@
    "spells": [
     {
      "name": "BandageToss",
+     "icon": "Amumu_Q",
      "cooldown": 3,
      "cost": 50,
      "castRange": 1100,
@@ -88,6 +90,7 @@
     },
     {
      "name": "SadMummyBandageToss",
+     "icon": "Amumu_Q",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2000,
@@ -133,6 +136,7 @@
    "spells": [
     {
      "name": "AuraofDespair",
+     "icon": "Amumu_W",
      "cooldown": 1,
      "cost": 8,
      "castRange": 300,
@@ -185,6 +189,7 @@
    "spells": [
     {
      "name": "Tantrum",
+     "icon": "Amumu_E",
      "cooldown": [
       9,
       8,
@@ -262,6 +267,7 @@
    "spells": [
     {
      "name": "CurseoftheSadMummy",
+     "icon": "Amumu_R",
      "cooldown": [
       150,
       125,

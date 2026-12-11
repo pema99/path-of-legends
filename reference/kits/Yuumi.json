@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "YuumiP",
+     "icon": "YuumiP2",
      "values": {
       "TakedownCompanionship": 2,
       "HealDelayTime": 4,
@@ -32,6 +33,7 @@
     },
     {
      "name": "YuumiPHealMis",
+     "icon": "",
      "cooldown": 0,
      "castRange": 20000,
      "missileSpeed": 1500,
@@ -94,6 +96,10 @@
    "spells": [
     {
      "name": "YuumiQ",
+     "icon": [
+      "YuumiQ",
+      "YuumiQ2"
+     ],
      "cooldown": 6.5,
      "cost": [
       55,
@@ -162,6 +168,7 @@
     },
     {
      "name": "YuumiQCast",
+     "icon": "YuumiQ2",
      "cooldown": [
       10,
       9,
@@ -277,6 +284,7 @@
    "spells": [
     {
      "name": "YuumiW",
+     "icon": "YuumiW",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true,
@@ -347,6 +355,7 @@
     },
     {
      "name": "YuumiWEndWrapper",
+     "icon": "YuumiW2",
      "cooldown": 0.25,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true,
@@ -370,6 +379,7 @@
     },
     {
      "name": "YuumiWSpellPassive",
+     "icon": "YuumiW",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true
@@ -387,6 +397,7 @@
     },
     {
      "name": "YuumiWAlly",
+     "icon": "YuumiW",
      "cooldown": 0,
      "castRange": [
       700,
@@ -426,6 +437,7 @@
    "spells": [
     {
      "name": "YuumiE",
+     "icon": "YuumiP",
      "cost": [
       90,
       100,
@@ -497,6 +509,7 @@
    "spells": [
     {
      "name": "YuumiR",
+     "icon": "YuumiR",
      "cooldown": [
       120,
       110,
@@ -543,6 +556,7 @@
     },
     {
      "name": "YuumiRMissile",
+     "icon": "YuumiR",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1100,
@@ -552,6 +566,7 @@
     },
     {
      "name": "YuumiRSpellPassive",
+     "icon": "YuumiW",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true
@@ -562,6 +577,7 @@
  "otherSpells": [
   {
    "name": "YuumiEURF",
+   "icon": "YuumiP",
    "cooldown": [
     15,
     13.75,

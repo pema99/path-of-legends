@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AuroraPassive",
+     "icon": "AuroraPassive",
      "values": {
       "DebuffDuration": 4,
       "SpiritModeDuration": 4,
@@ -58,6 +59,7 @@
    "spells": [
     {
      "name": "AuroraQ",
+     "icon": "AuroraQ",
      "cooldown": [
       9,
       8.5,
@@ -102,6 +104,7 @@
     },
     {
      "name": "AuroraQRecast",
+     "icon": "AuroraQ2",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1000,
@@ -164,6 +167,7 @@
    "spells": [
     {
      "name": "AuroraW",
+     "icon": "AuroraW",
      "cooldown": [
       22,
       21,
@@ -227,6 +231,7 @@
    "spells": [
     {
      "name": "AuroraE",
+     "icon": "AuroraE",
      "cooldown": [
       15,
       14,
@@ -282,6 +287,7 @@
    "spells": [
     {
      "name": "AuroraR",
+     "icon": "AuroraR",
      "cooldown": [
       140,
       120,
@@ -331,6 +337,7 @@
     },
     {
      "name": "AuroraRRecast",
+     "icon": "AuroraR",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 600,

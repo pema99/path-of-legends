@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "YunaraPassive",
+     "icon": "Yunara_Passive",
      "cooldown": 0,
      "formulas": {
       "Calc_Damage_Amp": "0.1 + 0.001 × AP  [shown as %]"
@@ -45,6 +46,10 @@
    "spells": [
     {
      "name": "YunaraQ",
+     "icon": [
+      "Yunara_Q",
+      "Yunara_Q2"
+     ],
      "cooldown": 0,
      "cost": 30,
      "missileSpeed": 2000,
@@ -141,6 +146,7 @@
    "spells": [
     {
      "name": "YunaraW",
+     "icon": "Yunara_W",
      "cost": 60,
      "castRange": 1150,
      "missileSpeed": 2150,
@@ -178,6 +184,7 @@
     },
     {
      "name": "YunaraW2",
+     "icon": "Yunara_RW",
      "castRange": 1150,
      "cantCancelWhileWindingUp": true
     }
@@ -211,6 +218,7 @@
    "spells": [
     {
      "name": "YunaraE",
+     "icon": "Yunara_E",
      "cooldown": 9,
      "cost": 40,
      "canMoveWhileChanneling": true,
@@ -233,6 +241,7 @@
     },
     {
      "name": "YunaraE2",
+     "icon": "Yunara_RE",
      "cooldown": 9,
      "castRange": 450,
      "canMoveWhileChanneling": true
@@ -261,6 +270,7 @@
    "spells": [
     {
      "name": "YunaraR",
+     "icon": "Yunara_R",
      "cooldown": [
       100,
       90,

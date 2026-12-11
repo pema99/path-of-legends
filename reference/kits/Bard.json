@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "BardPTooltip_D_nS",
+     "icon": "Bard_Passive",
      "values": {
       "TooltipMSPerStack": 24,
       "TooltipMSMax": 150,
@@ -43,6 +44,7 @@
     },
     {
      "name": "BardPChimePickupLinesMissile",
+     "icon": "Annie_Disintegrate",
      "cooldown": 60,
      "castRange": 1200,
      "missileSpeed": 2200,
@@ -61,6 +63,7 @@
     },
     {
      "name": "BardPSpiritMissile",
+     "icon": "Bard_Meeps",
      "cooldown": [
       10,
       9,
@@ -78,6 +81,7 @@
     },
     {
      "name": "BardPTooltip_DS_nD",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -91,6 +95,7 @@
     },
     {
      "name": "BardPTooltip_DS_nM",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -104,6 +109,7 @@
     },
     {
      "name": "BardPTooltip_DSAM_nA",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -117,6 +123,7 @@
     },
     {
      "name": "BardPTooltip_DSAM_nD",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -130,6 +137,7 @@
     },
     {
      "name": "BardPTooltip_DSAM_nM",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -143,6 +151,7 @@
     },
     {
      "name": "BardPTooltip_DSAM_nR",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -156,6 +165,7 @@
     },
     {
      "name": "BardPTooltip_DSAM_nS",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -169,6 +179,7 @@
     },
     {
      "name": "BardPTooltip_DSM_nA",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -182,6 +193,7 @@
     },
     {
      "name": "BardPTooltip_DSM_nD",
+     "icon": "Bard_Passive",
      "effects": {
       "effect1": [
        19,
@@ -223,6 +235,7 @@
    "spells": [
     {
      "name": "BardQ",
+     "icon": "Bard_Q",
      "cooldown": [
       11,
       10,
@@ -313,6 +326,7 @@
    "spells": [
     {
      "name": "BardW",
+     "icon": "Bard_W",
      "cooldown": 0,
      "cost": 70,
      "castRange": 25000,
@@ -415,6 +429,7 @@
    "spells": [
     {
      "name": "BardE",
+     "icon": "Bard_E",
      "cooldown": [
       22,
       20.5,
@@ -489,6 +504,7 @@
    "spells": [
     {
      "name": "BardR",
+     "icon": "Bard_R",
      "cooldown": [
       110,
       95,

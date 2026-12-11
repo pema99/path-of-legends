@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MorganaPassive",
+     "icon": "FallenAngel_Empathize",
      "cooldown": 0,
      "values": {
       "HealPercent": 18
@@ -45,6 +46,7 @@
    "spells": [
     {
      "name": "MorganaQ",
+     "icon": "FallenAngel_DarkBinding",
      "cost": [
       55,
       60,
@@ -108,6 +110,7 @@
    "spells": [
     {
      "name": "MorganaW",
+     "icon": "FallenAngel_TormentedSoil",
      "cooldown": 12,
      "cost": [
       80,
@@ -172,6 +175,7 @@
    "spells": [
     {
      "name": "MorganaE",
+     "icon": "FallenAngel_BlackShield",
      "cooldown": [
       26,
       23.5,
@@ -222,6 +226,7 @@
    "spells": [
     {
      "name": "MorganaR",
+     "icon": "FallenAngel_Purgatory",
      "cooldown": [
       120,
       110,
@@ -262,6 +267,7 @@
     },
     {
      "name": "MorganaRVFXMis",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 600,

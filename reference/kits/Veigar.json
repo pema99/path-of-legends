@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VeigarPassive",
+     "icon": "Veigar_Entropy",
      "values": {
       "dQKillStacks": 1,
       "dAbilityStacks": 1,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "VeigarBalefulStrike",
+     "icon": "VeigarBalefulStrike",
      "cooldown": [
       6,
       5.5,
@@ -97,6 +99,7 @@
     },
     {
      "name": "{5723d947}",
+     "icon": "VeigarBalefulStrike",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1050,
@@ -151,6 +154,7 @@
    "spells": [
     {
      "name": "VeigarDarkMatter",
+     "icon": "VeigarDarkMatter",
      "cooldown": 0,
      "cost": [
       65,
@@ -220,6 +224,7 @@
    "spells": [
     {
      "name": "VeigarEventHorizon",
+     "icon": "VeigarEventHorizon",
      "cooldown": [
       20,
       18.5,
@@ -283,6 +288,7 @@
    "spells": [
     {
      "name": "VeigarR",
+     "icon": "VeigarPrimordialBurst",
      "cooldown": [
       120,
       90,

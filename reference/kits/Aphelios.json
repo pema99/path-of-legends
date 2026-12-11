@@ -10,6 +10,16 @@
    "spells": [
     {
      "name": "ApheliosP",
+     "icon": [
+      "ApheliosP",
+      "ApheliosP_Skin01",
+      "ApheliosP_Skin09",
+      "ApheliosP_Skin18",
+      "ApheliosP_Skin20",
+      "ApheliosP_Skin30",
+      "ApheliosP_Skin40",
+      "ApheliosP_Skin41"
+     ],
      "cooldown": 2,
      "cost": 20,
      "castRadius": 1000,
@@ -69,6 +79,7 @@
    "spells": [
     {
      "name": "ApheliosGravitumQ",
+     "icon": "Q_Gravitum",
      "cost": 60,
      "castTime": 0.25,
      "castRange": 30000,
@@ -89,10 +100,12 @@
      }
     },
     {
-     "name": "ApheliosGravitumDebuff"
+     "name": "ApheliosGravitumDebuff",
+     "icon": "Gravitum_U"
     },
     {
-     "name": "ApheliosGravitumRoot"
+     "name": "ApheliosGravitumRoot",
+     "icon": "Q_Gravitum"
     }
    ]
   },
@@ -127,6 +140,7 @@
    "spells": [
     {
      "name": "ApheliosW",
+     "icon": "ApheliosW",
      "cooldown": 0.8,
      "castRange": 250,
      "castRadius": 100,
@@ -165,6 +179,18 @@
    "spells": [
     {
      "name": "ApheliosE",
+     "icon": [
+      "Calibrum_L",
+      "Severum_L",
+      "Infernum_L",
+      "Crescendum_L",
+      "Gravitum_L",
+      "Calibrum_M",
+      "Severum_M",
+      "Infernum_M",
+      "Crescendum_M",
+      "Gravitum_M"
+     ],
      "cooldown": 0,
      "castTime": 0.5,
      "castRange": 1000,
@@ -196,6 +222,7 @@
    "spells": [
     {
      "name": "ApheliosR",
+     "icon": "ApheliosR",
      "cooldown": [
       120,
       110,
@@ -258,6 +285,7 @@
  "otherSpells": [
   {
    "name": "ApheliosCrescendumQ",
+   "icon": "Q_Crescendum",
    "cost": 60,
    "castTime": 0.25,
    "castRange": 475,
@@ -295,6 +323,7 @@
   },
   {
    "name": "ApheliosInfernumQ",
+   "icon": "Q_Infernum",
    "cooldown": 9,
    "cost": 60,
    "castTime": 0.4,
@@ -317,6 +346,7 @@
   },
   {
    "name": "ApheliosCalibrumQ",
+   "icon": "Q_Calibrum",
    "cost": 60,
    "castTime": 0.35,
    "castRange": 1450,
@@ -349,6 +379,7 @@
   },
   {
    "name": "ApheliosSeverumQ",
+   "icon": "Q_Severum",
    "cost": 60,
    "castRange": 25000,
    "missileSpeed": 1850,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KalistaPassiveBuff",
+     "icon": "Kalista_Passive",
      "values": {
       "DashSpeedDivisor": 1.5,
       "GameModeInteger": 1,
@@ -25,6 +26,7 @@
     },
     {
      "name": "KalistaAltarOut",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 800,
@@ -50,6 +52,7 @@
     },
     {
      "name": "KalistaPAltarBuff",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 800,
@@ -75,6 +78,7 @@
     },
     {
      "name": "KalistaPAltarChannel",
+     "icon": "Yeti_Shatter",
      "cooldown": 2,
      "channelDuration": 2,
      "castRange": 250,
@@ -110,6 +114,7 @@
     },
     {
      "name": "KalistaPassiveChannel",
+     "icon": "",
      "cooldown": 0,
      "channelDuration": 4,
      "castRange": 650,
@@ -136,6 +141,7 @@
     },
     {
      "name": "KalistaPassiveDashSpell",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 20,
@@ -157,6 +163,7 @@
     },
     {
      "name": "KalistaPassiveDashSpellActual",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 20,
@@ -178,6 +185,7 @@
     },
     {
      "name": "KalistaPassiveDashTargeter",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 20,
@@ -199,6 +207,7 @@
     },
     {
      "name": "KalistaPChannel",
+     "icon": "",
      "cooldown": 0,
      "channelDuration": 2,
      "castRange": 650,
@@ -225,6 +234,7 @@
     },
     {
      "name": "KalistaPInvocation",
+     "icon": "",
      "cooldown": 0,
      "castTime": 3.5,
      "castRange": 1200,
@@ -280,6 +290,7 @@
    "spells": [
     {
      "name": "KalistaMysticShot",
+     "icon": "Kalista_Q",
      "cooldown": 9,
      "cost": [
       65,
@@ -309,6 +320,7 @@
     },
     {
      "name": "KalistaMysticShotMis",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.35,
      "castRange": 1200,
@@ -334,6 +346,7 @@
     },
     {
      "name": "KalistaMysticShotMissile",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1200,
@@ -360,6 +373,7 @@
     },
     {
      "name": "KalistaMysticShotMisTrue",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.35,
      "castRange": 1200,
@@ -414,6 +428,7 @@
    "spells": [
     {
      "name": "KalistaW",
+     "icon": "Kalista_W",
      "cooldown": 30,
      "castTime": 0.5,
      "castRange": 25000,
@@ -481,6 +496,7 @@
     },
     {
      "name": "KalistaWAllyPassive",
+     "icon": "YorickUnholyCovenant",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 20,
@@ -520,6 +536,10 @@
    "spells": [
     {
      "name": "KalistaExpungeWrapper",
+     "icon": [
+      "Kalista_E",
+      "Kalista_E_Off"
+     ],
      "cooldown": 0,
      "cost": 30,
      "castRange": 1000,
@@ -588,6 +608,7 @@
     },
     {
      "name": "KalistaExpunge",
+     "icon": "Kalista_E",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1200,
@@ -650,6 +671,7 @@
    "spells": [
     {
      "name": "KalistaRx",
+     "icon": "Kalista_R",
      "cooldown": [
       160,
       140,
@@ -682,6 +704,7 @@
     },
     {
      "name": "KalistaRAlly",
+     "icon": "Kalista_R",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 700,
@@ -698,6 +721,7 @@
     },
     {
      "name": "KalistaRAllyDash",
+     "icon": "",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 200,
@@ -716,6 +740,7 @@
     },
     {
      "name": "KalistaRAllyStun",
+     "icon": "Minotaur_Headbutt",
      "cooldown": 75,
      "cost": [
       100,
@@ -746,6 +771,7 @@
     },
     {
      "name": "KalistaRAllyStunBuffer",
+     "icon": "Minotaur_Headbutt",
      "cooldown": 75,
      "cost": [
       100,
@@ -776,6 +802,7 @@
     },
     {
      "name": "KalistaRAllyStunMarker",
+     "icon": "Minotaur_Headbutt",
      "cooldown": 75,
      "cost": [
       100,
@@ -806,6 +833,7 @@
     },
     {
      "name": "KalistaRMis",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1450,
      "missileSpeed": 1500,

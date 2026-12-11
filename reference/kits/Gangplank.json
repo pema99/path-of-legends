@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GangplankPassive",
+     "icon": "Gangplank_Passive",
      "values": {
       "Cooldown": 15,
       "MoveSpeedDuration": 2,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "GangplankQWrapper",
+     "icon": "Gangplank_Q",
      "cooldown": 4.5,
      "cost": [
       45,
@@ -162,6 +164,7 @@
    "spells": [
     {
      "name": "GangplankW",
+     "icon": "Gangplank_W",
      "cooldown": [
       22,
       20,
@@ -251,6 +254,7 @@
    "spells": [
     {
      "name": "GangplankE",
+     "icon": "Gangplank_E",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1000,
@@ -338,6 +342,7 @@
     },
     {
      "name": "GangplankESpellPassive",
+     "icon": "Gangplank_E",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1000,
@@ -395,6 +400,7 @@
     },
     {
      "name": "GangplankEBarrelFuseMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1200,
@@ -443,6 +449,7 @@
    "spells": [
     {
      "name": "GangplankR",
+     "icon": "Gangplank_R",
      "cooldown": [
       160,
       140,
@@ -495,6 +502,7 @@
     },
     {
      "name": "GangplankRWithRaiseMorale",
+     "icon": "Gangplank_R",
      "cooldown": [
       160,
       140,

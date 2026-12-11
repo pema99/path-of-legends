@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SettPassive",
+     "icon": "Sett_P",
      "values": {
       "NumHits": 2,
       "LockoutTimer": 10,
@@ -62,6 +63,7 @@
    "spells": [
     {
      "name": "SettQ",
+     "icon": "Sett_Q",
      "cooldown": [
       9,
       8,
@@ -147,6 +149,7 @@
    "spells": [
     {
      "name": "SettW",
+     "icon": "Sett_W",
      "cooldown": [
       18,
       16.5,
@@ -223,6 +226,7 @@
    "spells": [
     {
      "name": "SettE",
+     "icon": "Sett_E",
      "cooldown": [
       16,
       14.5,
@@ -295,6 +299,7 @@
    "spells": [
     {
      "name": "SettR",
+     "icon": "Sett_R",
      "cooldown": [
       120,
       100,

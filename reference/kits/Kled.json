@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "KledPassive",
+     "icon": [
+      "Kled_P",
+      "Kled_P2"
+     ],
      "cooldown": 0,
      "values": {
       "CourageVsChamps": 15,
@@ -66,6 +70,7 @@
    "spells": [
     {
      "name": "KledQ",
+     "icon": "Kled_Q1",
      "cooldown": [
       11,
       10,
@@ -115,6 +120,7 @@
     },
     {
      "name": "KledQMissile",
+     "icon": "Kled_Q",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 2000,
@@ -152,6 +158,7 @@
    "spells": [
     {
      "name": "KledW",
+     "icon": "Kled_W",
      "cooldown": [
       13,
       12,
@@ -221,6 +228,10 @@
    "spells": [
     {
      "name": "KledE",
+     "icon": [
+      "Kled_E1",
+      "Kled_E_Grey"
+     ],
      "cooldown": [
       13,
       12,
@@ -251,12 +262,14 @@
     },
     {
      "name": "KledE2",
+     "icon": "Kled_E2",
      "cooldown": 0,
      "castRange": 625,
      "cantCancelWhileWindingUp": true
     },
     {
      "name": "KledEDash",
+     "icon": "",
      "cooldown": 0,
      "castRange": 1000,
      "cantCancelWhileWindingUp": true
@@ -285,6 +298,10 @@
    "spells": [
     {
      "name": "KledR",
+     "icon": [
+      "Kled_R",
+      "Kled_R_Grey"
+     ],
      "cooldown": [
       140,
       125,
@@ -330,6 +347,7 @@
     },
     {
      "name": "KledRDash",
+     "icon": "",
      "cooldown": [
       160,
       140,
@@ -375,6 +393,7 @@
  "otherSpells": [
   {
    "name": "KledRiderQ",
+   "icon": "Kled_Q2",
    "cooldown": 3,
    "castTime": 0.25,
    "castRange": 10000,

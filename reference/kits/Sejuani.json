@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SejuaniPassive",
+     "icon": "Sejuani_passive",
      "values": {
       "FrostArmorDuration": 3,
       "EpicMonsterCap": 250,
@@ -56,6 +57,7 @@
    "spells": [
     {
      "name": "SejuaniQ",
+     "icon": "Sejuani_Q",
      "cooldown": [
       18,
       16.5,
@@ -126,6 +128,7 @@
    "spells": [
     {
      "name": "SejuaniW",
+     "icon": "Sejuani_W",
      "cooldown": [
       9,
       8,
@@ -198,6 +201,10 @@
    "spells": [
     {
      "name": "SejuaniE",
+     "icon": [
+      "Sejuani_E",
+      "Sejuani_E_Dark"
+     ],
      "cooldown": 1.5,
      "cost": 20,
      "castRange": 600,
@@ -231,6 +238,7 @@
     },
     {
      "name": "SejuaniEPassiveMissile",
+     "icon": "Sejuani_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 5000,
@@ -243,6 +251,7 @@
     },
     {
      "name": "SejuaniE2",
+     "icon": "Sejuani_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2000,
@@ -283,6 +292,7 @@
    "spells": [
     {
      "name": "SejuaniR",
+     "icon": "Sejuani_R",
      "cooldown": [
       120,
       105,
@@ -335,6 +345,7 @@
     },
     {
      "name": "SejuaniRMissile",
+     "icon": "",
      "cooldown": 0,
      "castRange": 1300,
      "missileSpeed": 1600,

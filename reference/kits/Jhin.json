@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "JhinPassive",
+     "icon": "Jhin_P",
      "values": {
       "MaxAmmo": 4,
       "ReloadTime": 2.5,
@@ -37,6 +38,10 @@
     },
     {
      "name": "JhinPassiveReload",
+     "icon": [
+      "Summoner_haste",
+      ""
+     ],
      "cooldown": 4.5,
      "channelDuration": 2.5,
      "castRange": 20,
@@ -94,6 +99,10 @@
    "spells": [
     {
      "name": "JhinQ",
+     "icon": [
+      "Jhin_Q",
+      ""
+     ],
      "cooldown": [
       7,
       6.5,
@@ -173,6 +182,10 @@
    "spells": [
     {
      "name": "JhinW",
+     "icon": [
+      "Jhin_W",
+      ""
+     ],
      "cooldown": 12,
      "cost": [
       55,
@@ -238,6 +251,10 @@
    "spells": [
     {
      "name": "JhinE",
+     "icon": [
+      "Jhin_E",
+      ""
+     ],
      "cooldown": 2,
      "cost": 30,
      "castTime": 0.25,
@@ -347,6 +364,11 @@
    "spells": [
     {
      "name": "JhinR",
+     "icon": [
+      "Jhin_R",
+      "Jhin_R_Shot",
+      "Jhin_R_Shot4"
+     ],
      "cooldown": [
       120,
       105,
@@ -421,6 +443,10 @@
     },
     {
      "name": "JhinRShot",
+     "icon": [
+      "Jhin_R_Shot",
+      ""
+     ],
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1200,

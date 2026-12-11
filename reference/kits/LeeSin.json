@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LeeSinPassive",
+     "icon": "LeeSinP",
      "values": {
       "PassiveAS": 40,
       "FirstHitEnergyMult": 2
@@ -20,7 +21,8 @@
      }
     },
     {
-     "name": "LeeSinPassiveBuff"
+     "name": "LeeSinPassiveBuff",
+     "icon": "LeeSinP"
     }
    ]
   },
@@ -52,6 +54,7 @@
    "spells": [
     {
      "name": "LeeSinQOne",
+     "icon": "LeeSinQ1",
      "cooldown": [
       10,
       9,
@@ -95,6 +98,7 @@
     },
     {
      "name": "LeeSinQTwo",
+     "icon": "LeeSinQ2",
      "cooldown": [
       10,
       9,
@@ -152,6 +156,7 @@
    "spells": [
     {
      "name": "LeeSinWOne",
+     "icon": "LeeSinW1",
      "cooldown": 7,
      "cost": 50,
      "castRange": 700,
@@ -184,10 +189,12 @@
      }
     },
     {
-     "name": "LeeSinWOneShield"
+     "name": "LeeSinWOneShield",
+     "icon": "LeeSinW1"
     },
     {
      "name": "LeeSinWTwo",
+     "icon": "LeeSinW2",
      "cooldown": 12,
      "cost": 25,
      "castRange": 350,
@@ -232,6 +239,7 @@
    "spells": [
     {
      "name": "LeeSinEOne",
+     "icon": "LeeSinE1",
      "cooldown": 8,
      "cost": 50,
      "castRange": 450,
@@ -263,6 +271,7 @@
     },
     {
      "name": "LeeSinETwo",
+     "icon": "LeeSinE2",
      "cooldown": 8,
      "cost": 25,
      "castRange": 575,
@@ -273,6 +282,7 @@
     },
     {
      "name": "LeeSinETwoDebuff",
+     "icon": "LeeSinE2",
      "cooldown": [
       10,
       9,
@@ -310,6 +320,7 @@
    "spells": [
     {
      "name": "LeeSinR",
+     "icon": "LeeSinR",
      "cooldown": [
       110,
       85,

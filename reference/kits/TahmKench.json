@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TahmKenchPassive",
+     "icon": "TahmKenchP",
      "values": {
       "Duration": 5,
       "MaxStacks": 3,
@@ -50,6 +51,7 @@
    "spells": [
     {
      "name": "TahmKenchQ",
+     "icon": "TahmKenchQ",
      "cooldown": [
       7,
       6.5,
@@ -128,6 +130,7 @@
    "spells": [
     {
      "name": "TahmKenchW",
+     "icon": "TahmKenchW",
      "cooldown": [
       21,
       20,
@@ -207,6 +210,7 @@
    "spells": [
     {
      "name": "TahmKenchE",
+     "icon": "TahmKenchE",
      "cooldown": 3,
      "castTime": 0.25,
      "castRange": 2400,
@@ -261,6 +265,7 @@
    "spells": [
     {
      "name": "TahmKenchRWrapper",
+     "icon": "TahmKenchRWrapper",
      "cooldown": 0,
      "cost": 100,
      "castRange": 25000,
@@ -301,6 +306,7 @@
     },
     {
      "name": "TahmKenchR",
+     "icon": "TahmKenchRWrapper",
      "cooldown": 0,
      "cost": 100,
      "castRange": 300,
@@ -308,6 +314,7 @@
     },
     {
      "name": "TahmKenchR2",
+     "icon": "TahmKenchR2",
      "cooldown": 0,
      "castRange": 300,
      "cantCancelWhileWindingUp": true

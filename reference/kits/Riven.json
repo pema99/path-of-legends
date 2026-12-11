@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RivenPassive",
+     "icon": "RivenRunicBlades",
      "values": {
       "Charges": 3,
       "TowerRatio": 0.5,
@@ -21,6 +22,7 @@
     },
     {
      "name": "RivenPassiveAABoost",
+     "icon": "RivenRunicBlades",
      "cooldown": 0
     }
    ]
@@ -53,6 +55,7 @@
    "spells": [
     {
      "name": "RivenTriCleave",
+     "icon": "RivenBrokenWings",
      "cooldown": 13,
      "castRange": 25000,
      "castRadius": 20,
@@ -110,6 +113,7 @@
     },
     {
      "name": "RivenTriCleaveBuffer",
+     "icon": "RivenBrokenWings",
      "cooldown": 0.5,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true,
@@ -146,6 +150,7 @@
     },
     {
      "name": "RivenTriCleaveBufferB",
+     "icon": "RivenBrokenWings",
      "cooldown": 0.5,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true,
@@ -182,6 +187,7 @@
     },
     {
      "name": "RivenTriCleaveDamage",
+     "icon": "RivenBrokenWings",
      "cooldown": 13,
      "castRange": 25000,
      "castRadius": 20,
@@ -247,6 +253,7 @@
    "spells": [
     {
      "name": "RivenMartyr",
+     "icon": "RivenKiShout",
      "cooldown": [
       11,
       10,
@@ -323,6 +330,7 @@
    "spells": [
     {
      "name": "RivenFeint",
+     "icon": "RivenPathoftheExile",
      "cooldown": [
       10,
       9,
@@ -398,6 +406,7 @@
    "spells": [
     {
      "name": "RivenFengShuiEngine",
+     "icon": "RivenBladeoftheExile",
      "cooldown": [
       120,
       90,
@@ -445,6 +454,7 @@
     },
     {
      "name": "RivenIzunaBlade",
+     "icon": "RivenWindScar",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,

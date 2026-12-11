@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NeekoPassive",
+     "icon": "Neeko_P",
      "values": {
       "MagicPen": 0.2,
       "MagicPenDuration": 4,
@@ -47,6 +48,7 @@
    "spells": [
     {
      "name": "NeekoQ",
+     "icon": "Neeko_Q",
      "cooldown": [
       9,
       8.5,
@@ -126,6 +128,7 @@
    "spells": [
     {
      "name": "NeekoW",
+     "icon": "Neeko_W",
      "cooldown": [
       16,
       15,
@@ -185,6 +188,7 @@
     },
     {
      "name": "NeekoW2",
+     "icon": "Neeko_W2",
      "cooldown": 0,
      "castRange": 10000,
      "cantCancelWhileWindingUp": true,
@@ -250,6 +254,7 @@
    "spells": [
     {
      "name": "NeekoE",
+     "icon": "Neeko_E",
      "cooldown": [
       12,
       11.5,
@@ -322,6 +327,7 @@
    "spells": [
     {
      "name": "NeekoR",
+     "icon": "Neeko_R",
      "cooldown": [
       120,
       105,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LucianPassive",
+     "icon": "Lucian_Passive",
      "values": {
       "PassiveDuration": 3.5,
       "PassiveDamageBase": 5,
@@ -28,6 +29,7 @@
     },
     {
      "name": "LucianPassiveAttack",
+     "icon": "1041_Long_Staff",
      "cooldown": 0,
      "castRange": 552.1,
      "missileSpeed": 2800,
@@ -36,16 +38,19 @@
      "useAnimatorFramerate": true
     },
     {
-     "name": "LucianPassiveBuff"
+     "name": "LucianPassiveBuff",
+     "icon": "Lucian_Passive"
     },
     {
      "name": "LucianPassiveShot",
+     "icon": "1041_Long_Staff",
      "cooldown": 0,
      "castRange": 950,
      "missileSpeed": 2800
     },
     {
      "name": "LucianPassiveShotDummy",
+     "icon": "1041_Long_Staff",
      "cooldown": 0,
      "castRange": 950,
      "missileSpeed": 2800
@@ -92,6 +97,7 @@
    "spells": [
     {
      "name": "LucianQ",
+     "icon": "Lucian_Q",
      "cooldown": [
       9,
       8,
@@ -130,6 +136,7 @@
     },
     {
      "name": "LucianQDamage",
+     "icon": "Lucian_Q",
      "cooldown": 1,
      "castTime": 0.42,
      "castRange": 25000,
@@ -181,6 +188,7 @@
    "spells": [
     {
      "name": "LucianW",
+     "icon": "Lucian_W",
      "cooldown": [
       14,
       13,
@@ -243,10 +251,12 @@
      }
     },
     {
-     "name": "LucianWDebuff"
+     "name": "LucianWDebuff",
+     "icon": "Lucian_W"
     },
     {
      "name": "LucianWMissile",
+     "icon": "Lucian_W",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 1600
@@ -281,6 +291,7 @@
    "spells": [
     {
      "name": "LucianE",
+     "icon": "Lucian_E",
      "cooldown": [
       16,
       15.5,
@@ -336,6 +347,7 @@
    "spells": [
     {
      "name": "LucianR",
+     "icon": "Lucian_R",
      "cooldown": [
       110,
       100,
@@ -375,6 +387,7 @@
     },
     {
      "name": "LucianRDisable",
+     "icon": "Lucian_R",
      "cooldown": 0,
      "castRange": 10000,
      "cantCancelWhileWindingUp": true,
@@ -395,12 +408,14 @@
     },
     {
      "name": "LucianRMissile",
+     "icon": "Lucian_R",
      "cooldown": 0,
      "castRange": 1200,
      "missileSpeed": 2800
     },
     {
      "name": "LucianRMissileOffhand",
+     "icon": "Lucian_R",
      "cooldown": 0,
      "castRange": 1200,
      "missileSpeed": 2800

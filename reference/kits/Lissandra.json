@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LissandraPassive",
+     "icon": "Lissandra_Passive",
      "values": {
       "MoveSpeedMod": -0.25,
       "ExplosionDelay": 4,
@@ -57,6 +58,7 @@
    "spells": [
     {
      "name": "LissandraQ",
+     "icon": "Lissandra_Q",
      "cooldown": [
       7,
       6,
@@ -117,6 +119,7 @@
     },
     {
      "name": "LissandraQMissile",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 700,
@@ -179,6 +182,7 @@
    "spells": [
     {
      "name": "LissandraW",
+     "icon": "Lissandra_W",
      "cooldown": [
       10,
       9.5,
@@ -234,6 +238,7 @@
     },
     {
      "name": "LissandraWFrozen",
+     "icon": "Lissandra_W",
      "cooldown": 0,
      "castRange": 375,
      "missileSpeed": 2300,
@@ -269,6 +274,7 @@
    "spells": [
     {
      "name": "LissandraE",
+     "icon": "Lissandra_E",
      "cooldown": [
       24,
       21,
@@ -321,6 +327,7 @@
     },
     {
      "name": "LissandraEBuffer",
+     "icon": "Lissandra_E",
      "cooldown": [
       14,
       13,
@@ -361,6 +368,7 @@
     },
     {
      "name": "LissandraEDamage",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -392,6 +400,7 @@
     },
     {
      "name": "LissandraEMissile",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       12,
       11,
@@ -445,6 +454,7 @@
    "spells": [
     {
      "name": "LissandraR",
+     "icon": "Lissandra_R",
      "cooldown": [
       120,
       100,
@@ -492,6 +502,7 @@
     },
     {
      "name": "LissandraRDamage",
+     "icon": "",
      "cooldown": [
       120,
       100,
@@ -546,6 +557,7 @@
     },
     {
      "name": "LissandraRRemoval",
+     "icon": "",
      "cooldown": [
       100,
       85,
@@ -576,6 +588,7 @@
     },
     {
      "name": "LissandraRSelf",
+     "icon": "",
      "cooldown": [
       100,
       85,

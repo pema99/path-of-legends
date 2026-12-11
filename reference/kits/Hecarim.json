@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "HecarimPassive",
+     "icon": "Hecarim_Passive",
      "formulas": {
       "BonusAD": "(levelBreakpoints(L1 0.12, +0/lvl; L3:+0.02, L6:+0.02, L9:+0.02, L12:+0.02, L15:+0.02, L18:+0.02)) × bonus move speed"
      }
@@ -44,6 +45,7 @@
    "spells": [
     {
      "name": "HecarimRapidSlash",
+     "icon": "Hecarim_Rampage",
      "cooldown": 4,
      "cost": [
       26,
@@ -115,6 +117,7 @@
    "spells": [
     {
      "name": "HecarimW",
+     "icon": "Hecarim_SpiritofDread",
      "cooldown": 14,
      "cost": [
       55,
@@ -198,6 +201,7 @@
    "spells": [
     {
      "name": "HecarimRamp",
+     "icon": "Hecarim_DevastingCharge",
      "cooldown": [
       20,
       19,
@@ -263,6 +267,7 @@
     },
     {
      "name": "HecarimCharge",
+     "icon": "Hecarim_DevastingCharge",
      "cooldown": [
       140,
       120,
@@ -302,6 +307,7 @@
     },
     {
      "name": "HecarimChargeCharge",
+     "icon": "GragasBodySlam",
      "cooldown": 7,
      "castRange": 25000,
      "missileSpeed": 20,
@@ -360,6 +366,7 @@
    "spells": [
     {
      "name": "HecarimUlt",
+     "icon": "Hecarim_OnslaughtofShadows",
      "cooldown": [
       140,
       120,
@@ -473,6 +480,7 @@
     },
     {
      "name": "HecarimUltMissileGrabEmpty",
+     "icon": "Sivir_SpiralBlade",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 1200,

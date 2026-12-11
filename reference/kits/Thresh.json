@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ThreshPassiveSouls",
+     "icon": "Thresh_Passive",
      "values": {
       "StatValuePerSoul": 1,
       "SoulsToGainOnPickUp": 1
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "ThreshQ",
+     "icon": "Thresh_Q",
      "cooldown": [
       19,
       16.5,
@@ -87,6 +89,7 @@
     },
     {
      "name": "ThreshQInternal",
+     "icon": "Thresh_Q",
      "cooldown": 0,
      "castTime": 0.5,
      "castRange": 10000,
@@ -120,6 +123,7 @@
     },
     {
      "name": "ThreshQLeap",
+     "icon": "Thresh_Q3",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 10000,
@@ -261,6 +265,7 @@
    "spells": [
     {
      "name": "ThreshW",
+     "icon": "Thresh_W",
      "cooldown": [
       21,
       20,
@@ -349,6 +354,7 @@
     },
     {
      "name": "ThreshWShield",
+     "icon": "Thresh_W",
      "cost": [
       80,
       90,
@@ -408,6 +414,7 @@
    "spells": [
     {
      "name": "ThreshE",
+     "icon": "Thresh_E",
      "cooldown": [
       13,
       12.25,
@@ -499,6 +506,7 @@
     },
     {
      "name": "ThreshEMissile1",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1075,
      "missileSpeed": 2000,
@@ -515,7 +523,8 @@
      }
     },
     {
-     "name": "ThreshEPassive"
+     "name": "ThreshEPassive",
+     "icon": "Thresh_E0"
     }
    ]
   },
@@ -541,6 +550,7 @@
    "spells": [
     {
      "name": "ThreshRPenta",
+     "icon": "Thresh_R",
      "cooldown": [
       120,
       100,

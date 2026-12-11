@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TaricPassive",
+     "icon": "Taric_Passive",
      "values": {
       "Duration": 5,
       "BaseDamageMultiplierForModesBalance": 1,
@@ -22,6 +23,7 @@
     },
     {
      "name": "TaricPassiveAttack",
+     "icon": "Taric_Passive",
      "cooldown": 0,
      "castRange": 1000,
      "castRadius": 100,
@@ -31,6 +33,7 @@
     },
     {
      "name": "TaricPassiveAttack2",
+     "icon": "Taric_Passive",
      "cooldown": 0,
      "castRange": 1000,
      "castRadius": 100,
@@ -68,6 +71,7 @@
    "spells": [
     {
      "name": "TaricQ",
+     "icon": "Taric_Q",
      "cooldown": 3,
      "cost": 60,
      "castRange": 325,
@@ -163,6 +167,7 @@
    "spells": [
     {
      "name": "TaricW",
+     "icon": "Taric_W",
      "cooldown": 15,
      "cost": 60,
      "castRange": 800,
@@ -240,6 +245,7 @@
    "spells": [
     {
      "name": "TaricE",
+     "icon": "Taric_E",
      "cooldown": [
       16,
       15,
@@ -301,6 +307,7 @@
    "spells": [
     {
      "name": "TaricR",
+     "icon": "Taric_R",
      "cooldown": [
       180,
       150,

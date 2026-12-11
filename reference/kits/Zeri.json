@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "ZeriPassive",
+     "icon": [
+      "ZeriQPassiveCharged",
+      "ZeriXEkko"
+     ],
      "values": {
       "ShieldDuration": 3,
       "HastePercent": 0.1,
@@ -28,7 +32,8 @@
      "missileSpeed": 1500
     },
     {
-     "name": "ZeriPassiveShield"
+     "name": "ZeriPassiveShield",
+     "icon": "ZeriP"
     }
    ]
   },
@@ -60,6 +65,14 @@
    "spells": [
     {
      "name": "ZeriQ",
+     "icon": [
+      "ZeriQ",
+      "ZeriQE",
+      "ZeriQR",
+      "ZeriQRE",
+      "ZeriQPassive",
+      "ZeriQPassiveCharged"
+     ],
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true,
@@ -266,7 +279,8 @@
      "castRadius": 100
     },
     {
-     "name": "ZeriQPassiveReady"
+     "name": "ZeriQPassiveReady",
+     "icon": "ZeriQPassiveCharged"
     }
    ]
   },
@@ -298,6 +312,7 @@
    "spells": [
     {
      "name": "ZeriW",
+     "icon": "ZeriW",
      "cooldown": [
       12,
       11,
@@ -378,6 +393,7 @@
    "spells": [
     {
      "name": "ZeriE",
+     "icon": "ZeriE",
      "cooldown": [
       24,
       22.5,
@@ -431,7 +447,8 @@
      }
     },
     {
-     "name": "ZeriESpecialRounds"
+     "name": "ZeriESpecialRounds",
+     "icon": "ZeriQE"
     }
    ]
   },
@@ -457,6 +474,7 @@
    "spells": [
     {
      "name": "ZeriR",
+     "icon": "ZeriR",
      "cooldown": [
       80,
       75,
@@ -500,7 +518,8 @@
      }
     },
     {
-     "name": "ZeriRStacks"
+     "name": "ZeriRStacks",
+     "icon": "ZeriR"
     }
    ]
   }

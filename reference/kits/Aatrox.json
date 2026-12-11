@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AatroxPassive",
+     "icon": "Aatrox_Passive",
      "values": {
       "PBonusAARange": 50,
       "PChargeRate": 2,
@@ -64,6 +65,7 @@
    "spells": [
     {
      "name": "AatroxQ",
+     "icon": "Aatrox_Q",
      "cooldown": [
       14,
       12,
@@ -101,6 +103,7 @@
     },
     {
      "name": "AatroxQ2",
+     "icon": "Aatrox_Q2",
      "cooldown": [
       16,
       15,
@@ -128,6 +131,7 @@
     },
     {
      "name": "AatroxQ3",
+     "icon": "Aatrox_Q3",
      "cooldown": [
       16,
       15,
@@ -188,6 +192,7 @@
    "spells": [
     {
      "name": "AatroxW",
+     "icon": "Aatrox_W",
      "cooldown": [
       18,
       16.5,
@@ -252,6 +257,7 @@
    "spells": [
     {
      "name": "AatroxE",
+     "icon": "Aatrox_E",
      "cooldown": [
       9,
       8,
@@ -324,6 +330,7 @@
    "spells": [
     {
      "name": "AatroxR",
+     "icon": "Aatrox_R",
      "cooldown": [
       120,
       100,

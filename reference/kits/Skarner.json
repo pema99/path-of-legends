@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SkarnerPassive",
+     "icon": "Skarner_Passive",
      "values": {
       "StacksToTriggerPassive": 3,
       "Duration": 4,
@@ -25,7 +26,8 @@
      "castRadius": 385
     },
     {
-     "name": "SkarnerPassiveDot"
+     "name": "SkarnerPassiveDot",
+     "icon": "Skarner_Passive"
     }
    ]
   },
@@ -57,6 +59,7 @@
    "spells": [
     {
      "name": "SkarnerQ",
+     "icon": "Skarner_Q",
      "cooldown": [
       8,
       6.75,
@@ -105,6 +108,7 @@
     },
     {
      "name": "SkarnerQRockThrow",
+     "icon": "Skarner_Q_Throw",
      "castTime": 0.25,
      "castRange": 1050,
      "cantCancelWhileWindingUp": true,
@@ -157,6 +161,7 @@
    "spells": [
     {
      "name": "SkarnerW",
+     "icon": "Skarner_W",
      "cooldown": [
       10,
       9,
@@ -195,7 +200,8 @@
      }
     },
     {
-     "name": "SkarnerWShield"
+     "name": "SkarnerWShield",
+     "icon": "Skarner_W"
     }
    ]
   },
@@ -227,6 +233,7 @@
    "spells": [
     {
      "name": "SkarnerE",
+     "icon": "Skarner_E",
      "cooldown": [
       22,
       21,
@@ -279,13 +286,16 @@
      }
     },
     {
-     "name": "SkarnerECancel"
+     "name": "SkarnerECancel",
+     "icon": "Skarner_Charge_Cancel"
     },
     {
-     "name": "SkarnerEStun"
+     "name": "SkarnerEStun",
+     "icon": "Skarner_E"
     },
     {
-     "name": "SkarnerEGrabbed"
+     "name": "SkarnerEGrabbed",
+     "icon": "Skarner_E"
     }
    ]
   },
@@ -311,6 +321,7 @@
    "spells": [
     {
      "name": "SkarnerR",
+     "icon": "Skarner_R",
      "cooldown": [
       120,
       105,
@@ -341,7 +352,8 @@
      }
     },
     {
-     "name": "SkarnerRImpale"
+     "name": "SkarnerRImpale",
+     "icon": "Skarner_R"
     }
    ]
   }

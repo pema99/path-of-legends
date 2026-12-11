@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "KaisaPassive",
+     "icon": "Kaisa_Passive",
      "values": {
       "PCoefficient": 0.25,
       "PMaxStacks": 4,
@@ -73,6 +74,10 @@
    "spells": [
     {
      "name": "KaisaQ",
+     "icon": [
+      "Kaisa_Q",
+      "Kaisa_Q2"
+     ],
      "cooldown": [
       10,
       9,
@@ -153,6 +158,7 @@
     },
     {
      "name": "KaisaQEvolved",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
@@ -573,6 +579,10 @@
    "spells": [
     {
      "name": "KaisaW",
+     "icon": [
+      "Kaisa_W",
+      "Kaisa_W2"
+     ],
      "cooldown": [
       22,
       20,
@@ -612,6 +622,7 @@
     },
     {
      "name": "KaisaWEvolved",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
@@ -672,6 +683,10 @@
    "spells": [
     {
      "name": "KaisaE",
+     "icon": [
+      "Kaisa_E",
+      "Kaisa_E2"
+     ],
      "cooldown": [
       16,
       14.5,
@@ -792,6 +807,7 @@
     },
     {
      "name": "KaisaEEvolved",
+     "icon": "",
      "cooldown": 0,
      "castTime": 2,
      "cantCancelWhileWindingUp": true,
@@ -854,6 +870,7 @@
    "spells": [
     {
      "name": "KaisaR",
+     "icon": "Kaisa_R",
      "cooldown": [
       130,
       100,

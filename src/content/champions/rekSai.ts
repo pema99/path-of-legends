@@ -10,7 +10,7 @@
  */
 import { attacksPerSecond, bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:RekSai';
 type Form = 'up' | 'burrowed';
@@ -182,7 +182,7 @@ function formAbility(slot: 'Q' | 'E', up: FormSpell, burrowed: FormSpell): Abili
     icon,
     forms: [
       { name: up.name, icon },
-      { name: burrowed.name, icon },
+      { name: burrowed.name, icon: formIcon('RekSai', `RekSai_${slot}2`) },
     ],
     maxRank: 5,
     targetsEnemy: true,
@@ -287,7 +287,7 @@ export const rekSai: ChampionKit = {
       icon: kitIcon('RekSai', 'W'),
       forms: [
         { name: 'Burrow', icon: kitIcon('RekSai', 'W') },
-        { name: 'Unburrow', icon: kitIcon('RekSai', 'W') },
+        { name: 'Unburrow', icon: formIcon('RekSai', 'RekSai_W2') },
       ],
       maxRank: 5,
       // Burrow needs no target; Unburrow checks for one itself.

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AshePassive",
+     "icon": "Ashe_P",
      "values": {
       "SlowDuration": 2
      },
@@ -50,6 +51,10 @@
    "spells": [
     {
      "name": "AsheQ",
+     "icon": [
+      "Ashe_Q",
+      "Ashe_Q_active"
+     ],
      "cooldown": 0,
      "cost": 30,
      "values": {
@@ -95,6 +100,7 @@
     },
     {
      "name": "AsheQAttack",
+     "icon": "Ashe_Q_active",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500,
@@ -120,6 +126,7 @@
     },
     {
      "name": "AsheQAttackNoOnHit",
+     "icon": "Ashe_Q_active",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500,
@@ -172,6 +179,7 @@
    "spells": [
     {
      "name": "Volley",
+     "icon": "Ashe_W",
      "cooldown": [
       18,
       14.5,
@@ -244,6 +252,7 @@
     },
     {
      "name": "VolleyRank2",
+     "icon": "Ashe_W",
      "cooldown": [
       18,
       14.5,
@@ -294,6 +303,7 @@
     },
     {
      "name": "VolleyRank3",
+     "icon": "Ashe_W",
      "cooldown": [
       18,
       14.5,
@@ -344,6 +354,7 @@
     },
     {
      "name": "VolleyRank4",
+     "icon": "Ashe_W",
      "cooldown": [
       18,
       14.5,
@@ -394,6 +405,7 @@
     },
     {
      "name": "VolleyRank5",
+     "icon": "Ashe_W",
      "cooldown": [
       18,
       14.5,
@@ -479,6 +491,7 @@
    "spells": [
     {
      "name": "AsheSpiritOfTheHawk",
+     "icon": "Ashe_E",
      "cooldown": 5,
      "castRange": 25000,
      "missileSpeed": 1400,
@@ -542,6 +555,7 @@
    "spells": [
     {
      "name": "EnchantedCrystalArrow",
+     "icon": "Ashe_R",
      "cooldown": [
       100,
       80,

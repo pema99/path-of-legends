@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TristanaPassive",
+     "icon": "Tristana_Passive",
      "cooldown": 0,
      "formulas": {
       "BonusPassiveRange": "byLevel(0 → 150)"
@@ -45,6 +46,7 @@
    "spells": [
     {
      "name": "TristanaQ",
+     "icon": "Tristana_Q",
      "cooldown": [
       20,
       19,
@@ -104,6 +106,7 @@
    "spells": [
     {
      "name": "TristanaW",
+     "icon": "Tristana_W",
      "cooldown": [
       22,
       20,
@@ -171,6 +174,7 @@
    "spells": [
     {
      "name": "TristanaE",
+     "icon": "Tristana_E",
      "cooldown": [
       16,
       15.5,
@@ -245,6 +249,7 @@
    "spells": [
     {
      "name": "TristanaR",
+     "icon": "Tristana_R",
      "cooldown": 100,
      "cost": 100,
      "castRange": 550,

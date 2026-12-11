@@ -10,6 +10,11 @@
    "spells": [
     {
      "name": "ViegoPassive",
+     "icon": [
+      "Viego_Passive",
+      "Azir_Passive",
+      "Anivia_P_CD"
+     ],
      "values": {
       "MoveSpeedPercent": 0.1,
       "TransformDuration": 10,
@@ -61,6 +66,7 @@
    "spells": [
     {
      "name": "ViegoQ",
+     "icon": "Viego_Q",
      "cooldown": [
       5,
       4.5,
@@ -151,6 +157,7 @@
    "spells": [
     {
      "name": "ViegoW",
+     "icon": "Viego_W",
      "cooldown": 8,
      "channelDuration": 1,
      "canMoveWhileChanneling": true,
@@ -182,6 +189,7 @@
     },
     {
      "name": "ViegoWMis",
+     "icon": "Viego_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2000,
@@ -218,6 +226,10 @@
    "spells": [
     {
      "name": "ViegoE",
+     "icon": [
+      "Viego_E",
+      "Viego_Buff"
+     ],
      "cooldown": [
       14,
       12,
@@ -264,6 +276,7 @@
     },
     {
      "name": "ViegoEWallFollowMis",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,
@@ -273,6 +286,7 @@
     },
     {
      "name": "ViegoEWallFollowMisCounterClockwise",
+     "icon": "",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1550,
@@ -304,6 +318,7 @@
    "spells": [
     {
      "name": "ViegoR",
+     "icon": "Viego_R",
      "cooldown": [
       120,
       100,

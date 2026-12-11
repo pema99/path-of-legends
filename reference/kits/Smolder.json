@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SmolderP",
+     "icon": "Icons_Smolder_Passive",
      "cooldown": 0,
      "values": {
       "QCritRatio": 1.4,
@@ -56,6 +57,12 @@
    "spells": [
     {
      "name": "SmolderQ",
+     "icon": [
+      "Icons_Smolder_Q1",
+      "Icons_Smolder_Q2",
+      "Icons_Smolder_Q3",
+      "Icons_Smolder_Q4"
+     ],
      "cooldown": [
       5.5,
       5,
@@ -106,6 +113,7 @@
     },
     {
      "name": "SmolderQ2BlowbackMissileA",
+     "icon": "Annie_Disintegrate",
      "cooldown": 0,
      "castRange": 2500,
      "missileSpeed": 900,
@@ -114,6 +122,7 @@
     },
     {
      "name": "SmolderQ2BlowbackMissileB",
+     "icon": "Annie_Disintegrate",
      "cooldown": 0,
      "castRange": 2500,
      "missileSpeed": 900,
@@ -122,6 +131,7 @@
     },
     {
      "name": "SmolderQ2BlowbackMissileC",
+     "icon": "Annie_Disintegrate",
      "cooldown": 0,
      "castRange": 2500,
      "missileSpeed": 900,
@@ -129,13 +139,16 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "SmolderQ3Burn"
+     "name": "SmolderQ3Burn",
+     "icon": "Icons_Smolder_Q4"
     },
     {
-     "name": "SmolderQPassive"
+     "name": "SmolderQPassive",
+     "icon": "Icons_Smolder_Passive"
     },
     {
-     "name": "SmolderQUpgradeTracker"
+     "name": "SmolderQUpgradeTracker",
+     "icon": "Icons_Smolder_Passive"
     }
    ]
   },
@@ -167,6 +180,7 @@
    "spells": [
     {
      "name": "SmolderW",
+     "icon": "Icons_Smolder_W",
      "cooldown": [
       14,
       13,
@@ -216,7 +230,8 @@
      }
     },
     {
-     "name": "SmolderWSlow"
+     "name": "SmolderWSlow",
+     "icon": "Icons_Smolder_W"
     }
    ]
   },
@@ -248,6 +263,7 @@
    "spells": [
     {
      "name": "SmolderE",
+     "icon": "Icons_Smolder_E",
      "cooldown": [
       24,
       22,
@@ -309,6 +325,7 @@
    "spells": [
     {
      "name": "SmolderR",
+     "icon": "Icons_Smolder_R",
      "cooldown": [
       120,
       110,
@@ -364,7 +381,8 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "SmolderRSlow"
+     "name": "SmolderRSlow",
+     "icon": "Icons_Smolder_R"
     }
    ]
   }

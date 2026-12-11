@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "CaitlynPassive",
+     "icon": [
+      "CaitlynP",
+      "CaitlynPGrey"
+     ],
      "values": {
       "CriticalStrikeScaling": 0.8,
       "TowerCap": 2.5,
@@ -26,6 +30,7 @@
     },
     {
      "name": "CaitlynPassiveMissile",
+     "icon": "CaitlynP",
      "cooldown": 0,
      "castTime": 1,
      "castRange": 25000,
@@ -69,6 +74,10 @@
    "spells": [
     {
      "name": "CaitlynQ",
+     "icon": [
+      "CaitlynQ",
+      ""
+     ],
      "cooldown": [
       10,
       9,
@@ -122,6 +131,10 @@
     },
     {
      "name": "CaitlynQ2",
+     "icon": [
+      "CaitlynQ",
+      ""
+     ],
      "cooldown": 0,
      "castRange": 1300,
      "missileSpeed": 2200,
@@ -170,6 +183,10 @@
    "spells": [
     {
      "name": "CaitlynW",
+     "icon": [
+      "CaitlynW",
+      ""
+     ],
      "cooldown": 0.5,
      "cost": 20,
      "castRange": 800,
@@ -262,6 +279,10 @@
    "spells": [
     {
      "name": "CaitlynE",
+     "icon": [
+      "CaitlynE",
+      ""
+     ],
      "cooldown": [
       16,
       14,
@@ -295,6 +316,10 @@
     },
     {
      "name": "CaitlynEMissile",
+     "icon": [
+      "CaitlynE",
+      ""
+     ],
      "cooldown": 0,
      "castRange": 800,
      "missileSpeed": 1600,
@@ -341,6 +366,10 @@
    "spells": [
     {
      "name": "CaitlynR",
+     "icon": [
+      "CaitlynR",
+      ""
+     ],
      "cooldown": 90,
      "cost": [
       100,
@@ -365,6 +394,10 @@
     },
     {
      "name": "CaitlynRMissile",
+     "icon": [
+      "CaitlynR",
+      ""
+     ],
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 3200,

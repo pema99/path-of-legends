@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "BelvethPassive",
+     "icon": "Belveth_Passive",
      "values": {
       "MonsterStacks": 1,
       "ChampionStacks": 2,
@@ -165,7 +166,8 @@
      }
     },
     {
-     "name": "BelvethPassiveStacks"
+     "name": "BelvethPassiveStacks",
+     "icon": "Belveth_Passive"
     }
    ]
   },
@@ -197,6 +199,23 @@
    "spells": [
     {
      "name": "BelvethQ",
+     "icon": [
+      "BV_Q_1",
+      "BV_Q_2",
+      "BV_Q_3",
+      "BV_Q_4",
+      "BV_Q_5",
+      "BV_Q_6",
+      "BV_Q_7",
+      "BV_Q_8",
+      "BV_Q_9",
+      "BV_Q_10",
+      "BV_Q_11",
+      "BV_Q_12",
+      "BV_Q_13",
+      "BV_Q_14",
+      "BV_Q_15"
+     ],
      "cooldown": [
       4,
       3.25,
@@ -306,6 +325,7 @@
    "spells": [
     {
      "name": "BelvethW",
+     "icon": "BelvethW",
      "cooldown": [
       12,
       11,
@@ -369,6 +389,7 @@
    "spells": [
     {
      "name": "BelvethE",
+     "icon": "BelvethE",
      "cooldown": [
       24,
       21,
@@ -437,6 +458,7 @@
    "spells": [
     {
      "name": "BelvethR",
+     "icon": "BelvethR",
      "cooldown": 1,
      "castTime": 1,
      "castRange": 450,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GalioPassive",
+     "icon": "Galio_Passive",
      "values": {
       "ChargeRatePerHit": 3,
       "PassiveCooldown": 5
@@ -55,6 +56,7 @@
    "spells": [
     {
      "name": "GalioQ",
+     "icon": "Galio_Q",
      "cooldown": [
       11,
       10,
@@ -94,6 +96,7 @@
     },
     {
      "name": "GalioQMissile",
+     "icon": "Galio_Q",
      "cooldown": 0,
      "castRange": 1200,
      "missileSpeed": 1400,
@@ -101,6 +104,7 @@
     },
     {
      "name": "GalioQMissileR",
+     "icon": "Galio_Q",
      "cooldown": 0,
      "castRange": 1200,
      "missileSpeed": 1400,
@@ -144,6 +148,7 @@
    "spells": [
     {
      "name": "GalioW",
+     "icon": "Galio_W",
      "cooldown": [
       18,
       17,
@@ -208,6 +213,7 @@
     },
     {
      "name": "GalioW2",
+     "icon": "Galio_W2",
      "cooldown": 0,
      "castRadius": 400,
      "cantCancelWhileWindingUp": true,
@@ -263,6 +269,7 @@
    "spells": [
     {
      "name": "GalioE",
+     "icon": "Galio_E",
      "cooldown": [
       11,
       10,
@@ -315,6 +322,7 @@
    "spells": [
     {
      "name": "GalioR",
+     "icon": "Galio_R",
      "cooldown": [
       180,
       160,
@@ -344,6 +352,7 @@
     },
     {
      "name": "GalioRSpellPassive",
+     "icon": "Galio_R",
      "cooldown": [
       200,
       180,

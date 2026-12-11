@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RebirthMarker",
+     "icon": "Anivia_P",
      "cooldown": 0,
      "values": {
       "Cooldown": 240
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "FlashFrost",
+     "icon": "Anivia_Q",
      "cooldown": [
       11,
       10,
@@ -99,6 +101,7 @@
     },
     {
      "name": "FlashFrostSpell",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": [
       10,
       9.5,
@@ -158,6 +161,7 @@
    "spells": [
     {
      "name": "Crystallize",
+     "icon": "Anivia_W",
      "cooldown": 17,
      "cost": 70,
      "castRange": 1000,
@@ -225,6 +229,7 @@
    "spells": [
     {
      "name": "Frostbite",
+     "icon": "Anivia_E",
      "cooldown": 4,
      "cost": 50,
      "castRange": 600,
@@ -270,6 +275,7 @@
    "spells": [
     {
      "name": "GlacialStorm",
+     "icon": "Anivia_R",
      "cooldown": [
       4,
       3,
@@ -320,6 +326,7 @@
     },
     {
      "name": "GlacialStormSpell",
+     "icon": "FallenAngel_TormentedSoil",
      "cooldown": 0,
      "castRange": 700,
      "missileSpeed": 20,

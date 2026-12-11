@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZaahenPassive",
+     "icon": "ZaahenP",
      "cooldown": 100,
      "useAnimatorFramerate": true,
      "values": {
@@ -61,6 +62,10 @@
    "spells": [
     {
      "name": "ZaahenQ",
+     "icon": [
+      "ZaahenQ",
+      "ZaahenQ2"
+     ],
      "cooldown": [
       10,
       9,
@@ -133,6 +138,7 @@
     },
     {
      "name": "ZaahenQ2",
+     "icon": "ZaahenQ2",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 8700,
@@ -170,6 +176,7 @@
    "spells": [
     {
      "name": "ZaahenW",
+     "icon": "ZaahenW",
      "cooldown": [
       16,
       15,
@@ -237,6 +244,7 @@
    "spells": [
     {
      "name": "ZaahenE",
+     "icon": "ZaahenE",
      "cooldown": [
       10,
       9.5,
@@ -307,6 +315,7 @@
    "spells": [
     {
      "name": "ZaahenR",
+     "icon": "ZaahenR",
      "cooldown": [
       110,
       95,

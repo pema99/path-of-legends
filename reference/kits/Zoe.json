@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZoePassive",
+     "icon": "Zoe_P",
      "values": {
       "APRatio": 0.2,
       "WPickupDurationMinion": 20,
@@ -56,6 +57,7 @@
    "spells": [
     {
      "name": "ZoeQ",
+     "icon": "Zoe_Q",
      "cooldown": [
       8.5,
       8,
@@ -93,6 +95,7 @@
     },
     {
      "name": "ZoeQInterstitial",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1,
@@ -102,6 +105,7 @@
     },
     {
      "name": "ZoeQMis2",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500,
@@ -126,6 +130,7 @@
     },
     {
      "name": "ZoeQMis2SleepCombo",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2800,
@@ -150,6 +155,7 @@
     },
     {
      "name": "ZoeQMis2Warning",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500,
@@ -174,6 +180,7 @@
     },
     {
      "name": "ZoeQMis2Warning2",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500,
@@ -198,6 +205,7 @@
     },
     {
      "name": "ZoeQMis2WarningSleepCombo",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2800,
@@ -222,6 +230,7 @@
     },
     {
      "name": "ZoeQMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -232,6 +241,7 @@
     },
     {
      "name": "ZoeQRecast",
+     "icon": "Zoe_Q2",
      "cooldown": 1,
      "castRange": 25000,
      "missileSpeed": 1200,
@@ -279,6 +289,10 @@
    "spells": [
     {
      "name": "ZoeW",
+     "icon": [
+      "Zoe_W",
+      "Zoe_W2"
+     ],
      "cooldown": 0.25,
      "castTime": 0.01,
      "channelDuration": 1,
@@ -365,6 +379,7 @@
     },
     {
      "name": "ZoeW_S5_SummonerSmiteDuel",
+     "icon": "Smite_Red",
      "cooldown": [
       90,
       75,
@@ -378,6 +393,7 @@
     },
     {
      "name": "ZoeW_S5_SummonerSmitePlayerGanker",
+     "icon": "Smite_Blue",
      "cooldown": [
       90,
       75,
@@ -391,6 +407,7 @@
     },
     {
      "name": "ZoeW_SummonerBarrier",
+     "icon": "SummonerBarrier_Zoe",
      "cooldown": [
       90,
       75,
@@ -407,6 +424,7 @@
     },
     {
      "name": "ZoeW_SummonerDot",
+     "icon": "SummonerIgnite_Zoe",
      "cooldown": [
       90,
       75,
@@ -426,6 +444,7 @@
     },
     {
      "name": "ZoeW_SummonerBoost",
+     "icon": "Summoner_boost",
      "cooldown": [
       90,
       75,
@@ -442,6 +461,7 @@
     },
     {
      "name": "ZoeW_SummonerExhaust",
+     "icon": "Summoner_exhaust_Zoe",
      "cooldown": [
       90,
       75,
@@ -460,6 +480,7 @@
     },
     {
      "name": "ZoeW_SummonerFlash",
+     "icon": "Summoner_flash_Zoe",
      "cooldown": [
       90,
       75,
@@ -475,6 +496,7 @@
     },
     {
      "name": "ZoeW_SummonerHaste",
+     "icon": "Summoner_haste_Zoe",
      "cooldown": [
       90,
       75,
@@ -491,6 +513,7 @@
     },
     {
      "name": "ZoeW_SummonerHeal",
+     "icon": "Summoner_heal_Zoe",
      "cooldown": [
       90,
       75,
@@ -509,6 +532,7 @@
     },
     {
      "name": "ZoeW_SummonerSmite",
+     "icon": "Summoner_smite",
      "cooldown": [
       90,
       75,
@@ -525,6 +549,7 @@
     },
     {
      "name": "ZoeW_SummonerTeleport",
+     "icon": "Summoner_teleport",
      "cooldown": [
       90,
       75,
@@ -542,6 +567,7 @@
     },
     {
      "name": "ZoeWPassiveMissile",
+     "icon": "Annie_Disintegrate",
      "cooldown": [
       9,
       8,
@@ -565,6 +591,7 @@
     },
     {
      "name": "ZoeWPassiveMissileTwo",
+     "icon": "Annie_Disintegrate",
      "cooldown": [
       10,
       9,
@@ -581,6 +608,7 @@
     },
     {
      "name": "ZoeWVisualMis4",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 600,
@@ -604,6 +632,7 @@
     },
     {
      "name": "ZoeWVisualMissile",
+     "icon": "ZoeE",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1100,
@@ -683,6 +712,7 @@
    "spells": [
     {
      "name": "ZoeE",
+     "icon": "Zoe_E",
      "cooldown": [
       18,
       17,
@@ -774,6 +804,7 @@
     },
     {
      "name": "ZoeEb",
+     "icon": "Zoe_E",
      "cooldown": [
       16,
       15.5,
@@ -823,6 +854,7 @@
     },
     {
      "name": "ZoeEb2",
+     "icon": "Zoe_E",
      "cooldown": [
       16,
       15.5,
@@ -863,6 +895,7 @@
     },
     {
      "name": "ZoeEb3",
+     "icon": "Zoe_E",
      "cooldown": [
       16,
       15.5,
@@ -903,6 +936,7 @@
     },
     {
      "name": "ZoeEb4",
+     "icon": "Zoe_E",
      "cooldown": [
       16,
       15.5,
@@ -943,6 +977,7 @@
     },
     {
      "name": "ZoeEb5",
+     "icon": "Zoe_E",
      "cooldown": [
       16,
       15.5,
@@ -983,6 +1018,7 @@
     },
     {
      "name": "ZoeEc",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 600,
@@ -1038,6 +1074,7 @@
     },
     {
      "name": "ZoeEMis",
+     "icon": "Zoe_E",
      "cooldown": 0,
      "castTime": 0.3,
      "castRange": 25000,
@@ -1090,6 +1127,7 @@
     },
     {
      "name": "ZoeEMisAudio",
+     "icon": "Zoe_E",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1700,
@@ -1141,6 +1179,7 @@
     },
     {
      "name": "ZoeWPassive",
+     "icon": "Ahri_FoxFire",
      "cooldown": 0,
      "castRange": 600,
      "missileSpeed": 1800,
@@ -1195,6 +1234,10 @@
    "spells": [
     {
      "name": "ZoeR",
+     "icon": [
+      "Zoe_R",
+      ""
+     ],
      "cooldown": [
       11,
       8,

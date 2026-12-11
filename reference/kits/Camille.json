@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "CamillePassive",
+     "icon": "Camille_Passive",
      "values": {
       "ShieldDuration": 2
      },
@@ -48,6 +49,11 @@
    "spells": [
     {
      "name": "CamilleQ",
+     "icon": [
+      "Camille_Q1",
+      "Camille_Q2",
+      "Camille_Q3"
+     ],
      "cooldown": [
       9,
       8,
@@ -92,6 +98,11 @@
     },
     {
      "name": "CamilleQ2",
+     "icon": [
+      "Camille_Q1",
+      "Camille_Q2",
+      "Camille_Q3"
+     ],
      "cooldown": [
       9,
       8.25,
@@ -174,6 +185,7 @@
    "spells": [
     {
      "name": "CamilleW",
+     "icon": "Camille_W",
      "cooldown": [
       15,
       14,
@@ -253,6 +265,7 @@
    "spells": [
     {
      "name": "CamilleE",
+     "icon": "Camille_E",
      "cooldown": [
       16,
       15,
@@ -295,6 +308,7 @@
     },
     {
      "name": "CamilleEDash2",
+     "icon": "Camille_E2",
      "cooldown": [
       16,
       14.5,
@@ -424,6 +438,7 @@
    "spells": [
     {
      "name": "CamilleR",
+     "icon": "Camille_R",
      "cooldown": [
       140,
       115,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "LuluPassive",
+     "icon": "Lulu_PixFaerieCompanion",
      "values": {
       "NumberOfBolts": 3,
       "APRatioPerHit": 0.05
@@ -21,6 +22,7 @@
     },
     {
      "name": "LuluPassiveMissile",
+     "icon": "Lulu_PixFaerieCompanion",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1200,
@@ -49,6 +51,7 @@
     },
     {
      "name": "LuluPassiveMissileController",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 350,
      "missileSpeed": 1000,
@@ -104,6 +107,7 @@
    "spells": [
     {
      "name": "LuluQ",
+     "icon": "Lulu_Glitterbolt",
      "cooldown": 7,
      "cost": [
       55,
@@ -139,6 +143,7 @@
     },
     {
      "name": "LuluQMissile",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 950,
      "missileSpeed": 1450,
@@ -156,6 +161,7 @@
     },
     {
      "name": "LuluQMissileTwo",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 950,
      "missileSpeed": 1450,
@@ -201,6 +207,7 @@
    "spells": [
     {
      "name": "LuluW",
+     "icon": "Lulu_Whimsy",
      "cooldown": 18,
      "cost": 65,
      "castRange": 650,
@@ -264,6 +271,7 @@
     },
     {
      "name": "LuluWTwo",
+     "icon": "fiddlestick_puppywind",
      "cooldown": [
       16,
       15,
@@ -333,6 +341,7 @@
    "spells": [
     {
      "name": "LuluE",
+     "icon": "Lulu_CommandPix",
      "cooldown": [
       10,
       9.5,
@@ -408,6 +417,7 @@
    "spells": [
     {
      "name": "LuluR",
+     "icon": "Lulu_GiantGrowth",
      "cooldown": [
       120,
       100,

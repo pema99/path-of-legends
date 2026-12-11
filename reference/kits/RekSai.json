@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RekSaiPassive",
+     "icon": "RekSai_Passive",
      "cooldown": 0,
      "values": {
       "FuryFromAttacks": 25,
@@ -58,6 +59,7 @@
    "spells": [
     {
      "name": "RekSaiQ",
+     "icon": "RekSai_Q1",
      "cooldown": [
       4,
       3.5,
@@ -146,6 +148,7 @@
     },
     {
      "name": "RekSaiQSpellPassive",
+     "icon": "RekSai_Q1",
      "cooldown": 4,
      "castRange": 300,
      "missileSpeed": 1600,
@@ -208,6 +211,10 @@
    "spells": [
     {
      "name": "RekSaiW",
+     "icon": [
+      "RekSai_W1",
+      "RekSai_W2"
+     ],
      "cooldown": 4,
      "castRange": 1500,
      "missileSpeed": 1600,
@@ -276,6 +283,10 @@
     },
     {
      "name": "RekSaiWSpellPassive",
+     "icon": [
+      "RekSai_W1",
+      "RekSai_W2"
+     ],
      "cooldown": 4,
      "castRange": 1500,
      "missileSpeed": 1600,
@@ -300,6 +311,7 @@
     },
     {
      "name": "RekSaiWUnburrowLockout",
+     "icon": "",
      "cooldown": [
       11,
       10,
@@ -341,6 +353,7 @@
    "spells": [
     {
      "name": "RekSaiE",
+     "icon": "RekSai_E1",
      "cooldown": 6,
      "castTime": 0.25,
      "castRange": 225,
@@ -389,6 +402,7 @@
     },
     {
      "name": "RekSaiESpellPassive",
+     "icon": "RekSai_E1",
      "cooldown": 12,
      "castTime": 0.25,
      "castRange": 225,
@@ -423,6 +437,7 @@
    "spells": [
     {
      "name": "RekSaiR",
+     "icon": "RekSai_R",
      "cooldown": [
       120,
       100,
@@ -458,6 +473,7 @@
     },
     {
      "name": "RekSaiRWrapper",
+     "icon": "RekSai_R",
      "cooldown": [
       100,
       90,
@@ -492,6 +508,7 @@
     },
     {
      "name": "RekSaiR2",
+     "icon": "RekSai_R",
      "cooldown": [
       100,
       90,

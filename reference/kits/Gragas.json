@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GragasPassive",
+     "icon": "GragasPassiveHeal",
      "cooldown": 12,
      "values": {
       "HealRatio": 0.055,
@@ -51,6 +52,7 @@
    "spells": [
     {
      "name": "GragasQ",
+     "icon": "GragasBarrelRoll",
      "cooldown": [
       10,
       9,
@@ -114,6 +116,7 @@
     },
     {
      "name": "GragasQMissile",
+     "icon": "GragasBarrelRoll",
      "cooldown": [
       12,
       11,
@@ -130,6 +133,7 @@
     },
     {
      "name": "GragasQSpellPassive",
+     "icon": "GragasBarrelRoll",
      "cooldown": [
       11,
       10,
@@ -174,6 +178,10 @@
     },
     {
      "name": "GragasQToggle",
+     "icon": [
+      "GragasBarrelRoll",
+      "GragasQCrit"
+     ],
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 800,
@@ -222,6 +230,7 @@
    "spells": [
     {
      "name": "GragasW",
+     "icon": "GragasDrunkenRage",
      "cooldown": 5,
      "cost": 30,
      "castTime": 0.001,
@@ -260,6 +269,7 @@
     },
     {
      "name": "GragasWAttack",
+     "icon": "Wolfman_SeverArmor",
      "cooldown": 0,
      "missileSpeed": 20,
      "castRadius": 210,
@@ -312,6 +322,7 @@
    "spells": [
     {
      "name": "GragasE",
+     "icon": "GragasBodySlam",
      "cooldown": [
       14,
       13.5,
@@ -365,6 +376,7 @@
    "spells": [
     {
      "name": "GragasR",
+     "icon": "GragasExplosiveCask",
      "cooldown": [
       100,
       85,
@@ -392,6 +404,7 @@
     },
     {
      "name": "GragasRBoom",
+     "icon": "GragasExplosiveCask",
      "cooldown": [
       12,
       11,

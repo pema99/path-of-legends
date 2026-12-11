@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ManaBarrierIcon",
+     "icon": "BlitzcrankP",
      "values": {
       "HealthThreshold": 0.3,
       "ManaPercent": 0.35,
@@ -26,7 +27,8 @@
      }
     },
     {
-     "name": "ManaBarrierCooldown"
+     "name": "ManaBarrierCooldown",
+     "icon": "BlitzcrankPCD"
     }
    ]
   },
@@ -58,6 +60,7 @@
    "spells": [
     {
      "name": "RocketGrab",
+     "icon": "BlitzcrankQ",
      "cooldown": [
       20,
       19,
@@ -97,6 +100,7 @@
     },
     {
      "name": "RocketGrabMissile",
+     "icon": "Blitzcrank_RocketGrab",
      "cooldown": [
       22,
       21,
@@ -139,6 +143,7 @@
    "spells": [
     {
      "name": "Overdrive",
+     "icon": "BlitzcrankW",
      "cooldown": 15,
      "cost": 75,
      "castRange": 1,
@@ -201,6 +206,7 @@
    "spells": [
     {
      "name": "PowerFist",
+     "icon": "BlitzcrankE",
      "cooldown": [
       7,
       6.5,
@@ -251,6 +257,7 @@
    "spells": [
     {
      "name": "StaticField",
+     "icon": "BlitzcrankR",
      "cooldown": [
       60,
       40,

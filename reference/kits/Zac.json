@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZacPassiveChunkDrop",
+     "icon": "ZacPassive",
      "cooldown": 300,
      "values": {
       "ReviveCooldown": 300
@@ -50,6 +51,7 @@
    "spells": [
     {
      "name": "ZacQ",
+     "icon": "ZacQ",
      "cooldown": [
       14,
       12.5,
@@ -99,6 +101,7 @@
     },
     {
      "name": "ZacQMissile",
+     "icon": "SadMummy_BandageFlinger",
      "cooldown": 0,
      "castRange": 951,
      "missileSpeed": 2800,
@@ -142,6 +145,7 @@
    "spells": [
     {
      "name": "ZacW",
+     "icon": "ZacW",
      "cooldown": 5,
      "castRange": 350,
      "cantCancelWhileWindingUp": true,
@@ -233,6 +237,7 @@
    "spells": [
     {
      "name": "ZacE",
+     "icon": "ZacE",
      "cooldown": [
       22,
       19,
@@ -342,6 +347,7 @@
    "spells": [
     {
      "name": "ZacR",
+     "icon": "ZacR",
      "cooldown": [
       120,
       105,

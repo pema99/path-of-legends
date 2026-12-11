@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SylasPassive",
+     "icon": "SylasP",
      "cooldown": 0,
      "values": {
       "AoE": 300,
@@ -54,6 +55,7 @@
    "spells": [
     {
      "name": "SylasQ",
+     "icon": "SylasQ",
      "cooldown": [
       10,
       9,
@@ -133,6 +135,7 @@
    "spells": [
     {
      "name": "SylasW",
+     "icon": "SylasW",
      "cooldown": [
       12,
       10.5,
@@ -209,6 +212,7 @@
    "spells": [
     {
      "name": "SylasE",
+     "icon": "SylasE",
      "cooldown": [
       13,
       12,
@@ -239,6 +243,7 @@
     },
     {
      "name": "SylasE2",
+     "icon": "SylasE2",
      "cooldown": 0,
      "castRange": 850,
      "missileSpeed": 1600,
@@ -257,6 +262,7 @@
     },
     {
      "name": "SylasEShield",
+     "icon": "SylasE",
      "cooldown": [
       16,
       15,
@@ -293,6 +299,7 @@
    "spells": [
     {
      "name": "SylasR",
+     "icon": "SylasR",
      "cooldown": [
       80,
       55,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "HweiPassive",
+     "icon": "HweiPassive",
      "values": {
       "InkTimeout": 25000,
       "Duration": 4
@@ -20,6 +21,7 @@
     },
     {
      "name": "HweiSignature",
+     "icon": "HweiPassive",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 225,
@@ -55,6 +57,7 @@
    "spells": [
     {
      "name": "HweiQ",
+     "icon": "HweiQ",
      "cooldown": [
       10,
       9,
@@ -127,6 +130,7 @@
     },
     {
      "name": "HweiQE",
+     "icon": "HweiQE",
      "cooldown": [
       10,
       9,
@@ -175,6 +179,7 @@
     },
     {
      "name": "HweiQETell",
+     "icon": "HweiQE",
      "cooldown": 0,
      "castTime": 0.35,
      "castRange": 1100,
@@ -182,6 +187,7 @@
     },
     {
      "name": "HweiQQ",
+     "icon": "HweiQQ",
      "cooldown": [
       10,
       9,
@@ -225,6 +231,7 @@
     },
     {
      "name": "HweiQW",
+     "icon": "HweiQW",
      "cooldown": [
       10,
       9,
@@ -269,14 +276,17 @@
     },
     {
      "name": "HweiWashBrush",
+     "icon": "HweiWashBrush",
      "cooldown": 0,
      "useAnimatorFramerate": true
     },
     {
-     "name": "HweiQELavaDPS"
+     "name": "HweiQELavaDPS",
+     "icon": "HweiQE"
     },
     {
-     "name": "HweiQESlow"
+     "name": "HweiQESlow",
+     "icon": "HweiQE"
     }
    ]
   },
@@ -308,6 +318,7 @@
    "spells": [
     {
      "name": "HweiW",
+     "icon": "HweiW",
      "cooldown": [
       18,
       17.5,
@@ -372,6 +383,7 @@
     },
     {
      "name": "HweiWE",
+     "icon": "HweiWE",
      "cooldown": [
       18,
       17.5,
@@ -422,6 +434,7 @@
     },
     {
      "name": "HweiWQ",
+     "icon": "HweiWQ",
      "cooldown": [
       18,
       17.5,
@@ -465,6 +478,7 @@
     },
     {
      "name": "HweiWW",
+     "icon": "HweiWW",
      "cooldown": [
       18,
       17.5,
@@ -507,11 +521,13 @@
     },
     {
      "name": "HweiWashBrush",
+     "icon": "HweiWashBrush",
      "cooldown": 0,
      "useAnimatorFramerate": true
     },
     {
      "name": "HweiWEFoxfireMis",
+     "icon": "HweiWE",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 900,
@@ -519,13 +535,16 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "HweiWQMoveSpeed"
+     "name": "HweiWQMoveSpeed",
+     "icon": "HweiWQ"
     },
     {
-     "name": "HweiWEBuffCounter"
+     "name": "HweiWEBuffCounter",
+     "icon": "HweiWE"
     },
     {
-     "name": "HweiWWShield"
+     "name": "HweiWWShield",
+     "icon": "HweiWW"
     }
    ]
   },
@@ -557,6 +576,7 @@
    "spells": [
     {
      "name": "HweiE",
+     "icon": "HweiE",
      "cooldown": [
       13,
       12.5,
@@ -627,6 +647,7 @@
     },
     {
      "name": "HweiEE",
+     "icon": "HweiEE",
      "cooldown": [
       13,
       12.5,
@@ -671,6 +692,7 @@
     },
     {
      "name": "HweiEQ",
+     "icon": "HweiEQ",
      "cooldown": [
       13,
       12.5,
@@ -713,6 +735,7 @@
     },
     {
      "name": "HweiEW",
+     "icon": "HweiEW",
      "cooldown": [
       13,
       12.5,
@@ -761,25 +784,31 @@
     },
     {
      "name": "HweiWashBrush",
+     "icon": "HweiWashBrush",
      "cooldown": 0,
      "useAnimatorFramerate": true
     },
     {
-     "name": "HweiEQFlee"
+     "name": "HweiEQFlee",
+     "icon": "HweiEQ"
     },
     {
      "name": "HweiEWTriggerMissile",
+     "icon": "HweiEW",
      "cooldown": 0,
      "castRange": 600
     },
     {
-     "name": "HweiEEPull"
+     "name": "HweiEEPull",
+     "icon": "HweiEE"
     },
     {
-     "name": "HweiEWRoot"
+     "name": "HweiEWRoot",
+     "icon": "HweiEW"
     },
     {
-     "name": "HweiEQSlow"
+     "name": "HweiEQSlow",
+     "icon": "HweiEQ"
     }
    ]
   },
@@ -805,6 +834,7 @@
    "spells": [
     {
      "name": "HweiR",
+     "icon": "HweiR",
      "cooldown": [
       120,
       100,
@@ -844,14 +874,17 @@
     },
     {
      "name": "HweiWashBrush",
+     "icon": "HweiWashBrush",
      "cooldown": 0,
      "useAnimatorFramerate": true
     },
     {
-     "name": "HweiRDespair"
+     "name": "HweiRDespair",
+     "icon": "HweiR"
     },
     {
-     "name": "HweiRDespairSlow"
+     "name": "HweiRDespairSlow",
+     "icon": "HweiR"
     }
    ]
   }

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "PantheonPassive",
+     "icon": "Pantheon_Passive",
      "values": {
       "ActionsToEmpower": 5,
       "PhalanxDuration": 3,
@@ -22,6 +23,7 @@
     },
     {
      "name": "PantheonPassiveCounter",
+     "icon": "Pantheon_Passive",
      "cooldown": 9,
      "cost": [
       100,
@@ -46,6 +48,7 @@
     },
     {
      "name": "PantheonPassiveReady",
+     "icon": "Pantheon_Passive",
      "cooldown": 9,
      "cost": [
       100,
@@ -98,6 +101,10 @@
    "spells": [
     {
      "name": "PantheonQ",
+     "icon": [
+      "Pantheon_Q1",
+      "Pantheon_Q2"
+     ],
      "cooldown": [
       11,
       10.25,
@@ -196,6 +203,7 @@
     },
     {
      "name": "PantheonQTap",
+     "icon": "Pantheon_Q2",
      "cooldown": 0,
      "castRange": 700,
      "cantCancelWhileWindingUp": true,
@@ -231,6 +239,10 @@
    "spells": [
     {
      "name": "PantheonW",
+     "icon": [
+      "Pantheon_W1",
+      "Pantheon_W2"
+     ],
      "cooldown": [
       13,
       12,
@@ -277,6 +289,7 @@
     },
     {
      "name": "PantheonWEmpowerment",
+     "icon": "Pantheon_W2",
      "cooldown": 9,
      "cost": [
       100,
@@ -319,6 +332,10 @@
    "spells": [
     {
      "name": "PantheonE",
+     "icon": [
+      "Pantheon_E1",
+      "Pantheon_E2"
+     ],
      "cooldown": [
       22,
       21,
@@ -362,6 +379,10 @@
     },
     {
      "name": "PantheonE2",
+     "icon": [
+      "Pantheon_E1",
+      "Pantheon_E2"
+     ],
      "cooldown": [
       18,
       16,
@@ -375,6 +396,7 @@
     },
     {
      "name": "PantheonEShieldSlam",
+     "icon": "Pantheon_Q2",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 700,
@@ -384,6 +406,7 @@
     },
     {
      "name": "PantheonESpeed",
+     "icon": "Pantheon_E2",
      "cooldown": 9,
      "cost": [
       100,
@@ -420,6 +443,7 @@
    "spells": [
     {
      "name": "PantheonR",
+     "icon": "Pantheon_R",
      "cooldown": [
       180,
       165,
@@ -497,6 +521,7 @@
     },
     {
      "name": "PantheonRSlow",
+     "icon": "Pantheon_R",
      "cooldown": 9,
      "cost": [
       100,

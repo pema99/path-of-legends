@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SivirPassive",
+     "icon": "Sivir_Passive",
      "values": {
       "HasteDuration": 1.5
      },
@@ -47,6 +48,7 @@
    "spells": [
     {
      "name": "SivirQ",
+     "icon": "Sivir_Q",
      "cooldown": [
       10,
       9.5,
@@ -92,6 +94,7 @@
     },
     {
      "name": "SivirQMissile",
+     "icon": "Sivir_Q",
      "cooldown": 9,
      "castTime": 0.25,
      "castRange": 1250,
@@ -182,6 +185,7 @@
    "spells": [
     {
      "name": "SivirW",
+     "icon": "Sivir_W",
      "cooldown": 12,
      "cost": 60,
      "castRange": 20,
@@ -243,6 +247,7 @@
    "spells": [
     {
      "name": "SivirE",
+     "icon": "Sivir_E",
      "cooldown": [
       24,
       22.5,
@@ -298,6 +303,7 @@
    "spells": [
     {
      "name": "SivirR",
+     "icon": "Sivir_R",
      "cooldown": [
       120,
       100,

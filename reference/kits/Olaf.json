@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "OlafBerzerkerRage",
+     "icon": "OlafP",
      "cooldown": 0,
      "maxAmmo": 75,
      "values": {
@@ -51,6 +52,7 @@
    "spells": [
     {
      "name": "OlafAxeThrowCast",
+     "icon": "OlafQ",
      "cooldown": 9,
      "cost": [
       55,
@@ -102,6 +104,7 @@
     },
     {
      "name": "OlafAxeThrow",
+     "icon": "OlafQ",
      "cooldown": 0,
      "castRange": 1000,
      "missileSpeed": 1600,
@@ -110,6 +113,7 @@
     },
     {
      "name": "OlafAxeThrowDamage",
+     "icon": "OlafQ",
      "cost": 60,
      "castRange": 1000,
      "missileSpeed": 1600,
@@ -163,6 +167,7 @@
    "spells": [
     {
      "name": "OlafFrenziedStrikes",
+     "icon": "OlafW",
      "cooldown": [
       16,
       15,
@@ -229,6 +234,7 @@
    "spells": [
     {
      "name": "OlafRecklessStrike",
+     "icon": "OlafE",
      "cooldown": [
       11,
       10,
@@ -304,6 +310,7 @@
    "spells": [
     {
      "name": "OlafRagnarok",
+     "icon": "OlafR",
      "cooldown": [
       100,
       90,
@@ -339,6 +346,7 @@
     },
     {
      "name": "OlafRagnarokPassiveBuff",
+     "icon": "OlafR",
      "cost": 60,
      "castRange": 1000,
      "missileSpeed": 1600,

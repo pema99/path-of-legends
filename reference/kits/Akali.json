@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AkaliP",
+     "icon": "Akali_P",
      "values": {
       "PassiveAPRatio": 0.55,
       "PassiveBADRatio": 0.6,
@@ -39,6 +40,7 @@
     },
     {
      "name": "AkaliPVFXMis",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": [
       25000,
@@ -71,6 +73,7 @@
     },
     {
      "name": "AkaliPVFXMis1",
+     "icon": "XayahW",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -81,6 +84,7 @@
     },
     {
      "name": "AkaliPVFXMis2",
+     "icon": "XayahW",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -91,6 +95,7 @@
     },
     {
      "name": "AkaliPVFXMisEnemy1",
+     "icon": "XayahW",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -101,6 +106,7 @@
     },
     {
      "name": "AkaliPWeapon",
+     "icon": "Akali_P",
      "effects": {
       "effect1": 0.9,
       "effect2": 0.7,
@@ -124,6 +130,7 @@
     },
     {
      "name": "AkaliPZoneGround",
+     "icon": "Akali_P",
      "effects": {
       "effect1": 0.9,
       "effect2": 0.7,
@@ -175,6 +182,10 @@
    "spells": [
     {
      "name": "AkaliQ",
+     "icon": [
+      "Akali_Q",
+      "Akali_Q2"
+     ],
      "cooldown": 1.5,
      "cost": [
       100,
@@ -323,6 +334,7 @@
    "spells": [
     {
      "name": "AkaliW",
+     "icon": "Akali_W",
      "cooldown": [
       20,
       19,
@@ -396,7 +408,8 @@
      }
     },
     {
-     "name": "AkaliWHaste"
+     "name": "AkaliWHaste",
+     "icon": "Akali_W"
     },
     {
      "name": "AkaliWSmokeMissile",
@@ -418,6 +431,7 @@
     },
     {
      "name": "AkaliWSmokeParent",
+     "icon": "AkaliTwilightShroud",
      "cooldown": [
       16,
       15,
@@ -449,6 +463,7 @@
     },
     {
      "name": "AkaliWSmokeParentRiver",
+     "icon": "AkaliTwilightShroud",
      "cooldown": [
       16,
       15,
@@ -525,6 +540,10 @@
    "spells": [
     {
      "name": "AkaliE",
+     "icon": [
+      "Akali_E",
+      "Akali_E2"
+     ],
      "cooldown": [
       16,
       14.5,
@@ -560,6 +579,7 @@
     },
     {
      "name": "AkaliEb",
+     "icon": "Akali_E2",
      "cooldown": 1,
      "castTime": 0.125,
      "castRange": 10000,
@@ -570,6 +590,7 @@
     },
     {
      "name": "AkaliEMis",
+     "icon": "Akali_E2",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1800,
@@ -617,6 +638,7 @@
    "spells": [
     {
      "name": "AkaliR",
+     "icon": "Akali_R",
      "cooldown": [
       120,
       90,
@@ -655,6 +677,7 @@
     },
     {
      "name": "AkaliRb",
+     "icon": "Akali_R2",
      "cooldown": 0,
      "castRange": 25000,
      "castRadius": 400,

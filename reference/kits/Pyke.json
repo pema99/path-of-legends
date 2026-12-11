@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "PykePassive",
+     "icon": "PykePassive",
      "cooldown": 0,
      "cantCancelWhileWindingUp": true,
      "values": {
@@ -33,10 +34,12 @@
      }
     },
     {
-     "name": "PykePHealOFF"
+     "name": "PykePHealOFF",
+     "icon": "PykePassiveOFF"
     },
     {
-     "name": "PykePHealON"
+     "name": "PykePHealON",
+     "icon": "PykePassive"
     }
    ]
   },
@@ -68,6 +71,7 @@
    "spells": [
     {
      "name": "PykeQ",
+     "icon": "PykeQ",
      "cooldown": [
       10,
       9.5,
@@ -111,12 +115,14 @@
     },
     {
      "name": "PykeQMelee",
+     "icon": "PykeQ",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true
     },
     {
      "name": "PykeQRange",
+     "icon": "PykeQ",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 2000,
@@ -153,6 +159,7 @@
    "spells": [
     {
      "name": "PykeW",
+     "icon": "PykeW",
      "cooldown": [
       14,
       13,
@@ -217,6 +224,7 @@
    "spells": [
     {
      "name": "PykeE",
+     "icon": "PykeE",
      "cooldown": [
       15,
       14,
@@ -261,6 +269,7 @@
     },
     {
      "name": "PykeEMissile",
+     "icon": "PykeE",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 3000
@@ -289,6 +298,7 @@
    "spells": [
     {
      "name": "PykeR",
+     "icon": "PykeR",
      "cooldown": [
       100,
       85,
@@ -312,6 +322,7 @@
     },
     {
      "name": "PykeRSpellPassive",
+     "icon": "PykeR",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 3000,
@@ -319,6 +330,7 @@
     },
     {
      "name": "PykeRTrail",
+     "icon": "PykeR",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 3000,

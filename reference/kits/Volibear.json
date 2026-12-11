@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VolibearP",
+     "icon": "Volibear_Icon_P",
      "values": {
       "PDamageRatio": 0.2,
       "BounceCounterMax": 5,
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "VolibearQ",
+     "icon": "Volibear_Icon_Q",
      "cooldown": [
       14,
       13,
@@ -100,6 +102,7 @@
     },
     {
      "name": "VolibearQAttack",
+     "icon": "Volibear_Icon_Q",
      "cooldown": 12,
      "castRange": 300,
      "castRadius": 210,
@@ -191,6 +194,7 @@
    "spells": [
     {
      "name": "VolibearW",
+     "icon": "Volibear_Icon_W",
      "cooldown": 5,
      "cost": [
       25,
@@ -267,6 +271,7 @@
    "spells": [
     {
      "name": "VolibearE",
+     "icon": "Volibear_Icon_E",
      "cooldown": 16,
      "cost": 50,
      "castTime": 0.25,
@@ -336,6 +341,7 @@
    "spells": [
     {
      "name": "VolibearR",
+     "icon": "Volibear_Icon_R",
      "cooldown": [
       160,
       135,

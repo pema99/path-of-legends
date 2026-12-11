@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SeraphinePassive",
+     "icon": "Seraphine_Passive",
      "castRange": 800,
      "values": {
       "EchoCastDelay": 0.01,
@@ -58,6 +59,11 @@
    "spells": [
     {
      "name": "SeraphineQ",
+     "icon": [
+      "Seraphine_Q1",
+      "Seraphine_Q2",
+      "Seraphine_Q3"
+     ],
      "cooldown": [
       8,
       7.5,
@@ -155,6 +161,11 @@
    "spells": [
     {
      "name": "SeraphineW",
+     "icon": [
+      "Seraphine_W1",
+      "Seraphine_W2",
+      "Seraphine_W3"
+     ],
      "cooldown": 22,
      "cost": [
       75,
@@ -227,6 +238,11 @@
    "spells": [
     {
      "name": "SeraphineE",
+     "icon": [
+      "Seraphine_E1",
+      "Seraphine_E2",
+      "Seraphine_E3"
+     ],
      "cooldown": [
       11,
       10.5,
@@ -284,10 +300,12 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "SeraphineERoot"
+     "name": "SeraphineERoot",
+     "icon": "Seraphine_E2"
     },
     {
-     "name": "SeraphineESlow"
+     "name": "SeraphineESlow",
+     "icon": "Seraphine_E1"
     }
    ]
   },
@@ -313,6 +331,7 @@
    "spells": [
     {
      "name": "SeraphineR",
+     "icon": "Seraphine_R",
      "cooldown": [
       160,
       140,

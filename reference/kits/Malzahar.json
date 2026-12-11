@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "MalzaharPassive",
+     "icon": "Malzahar_Passive",
      "values": {
       "DRPercent": 90,
       "LingerDuration": 0.25
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "MalzaharQ",
+     "icon": "Malzahar_Q",
      "cooldown": 6,
      "cost": [
       65,
@@ -101,6 +103,7 @@
     },
     {
      "name": "MalzaharQMissile",
+     "icon": "Malzahar_Q",
      "cooldown": 0,
      "castTime": 0.6,
      "castRange": 750,
@@ -147,6 +150,7 @@
    "spells": [
     {
      "name": "MalzaharW",
+     "icon": "Malzahar_W",
      "cooldown": 8,
      "cost": [
       45,
@@ -194,6 +198,7 @@
     },
     {
      "name": "MalzaharWCancel",
+     "icon": "Malzahar_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 20,
@@ -269,6 +274,7 @@
    "spells": [
     {
      "name": "MalzaharE",
+     "icon": "Malzahar_E",
      "cooldown": [
       11,
       10,
@@ -332,6 +338,7 @@
    "spells": [
     {
      "name": "MalzaharR",
+     "icon": "Malzahar_R",
      "cooldown": [
       140,
       110,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "YasuoPassive",
+     "icon": "Yasuo_Passive",
      "missileSpeed": 1200,
      "cantCancelWhileWindingUp": true,
      "useAnimatorFramerate": true,
@@ -54,6 +55,7 @@
    "spells": [
     {
      "name": "YasuoQ1Wrapper",
+     "icon": "Yasuo_Q1",
      "cooldown": 4,
      "castRange": 25000,
      "missileSpeed": 1500,
@@ -109,6 +111,7 @@
     },
     {
      "name": "YasuoQ2Wrapper",
+     "icon": "Yasuo_Q2",
      "cooldown": 4,
      "castRange": 25000,
      "missileSpeed": 1500,
@@ -133,6 +136,7 @@
     },
     {
      "name": "YasuoQ3W",
+     "icon": "Yasuo_Q3",
      "cooldown": [
       6,
       5.5,
@@ -148,6 +152,7 @@
     },
     {
      "name": "YasuoQ3Wrapper",
+     "icon": "Yasuo_Q3",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1500,
@@ -157,6 +162,7 @@
     },
     {
      "name": "YasuoQW",
+     "icon": "Yasuo_Q1",
      "cooldown": [
       6,
       5.5,
@@ -210,6 +216,7 @@
    "spells": [
     {
      "name": "YasuoW",
+     "icon": "Yasuo_W",
      "cooldown": [
       25,
       23,
@@ -303,6 +310,7 @@
    "spells": [
     {
      "name": "YasuoE",
+     "icon": "Yasuo_E",
      "cooldown": [
       0.5,
       0.4,
@@ -380,6 +388,10 @@
    "spells": [
     {
      "name": "YasuoR",
+     "icon": [
+      "Yasuo_R",
+      "Yasuo_R_Grey"
+     ],
      "cooldown": [
       70,
       50,
@@ -411,6 +423,7 @@
  "otherSpells": [
   {
    "name": "YasuoWMovingWall",
+   "icon": "Yasuo_W",
    "cooldown": [
     26,
     24,

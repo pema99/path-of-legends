@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZedPassive",
+     "icon": "ZedP",
      "values": {
       "CurrentHealthThreshold": 0.5,
       "PerUnitCD": 10,
@@ -28,6 +29,7 @@
     },
     {
      "name": "ZedMarker",
+     "icon": "shadowninja_P",
      "cooldown": 6,
      "castRange": 325,
      "castRadius": 325,
@@ -82,6 +84,7 @@
    "spells": [
     {
      "name": "ZedQ",
+     "icon": "ZedQ",
      "cooldown": 6,
      "cost": [
       70,
@@ -147,6 +150,7 @@
    "spells": [
     {
      "name": "ZedW",
+     "icon": "ZedW",
      "cooldown": [
       20,
       19,
@@ -195,6 +199,7 @@
     },
     {
      "name": "ZedW2",
+     "icon": "ZedW2",
      "cooldown": [
       22,
       20,
@@ -234,6 +239,7 @@
     },
     {
      "name": "ZedWHandler",
+     "icon": "shadowninja_W2",
      "cooldown": [
       22,
       20.5,
@@ -279,6 +285,7 @@
     },
     {
      "name": "ZedWMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 750,
@@ -333,6 +340,7 @@
    "spells": [
     {
      "name": "ZedE",
+     "icon": "ZedE",
      "cooldown": [
       5,
       4.5,
@@ -400,6 +408,7 @@
    "spells": [
     {
      "name": "ZedR",
+     "icon": "ZedR",
      "cooldown": [
       120,
       110,
@@ -429,6 +438,7 @@
     },
     {
      "name": "ZedR2",
+     "icon": "ZedR2",
      "cooldown": [
       120,
       100,
@@ -467,6 +477,7 @@
     },
     {
      "name": "ZedRHandler",
+     "icon": "shadowninja_R2",
      "cooldown": [
       22,
       20.5,
@@ -502,6 +513,7 @@
     },
     {
      "name": "ZedRMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 25000,

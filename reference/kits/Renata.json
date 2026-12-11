@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RenataPassive",
+     "icon": "Renata_P",
      "cooldown": 0,
      "values": {
       "PercentAmp": 0.1,
@@ -23,7 +24,8 @@
      }
     },
     {
-     "name": "RenataPassiveDebuff"
+     "name": "RenataPassiveDebuff",
+     "icon": "Renata_P"
     },
     {
      "name": "RenataPassiveBasicAttack",
@@ -59,6 +61,7 @@
    "spells": [
     {
      "name": "RenataQ",
+     "icon": "Renata_Q",
      "cooldown": 16,
      "cost": 80,
      "castTime": 0.25,
@@ -87,6 +90,7 @@
     },
     {
      "name": "RenataQRecast",
+     "icon": "Renata_Q2",
      "cooldown": 0,
      "castRange": 25000,
      "cantCancelWhileWindingUp": true
@@ -121,6 +125,7 @@
    "spells": [
     {
      "name": "RenataW",
+     "icon": "Renata_W",
      "cooldown": [
       28,
       27,
@@ -195,6 +200,7 @@
    "spells": [
     {
      "name": "RenataE",
+     "icon": "Renata_E",
      "cooldown": [
       14,
       13,
@@ -267,6 +273,7 @@
    "spells": [
     {
      "name": "RenataR",
+     "icon": "Renata_R",
      "cooldown": [
       150,
       130,
@@ -289,10 +296,12 @@
      }
     },
     {
-     "name": "RenataRDebuff"
+     "name": "RenataRDebuff",
+     "icon": "Renata_R"
     },
     {
      "name": "RenataRMissile",
+     "icon": "",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 650,
@@ -301,6 +310,7 @@
     },
     {
      "name": "RenataRMissileSides",
+     "icon": "",
      "cooldown": 0,
      "castRange": 2000,
      "missileSpeed": 650,

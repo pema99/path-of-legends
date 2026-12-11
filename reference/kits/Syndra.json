@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "SyndraPassive",
+     "icon": [
+      "Syndra_P1",
+      "Syndra_P2"
+     ],
      "values": {
       "MarkDuration": 4,
       "Q1UpgradeThreshold": 40,
@@ -57,6 +61,10 @@
    "spells": [
     {
      "name": "SyndraQ",
+     "icon": [
+      "Syndra_Q1",
+      "Syndra_Q2"
+     ],
      "cooldown": 7,
      "cost": [
       45,
@@ -88,6 +96,7 @@
     },
     {
      "name": "SyndraQSpell",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "channelDuration": 1,
      "castRange": 1100,
@@ -141,6 +150,10 @@
    "spells": [
     {
      "name": "SyndraW",
+     "icon": [
+      "Syndra_W1",
+      "Syndra_W2"
+     ],
      "cooldown": [
       12,
       11,
@@ -179,6 +192,10 @@
     },
     {
      "name": "SyndraWCast",
+     "icon": [
+      "Syndra_WR1",
+      "Syndra_WR2"
+     ],
      "cooldown": [
       12,
       11,
@@ -218,6 +235,7 @@
     },
     {
      "name": "SyndraWCDTimer",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 100,
@@ -242,6 +260,7 @@
     },
     {
      "name": "SyndraWDebuff",
+     "icon": "SyndraW2",
      "cooldown": [
       12,
       11,
@@ -300,6 +319,10 @@
    "spells": [
     {
      "name": "SyndraE",
+     "icon": [
+      "Syndra_E1",
+      "Syndra_E2"
+     ],
      "cooldown": 15,
      "cost": 50,
      "castRange": 650,
@@ -328,6 +351,7 @@
     },
     {
      "name": "SyndraE5",
+     "icon": "Syndra_E2",
      "cooldown": 15,
      "cost": 50,
      "castRange": 650,
@@ -408,6 +432,10 @@
    "spells": [
     {
      "name": "SyndraR",
+     "icon": [
+      "Syndra_R1",
+      "Syndra_R2"
+     ],
      "cooldown": [
       120,
       100,
@@ -455,6 +483,10 @@
  "otherSpells": [
   {
    "name": "SyndraQUpgrade",
+   "icon": [
+    "Syndra_Q1",
+    "Syndra_Q2"
+   ],
    "cooldown": 1.25,
    "cost": [
     45,

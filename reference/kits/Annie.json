@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AnniePassive",
+     "icon": "Annie_Passive",
      "values": {
       "MaxStacks": 4,
       "StunBaseDuration": 1.25,
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "AnnieQ",
+     "icon": "Annie_Q",
      "cooldown": 4,
      "cost": [
       65,
@@ -105,6 +107,7 @@
    "spells": [
     {
      "name": "AnnieW",
+     "icon": "Annie_W",
      "cooldown": 7,
      "cost": [
       75,
@@ -162,6 +165,7 @@
    "spells": [
     {
      "name": "AnnieE",
+     "icon": "Annie_E",
      "cost": [
       65,
       70,
@@ -234,6 +238,7 @@
    "spells": [
     {
      "name": "AnnieR",
+     "icon": "Annie_R1",
      "cooldown": [
       130,
       115,
@@ -291,6 +296,7 @@
     },
     {
      "name": "AnnieRController",
+     "icon": "Annie_R2",
      "cooldown": 0,
      "castRange": 20000,
      "castRadius": 250.3,
@@ -302,6 +308,7 @@
  "otherSpells": [
   {
    "name": "Incinerate",
+   "icon": "Annie_W",
    "cooldown": 8,
    "cost": [
     80,
@@ -338,6 +345,7 @@
   },
   {
    "name": "InfernalGuardian",
+   "icon": "Annie_R1",
    "cooldown": [
     120,
     100,

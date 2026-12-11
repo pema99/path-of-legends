@@ -10,7 +10,7 @@
  */
 import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Nidalee';
 type Form = 'human' | 'cougar';
@@ -173,7 +173,7 @@ function formAbility(slot: Basic, targetsEnemy: boolean, human: FormSpell, couga
     icon,
     forms: [
       { name: human.name, icon },
-      { name: cougar.name, icon },
+      { name: cougar.name, icon: formIcon('Nidalee', `Nidalee_${slot}2`) },
     ],
     maxRank: 5,
     targetsEnemy,
@@ -328,7 +328,7 @@ export const nidalee: ChampionKit = {
       icon: kitIcon('Nidalee', 'R'),
       forms: [
         { name: 'Aspect of the Cougar', icon: kitIcon('Nidalee', 'R') },
-        { name: 'Aspect of the Cougar (to Human)', icon: kitIcon('Nidalee', 'R') },
+        { name: 'Aspect of the Cougar (to Human)', icon: formIcon('Nidalee', 'Nidalee_R2') },
       ],
       maxRank: 4,
       targetsEnemy: false,

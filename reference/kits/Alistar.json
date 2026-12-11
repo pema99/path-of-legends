@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "AlistarPassive",
+     "icon": "Alistar_E",
      "cooldown": 3,
      "castRange": 950,
      "values": {
@@ -65,6 +66,7 @@
    "spells": [
     {
      "name": "Pulverize",
+     "icon": "Alistar_Q",
      "cooldown": [
       14,
       13,
@@ -129,6 +131,7 @@
    "spells": [
     {
      "name": "Headbutt",
+     "icon": "Alistar_W",
      "cooldown": [
       14,
       13,
@@ -197,6 +200,7 @@
    "spells": [
     {
      "name": "AlistarE",
+     "icon": "Alistar_Passive",
      "cooldown": [
       12,
       11.5,
@@ -278,6 +282,7 @@
    "spells": [
     {
      "name": "FerociousHowl",
+     "icon": "Alistar_R",
      "cooldown": [
       120,
       100,

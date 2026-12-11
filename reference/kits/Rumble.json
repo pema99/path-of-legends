@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RumbleHeatSystem",
+     "icon": "Rumble_JunkyardTitan1",
      "values": {
       "OverheatDuration": 4,
       "DangerZoneHeat": 50,
@@ -29,6 +30,7 @@
     },
     {
      "name": "RumbleOverheatAttack",
+     "icon": "Rumble_JunkyardTitan3",
      "cooldown": 0,
      "castRange": 200,
      "missileSpeed": 347.8,
@@ -64,6 +66,7 @@
    "spells": [
     {
      "name": "RumbleFlameThrower",
+     "icon": "Rumble_Flamespitter",
      "cooldown": [
       10,
       9,
@@ -166,6 +169,7 @@
    "spells": [
     {
      "name": "RumbleShield",
+     "icon": "Rumble_ScrapShield",
      "cooldown": 6,
      "castRange": 20,
      "missileSpeed": 828.5,
@@ -259,6 +263,10 @@
    "spells": [
     {
      "name": "RumbleGrenade",
+     "icon": [
+      "Rumble_ElectroHarpoon",
+      "Rumble_ElectroHarpoon_Twin"
+     ],
      "cooldown": 0.5,
      "castTime": 0.25,
      "castRange": 25000,
@@ -365,6 +373,7 @@
    "spells": [
     {
      "name": "RumbleCarpetBomb",
+     "icon": "Rumble_R",
      "cooldown": [
       130,
       105,
@@ -397,6 +406,7 @@
     },
     {
      "name": "RumbleCarpetBombMissile",
+     "icon": "Rumble_R",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1600,

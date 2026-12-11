@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TryndamerePassive",
+     "icon": "Tryndamere_Passive",
      "values": {
       "CherryFuryModifier": 1.5
      },
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "TryndamereQ",
+     "icon": "Tryndamere_Q",
      "cooldown": 12,
      "castRadius": 20,
      "cantCancelWhileWindingUp": true,
@@ -113,6 +115,7 @@
    "spells": [
     {
      "name": "TryndamereW",
+     "icon": "Tryndamere_W",
      "cooldown": 14,
      "castRadius": 830,
      "cantCancelWhileWindingUp": true,
@@ -165,6 +168,7 @@
    "spells": [
     {
      "name": "TryndamereE",
+     "icon": "Tryndamere_E",
      "cooldown": [
       12,
       11,
@@ -220,6 +224,7 @@
    "spells": [
     {
      "name": "UndyingRage",
+     "icon": "Tryndamere_R",
      "cooldown": [
       120,
       100,

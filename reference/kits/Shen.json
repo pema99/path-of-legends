@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ShenPassive",
+     "icon": "Shen_Passive",
      "cooldown": 11,
      "values": {
       "ShieldDuration": 2.5,
@@ -60,6 +61,7 @@
    "spells": [
     {
      "name": "ShenQ",
+     "icon": "Shen_Q",
      "cooldown": [
       8,
       7.25,
@@ -201,6 +203,7 @@
    "spells": [
     {
      "name": "ShenW",
+     "icon": "Shen_W",
      "cooldown": [
       16,
       14.5,
@@ -250,6 +253,7 @@
    "spells": [
     {
      "name": "ShenE",
+     "icon": "Shen_E",
      "cooldown": [
       18,
       16,
@@ -305,6 +309,7 @@
    "spells": [
     {
      "name": "ShenR",
+     "icon": "Shen_R",
      "cooldown": [
       200,
       180,

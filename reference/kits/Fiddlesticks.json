@@ -9,10 +9,15 @@
    "description": "Fiddlesticks' trinket is replaced by scarecrow effigies.",
    "spells": [
     {
-     "name": "FiddleSticksPassive"
+     "name": "FiddleSticksPassive",
+     "icon": [
+      "FiddlesticksP",
+      "FiddlesticksP2"
+     ]
     },
     {
-     "name": "FiddleSticksPassiveAnimationFreeze"
+     "name": "FiddleSticksPassiveAnimationFreeze",
+     "icon": "FiddlesticksP"
     }
    ]
   },
@@ -44,6 +49,10 @@
    "spells": [
     {
      "name": "FiddleSticksQ",
+     "icon": [
+      "FiddlesticksQ",
+      "FiddlesticksQ2"
+     ],
      "cooldown": [
       15,
       14.5,
@@ -103,6 +112,7 @@
     },
     {
      "name": "FiddleSticksQMissileNoFear",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1050,
      "missileSpeed": 1900,
@@ -120,7 +130,8 @@
      }
     },
     {
-     "name": "FiddleSticksTerrifyBuff"
+     "name": "FiddleSticksTerrifyBuff",
+     "icon": "FiddlesticksQ"
     }
    ]
   },
@@ -152,6 +163,10 @@
    "spells": [
     {
      "name": "FiddleSticksW",
+     "icon": [
+      "FiddlesticksW",
+      "FiddlesticksW2"
+     ],
      "cooldown": [
       10,
       9.5,
@@ -215,6 +230,7 @@
     },
     {
      "name": "FiddleSticksWCosmeticMissileBig",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1050,
      "missileSpeed": 1900,
@@ -233,6 +249,7 @@
     },
     {
      "name": "FiddleSticksWCosmeticMissileSmall",
+     "icon": "Bowmaster_EnchantedArrow",
      "cooldown": 0,
      "castRange": 1050,
      "missileSpeed": 1900,
@@ -279,6 +296,10 @@
    "spells": [
     {
      "name": "FiddleSticksE",
+     "icon": [
+      "FiddlesticksE",
+      "FiddlesticksE2"
+     ],
      "cooldown": [
       10,
       9,
@@ -359,6 +380,10 @@
    "spells": [
     {
      "name": "FiddleSticksR",
+     "icon": [
+      "FiddlesticksR",
+      "FiddlesticksR2"
+     ],
      "cooldown": [
       140,
       110,

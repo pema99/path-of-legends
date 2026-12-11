@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VladimirBloodGorged",
+     "icon": "VladimirP",
      "values": {
       "HPforAP": 30,
       "APRatioBonusHP": 1.6
@@ -53,6 +54,7 @@
    "spells": [
     {
      "name": "VladimirQ",
+     "icon": "VladimirQ",
      "cooldown": [
       9,
       7.9,
@@ -147,6 +149,7 @@
    "spells": [
     {
      "name": "VladimirSanguinePool",
+     "icon": "VladimirW",
      "cooldown": [
       28,
       25,
@@ -209,6 +212,7 @@
    "spells": [
     {
      "name": "VladimirE",
+     "icon": "VladimirE",
      "cooldown": [
       13,
       11,
@@ -312,6 +316,7 @@
    "spells": [
     {
      "name": "VladimirHemoplague",
+     "icon": "VladimirR",
      "cooldown": 120,
      "castRange": 625,
      "missileSpeed": 1200,

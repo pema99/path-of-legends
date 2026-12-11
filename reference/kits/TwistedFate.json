@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "SecondSight",
+     "icon": "Cardmaster_SealFate",
      "values": {
       "GoldRatioMinCherry": 0.02,
       "GoldRatioMaxCherry": 0.08,
@@ -46,6 +47,7 @@
    "spells": [
     {
      "name": "WildCards",
+     "icon": "Cardmaster_PowerCard",
      "cooldown": [
       6,
       5.75,
@@ -109,6 +111,7 @@
    "spells": [
     {
      "name": "PickACard",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": 6,
      "cost": [
       55,
@@ -206,6 +209,7 @@
     },
     {
      "name": "BlueCardAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -214,6 +218,7 @@
     },
     {
      "name": "BlueCardPreAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -223,6 +228,7 @@
     },
     {
      "name": "GoldCardAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -231,6 +237,7 @@
     },
     {
      "name": "GoldCardPreAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -240,6 +247,7 @@
     },
     {
      "name": "RedCardAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -248,6 +256,7 @@
     },
     {
      "name": "RedCardPreAttack",
+     "icon": "CardMaster_FatesGambit",
      "cooldown": -100,
      "castRange": 2000,
      "missileSpeed": 1500,
@@ -257,6 +266,7 @@
     },
     {
      "name": "BlueCardLock",
+     "icon": "Cardmaster_blue",
      "cooldown": 0,
      "castRange": 200,
      "missileSpeed": 20,
@@ -309,6 +319,7 @@
     },
     {
      "name": "RedCardLock",
+     "icon": "Cardmaster_red",
      "cooldown": 0,
      "castRange": 200,
      "missileSpeed": 20,
@@ -361,6 +372,7 @@
     },
     {
      "name": "GoldCardLock",
+     "icon": "CardMaster_gold",
      "cooldown": 0,
      "castRange": 200,
      "missileSpeed": 20,
@@ -441,6 +453,10 @@
    "spells": [
     {
      "name": "CardmasterStack",
+     "icon": [
+      "Cardmaster_RapidToss",
+      "Cardmaster_RapidToss_Charging"
+     ],
      "cooldown": 0,
      "castRadius": 100,
      "cantCancelWhileWindingUp": true,
@@ -494,6 +510,7 @@
    "spells": [
     {
      "name": "Destiny",
+     "icon": "Destiny_temp",
      "cooldown": [
       170,
       140,
@@ -526,6 +543,7 @@
     },
     {
      "name": "Gate",
+     "icon": "Cardmaster_Premonition",
      "cooldown": 0,
      "castRange": 5500,
      "missileSpeed": 20,

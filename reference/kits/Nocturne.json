@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NocturneP",
+     "icon": "Nocturne_UmbraBlades",
      "cooldown": 12,
      "values": {
       "AACDR": 1,
@@ -32,6 +33,7 @@
     },
     {
      "name": "NocturneUmbraBladesAttack",
+     "icon": "Nocturne_UmbraBlades",
      "cooldown": 0,
      "castRange": 622.7,
      "missileSpeed": 1500,
@@ -67,6 +69,7 @@
    "spells": [
     {
      "name": "NocturneDuskbringer",
+     "icon": "Nocturne_Duskbringer",
      "cooldown": 8,
      "cost": [
       65,
@@ -162,6 +165,7 @@
    "spells": [
     {
      "name": "NocturneShroudofDarkness",
+     "icon": "Nocturne_ShroudOfDarkness",
      "cooldown": [
       20,
       18,
@@ -241,6 +245,7 @@
    "spells": [
     {
      "name": "NocturneUnspeakableHorror",
+     "icon": "Nocturne_UnspeakableHorror",
      "cooldown": [
       15,
       14,
@@ -325,6 +330,7 @@
    "spells": [
     {
      "name": "NocturneParanoia",
+     "icon": "Nocturne_Paranoia",
      "cooldown": [
       140,
       115,
@@ -364,6 +370,7 @@
     },
     {
      "name": "NocturneParanoia2",
+     "icon": "Nocturne_Paranoia",
      "cooldown": [
       150,
       125,

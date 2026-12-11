@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "YonePassive",
+     "icon": "YonePassive",
      "cooldown": 0,
      "missileSpeed": 1200,
      "useAnimatorFramerate": true,
@@ -53,6 +54,7 @@
    "spells": [
     {
      "name": "YoneQ",
+     "icon": "YoneQ",
      "cooldown": 4,
      "castTime": 0.35,
      "castRange": 450,
@@ -89,6 +91,7 @@
     },
     {
      "name": "YoneQ3",
+     "icon": "YoneQ3",
      "cooldown": 4,
      "castTime": 0.35,
      "cantCancelWhileWindingUp": true
@@ -99,6 +102,7 @@
     },
     {
      "name": "YoneQ3Ready",
+     "icon": "YoneQ3",
      "cooldown": 4,
      "castTime": 0.35,
      "cantCancelWhileWindingUp": true
@@ -133,6 +137,7 @@
    "spells": [
     {
      "name": "YoneW",
+     "icon": "YoneW",
      "cooldown": 14,
      "castTime": 0.5,
      "castRange": 700,
@@ -212,6 +217,10 @@
    "spells": [
     {
      "name": "YoneE",
+     "icon": [
+      "YoneE",
+      "YoneE2"
+     ],
      "cooldown": [
       22,
       19,
@@ -255,7 +264,8 @@
      }
     },
     {
-     "name": "YoneEDeathmark"
+     "name": "YoneEDeathmark",
+     "icon": "YoneE2"
     }
    ]
   },
@@ -281,6 +291,7 @@
    "spells": [
     {
      "name": "YoneR",
+     "icon": "YoneR",
      "cooldown": [
       120,
       100,

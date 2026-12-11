@@ -14,7 +14,7 @@
  */
 import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Jayce';
 type Form = 'hammer' | 'cannon';
@@ -174,15 +174,14 @@ function formAbility(slot: Basic, targetsEnemy: boolean, hammer: FormSpell, cann
   const of = (st: JayceState) => (st.form === 'hammer' ? hammer : cannon);
   // Outside simulation (tooltips) there is no current form: show Hammer's values.
   const current = (sim?: SimApi) => (sim ? of(sim.state(jayceState)) : hammer);
-  // Cannon spell icons aren't in kit-icons.json, so both forms share the slot's icon.
   const icon = kitIcon('Jayce', slot);
   return {
     slot,
     name: `${hammer.name} / ${cannon.name}`,
     icon,
     forms: [
-      { name: hammer.name, icon },
-      { name: cannon.name, icon },
+      { name: hammer.name, icon: formIcon('Jayce', `Jayce${slot}_Melee`) },
+      { name: cannon.name, icon: formIcon('Jayce', `Jayce${slot}_Ranged`) },
     ],
     maxRank: 6,
     targetsEnemy,
@@ -342,8 +341,8 @@ export const jayce: ChampionKit = {
       name: 'Transform: Mercury Cannon / Mercury Hammer',
       icon: kitIcon('Jayce', 'R'),
       forms: [
-        { name: 'Transform: Mercury Cannon', icon: kitIcon('Jayce', 'R') },
-        { name: 'Transform: Mercury Hammer', icon: kitIcon('Jayce', 'R') },
+        { name: 'Transform: Mercury Cannon', icon: formIcon('Jayce', 'JayceR_Ranged') },
+        { name: 'Transform: Mercury Hammer', icon: formIcon('Jayce', 'JayceR_Melee') },
       ],
       maxRank: 1,
       targetsEnemy: false,

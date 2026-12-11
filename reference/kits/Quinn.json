@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "QuinnPassive",
+     "icon": "Quinn_Passive",
      "castRadius": 20,
      "cantCancelWhileWindingUp": true,
      "values": {
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "QuinnQ",
+     "icon": "Quinn_Q",
      "cooldown": [
       11,
       10.5,
@@ -129,6 +131,7 @@
    "spells": [
     {
      "name": "QuinnW",
+     "icon": "Quinn_W",
      "cooldown": [
       50,
       45,
@@ -175,6 +178,7 @@
     },
     {
      "name": "QuinnWEnhanced",
+     "icon": "Quinn_Passive",
      "cooldown": 0,
      "castRange": 525,
      "missileSpeed": 2000,
@@ -227,6 +231,7 @@
    "spells": [
     {
      "name": "QuinnE",
+     "icon": "Quinn_E",
      "cooldown": [
       12,
       11,
@@ -269,6 +274,7 @@
     },
     {
      "name": "QuinnESecond",
+     "icon": "Quinn_E",
      "cooldown": [
       25,
       20,
@@ -314,6 +320,7 @@
    "spells": [
     {
      "name": "QuinnR",
+     "icon": "Quinn_R1",
      "cooldown": 3,
      "cost": [
       25,
@@ -347,6 +354,7 @@
     },
     {
      "name": "QuinnRFinale",
+     "icon": "Quinn_R2",
      "cooldown": 1,
      "castTime": 0.25,
      "castRange": 400,
@@ -368,6 +376,7 @@
     },
     {
      "name": "QuinnRReturnToQuinn",
+     "icon": "Spell_Quinn_Square",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 650,
@@ -389,6 +398,7 @@
     },
     {
      "name": "QuinnRChannel",
+     "icon": "Quinn_R1",
      "cooldown": 0,
      "castRadius": 300
     }

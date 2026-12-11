@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RakanPassive",
+     "icon": "Rakan_P",
      "cooldown": 0,
      "values": {
       "HitCooldown": 1
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "RakanQ",
+     "icon": "Rakan_Q",
      "cooldown": [
       11,
       10,
@@ -93,6 +95,7 @@
     },
     {
      "name": "RakanQMis",
+     "icon": "Rakan_Q",
      "cooldown": 0,
      "castRange": 900,
      "missileSpeed": 1850,
@@ -116,6 +119,7 @@
     },
     {
      "name": "RakanQReturnMis",
+     "icon": "Ezreal_MysticShot",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 25000,
@@ -168,6 +172,7 @@
    "spells": [
     {
      "name": "RakanW",
+     "icon": "Rakan_W",
      "cooldown": [
       14,
       13,
@@ -211,6 +216,7 @@
     },
     {
      "name": "RakanWCast",
+     "icon": "Rakan_W",
      "cooldown": 0,
      "castTime": 0.35,
      "castRange": 600,
@@ -266,6 +272,10 @@
    "spells": [
     {
      "name": "RakanE",
+     "icon": [
+      "Rakan_E",
+      "Rakan_E2"
+     ],
      "cooldown": 0,
      "cost": [
       45,
@@ -333,6 +343,7 @@
     },
     {
      "name": "RakanECast",
+     "icon": "Rakan_E",
      "cooldown": 0,
      "castRange": 700,
      "missileSpeed": 20,
@@ -365,6 +376,7 @@
     },
     {
      "name": "RakanECastXaya",
+     "icon": "Rakan_E",
      "cooldown": 0,
      "castRange": 1000,
      "missileSpeed": 20,
@@ -397,6 +409,7 @@
     },
     {
      "name": "RakanERecast",
+     "icon": "Rakan_E2",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 20,
@@ -412,6 +425,7 @@
     },
     {
      "name": "RakanEShield",
+     "icon": "Rakan_E",
      "cooldown": 13,
      "cost": [
       80,
@@ -466,6 +480,10 @@
    "spells": [
     {
      "name": "RakanR",
+     "icon": [
+      "Rakan_R",
+      "Rakan_R_Cancel"
+     ],
      "cooldown": [
       130,
       110,

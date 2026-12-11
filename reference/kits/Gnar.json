@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "GnarPassive",
+     "icon": "Gnar_Passive",
      "values": {
       "MegaHealthStartingValue": 100,
       "MegaHealthEndingValue": 831,
@@ -55,6 +56,7 @@
    "spells": [
     {
      "name": "GnarQ",
+     "icon": "Gnar_Q",
      "cooldown": [
       16,
       14.5,
@@ -113,6 +115,7 @@
     },
     {
      "name": "GnarQMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.25,
      "castRange": 1125,
@@ -139,6 +142,7 @@
     },
     {
      "name": "GnarQMissileReturn",
+     "icon": "Ahri_OrbofDeception",
      "cooldown": 11,
      "castRange": 25000,
      "missileSpeed": 60,
@@ -185,6 +189,7 @@
    "spells": [
     {
      "name": "GnarW",
+     "icon": "Gnar_W",
      "cooldown": 7,
      "castRadius": 300,
      "cantCancelWhileWindingUp": true,
@@ -253,6 +258,10 @@
    "spells": [
     {
      "name": "GnarE",
+     "icon": [
+      "Gnar_E",
+      "Gnar_E_cancel"
+     ],
      "cooldown": [
       22,
       19.5,
@@ -326,6 +335,10 @@
    "spells": [
     {
      "name": "GnarR",
+     "icon": [
+      "GnarBig_R",
+      "Gnar_R_Grey"
+     ],
      "cooldown": [
       90,
       60,
@@ -369,6 +382,7 @@
  "otherSpells": [
   {
    "name": "GnarBigQ",
+   "icon": "GnarBig_Q",
    "cooldown": [
     16,
     14.5,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "VoidStone",
+     "icon": "Kassadin_Passive",
      "values": {
       "DamageReductionPercent": 0.1
      }
@@ -44,6 +45,7 @@
    "spells": [
     {
      "name": "NullLance",
+     "icon": "Kassadin_Q",
      "cooldown": [
       9,
       8.5,
@@ -133,6 +135,7 @@
    "spells": [
     {
      "name": "NetherBlade",
+     "icon": "Kassadin_W",
      "cooldown": 7,
      "cost": 1,
      "castRange": 1,
@@ -220,6 +223,7 @@
    "spells": [
     {
      "name": "ForcePulse",
+     "icon": "Kassadin_E",
      "cooldown": [
       21,
       20,
@@ -295,6 +299,7 @@
    "spells": [
     {
      "name": "RiftWalk",
+     "icon": "Kassadin_R",
      "cooldown": [
       5,
       3.5,

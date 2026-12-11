@@ -10,6 +10,10 @@
    "spells": [
     {
      "name": "DariusHemoMarker",
+     "icon": [
+      "Darius_Icon_Hemorrhage",
+      "Darius_PassiveBuff"
+     ],
      "missileSpeed": 1200,
      "cantCancelWhileWindingUp": true,
      "values": {
@@ -25,6 +29,7 @@
     },
     {
      "name": "DariusHemo",
+     "icon": "Darius_Icon_Hemorrhage",
      "cooldown": [
       8,
       7,
@@ -163,6 +168,7 @@
    "spells": [
     {
      "name": "DariusCleave",
+     "icon": "Darius_Icon_Decimate",
      "cooldown": [
       9,
       8,
@@ -256,6 +262,7 @@
    "spells": [
     {
      "name": "DariusNoxianTacticsONH",
+     "icon": "Darius_Icon_Hamstring",
      "cooldown": 5,
      "cost": 40,
      "castTime": 0.3667,
@@ -371,6 +378,7 @@
    "spells": [
     {
      "name": "DariusAxeGrabCone",
+     "icon": "Darius_Icon_Axe_Grab",
      "cooldown": [
       26,
       23.5,
@@ -438,6 +446,7 @@
    "spells": [
     {
      "name": "DariusExecute",
+     "icon": "Darius_Icon_Sudden_Death",
      "cooldown": [
       120,
       100,

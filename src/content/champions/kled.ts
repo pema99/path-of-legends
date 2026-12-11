@@ -12,7 +12,7 @@ import { champions } from '../../data';
 import { growthFactor } from '../../engine/stats';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kled';
 
@@ -274,7 +274,7 @@ export const kled: ChampionKit = {
       icon: icon('Q'),
       forms: [
         { name: 'Bear Trap on a Rope', icon: icon('Q') },
-        { name: 'Pocket Pistol', icon: icon('Q') },
+        { name: 'Pocket Pistol', icon: formIcon('Kled', 'Kled_Q2') },
       ],
       maxRank: 5,
       targetsEnemy: true,

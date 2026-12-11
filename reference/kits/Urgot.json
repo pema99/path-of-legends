@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "UrgotPassive",
+     "icon": "Urgot_Passive",
      "values": {
       "LegWarningTime": 2.5
      },
@@ -52,6 +53,7 @@
    "spells": [
     {
      "name": "UrgotQ",
+     "icon": "Urgot_Q",
      "cooldown": [
       10,
       9.5,
@@ -90,16 +92,19 @@
     },
     {
      "name": "UrgotQMissile",
+     "icon": "Urgot_Q",
      "cooldown": 0,
      "castRange": 25000
     },
     {
      "name": "UrgotQMissileExtraSkin03",
+     "icon": "Urgot_Q",
      "cooldown": 0,
      "castRange": 25000
     },
     {
      "name": "UrgotQMissileSkin03",
+     "icon": "Urgot_Q",
      "cooldown": 0,
      "castRange": 25000
     }
@@ -133,6 +138,7 @@
    "spells": [
     {
      "name": "UrgotW",
+     "icon": "Urgot_W",
      "cooldown": [
       12,
       9,
@@ -211,6 +217,7 @@
     },
     {
      "name": "UrgotWCancel",
+     "icon": "Urgot_WCancel",
      "cooldown": 0,
      "missileSpeed": 1600,
      "castRadius": 325,
@@ -239,12 +246,14 @@
     },
     {
      "name": "UrgotWMissile",
+     "icon": "Urgot_W",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 2500
     },
     {
      "name": "UrgotWMissile2Skin03",
+     "icon": "Urgot_W",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2500,
@@ -253,6 +262,7 @@
     },
     {
      "name": "UrgotWMissileExtra",
+     "icon": "Urgot_W",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2500,
@@ -261,6 +271,7 @@
     },
     {
      "name": "UrgotWMissileExtra2Skin03",
+     "icon": "Urgot_W",
      "cooldown": 0,
      "castRange": 10000,
      "missileSpeed": 2500,
@@ -297,6 +308,7 @@
    "spells": [
     {
      "name": "UrgotE",
+     "icon": "Urgot_E",
      "cooldown": [
       16,
       15.5,
@@ -348,6 +360,7 @@
     },
     {
      "name": "UrgotEDash",
+     "icon": "Urgot_E",
      "cooldown": 0,
      "castRange": 450,
      "missileSpeed": 1500,
@@ -378,6 +391,7 @@
    "spells": [
     {
      "name": "UrgotR",
+     "icon": "Urgot_R",
      "cooldown": [
       100,
       85,
@@ -411,6 +425,10 @@
     },
     {
      "name": "UrgotRRecast",
+     "icon": [
+      "Urgot_RRecast",
+      "Urgot_RRecast_Grey"
+     ],
      "cooldown": 5,
      "castRange": 25000
     }

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "BrandPassive",
+     "icon": "BrandP",
      "values": {
       "MonsterMod": 270,
       "PercentHealthDamage": 2,
@@ -44,6 +45,7 @@
     },
     {
      "name": "BrandAblaze",
+     "icon": "BrandP",
      "cooldown": [
       8,
       7.5,
@@ -72,6 +74,7 @@
     },
     {
      "name": "BrandAblazeDetonateMarker",
+     "icon": "BrandP-Debuff",
      "cooldown": [
       8,
       7.5,
@@ -127,6 +130,7 @@
    "spells": [
     {
      "name": "BrandQ",
+     "icon": "BrandQ",
      "cooldown": [
       8,
       7.5,
@@ -165,6 +169,7 @@
     },
     {
      "name": "BrandQMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castRange": 1100,
      "missileSpeed": 1600,
@@ -218,6 +223,7 @@
    "spells": [
     {
      "name": "BrandW",
+     "icon": "BrandW",
      "cooldown": [
       10,
       9.5,
@@ -294,6 +300,7 @@
    "spells": [
     {
      "name": "BrandE",
+     "icon": "BrandE",
      "cooldown": [
       13,
       12,
@@ -332,6 +339,7 @@
     },
     {
      "name": "BrandEMissile",
+     "icon": "BrandE",
      "cooldown": [
       10,
       9,
@@ -378,6 +386,7 @@
    "spells": [
     {
      "name": "BrandR",
+     "icon": "BrandR",
      "cooldown": [
       100,
       90,
@@ -413,6 +422,7 @@
     },
     {
      "name": "BrandRMissile",
+     "icon": "Annie_Disintegrate",
      "cooldown": 0,
      "castRange": 2500,
      "missileSpeed": 750,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "NautilusPassive",
+     "icon": "Nautilus_StaggeringBlow",
      "values": {
       "PerTargetCD": 6
      },
@@ -49,6 +50,7 @@
    "spells": [
     {
      "name": "NautilusAnchorDrag",
+     "icon": "Nautilus_AnchorChain",
      "cooldown": [
       14,
       13,
@@ -128,6 +130,7 @@
    "spells": [
     {
      "name": "NautilusPiercingGaze",
+     "icon": "Nautilus_Wrath",
      "cooldown": 12,
      "cost": 60,
      "castRange": [
@@ -172,6 +175,7 @@
     },
     {
      "name": "NautilusWDoT",
+     "icon": "Nautilus_Wrath",
      "cooldown": [
       26,
       24,
@@ -221,6 +225,7 @@
    "spells": [
     {
      "name": "NautilusSplashZone",
+     "icon": "Nautilus_RippleEffect",
      "cooldown": [
       7,
       6.5,
@@ -275,6 +280,7 @@
     },
     {
      "name": "NautilusSplashZoneSplash",
+     "icon": "Nautilus_RippleEffect",
      "castTime": 0.25,
      "castRange": 350,
      "missileSpeed": 450,
@@ -306,6 +312,7 @@
    "spells": [
     {
      "name": "NautilusGrandLine",
+     "icon": "Nautilus_GrandLine",
      "cooldown": [
       120,
       100,
@@ -342,6 +349,7 @@
     },
     {
      "name": "NautilusGrandLineStart",
+     "icon": "Nautilus_GrandLine",
      "cooldown": [
       120,
       100,

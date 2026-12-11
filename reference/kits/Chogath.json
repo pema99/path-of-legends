@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "Carnivore",
+     "icon": "GreenTerror_TailSpike",
      "effects": {
       "effect1": 16,
       "effect2": 2,
@@ -51,6 +52,7 @@
    "spells": [
     {
      "name": "Rupture",
+     "icon": "GreenTerror_SpikeSlam",
      "cooldown": 6,
      "cost": 50,
      "castRange": 950,
@@ -107,6 +109,7 @@
    "spells": [
     {
      "name": "FeralScream",
+     "icon": "GreenTerror_FeralScream",
      "cooldown": [
       11,
       10.5,
@@ -174,6 +177,7 @@
    "spells": [
     {
      "name": "VorpalSpikes",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": [
       8,
       7,
@@ -231,6 +235,7 @@
     },
     {
      "name": "VorpalSpikesMissle",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -239,6 +244,7 @@
     },
     {
      "name": "VorpalSpikesMissle2",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -247,6 +253,7 @@
     },
     {
      "name": "VorpalSpikesMissle3",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -255,6 +262,7 @@
     },
     {
      "name": "VorpalSpikesMissle4",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -263,6 +271,7 @@
     },
     {
      "name": "VorpalSpikesMissle5",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -271,6 +280,7 @@
     },
     {
      "name": "VorpalSpikesMissle6",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -279,6 +289,7 @@
     },
     {
      "name": "VorpalSpikesMissle7",
+     "icon": "GreenTerror_ChitinousExoplates",
      "cooldown": 14,
      "castRange": 650,
      "missileSpeed": 1475,
@@ -309,6 +320,7 @@
    "spells": [
     {
      "name": "Feast",
+     "icon": "GreenTerror_Feast",
      "cooldown": [
       80,
       70,
@@ -354,6 +366,7 @@
     },
     {
      "name": "ChogathFeastVFXMissile",
+     "icon": "GreenTerror_Feast",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 1250,

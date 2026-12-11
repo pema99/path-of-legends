@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "DravenPassive",
+     "icon": "Draven_passive",
      "values": {
       "PassiveGoldBase": 25,
       "PassiveGoldPerStack": 2,
@@ -54,6 +55,7 @@
    "spells": [
     {
      "name": "DravenSpinning",
+     "icon": "Draven_SpinningAxe",
      "cooldown": [
       12,
       11,
@@ -127,6 +129,7 @@
     },
     {
      "name": "DravenSpinningReturn",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 700,
@@ -150,6 +153,7 @@
     },
     {
      "name": "DravenSpinningReturnCatch",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 700,
@@ -173,6 +177,7 @@
     },
     {
      "name": "DravenSpinningReturnLeftAxe",
+     "icon": "Cryophoenix_FrigidOrb",
      "cooldown": 0,
      "castRange": 25000,
      "missileSpeed": 700,
@@ -224,6 +229,7 @@
    "spells": [
     {
      "name": "DravenFury",
+     "icon": "Draven_Bloodrage",
      "cooldown": 12,
      "cost": [
       35,
@@ -334,6 +340,7 @@
    "spells": [
     {
      "name": "DravenDoubleShot",
+     "icon": "Draven_TwinAxe",
      "cooldown": [
       18,
       17,
@@ -390,6 +397,7 @@
     },
     {
      "name": "DravenDoubleShotMissile",
+     "icon": "FallenAngel_DarkBinding",
      "cooldown": 0,
      "castTime": 0.251,
      "castRange": 1100,
@@ -438,6 +446,7 @@
    "spells": [
     {
      "name": "DravenRCast",
+     "icon": "Draven_WhirlingDeath",
      "cooldown": [
       100,
       90,
@@ -472,6 +481,7 @@
     },
     {
      "name": "DravenRDoublecast",
+     "icon": "Draven_WhirlingDeath_Recall",
      "cooldown": 1,
      "castRange": 25000,
      "missileSpeed": 2200,
@@ -499,6 +509,7 @@
     },
     {
      "name": "DravenR",
+     "icon": "Draven_WhirlingDeath",
      "cooldown": [
       110,
       100,

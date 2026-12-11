@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ElisePassive",
+     "icon": "ElisePassive",
      "values": {
       "SpiderlingAPRatio": 0.15,
       "SpiderlingAoEReduction": 0.75
@@ -48,6 +49,7 @@
    "spells": [
     {
      "name": "EliseHumanQ",
+     "icon": "EliseHumanQ",
      "cooldown": 6,
      "cost": [
       85,
@@ -122,6 +124,7 @@
    "spells": [
     {
      "name": "EliseHumanW",
+     "icon": "EliseHumanW",
      "cooldown": 12,
      "cost": [
       70,
@@ -192,6 +195,7 @@
    "spells": [
     {
      "name": "EliseHumanE",
+     "icon": "EliseHumanE",
      "cooldown": [
       12,
       11.5,
@@ -293,6 +297,7 @@
    "spells": [
     {
      "name": "EliseR",
+     "icon": "EliseR",
      "cooldown": 3,
      "castRange": 20,
      "missileSpeed": 943.8,
@@ -391,6 +396,7 @@
     },
     {
      "name": "EliseRSpider",
+     "icon": "EliseR",
      "cooldown": 3,
      "castRange": 20,
      "missileSpeed": 943.8,
@@ -476,6 +482,7 @@
  "otherSpells": [
   {
    "name": "EliseSpiderEInitial",
+   "icon": "EliseSpiderE",
    "cooldown": [
     22,
     21,
@@ -554,6 +561,7 @@
   },
   {
    "name": "EliseSpiderE",
+   "icon": "EliseSpiderE",
    "cooldown": [
     22,
     21,
@@ -624,6 +632,7 @@
   },
   {
    "name": "EliseHumanEMissile",
+   "icon": "EliseHumanE",
    "cooldown": [
     12,
     11.5,
@@ -712,6 +721,7 @@
   },
   {
    "name": "EliseSpiderQCast",
+   "icon": "EliseSpiderQ",
    "cooldown": 6,
    "castRange": 475,
    "missileSpeed": 20,
@@ -745,6 +755,7 @@
   },
   {
    "name": "EliseSpiderW",
+   "icon": "EliseSpiderW",
    "cooldown": 6,
    "castRange": 700,
    "castRadius": 2000,

@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TrundleDiseaseOverseer",
+     "icon": "Trundle_Passive",
      "castRange": 1400,
      "formulas": {
       "RegenPercent": "byLevel(0.018 → 0.055)  [shown as %]"
@@ -45,6 +46,7 @@
    "spells": [
     {
      "name": "TrundleTrollSmash",
+     "icon": "Trundle_Q",
      "cooldown": 3.5,
      "cost": 20,
      "castRange": 300,
@@ -98,6 +100,7 @@
     },
     {
      "name": "TrundleQ",
+     "icon": "Trundle_Q",
      "cooldown": 0,
      "castRange": 700,
      "castRadius": 210,
@@ -167,6 +170,7 @@
    "spells": [
     {
      "name": "trundledesecrate",
+     "icon": "Trundle_W",
      "cooldown": [
       18,
       17,
@@ -228,6 +232,7 @@
    "spells": [
     {
      "name": "TrundleCircle",
+     "icon": "Trundle_E",
      "cooldown": [
       21,
       19.5,
@@ -297,6 +302,7 @@
    "spells": [
     {
      "name": "TrundlePain",
+     "icon": "Trundle_R",
      "cooldown": [
       120,
       100,

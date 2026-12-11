@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "ZyraP",
+     "icon": "ZyraP",
      "cooldown": 8,
      "cost": 70,
      "castRange": 600,
@@ -67,6 +68,7 @@
    "spells": [
     {
      "name": "ZyraQ",
+     "icon": "ZyraQ",
      "cooldown": [
       7,
       6.5,
@@ -103,6 +105,7 @@
     },
     {
      "name": "ZyraQPlant",
+     "icon": "ZyraQ",
      "cooldown": 0,
      "castTime": 0.25,
      "missileSpeed": 1800,
@@ -112,6 +115,7 @@
     },
     {
      "name": "ZyraQPlantMissile",
+     "icon": "ZyraQ",
      "cooldown": 0,
      "castRange": 675,
      "missileSpeed": 1200,
@@ -121,6 +125,7 @@
     },
     {
      "name": "ZyraQPlantMissileOnSpawn",
+     "icon": "ZyraQ",
      "cooldown": 0,
      "castRange": 675,
      "missileSpeed": 1200,
@@ -167,6 +172,7 @@
    "spells": [
     {
      "name": "ZyraW",
+     "icon": "ZyraW",
      "cooldown": 0,
      "castTime": 0.2432,
      "castRange": 850,
@@ -216,6 +222,7 @@
     },
     {
      "name": "ZyraSeedTrapVision",
+     "icon": "ZyraW",
      "cooldown": 6,
      "cost": [
       65,
@@ -277,6 +284,7 @@
    "spells": [
     {
      "name": "ZyraE",
+     "icon": "ZyraE",
      "cooldown": 11,
      "cost": [
       75,
@@ -340,6 +348,7 @@
     },
     {
      "name": "ZyraEPlant",
+     "icon": "ZyraE",
      "cooldown": 0,
      "castTime": 0.25,
      "missileSpeed": 1800,
@@ -349,6 +358,7 @@
     },
     {
      "name": "ZyraEPlantAttack",
+     "icon": "ZyraE",
      "cooldown": 0,
      "castRange": 675,
      "castRadius": 710,
@@ -357,6 +367,7 @@
     },
     {
      "name": "ZyraEPlantAttack2",
+     "icon": "ZyraE",
      "cooldown": 0,
      "castRange": 675,
      "castRadius": 710,
@@ -387,6 +398,7 @@
    "spells": [
     {
      "name": "ZyraR",
+     "icon": "ZyraR",
      "cooldown": [
       110,
       100,
@@ -426,6 +438,7 @@
     },
     {
      "name": "ZyraRSplash",
+     "icon": "ZyraR",
      "castTime": 0.2419,
      "castRange": 1170,
      "missileSpeed": 650,

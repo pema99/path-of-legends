@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "TailwindSelf",
+     "icon": "JannaP",
      "castRange": 1200,
      "values": {
       "MSPercentAlly": 0.06,
@@ -50,6 +51,7 @@
    "spells": [
     {
      "name": "HowlingGale",
+     "icon": "JannaQ",
      "cooldown": 14,
      "cost": [
       95,
@@ -94,6 +96,7 @@
     },
     {
      "name": "HowlingGale_URF",
+     "icon": "Janna_HowlingGale",
      "cooldown": [
       28,
       26,
@@ -184,6 +187,7 @@
    "spells": [
     {
      "name": "SowTheWind",
+     "icon": "JannaW",
      "cooldown": [
       8,
       7.5,
@@ -267,6 +271,7 @@
    "spells": [
     {
      "name": "EyeOfTheStorm",
+     "icon": "JannaE",
      "cooldown": [
       16,
       15,
@@ -336,6 +341,7 @@
    "spells": [
     {
      "name": "ReapTheWhirlwind",
+     "icon": "JannaR",
      "cooldown": [
       130,
       115,

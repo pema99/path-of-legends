@@ -104,7 +104,9 @@ Helpers in `src/content/champions/shared.ts`: `kitIcon`, `hit(...)` for damage i
   `sim` in simulation. Save and restore the other form's cooldowns with `cooldownRemaining` /
   `setCooldownRemaining`. Call `sim.setMelee(bool)` when the form changes range. Mark the
   transform `isCast: false` so it doesn't count as casting an ability (no Spellblade). Give
-  `forms: [{ name, icon }, …]` so the UI shows both forms.
+  `forms: [{ name, icon }, …]` so the UI shows both forms. Second-form icons aren't in Data Dragon:
+  use `formIcon('<Key>', stem)` with the stem listed as `icon` on that spell in
+  `reference/kits/<Key>.json` (e.g. `formIcon('Jayce', 'JayceQ_Ranged')`).
 - **Static cooldowns** not reduced by ability haste: `noHaste: true`.
 - **Can cast but not attack** (Garen's spin, channels you can weave abilities into): lockout 0
   plus `sim.blockAttacks(seconds)`.

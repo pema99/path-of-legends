@@ -10,6 +10,7 @@
    "spells": [
     {
      "name": "RellP",
+     "icon": "RellP",
      "castRange": 1500,
      "values": {
       "RefreshDuration": 3.5,
@@ -53,6 +54,7 @@
    "spells": [
     {
      "name": "RellQ",
+     "icon": "RellQ",
      "cooldown": [
       11,
       10.5,
@@ -108,6 +110,10 @@
    "spells": [
     {
      "name": "RellW_Dismount",
+     "icon": [
+      "RellW",
+      "RellMount"
+     ],
      "cost": 40,
      "values": {
       "CrashDownDamage": [
@@ -166,6 +172,7 @@
     },
     {
      "name": "RellW_MountUp",
+     "icon": "RellMount",
      "values": {
       "CrashDownTooltip": [
        60,
@@ -235,6 +242,7 @@
    "spells": [
     {
      "name": "RellE",
+     "icon": "RellE",
      "cooldown": [
       14,
       13,
@@ -285,7 +293,8 @@
      "cantCancelWhileWindingUp": true
     },
     {
-     "name": "RellEStun"
+     "name": "RellEStun",
+     "icon": "RellE"
     }
    ]
   },
@@ -311,6 +320,7 @@
    "spells": [
     {
      "name": "RellR",
+     "icon": "RellR",
      "cooldown": [
       120,
       100,
@@ -339,10 +349,12 @@
      }
     },
     {
-     "name": "RellR_Damage"
+     "name": "RellR_Damage",
+     "icon": "RellR"
     },
     {
-     "name": "RellR_StartPull"
+     "name": "RellR_StartPull",
+     "icon": "RellR"
     }
    ]
   }
