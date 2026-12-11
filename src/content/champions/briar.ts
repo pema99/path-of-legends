@@ -70,6 +70,7 @@ const st = simState(() => ({ ticking: false, snack: false, snackAt: -1 }));
 const healAmp = (sim: SimApi) =>
   1 + ((100 - sim.setting<number>('selfHealthPct')) * (0.4 + 0.00025 * bonus(sim.sheet, 'health'))) / 100;
 const E_HEAL = [0.1, 0.115, 0.13, 0.145, 0.16]; // max health over a full charge
+const W_SNACK_HEAL = [0.24, 0.28, 0.32, 0.36, 0.4]; // of the Snack Attack's post-mitigation damage
 const R_LIFE_STEAL = [0.1, 0.15, 0.2];
 const R_LIFE_STEAL_BUFF = 'briar.rLifeSteal';
 
@@ -145,6 +146,12 @@ const effect: Effect = {
         h.basic.source = 'W · Snack Attack';
       }
       applyBleed(sim);
+    },
+    onDamage(sim, d) {
+      // Snack Attack heals 5% max health + 24–40% of the post-mitigation damage dealt.
+      if (d.source !== 'W · Snack Attack') return;
+      const amount = 0.05 * sim.sheet.total.health + rankValue(W_SNACK_HEAL, sim.rank('W')) * d.final;
+      heal(sim, 'Briar', 'W', 'W · Snack Attack', amount * healAmp(sim));
     },
     resistReduction(sim) {
       return sim.target.hasDebuff(Q_SHRED_DEBUFF) ? { pct: rankValue(Q_SHRED, sim.rank('Q')) } : undefined;

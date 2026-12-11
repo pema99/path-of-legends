@@ -45,6 +45,9 @@ describe('Briar kit', () => {
     const ad = ev.sheet.total.ad;
     // The empowered attack itself (100% AD) + bonus.
     expect(row(ev, 'W · Snack Attack')!.raw).toBeCloseTo(ad + 65 + 0.05 * ad + 0.09 * 0.5 * ev.target.maxHealth, 6);
+    // It heals 5% max health + 40% of the damage dealt (full health: no passive amplification).
+    const healed = ev.combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'W · Snack Attack')!;
+    expect(healed.total).toBeCloseTo(0.05 * ev.sheet.total.health + 0.4 * row(ev, 'W · Snack Attack')!.total, 6);
     const t = (e: ReturnType<typeof run>) => e.combo!.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
     const frenzy = t(run(input(['W', 'AA', 'AA'])));
     const plain = t(run(input(['AA', 'AA'])));
