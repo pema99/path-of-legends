@@ -157,6 +157,8 @@ export const vi: ChampionKit = {
       lockout: (_rank, _sheet, sim) => Number(sim ? sim.opt<string>(ID, 'qCharge') : Q_FULL_CHARGE) + Q_DASH,
       cast(sim, rank) {
         const charge = Number(sim.opt<string>(ID, 'qCharge'));
+        // The cooldown starts on release (as Varus Q and Xerath Q).
+        sim.setCooldownRemaining('Q', sim.cooldownRemaining('Q') + charge);
         sim.schedule(charge, () => sim.dash());
         sim.schedule(charge + Q_DASH, () => {
           if (!sim.target.targetable) return;
