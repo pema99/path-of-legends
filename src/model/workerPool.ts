@@ -1,5 +1,14 @@
 import type { AbilitySlot } from '../engine/types';
-import { countSearchSpace, EXHAUSTIVE_LIMIT, type BuildResult, type OptimizeRequest, type OptimizeResponse, type Shard } from './optimizer';
+import {
+  countSearchSpace,
+  EXHAUSTIVE_LIMIT,
+  planSearchWith,
+  type BuildResult,
+  type OptimizeRequest,
+  type OptimizeResponse,
+  type SearchPlan,
+  type Shard,
+} from './optimizer';
 import { kits } from '../content/champions';
 import { autoRanks } from './ranks';
 import { runeSearchTrees, samePage, type RuneLocks, type RuneResult, type RuneSearchResponse } from './runeSearch';
@@ -84,8 +93,23 @@ class WorkerPool {
     });
   }
 
-  run(req: OptimizeRequest, shard: Shard, onProgress: (done: number, total: number) => void) {
-    return this.runJob<OptimizeResponse>({ kind: 'optimize', req, shard }, onProgress);
+  run(req: OptimizeRequest, shard: Shard, onProgress: (done: number, total: number) => void, plan?: SearchPlan) {
+    return this.runJob<OptimizeResponse>({ kind: 'optimize', req, shard, plan }, onProgress);
+  }
+
+  /** Score builds for a metric, spread over the workers (scores in the builds' order). */
+  async score(req: OptimizeRequest, builds: number[][]): Promise<number[]> {
+    const n = Math.min(this.size, builds.length);
+    // Interleaved shares: neighboring builds (similar items, similar cost) go to different workers.
+    const parts = await Promise.all(
+      Array.from({ length: n }, (_, i) => this.runJob<number[] | object>({ kind: 'score', req, builds: builds.filter((_, j) => j % n === i) })),
+    );
+    const scores: number[][] = [];
+    for (const p of parts) {
+      if (!Array.isArray(p)) throw new Error(p.error ?? 'Scoring failed');
+      scores.push(p);
+    }
+    return builds.map((_, j) => scores[j % n][Math.floor(j / n)]);
   }
 
   /** Abort everything in flight. */
@@ -108,9 +132,19 @@ const mergeTop = (lists: BuildResult[][], k: number) =>
     .sort((a, b) => b.value - a.value)
     .slice(0, k);
 
-/** Run one optimization, sharding exhaustive searches across all workers. */
+/**
+ * Run one optimization: plan it once (the screening's evaluations spread over the workers),
+ * then shard exhaustive searches across all workers.
+ */
 export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
-  const exhaustive = countSearchSpace(req).total <= EXHAUSTIVE_LIMIT;
+  let plan: SearchPlan;
+  try {
+    plan = await planSearchWith(req, (builds) => pool.score(req, builds));
+  } catch (err) {
+    return { results: [], evaluated: 0, method: 'exhaustive', error: err instanceof Error ? err.message : String(err) };
+  }
+  if (plan.error) return { results: [], evaluated: 0, method: 'exhaustive', error: plan.error };
+  const exhaustive = plan.total <= EXHAUSTIVE_LIMIT;
   const shards = exhaustive ? pool.size : 1;
   // Each shard's own fraction, averaged: a shard's total is unknown until it first reports, so
   // summing raw counts would make the bar jump back when a big total arrives.
@@ -119,10 +153,15 @@ export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progre
   const parts = await Promise.all(
     Array.from({ length: shards }, (_, index) =>
       pool
-        .run(req, { index, count: shards }, (d, t) => {
-          done[index] = t > 0 ? Math.min(1, d / t) : 0;
-          report();
-        })
+        .run(
+          req,
+          { index, count: shards },
+          (d, t) => {
+            done[index] = t > 0 ? Math.min(1, d / t) : 0;
+            report();
+          },
+          plan,
+        )
         .then((res) => {
           // A finished shard counts as complete even if its last report was earlier.
           done[index] = 1;

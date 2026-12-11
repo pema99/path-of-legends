@@ -136,12 +136,50 @@ export interface SearchPlan {
   error?: string;
 }
 
+/** What the metric scores a build (the search and the screening score alike). */
+export function buildScorer(req: Pick<OptimizeRequest, 'input' | 'metric' | 'perGold' | 'mode'>) {
+  const evaluator = makeEvaluator(req.input);
+  const want = { ...metricDef(req.metric).want, mode: req.mode };
+  return (ids: number[]) => metricValue(evaluator(ids, want), req.metric, req.perGold);
+}
+
+/** Scores for a list of builds (a worker's share of the screening). */
+export const scoreBuilds = (req: Pick<OptimizeRequest, 'input' | 'metric' | 'perGold' | 'mode'>, builds: number[][]) => {
+  const score = buildScorer(req);
+  return builds.map((ids) => score(ids));
+};
+
+/**
+ * Planning, as steps that hand out the builds the screening needs scored (all of a step's
+ * builds at once, so they can be scored in parallel) and take their scores back, in order.
+ */
+type PlanSteps = Generator<number[][], SearchPlan, number[]>;
+
 /** Work out the candidate set, apply dominance pruning, and size the search. */
 /**
  * @param screen Run the top-N screening (costs ~1000 evaluations). Off for quick UI
  *   estimates, which only need the resulting search size.
  */
 export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): SearchPlan {
+  const steps = planSteps(req, screen);
+  let score: ((ids: number[]) => number) | undefined;
+  for (let step = steps.next(); ; ) {
+    if (step.done) return step.value;
+    score ??= buildScorer(req);
+    step = steps.next(step.value.map((ids) => score!(ids)));
+  }
+}
+
+/** planSearch with the screening's builds scored elsewhere (spread over workers). */
+export async function planSearchWith(req: Omit<OptimizeRequest, 'topK'>, scoreBatch: (builds: number[][]) => Promise<number[]>): Promise<SearchPlan> {
+  const steps = planSteps(req, true);
+  for (let step = steps.next(); ; ) {
+    if (step.done) return step.value;
+    step = steps.next(await scoreBatch(step.value));
+  }
+}
+
+function* planSteps(req: Omit<OptimizeRequest, 'topK'>, screen: boolean): PlanSteps {
   // Ignore ids that aren't buildable items (e.g. from older saved settings).
   const locked = [...new Set(req.locked)].filter((id) => itemInfo.has(id));
   const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0, screened: 0 };
@@ -201,7 +239,7 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
   if (req.screening !== false && profiles.length > MAX_CANDIDATES && k > 0) {
     screened = profiles.length - MAX_CANDIDATES;
     if (screen) {
-      const keep = screenCandidates(req, evaluator, locked, profiles.map((p) => p.id), k);
+      const keep = yield* screenCandidates(locked, profiles.map((p) => p.id), k);
       profiles = profiles.filter((p) => keep.has(p.id));
     }
   }
@@ -233,34 +271,37 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
  * Kept: top 20 in context, then top items alone up to 25, then more in-context up to 30.
  * Cost: about candidates × (2 × free slots + 1) evaluations.
  */
-function screenCandidates(
-  req: Omit<OptimizeRequest, 'topK'>,
-  evaluator: ReturnType<typeof makeEvaluator>,
-  locked: number[],
-  candidates: number[],
-  k: number,
-): Set<number> {
-  const want = { ...metricDef(req.metric).want, mode: req.mode };
-  const score = (items: number[]) => metricValue(evaluator(items, want), req.metric, req.perGold);
+function* screenCandidates(locked: number[], candidates: number[], k: number): Generator<number[][], Set<number>, number[]> {
   const fits = (set: number[], id: number) => {
     const used = new Set(set.flatMap(groupsFor));
     return !set.includes(id) && !groupsFor(id).some((g) => used.has(g));
   };
 
-  const alone = new Map(candidates.map((id) => [id, score([...locked, id])]));
+  const aloneScores = yield candidates.map((id) => [...locked, id]);
+  const alone = new Map(candidates.map((id, i) => [id, aloneScores[i]]));
   const ref: number[] = [];
   for (let step = 0; step < k; step++) {
+    const options = candidates.filter((id) => fits([...locked, ...ref], id));
+    if (!options.length) break;
+    const scores = step === 0 ? options.map((id) => alone.get(id)!) : yield options.map((id) => [...locked, ...ref, id]);
     let best = -Infinity;
     let bestId: number | undefined;
-    for (const id of candidates) {
-      if (!fits([...locked, ...ref], id)) continue;
-      const v = step === 0 ? alone.get(id)! : score([...locked, ...ref, id]);
-      if (v > best) [best, bestId] = [v, id];
-    }
+    options.forEach((id, i) => {
+      if (scores[i] > best) [best, bestId] = [scores[i], id];
+    });
     if (bestId === undefined) break;
     ref.push(bestId);
   }
-  const full = score([...locked, ...ref]);
+  // The reference build, then each candidate swapped in for each reference item it fits in for.
+  const swaps = (id: number) =>
+    ref.flatMap((_, j) => {
+      const rest = ref.filter((_, x) => x !== j);
+      return fits([...locked, ...rest], id) ? [[...locked, ...rest, id]] : [];
+    });
+  const builds = [[...locked, ...ref], ...candidates.flatMap((id) => (ref.includes(id) ? [] : swaps(id)))];
+  const scores = yield builds;
+  const full = scores[0];
+  let next = 1;
   const inContext = new Map<number, number>();
   for (const id of candidates) {
     if (ref.includes(id)) {
@@ -268,10 +309,7 @@ function screenCandidates(
       continue;
     }
     let best = -Infinity;
-    for (let j = 0; j < ref.length; j++) {
-      const rest = ref.filter((_, x) => x !== j);
-      if (fits([...locked, ...rest], id)) best = Math.max(best, score([...locked, ...rest, id]));
-    }
+    for (let n = swaps(id).length; n > 0; n--) best = Math.max(best, scores[next++]);
     inContext.set(id, best);
   }
 
@@ -298,8 +336,9 @@ export function optimize(
   req: OptimizeRequest,
   onProgress?: (done: number, total: number) => void,
   shard: Shard = { index: 0, count: 1 },
+  /** The plan, when already made (by optimizeParallel, once for every shard). */
+  plan: SearchPlan = planSearch(req),
 ): OptimizeResponse {
-  const plan = planSearch(req);
   if (plan.error) return { results: [], evaluated: 0, method: 'exhaustive', error: plan.error };
   const { locked, candidates, dominators, k, total } = plan;
 

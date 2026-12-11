@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultPool, itemInfo, recommendedPool } from '../content/items';
 import { defaultInput } from './defaults';
-import { MAX_CANDIDATES, optimize, planSearch } from './optimizer';
+import { MAX_CANDIDATES, optimize, planSearch, planSearchWith, scoreBuilds } from './optimizer';
 
 describe('recommended pool', () => {
   it("contains what players build on Tahm Kench, within the modeled, buyable items", () => {
@@ -30,6 +30,16 @@ describe('screening', () => {
     expect(plan.screened).toBeGreaterThan(0);
     expect(plan.total).toBeLessThanOrEqual(250_000);
   });
+
+  it('plans the same with the screening scored in parallel shares (as the workers do)', async () => {
+    const req = { ...base, slots: 5, metric: 'combo' };
+    const parallel = await planSearchWith(req, async (builds) => {
+      const parts = [0, 1, 2].map((i) => scoreBuilds(req, builds.filter((_, j) => j % 3 === i)));
+      return builds.map((_, j) => parts[j % 3][Math.floor(j / 3)]);
+    });
+    expect(parallel.screened).toBeGreaterThan(0);
+    expect(parallel).toEqual(planSearch(req));
+  }, 60_000);
 
   for (const metric of ['combo', 'ehp'] as const)
     it(`finds the same best ${metric} build as an unscreened exhaustive search (4 items, full pool)`, () => {
