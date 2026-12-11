@@ -80,6 +80,7 @@ const effect: Effect = {
       const st = sim.state(eState);
       if (!h.basic || st.left <= 0 || sim.t > st.until) return;
       st.left--;
+      if (st.left === 0) sim.restartCooldown('E');
       const rank = sim.rank('E');
       const raw = eFlat(rank, sim.sheet) + ePct(rank, stacksOf(sim.opt<number>(ID, 'feastStacks'))) * sim.target.maxHp;
       // The spikes are a separate area spell launched on attack (not on-hit).
@@ -161,12 +162,16 @@ export const chogath: ChampionKit = {
         st.left = E_ATTACKS;
         st.until = sim.t + E_WINDOW;
         sim.resetAttack();
+        // Cooldown starts post-effect (wiki): after the last spike or when the window ends.
+        sim.setCooldownRemaining('E', E_WINDOW);
         // Empowerments no attack used are counted when the buff expires (unless recast), so the
         // ability deals its damage in combos without autos and in the analytical model.
         sim.schedule(
           E_WINDOW,
           () => {
-            if (st.id !== id || st.left <= 0 || !sim.target.targetable) return;
+            if (st.id !== id || st.left <= 0) return;
+            sim.restartCooldown('E');
+            if (!sim.target.targetable) return;
             const pct = ePct(rank, stacksOf(sim.opt<number>(ID, 'feastStacks')));
             const raw = st.left * (eFlat(rank, sim.sheet) + pct * sim.target.maxHp);
             st.left = 0;

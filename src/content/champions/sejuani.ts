@@ -42,6 +42,10 @@ const E_STUN = 1;
 
 const R_BASE = [125, 150, 175];
 const R_AP = 0.4;
+// Empowered (past 425 units): "dealing increased magic damage ... instead": 200/300/400 (+80% AP)
+// (wiki leveling2; game data EmpoweredBaseDamage and TotalDamageTooltip).
+const R_BASE_EMPOWERED = [200, 300, 400];
+const R_AP_EMPOWERED = 0.8;
 const R_CD = [120, 105, 90];
 const R_CAST = 0.25;
 const R_TRAVEL = 0.4; // ~650 units at 1600 speed
@@ -53,7 +57,8 @@ const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + Q_AP *
 const w1 = (rank: number, s: StatSheet) => rankValue(W_BASE_1, rank) + W_AP_1 * s.total.ap + W_HP_1 * s.total.health;
 const w2 = (rank: number, s: StatSheet) => rankValue(W_BASE_2, rank) + W_AP_2 * s.total.ap + W_HP_2 * s.total.health;
 const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + E_AP * s.total.ap;
-const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + R_AP * s.total.ap;
+const rDamage = (rank: number, s: StatSheet, empowered: boolean) =>
+  empowered ? rankValue(R_BASE_EMPOWERED, rank) + R_AP_EMPOWERED * s.total.ap : rankValue(R_BASE, rank) + R_AP * s.total.ap;
 
 /** Fury of the North shatter: consumes the Frozen mark. */
 function takeFrozen(sim: SimApi) {
@@ -231,13 +236,13 @@ export const sejuani: ChampionKit = {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;
           consumeFrost(sim);
-          sim.deal(hit(ID, 'R', 'R · Glacial Prison', 'magic', rDamage(rank, sim.sheet)));
+          sim.deal(hit(ID, 'R', 'R · Glacial Prison', 'magic', rDamage(rank, sim.sheet, sim.opt<boolean>(ID, 'rEmpowered'))));
           shatterOnAbility(sim, 'R');
           stun(sim, sim.opt<boolean>(ID, 'rEmpowered') ? R_STUN_EMPOWERED : R_STUN);
         });
       },
       describe(rank, sheet) {
-        return [`Magic damage: ${fmt(rDamage(rank, sheet))}, 1–1.5 s stun`];
+        return [`Magic damage: ${fmt(rDamage(rank, sheet, false))} (empowered: ${fmt(rDamage(rank, sheet, true))}), 1–1.5 s stun`];
       },
     },
   },

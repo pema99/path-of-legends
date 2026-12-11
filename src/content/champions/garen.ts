@@ -53,8 +53,8 @@ const qState = simState(() => ({ pending: false, castAt: -1 }));
 const spinState = simState(() => ({ id: 0, until: -1 }));
 
 /** Decisive Strike's cooldown starts when the empowered attack lands (post-effect). */
-function startQCooldown(sim: SimApi, castAt: number) {
-  sim.setCooldownRemaining('Q', sim.cooldownRemaining('Q') + (sim.t - castAt));
+function startQCooldown(sim: SimApi, _castAt: number) {
+  sim.restartCooldown('Q');
 }
 
 const effect: Effect = {

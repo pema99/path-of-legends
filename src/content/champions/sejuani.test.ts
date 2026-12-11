@@ -38,8 +38,8 @@ describe('Sejuani kit', () => {
     expect(p.raw).toBeCloseTo(0.1 * ev.target.maxHealth, 6);
   });
 
-  it('Glacial Prison rank 3: 175 magic; the default combo shatters both stuns', () => {
-    expect(row(run(input(['R'])), 'R · Glacial Prison')!.raw).toBeCloseTo(175, 6);
+  it('Glacial Prison rank 3: empowered (default) 400 magic, 175 when not; the default combo shatters both stuns', () => {
+    expect(row(run(input(['R'])), 'R · Glacial Prison')!.raw).toBeCloseTo(400, 6);
     const ev = run(input([...sejuani.defaultCombo]));
     expect(row(ev, 'E · Permafrost')).toBeDefined();
     expect(row(ev, 'P · Fury of the North')!.count).toBe(2);

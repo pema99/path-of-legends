@@ -202,6 +202,7 @@ export const kSante: ChampionKit = {
       icon: kitIcon('KSante', 'Q'),
       maxRank: 5,
       targetsEnemy: true,
+      noHaste: true, // wiki: static cooldown (3.5 → 2 s from bonus resists), not reduced by ability haste
       cooldown: (_rank, sheet, sim) => qCooldown(sheet, !!sim && allOut(sim)),
       lockout: (_rank, sheet) => qCastTime(sheet),
       cast(sim, rank) {

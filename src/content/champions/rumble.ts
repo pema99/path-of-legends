@@ -40,8 +40,9 @@ const W_CD = 6;
 const E_BASE = [55, 80, 105, 130, 155];
 const E_AP = 0.5;
 const E_SHRED = [0.1, 0.12, 0.14, 0.16, 0.18];
-// Game data EnhancedMagicPen (the wiki computes Danger Zone as ×1.5: 15–27%).
-const E_SHRED_DZ = [0.2, 0.24, 0.28, 0.32, 0.36];
+// Danger Zone: +50% per stack, 15–27% (wiki). Game data EnhancedMagicPen (20–36%) is the total after
+// two normal stacks, not the Danger Zone value.
+const E_SHRED_DZ = E_SHRED.map((x) => 1.5 * x);
 const E_SHRED_KEY = 'rumble.eShred';
 const E_SHRED_MAX = 2;
 const E_SHRED_DURATION = 4;

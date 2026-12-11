@@ -214,6 +214,13 @@ export interface SimApi {
   setCooldown(slot: AbilitySlot, base: number): void;
   /** Set the remaining cooldown directly, in seconds after haste (0 = ready now). */
   setCooldownRemaining(slot: AbilitySlot, seconds: number): void;
+  /**
+   * Post-effect cooldowns (wiki "cdstart = post-effect"): start the most recent cast's full
+   * cooldown (after haste) now, when the effect ends. The cast time is kept, so analytical cast
+   * rates count the effect's duration. Typically paired with holding the ability at cast
+   * (`setCooldownRemaining(slot, window)`) so it can't be recast during the effect.
+   */
+  restartCooldown(slot: AbilitySlot): void;
   /** Reset the basic-attack timer: the next attack can start immediately. */
   resetAttack(): void;
   /**

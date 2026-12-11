@@ -604,6 +604,10 @@ export class Simulator implements SimApi {
   setCooldownRemaining(slot: AbilitySlot, seconds: number) {
     this.abilities[slot].readyAt = this.t + Math.max(0, seconds);
   }
+  restartCooldown(slot: AbilitySlot) {
+    const a = this.abilities[slot];
+    a.readyAt = this.t + a.total;
+  }
   resetAttack() {
     this.attack.readyAt = Math.min(this.attack.readyAt, this.t);
   }
