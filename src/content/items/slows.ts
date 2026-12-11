@@ -1,4 +1,4 @@
-import type { ItemBehavior } from "./types";
+import type { ItemBehavior } from './types';
 
 /**
  * "Dealing ability damage slows enemies hit by 30% for 1 second" (Rylai's Rimefrost; Serylda's
@@ -14,13 +14,8 @@ export const abilityDamageSlow = (
   notes: [note],
   hooks: {
     onDamage(sim, d) {
-      if (
-        !d.tags.includes("ability") ||
-        !sim.target.targetable ||
-        !when(sim.target)
-      )
-        return;
-      sim.applyCC("slow", 1);
+      if (!d.tags.includes('ability') || !sim.target.targetable || !when(sim.target)) return;
+      sim.applyCC('slow', 1);
     },
   },
 });
