@@ -99,7 +99,7 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
             <Tip key={i} tip={`${actionName(input.champion, a)} · click to remove`}>
               <button className="combo-step" onClick={() => setScenario({ combo: seq.filter((_, j) => j !== i) })}>
                 <ActionIcon action={a} size={36} />
-                <span className="t num">{times[i] == null ? (combo ? '–' : '') : `${times[i]!.toFixed(1)}s`}</span>
+                {combo && <span className="t num">{times[i] == null ? '–' : `${times[i]!.toFixed(1)}s`}</span>}
               </button>
             </Tip>
           ))}

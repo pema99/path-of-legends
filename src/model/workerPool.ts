@@ -112,20 +112,20 @@ const mergeTop = (lists: BuildResult[][], k: number) =>
 export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
   const exhaustive = countSearchSpace(req).total <= EXHAUSTIVE_LIMIT;
   const shards = exhaustive ? pool.size : 1;
+  // Each shard's own fraction, averaged: a shard's total is unknown until it first reports, so
+  // summing raw counts would make the bar jump back when a big total arrives.
   const done = new Array(shards).fill(0);
-  const totals = new Array(shards).fill(1);
-  const report = () => onProgress?.(done.reduce((a, b) => a + b, 0) / totals.reduce((a, b) => a + b, 0));
+  const report = () => onProgress?.(done.reduce((a, b) => a + b, 0) / shards);
   const parts = await Promise.all(
     Array.from({ length: shards }, (_, index) =>
       pool
         .run(req, { index, count: shards }, (d, t) => {
-          done[index] = d;
-          totals[index] = t;
+          done[index] = t > 0 ? Math.min(1, d / t) : 0;
           report();
         })
         .then((res) => {
           // A finished shard counts as complete even if its last report was earlier.
-          done[index] = totals[index];
+          done[index] = 1;
           report();
           return res;
         }),

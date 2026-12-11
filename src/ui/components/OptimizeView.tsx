@@ -64,7 +64,12 @@ export function OptimizeView() {
     const timer = setTimeout(async () => {
       if (stale()) return;
       const kind = ({ builds: 'optimize', levels: 'sweep', order: 'order', runes: 'runes', both: 'both' } as const)[view];
-      const progress = (p: number) => !stale() && set({ running: { kind, progress: p } });
+      let shown = 0;
+      const progress = (p: number) => {
+        if (stale() || (p < shown && p > 0)) return;
+        shown = p;
+        set({ running: { kind, progress: p } });
+      };
       progress(0);
       const started = performance.now();
       if (view === 'runes') {
