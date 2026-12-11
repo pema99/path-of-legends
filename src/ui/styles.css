@@ -357,3 +357,10 @@ table.t.fixed td { overflow: hidden; }
 .lockable.implied { border-color: var(--teal); border-style: dashed; }
 .lockable .lock { position: absolute; left: -4px; top: -4px; font-size: 11px; filter: drop-shadow(0 0 2px #000); }
 .tie-badge { font-size: 11px; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 9px; padding: 1px 7px; white-space: nowrap; cursor: help; }
+.share-btn {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: none; border: 1px solid transparent; color: var(--ink-2); cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.share-btn:hover { color: var(--gold-2); border-color: var(--line-2); }
+.share-btn.done { color: var(--teal); }
