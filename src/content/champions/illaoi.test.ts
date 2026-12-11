@@ -40,7 +40,10 @@ describe('Illaoi kit', () => {
     const ev = run(input(['R', 'W', 'AA', 'W', 'AA']));
     expect(row(ev, 'R · Leap of Faith')!.raw).toBeCloseTo(350, 6); // no bonus AD
     const ws = ev.combo!.timeline.filter((x) => x.action === 'W').map((x) => x.t);
-    expect(ws[1] - ws[0]).toBeCloseTo(2, 6);
+    // 2 s cooldown during R, starting when the empowered attack lands (post-effect).
+    const aa = ev.combo!.timeline.find((x) => x.action === 'AA')!.t;
+    expect(ws[1] - ws[0]).toBeGreaterThan(2 + (aa - ws[0]));
+    expect(ws[1] - ws[0]).toBeLessThan(2.5);
     // Option 1 Tentacle + the one from Leap of Faith, for each of the two Harsh Lessons.
     expect(row(ev, 'W · Tentacle')!.count).toBe(4);
   });

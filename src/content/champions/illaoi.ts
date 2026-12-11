@@ -107,6 +107,7 @@ const effect: Effect = {
       const s = sim.state(st);
       if (!s.wPending || !h.basic) return;
       s.wPending = false;
+      sim.restartCooldown('W'); // cooldown starts after the empowered attack (post-effect)
       h.addOnHit(hit(ID, 'W', 'W · Harsh Lesson', 'physical', harshLesson(sim.rank('W'), sim.sheet, sim.target.maxHp)));
       commandTentacles(sim);
     },
@@ -168,6 +169,7 @@ export const illaoi: ChampionKit = {
         sim.schedule(1 / attacksPerSecond(sim.sheet), () => {
           if (!s.wPending || s.wCastAt !== castAt) return;
           s.wPending = false;
+          sim.restartCooldown('W');
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Harsh Lesson', 'physical', harshLesson(rank, sim.sheet, sim.target.maxHp)));
           commandTentacles(sim);

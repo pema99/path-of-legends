@@ -123,7 +123,10 @@ const effect: Effect = {
           h.basic.canCrit = false;
           h.basic.source = 'E · Bladework (2nd, crit)';
         }
-        if (--s.eLeft === 0) sim.clearBuff(E_BUFF);
+        if (--s.eLeft === 0) {
+          sim.clearBuff(E_BUFF);
+          sim.restartCooldown('E'); // cooldown starts after the second attack (post-effect)
+        }
       }
       const v = vital(sim);
       if (v) h.addOnHit(v);
@@ -205,7 +208,14 @@ export const fiora: ChampionKit = {
       cast(sim, rank) {
         const s = sim.state(st);
         s.eLeft = 2;
-        s.eUntil = sim.t + E_DURATION;
+        const until = (s.eUntil = sim.t + E_DURATION);
+        // Post-effect cooldown: held during the window, started by the second attack or expiry.
+        sim.setCooldownRemaining('E', E_DURATION);
+        sim.schedule(E_DURATION, () => {
+          if (s.eUntil !== until || s.eLeft === 0) return;
+          s.eLeft = 0;
+          sim.restartCooldown('E');
+        });
         sim.setBuff(E_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, rank), kind: 'buff', source: 'Bladework' }], E_DURATION);
         sim.resetAttack();
       },

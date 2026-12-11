@@ -331,8 +331,8 @@ that aren't on screen.
   the item's details.
 - **Left sidebar: setup.** My champion (level, ability ranks), enemy (icon picker, level,
   bonus armor/MR/HP, starting HP %), and the rune page.
-- **Simulate**: item slots plus the settings of the items in the build. Three metric
-  tiles; clicking one selects it, and below it shows that metric's config (combo
+- **Simulate**: item slots plus the settings of the items in the build. Five metric
+  tiles (Combo, DPS, eHP, and the DPS × eHP and Combo × eHP products); clicking one selects it, and below it shows that metric's config (combo
   sequence / DPS rotation priority / incoming damage split) and its detail (damage
   breakdown or eHP breakdown). The stat sheet sits alongside.
 - **Optimize**: mode, metric, total or per gold, item count. There are three modes:

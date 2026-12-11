@@ -78,6 +78,7 @@ function consumeEmpower(sim: SimApi) {
   const s = sim.state(st);
   if (!s.wPending || sim.t > s.wUntil) return undefined;
   s.wPending = false;
+  sim.restartCooldown('W'); // cooldown starts after the empowered attack (post-effect)
   return hit(ID, 'W', 'W · Empower', 'magic', wDamage(sim.rank('W'), sim.sheet));
 }
 
@@ -221,6 +222,7 @@ export const jax: ChampionKit = {
         sim.schedule(Math.max(Q_LEAP, 1 / attacksPerSecond(sim.sheet)), () => {
           if (!s.wPending || s.wCastAt !== castAt) return;
           s.wPending = false;
+          sim.restartCooldown('W');
           if (sim.target.targetable) sim.deal(hit(ID, 'W', 'W · Empower', 'magic', wDamage(rank, sim.sheet)));
         });
       },

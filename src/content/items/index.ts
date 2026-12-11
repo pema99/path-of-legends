@@ -51,7 +51,8 @@ export const buildableItems: ItemInfo[] = Object.values(itemData)
     if (SPECIAL_BUILDABLE.has(d.id)) return true;
     if (TRANSFORM_ONLY.has(d.id)) return false;
     if (d.cost <= 0 && !d.types.includes('Boots')) return false;
-    // Only real boots: un-upgraded Boots (tier 1) aren't interesting to build or compare.
+    // Only tier 2 boots: un-upgraded Boots (tier 1) aren't interesting to build, and tier 3 boots
+    // are upgrades bought late with gold beyond a full build (left out to keep the pool small).
     if (isBoots(d)) return d.tier === 2;
     return d.types.includes('Legendary');
   })
