@@ -425,6 +425,8 @@ const sameModifiers = (a: Modifier[], b: Modifier[]) =>
   });
 
 const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
+/** Buffed sheets remembered per simulation (see Simulator.buffedSheet). */
+const SHEET_MEMO_SIZE = 32;
 
 /**
  * A combo/rotation step (an ability, or the basic attack) with its readiness bookkeeping.
@@ -486,6 +488,7 @@ export class Simulator implements SimApi {
   private buffs = new Map<string, Buff>();
   private sheetCache: StatSheet;
   private sheetDirty = false;
+  private sheetMemo: { lists: Modifier[][]; sheet: StatSheet }[] = [];
   private nextBuffExpiry = Infinity;
   private abilities: Record<AbilitySlot, AbilityAction>;
   /** Item actives in the build, by effect id. */
@@ -563,12 +566,27 @@ export class Simulator implements SimApi {
   get sheet(): StatSheet {
     if (this.t > this.nextBuffExpiry) this.expireBuffs();
     if (this.sheetDirty) {
-      const mods = [...this.cfg.staticMods];
-      for (const b of this.buffs.values()) mods.push(...b.mods);
-      this.sheetCache = this.buffs.size ? resolveSheet(this.cfg.startSheet, mods) : this.cfg.sheet;
+      this.sheetCache = this.buffs.size ? this.buffedSheet() : this.cfg.sheet;
       this.sheetDirty = false;
     }
     return this.sheetCache;
+  }
+
+  /**
+   * The sheet with the current buffs. Buffs come and go in a few recurring combinations
+   * (stacks, on/off), so sheets are remembered by their buffs' modifiers: the same modifiers
+   * in the same order resolve to the same sheet (modifier functions only read the sheet).
+   */
+  private buffedSheet(): StatSheet {
+    const lists: Modifier[][] = [];
+    for (const b of this.buffs.values()) lists.push(b.mods);
+    for (const m of this.sheetMemo)
+      if (m.lists.length === lists.length && m.lists.every((l, i) => l === lists[i] || sameModifiers(l, lists[i]))) return m.sheet;
+    const mods = [...this.cfg.staticMods];
+    for (const l of lists) mods.push(...l);
+    const sheet = resolveSheet(this.cfg.startSheet, mods);
+    if (this.sheetMemo.length < SHEET_MEMO_SIZE) this.sheetMemo.push({ lists, sheet });
+    return sheet;
   }
 
   private expireBuffs() {
