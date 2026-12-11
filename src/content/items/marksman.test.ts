@@ -139,7 +139,8 @@ describe('marksman items', () => {
     const trueDmg = e.combo!.breakdown.find((r) => r.source === 'Fiendhunter Bolts')!;
     const ad = e.sheet.total.ad;
     expect(crit.count).toBe(3);
-    expect(crit.raw).toBeCloseTo(3 * ad * 1 * 0.8 * 0.75);
+    // 75% of attacks would not crit (25% crit chance); each is forced to 80% of 200% total crit damage.
+    expect(crit.raw).toBeCloseTo(3 * ad * 0.75 * (0.8 * 2 - 1));
     expect(trueDmg.total).toBeCloseTo(3 * 0.15 * 0.25 * ad * 2);
   });
 

@@ -23,9 +23,8 @@ const ITEM_PROC: DamageTag[] = ['item', 'proc'];
 const ONHIT_PROC: DamageTag[] = ['onHit', 'item', 'proc'];
 const ITEM_AOE: DamageTag[] = ['item', 'aoe'];
 
-/** Champion ability cast instance (not the innate passive, not a damage-over-time tick). */
-const fromAbilityCast = (d: DamageInstance) =>
-  d.slot !== undefined && d.slot !== 'P' && d.tags.includes('ability') && !d.tags.includes('dot');
+/** Damage from a champion ability cast (not the innate passive); its damage-over-time ticks count too. */
+const fromAbilityCast = (d: DamageInstance) => d.slot !== undefined && d.slot !== 'P' && d.tags.includes('ability');
 
 // --------------------------------------------------------------- Black Cleaver
 
@@ -128,14 +127,16 @@ export const sunderedSky: ItemBehavior = {
   ],
   hooks: {
     onAttack(sim, hit) {
+      if (!hit.basic) return; // basic attacks only, not abilities that apply on-hit effects
       const st = sim.state(sunderedState);
       if (sim.t < st.readyAt) return;
       st.readyAt = sim.t + 10;
       const s = sim.sheet.total;
-      // The attack itself already deals AD × (1 + chance × critBonus) in expectation; a forced crit
-      // at 80% critical damage deals AD × (1 + 0.8 × critBonus).
-      const critBonus = BASE_CRIT_DAMAGE - 1 + s.critDamage / 100;
-      const extra = Math.max(0, 0.8 - Math.min(1, s.critChance / 100)) * critBonus * s.ad;
+      // The attack already deals AD × (1 + chance × (critDamage − 1)) in expectation; the forced
+      // crit deals 80% of total critical damage: AD × 0.8 × critDamage (160% at the 200% base).
+      const critDamage = BASE_CRIT_DAMAGE + s.critDamage / 100;
+      const expected = 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
+      const extra = Math.max(0, 0.8 * critDamage - expected) * s.ad;
       hit.addOnHit({ source: 'Sundered Sky', effectId: SUNDERED_SKY, type: 'physical', raw: extra, tags: ITEM_PROC });
     },
   },
@@ -395,7 +396,7 @@ export const experimentalHexplate: ItemBehavior = {
 const SHOJIN = 'item:3161';
 const focusedWillState = simState((sim) => {
   const n = sim.opt<number>(SHOJIN, 'startStacks');
-  return { n, until: n > 0 ? sim.t + 6 : -1 };
+  return { n, until: n > 0 ? sim.t + 6 : -1, lastByCast: new Map<number, number>() };
 });
 export const spearOfShojin: ItemBehavior = {
   id: 3161,
@@ -424,6 +425,10 @@ export const spearOfShojin: ItemBehavior = {
     onDamage(sim, d) {
       if (!fromAbilityCast(d)) return;
       const st = sim.state(focusedWillState);
+      // "Each cast instance can only grant one stack per second."
+      const last = st.lastByCast.get(d.castId) ?? -99;
+      if (d.castId > 0 && sim.t - last < 1) return;
+      st.lastByCast.set(d.castId, sim.t);
       st.n = st.until >= sim.t ? Math.min(4, st.n + 1) : 1;
       st.until = sim.t + 6;
     },

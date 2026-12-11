@@ -225,3 +225,33 @@ describe('start-of-fight stacks', () => {
     expect(ad() - base).toBeCloseTo(15 + 3 * 5, 6); // Tahm is melee
   });
 });
+
+describe('item audit fixes', () => {
+  it("Liandry's burns from damage-over-time abilities (Cassiopeia Q)", async () => {
+    const { defaultInput } = await import('../../model/defaults');
+    const { evaluate } = await import('../../model/evaluate');
+    const { kits } = await import('../champions');
+    const { autoRanks } = await import('../../model/ranks');
+    const kit = kits.Cassiopeia;
+    const input = defaultInput();
+    Object.assign(input, { champion: 'Cassiopeia', items: [6653], ranks: autoRanks(11, kit.defaultMaxOrder, kit) });
+    input.scenario.combo = ['Q'];
+    const rows = evaluate(input, { combo: true }).combo!.breakdown;
+    expect(rows.some((r) => r.source.startsWith("Liandry's"))).toBe(true);
+  });
+
+  it('Celestial Opposition reduces only the first 2 s of damage', async () => {
+    const { defaultInput } = await import('../../model/defaults');
+    const { evaluate } = await import('../../model/evaluate');
+    const input = defaultInput();
+    input.items = [3869];
+    const ehp = (killTime: number) => {
+      input.options['item:3869'] = { blessed: true, killTime };
+      return evaluate(input, { ehp: true }).ehp!.ehp;
+    };
+    input.options['item:3869'] = { blessed: false };
+    const none = evaluate(input, { ehp: true }).ehp!.ehp;
+    expect(ehp(0) / none).toBeCloseTo(1 / (1 - 0.35), 6); // Tahm is melee: full 35% on a burst
+    expect(ehp(4) / none).toBeCloseTo(1 / (1 - 0.35 / 2), 6); // 2 s of a 4 s fight
+  });
+});

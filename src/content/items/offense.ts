@@ -182,7 +182,7 @@ export const liandrys: ItemBehavior = {
   hooks: {
     amp: (sim) => 0.02 * Math.min(3, sim.opt<number>(LIANDRYS, 'startStacks') + Math.floor(sim.combatTime)),
     onDamage(sim, d) {
-      if (!d.tags.includes('ability') || d.tags.includes('dot')) return;
+      if (!d.tags.includes('ability') || d.effectId === LIANDRYS) return;
       const st = sim.state(liandryState);
       st.until = sim.t + 3;
       if (st.ticking) return;

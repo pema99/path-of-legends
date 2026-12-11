@@ -480,17 +480,19 @@ export const yunTalWildarrows: ItemBehavior = {
 //  struck, it instead critically strikes for 100% of critical strike damage and deals bonus true
 //  damage equal to 15% of the triggering attack's damage pre-mitigation."
 const barrageMods: Modifier[] = [{ stat: 'attackSpeed', op: 'add', value: 50, kind: 'buff', source: 'Fiendhunter Bolts' }];
-const fiendhunterState = simState(() => ({ charges: 0, until: -1 }));
+const fiendhunterState = simState(() => ({ charges: 0, until: -1, readyAt: 0 }));
 export const fiendhunterBolts: ItemBehavior = {
   id: 2512,
   notes: [
-    'Critical strikes use expected values: attacks that would not crit add 80% of the critical strike bonus; attacks that would crit add 15% of their damage as true damage.',
+    'Critical strikes use expected values: attacks that would not crit are forced to crit for 80% of total critical damage; attacks that would crit add 15% of their damage as true damage.',
   ],
   modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 30 }],
   hooks: {
     onCast(sim, slot) {
       if (slot !== 'R') return;
       const st = sim.state(fiendhunterState);
+      if (sim.t < st.readyAt) return; // Opening Barrage: 45 s cooldown
+      st.readyAt = sim.t + 45;
       st.charges = 3;
       st.until = sim.t + 8;
       sim.setBuff('fiendhunter', barrageMods, 8);
@@ -498,15 +500,19 @@ export const fiendhunterBolts: ItemBehavior = {
     onAttack(sim, hit) {
       const st = sim.state(fiendhunterState);
       if (st.charges <= 0 || sim.t > st.until) return;
+      // Attacks that can't crit (and abilities applying on-hits) don't use a charge.
+      if (!hit.basic || !hit.basic.canCrit) return;
       if (--st.charges === 0) sim.clearBuff('fiendhunter');
       const s = sim.sheet.total;
       const chance = Math.min(1, s.critChance / 100);
-      const critBonus = BASE_CRIT_DAMAGE - 1 + s.critDamage / 100;
+      const critDamage = BASE_CRIT_DAMAGE + s.critDamage / 100;
+      const critBonus = critDamage - 1;
       hit.addOnHit({
         source: 'Fiendhunter Bolts (crit)',
         effectId: FIENDHUNTER,
         type: 'physical',
-        raw: s.ad * (1 - chance) * 0.8 * critBonus,
+        // A non-crit is forced to crit for 80% of total critical damage: AD × (0.8 × critDamage − 1).
+        raw: s.ad * (1 - chance) * Math.max(0, 0.8 * critDamage - 1),
         tags: FIENDHUNTER_CRIT_TAGS,
       });
       hit.addOnHit({

@@ -82,12 +82,25 @@ export const platedSteelcaps: ItemBehavior = {
 // Blessing of the Mountain: reduce incoming champion damage by 35% (melee) / 25% (ranged) pre-mitigation.
 export const celestialOpposition: ItemBehavior = {
   id: 3869,
-  options: [{ id: 'blessed', label: 'Blessed active', type: 'boolean', default: true, affects: ['ehp'] }],
-  notes: ['Blessed has an 18 s cooldown; eHP assumes it is up for the whole engagement when enabled.'],
+  options: [
+    { id: 'blessed', label: 'Blessed active', type: 'boolean', default: true, affects: ['ehp'] },
+    {
+      id: 'killTime',
+      label: 'Time over which you die (s)',
+      type: 'number',
+      default: 3,
+      min: 0,
+      max: 30,
+      step: 0.5,
+      affects: ['ehp'],
+      help: 'Blessed reduces champion damage for 2 s after you are first hit (18 s cooldown). With damage arriving evenly over this time, the share of it that falls inside those 2 s is reduced. 0 = instant burst (fully reduced).',
+    },
+  ],
   defense(ctx) {
     if (!ctx.opt<boolean>('blessed')) return undefined;
-    const r = ctx.isMelee ? 0.35 : 0.25;
-    return { reduction: { all: r }, describe: () => [`Celestial Opposition: −${r * 100}% champion damage`] };
+    const T = ctx.opt<number>('killTime');
+    const r = (ctx.isMelee ? 0.35 : 0.25) * (T <= 2 ? 1 : 2 / T);
+    return { reduction: { all: r }, describe: () => [`Celestial Opposition: −${fmt(r * 100, 1)}% champion damage (2 s of Blessed)`] };
   },
 };
 
