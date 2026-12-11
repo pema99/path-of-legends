@@ -442,3 +442,21 @@ table.t.fixed td { overflow: hidden; }
 .metric-advanced .caret { font-size: 12px; color: var(--ink-2); }
 /* Sits next to the view tabs: less than the top bar's usual 20 px gap (the tab has its own padding). */
 .topbar .share-btn { margin-left: -12px; }
+
+/* Incoming damage: stacked split bars and penetration rows. */
+.ehp-card .body { display: flex; flex-direction: column; gap: 8px; }
+.ehp-card {
+  --phys-bg: rgba(240, 150, 90, 0.5);
+  --phys-bg-2: rgba(240, 150, 90, 0.22);
+  --phys-bg-3: rgba(240, 150, 90, 0.4);
+  --phys-bg-4: rgba(240, 150, 90, 0.65);
+  --magic-bg: rgba(143, 182, 255, 0.45);
+  --true-bg: rgba(233, 233, 233, 0.35);
+}
+.split-bar { position: relative; display: flex; border-radius: 6px; overflow: hidden; background: var(--panel-3); cursor: ew-resize; user-select: none; touch-action: none; }
+.split-part { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--ink); }
+.split-handle { position: absolute; top: 0; bottom: 0; width: 14px; transform: translateX(-50%); outline: none; }
+.split-handle::after { content: ''; position: absolute; left: 6px; top: 3px; bottom: 3px; width: 2px; border-radius: 1px; background: var(--bg); }
+.split-handle:focus-visible::after { background: var(--gold-2); }
+.pen-grid { display: grid; grid-template-columns: auto 52px auto 52px auto; justify-content: start; gap: 8px 10px; align-items: center; margin-top: 4px; }
+.pen-grid > span:first-of-type, .pen-grid > span:nth-of-type(4) { padding-right: 6px; }

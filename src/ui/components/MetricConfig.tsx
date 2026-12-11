@@ -7,6 +7,7 @@ import { metricDef, type MetricId } from '../../model/metrics';
 import { settingValue } from '../../model/evaluate';
 import { useStore } from '../store';
 import { Icon, NumberInput, Tip } from './common';
+import { SplitBar } from './SplitBar';
 
 /**
  * Actions the champion can use: the basic attack and every ability that can ever be cast.
@@ -153,66 +154,52 @@ function SustainedConfig() {
 function EhpConfig({ sustain }: { sustain?: boolean }) {
   const { input, setEhp, setSetting } = useStore();
   const ehp = input.scenario.ehp;
+  // Physical damage as abilities / attacks / crits (attacks and crits are the basic-attack share).
+  const attacks = Math.round(ehp.basicPct * (1 - ehp.critPct / 100));
+  const crits = ehp.basicPct - attacks;
   return (
-    <section className="card">
+    <section className="card ehp-card">
       <header>Incoming damage</header>
       <div className="body">
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={ehp.physicalPct}
-          onChange={(e) => {
-            const p = Number(e.target.value);
-            setEhp({ physicalPct: p, magicPct: Math.max(0, 100 - p - ehp.truePct), truePct: Math.min(ehp.truePct, 100 - p) });
-          }}
+        <SplitBar
+          parts={[
+            { key: 'p', label: 'Physical', color: 'var(--phys-bg)', value: ehp.physicalPct },
+            { key: 'm', label: 'Magic', color: 'var(--magic-bg)', value: ehp.magicPct },
+            { key: 't', label: 'True', color: 'var(--true-bg)', value: ehp.truePct },
+          ]}
+          onChange={([p, m, t]) => setEhp({ physicalPct: p, magicPct: m, truePct: t })}
         />
-        <div className="row small">
-          <span className="dmg-physical">Physical {ehp.physicalPct}%</span>
-          <span className="dmg-magic">Magic {ehp.magicPct}%</span>
-          <span className="row right">
-            <span className="dmg-true">True %</span>
-            <NumberInput
-              value={ehp.truePct}
-              min={0}
-              max={100}
-              width={52}
-              onChange={(t) =>
-                setEhp({ truePct: t, magicPct: Math.max(0, 100 - ehp.physicalPct - t), physicalPct: Math.min(ehp.physicalPct, 100 - t) })
-              }
-            />
-          </span>
-        </div>
-        <div className="grid2" style={{ gap: '6px 28px' }}>
-          <label className="field small">
-            <span>Enemy lethality</span>
-            <NumberInput value={ehp.enemyLethality} min={0} max={200} width={56} onChange={(v) => setEhp({ enemyLethality: v })} />
-          </label>
-          <label className="field small">
-            <span>Armor pen %</span>
-            <NumberInput value={ehp.enemyArmorPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyArmorPenPct: v })} />
-          </label>
-          <label className="field small">
-            <span>Enemy magic pen</span>
-            <NumberInput value={ehp.enemyMagicPenFlat} min={0} max={200} width={56} onChange={(v) => setEhp({ enemyMagicPenFlat: v })} />
-          </label>
-          <label className="field small">
-            <span>Magic pen %</span>
-            <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
-          </label>
-          <label className="field small">
-            <span>Basic attack % of physical</span>
-            <NumberInput value={ehp.basicPct} min={0} max={100} width={56} onChange={(v) => setEhp({ basicPct: v })} />
-          </label>
-          <label className="field small">
-            <span>Crit % of attacks</span>
-            <NumberInput value={ehp.critPct} min={0} max={100} width={56} onChange={(v) => setEhp({ critPct: v })} />
-          </label>
+        {ehp.physicalPct > 0 && (
+          <SplitBar
+            height={20}
+            parts={[
+              { key: 'a', label: 'Abilities', color: 'var(--phys-bg-2)', value: 100 - ehp.basicPct },
+              { key: 'b', label: 'Attacks', color: 'var(--phys-bg-3)', value: attacks },
+              { key: 'c', label: 'Crits', color: 'var(--phys-bg-4)', value: crits },
+            ]}
+            onChange={([, b, c]) => {
+              const basic = b + c;
+              setEhp({ basicPct: basic, critPct: basic > 0 ? Math.round((c / basic) * 1000) / 10 : ehp.critPct });
+            }}
+          />
+        )}
+        <div className="pen-grid small">
+          <span className="dmg-physical">Armor pen</span>
+          <NumberInput value={ehp.enemyLethality} min={0} max={200} width={52} onChange={(v) => setEhp({ enemyLethality: v })} />
+          <span className="dim">lethality</span>
+          <NumberInput value={ehp.enemyArmorPenPct} min={0} max={100} width={52} onChange={(v) => setEhp({ enemyArmorPenPct: v })} />
+          <span className="dim">%</span>
+          <span className="dmg-magic">Magic pen</span>
+          <NumberInput value={ehp.enemyMagicPenFlat} min={0} max={200} width={52} onChange={(v) => setEhp({ enemyMagicPenFlat: v })} />
+          <span className="dim">flat</span>
+          <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={52} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
+          <span className="dim">%</span>
           {sustain && (
-            <label className="field small">
-              <span>Fight length (s)</span>
-              <NumberInput value={Number(settingValue(input, 'fightLength'))} min={1} max={60} width={56} onChange={(v) => setSetting('fightLength', v)} />
-            </label>
+            <>
+              <span>Fight length</span>
+              <NumberInput value={Number(settingValue(input, 'fightLength'))} min={1} max={60} width={52} onChange={(v) => setSetting('fightLength', v)} />
+              <span className="dim">s</span>
+            </>
           )}
         </div>
       </div>
