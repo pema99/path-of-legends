@@ -129,6 +129,8 @@ const effect: Effect = {
   ],
   hooks: {
     onDamage(sim, dealt) {
+      if (dealt.source === 'Q · Super Scorcher Breath' || dealt.source === 'Q · Dragon Practice')
+        sim.heal(0.5 * (sim.sheet.total.lifeSteal / 100) * dealt.final, { source: 'Life steal', effectId: ID, power: false });
       // 225 stacks: champions that drop below 6.5% max health while burning are executed.
       const t = sim.target;
       if (dealt.source === 'Q · Execute' || !t.hasDebuff(BURN)) return;

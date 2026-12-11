@@ -45,6 +45,16 @@ const effect: Effect = {
   id: ID,
   name: 'Rakan',
   kind: 'kit',
+  hooks: {
+    init(sim) {
+      const cd = 40 - 1.5 * (Math.min(18, sim.level) - 1);
+      const tick = () => {
+        shield(sim, 'Rakan', 'P', 'P · Fey Feathers', featherShield(sim.sheet));
+        sim.schedule(cd, tick, 'periodic');
+      };
+      tick();
+    },
+  },
   options: [
     {
       id: 'feathers',

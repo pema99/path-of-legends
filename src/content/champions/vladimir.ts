@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, missingHealth } from './shared';
 
 const ID = 'kit:Vladimir';
 
@@ -128,6 +128,11 @@ const effect: Effect = {
     ];
   },
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID) return;
+      if (d.source === 'W · Sanguine Pool') heal(sim, 'Vladimir', 'W', 'W · Sanguine Pool', 0.3 * d.final);
+      else if (d.source === 'R · Hemoplague') heal(sim, 'Vladimir', 'R', 'R · Hemoplague', d.final);
+    },
     amp(sim, inst) {
       // Hemoplague amplifies all damage but true damage (wiki: listed as a bug), its own included.
       return inst.type !== 'true' && sim.target.hasDebuff(R_DEBUFF) ? R_AMP : 0;
@@ -168,6 +173,9 @@ export const vladimir: ChampionKit = {
           if (!sim.target.targetable) return;
           const raw = qDamage(rank, sim.sheet) * (empowered ? Q_EMPOWER : 1);
           sim.deal(hit(ID, 'Q', empowered ? 'Q · Transfusion (empowered)' : 'Q · Transfusion', 'magic', raw));
+          const ap = sim.sheet.total.ap;
+          const extra = empowered ? ((5 + 0.04 * ap) / 100) * missingHealth(sim) : 0;
+          heal(sim, 'Vladimir', 'Q', 'Q · Transfusion', [20, 25, 30, 35, 40][rank - 1] + 0.35 * ap + extra);
         });
       },
       describe(rank, sheet) {

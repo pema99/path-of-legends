@@ -80,7 +80,7 @@ const effect: Effect = {
   ],
   notes: [
     'Blunt Force Trauma scales with your health setting (Dr. Mundo’s missing health).',
-    'Maximum Dosage (bonus base health from missing health, healing, movement speed) is not modeled.',
+    'Maximum Dosage’s health regeneration counts as healing; its bonus base health and movement speed are not modeled.',
   ],
   modifiers(ctx) {
     const rank = ctx.rank('E');
@@ -225,7 +225,7 @@ export const drMundo: ChampionKit = {
       },
     },
     // "Dr. Mundo heals 15–25% missing health and gains movement speed and health regeneration
-    // for 10 s." Healing and movement are not part of any metric.
+    // for 10 s." The regeneration is healing; the bonus base health and movement are not modeled.
     R: {
       slot: 'R',
       name: 'Maximum Dosage',

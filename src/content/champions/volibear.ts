@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, missingHealth, shield } from './shared';
 
 const ID = 'kit:Volibear';
 
@@ -217,6 +217,7 @@ export const volibear: ChampionKit = {
           const raw = wDamage(rank, sim.sheet) * (wounded ? wWoundMult(sim.sheet) : 1);
           sim.strike(hit(ID, 'W', wounded ? 'W · Frenzied Maul (bite)' : 'W · Frenzied Maul', 'physical', raw), { isAttack: false }); // applies on-hit; not a basic attack
           sim.target.setDebuff(W_MARK, W_MARK_DURATION);
+          if (wounded) heal(sim, 'Volibear', 'W', 'W · Frenzied Maul', [20, 35, 50, 65, 80][rank - 1] + [0.08, 0.11, 0.14, 0.17, 0.2][rank - 1] * missingHealth(sim));
         });
       },
       describe(rank, sheet) {
@@ -243,6 +244,7 @@ export const volibear: ChampionKit = {
           sim.deal(hit(ID, 'E', 'E · Sky Splitter', 'magic', eDamage(rank, sim.sheet, sim.target.maxHp), ['ability', 'aoe']));
           addStormStack(sim);
           sim.applyCC('slow', 2);
+          shield(sim, 'Volibear', 'E', 'E · Sky Splitter', E_SHIELD_HP * sim.sheet.total.health + E_SHIELD_AP * sim.sheet.total.ap, { inEhp: sim.opt<boolean>(ID, 'eShield') });
         });
       },
       describe(rank, sheet, target) {

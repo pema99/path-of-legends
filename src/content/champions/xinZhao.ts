@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:XinZhao';
 
@@ -72,6 +72,8 @@ function addPassiveStack(sim: SimApi, onAttack?: (inst: ReturnType<typeof hit>) 
   if (s.pStacks < P_STACKS) return;
   s.pStacks = 0;
   const inst = hit(ID, 'P', 'Passive · Determination', 'physical', passiveDamage(sim.sheet), ['proc']);
+  const L = sim.level;
+  heal(sim, 'XinZhao', 'P', 'Passive · Determination', (L >= 11 ? 0.05 : L >= 6 ? 0.035 : 0.02) * sim.sheet.total.health + (L >= 11 ? 0.7 : L >= 6 ? 0.5 : 0.4) * sim.sheet.total.ap);
   if (onAttack) onAttack(inst);
   else sim.deal(inst);
 }

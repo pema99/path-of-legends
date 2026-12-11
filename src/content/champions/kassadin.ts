@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Kassadin';
 
@@ -170,6 +170,7 @@ export const kassadin: ChampionKit = {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Null Sphere', 'magic', qDamage(rank, sim.sheet.total.ap)));
         });
+        shield(sim, 'Kassadin', 'Q', 'Q · Null Sphere', qShield(rank, sim.sheet.total.ap), { inEhp: sim.opt<boolean>(ID, 'qShield') });
       },
       describe(rank, sheet) {
         const ap = sheet.total.ap;

@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Viego';
 const MARK = 'viego.mark';
@@ -87,6 +87,9 @@ const effect: Effect = {
     'The mark’s second strike lands together with the attack that consumes it.',
   ],
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId === ID && d.source === 'Q · Second strike') heal(sim, 'Viego', 'Q', 'Q · Second strike', 1.5 * d.final);
+    },
     // Basic attacks and on-hit strikes (Heartbreaker, the second strike) apply the on-hit and
     // consume the mark.
     onAttack(sim, h) {

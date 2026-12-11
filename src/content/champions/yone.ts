@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Yone';
 
@@ -261,6 +261,7 @@ export const yone: ChampionKit = {
       cast(sim, rank) {
         sim.schedule(castTime(W_CAST, sim.sheet), () => {
           if (!sim.target.targetable) return;
+          shield(sim, 'Yone', 'W', 'W · Spirit Cleave', wShield(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
           const half = wDamage(rank, sim.target.maxHp) / 2;
           sim.deal(hit(ID, 'W', 'W · Spirit Cleave (physical)', 'physical', half, ['ability', 'aoe']));
           sim.deal(hit(ID, 'W', 'W · Spirit Cleave (magic)', 'magic', half, ['ability', 'aoe']));

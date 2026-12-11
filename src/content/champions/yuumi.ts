@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Yuumi';
 
@@ -168,6 +168,7 @@ export const yuumi: ChampionKit = {
       canCast: (sim) => !attached(sim),
       cast(sim, rank) {
         if (attached(sim)) return;
+        shield(sim, 'Yuumi', 'E', 'E · Zoomies', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         const as = eAttackSpeed(rank, sim.sheet);
         sim.setBuff('yuumi.zoomies', [{ stat: 'attackSpeed', op: 'add', value: as, kind: 'buff', source: 'Zoomies' }], E_DURATION);
       },
@@ -194,6 +195,7 @@ export const yuumi: ChampionKit = {
         for (let i = 0; i < waves; i++)
           sim.schedule(R_FIRST + i * R_INTERVAL, () => {
             if (!sim.target.targetable) return;
+            heal(sim, 'Yuumi', 'R', 'R · Final Chapter', [30, 50, 70][rank - 1] + 0.12 * sim.sheet.total.ap, { ally: true });
             const raw = rDamage(rank, sim.sheet) * (i === 0 ? 1 : R_LATER);
             sim.deal(hit(ID, 'R', 'R · Final Chapter', 'magic', raw, ['ability', 'aoe']));
             sim.applyCC('slow', 1.25);

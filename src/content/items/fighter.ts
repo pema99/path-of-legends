@@ -347,10 +347,10 @@ const HYDRA_NOTES = [
   'The active’s cast time (one attack windup) is ignored.',
 ];
 
-// Ravenous Crescent (10 s) + Cleave. Life steal is not part of any metric.
+// Ravenous Crescent (10 s) + Cleave.
 export const ravenousHydra: ItemBehavior = {
   id: 3074,
-  notes: [...HYDRA_NOTES, 'Life steal is not part of any metric.'],
+  notes: HYDRA_NOTES,
   active: crescent(3074, 'Ravenous Hydra', 'Ravenous Crescent', 10),
 };
 
@@ -490,7 +490,7 @@ export const overlordsBloodmail: ItemBehavior = {
 // Feast: takedown omnivamp (ignored).
 export const endlessHunger: ItemBehavior = {
   id: 2517,
-  notes: ['Feast (omnivamp after a takedown), omnivamp and tenacity are not part of any metric.'],
+  notes: ['Feast (omnivamp after a takedown) and tenacity are not part of any metric.'],
   // Stage 5: after every AD conversion and multiplier (Sterak's, Overlord's), so it sees final bonus AD.
   modifiers: (ctx) => {
     const ratio = ctx.isMelee ? 0.13 : 0.1;

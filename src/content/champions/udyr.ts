@@ -14,7 +14,7 @@
  */
 import { bonus, simState, type AbilityDef, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Udyr';
 const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
@@ -320,8 +320,15 @@ export const udyr: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => CD,
       lockout: () => 0,
-      cast: (sim) => enterStance(sim, 'W'),
-      recast: awaken('W', () => {}),
+      cast: (sim, rank) => {
+        enterStance(sim, 'W');
+        shield(sim, 'Udyr', 'W', 'W · Iron Mantle', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
+      },
+      recast: awaken('W', (sim, rank) => {
+        const amount = wAwakenShield(rank, sim.sheet);
+        shield(sim, 'Udyr', 'W', 'W · Iron Mantle (Awakened)', amount);
+        heal(sim, 'Udyr', 'W', 'W · Iron Mantle (Awakened)', 0.5 * amount);
+      }),
       describe(rank, sheet) {
         return [`Shield: ${fmt(wShield(rank, sheet))}; Awakened: +${fmt(wAwakenShield(rank, sheet))}`];
       },

@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Warwick';
 
@@ -89,6 +89,12 @@ const effect: Effect = {
     },
     onDamage(sim, dealt) {
       if (dealt.final > 0) bloodHunt(sim);
+      if (dealt.effectId !== ID) return;
+      const hp = sim.setting<number>('selfHealthPct');
+      if (dealt.source === 'Passive · Eternal Hunger' && hp <= 50)
+        heal(sim, 'Warwick', 'P', 'Passive · Eternal Hunger', (hp <= 25 ? 2.5 : 1) * dealt.final);
+      if (dealt.source === 'Q · Jaws of the Beast')
+        heal(sim, 'Warwick', 'Q', 'Q · Jaws of the Beast', [0.25, 0.375, 0.5, 0.625, 0.75][sim.rank('Q') - 1] * dealt.final);
     },
   },
   defense(ctx) {

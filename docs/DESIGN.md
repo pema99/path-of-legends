@@ -201,8 +201,15 @@ metric by build cost (× 1000).
   attacks and their on-hits) and omnivamp (all damage) heal from damage dealt. Your own health
   isn't simulated, so there's no overheal cap. Modeled sources: life steal, omnivamp, Grasp,
   Conqueror, Fleet Footwork, Taste of Blood, Font of Life (self and ally), Sundered Sky, Dusk and
-  Dawn, Eclipse, Redemption (ally), Tahm Kench's Tongue Lash and Devour on an ally. Other kits'
-  heals are not wired yet.
+  Dawn, Eclipse, Redemption (ally), Unending Despair, Riftmaker, and every champion kit's heals and
+  shields (kit helpers `heal()` / `shield()`). Conventions: a restore is recorded when the
+  ability lands; missing-health heals read the health setting; an ally-targeted heal or shield
+  counts on the ally, an area one on yourself and one ally; a self-shield already in the kit's
+  eHP defense is marked `inEhp` under the same option. Pure heal or shield abilities are castable
+  and sit at the end of the default rotation, except Meditate (a channel that costs damage),
+  Lamb's Respite and Stand United. Not modeled:
+  heals on takedowns or kills, out-of-combat regeneration, health costs and refunds, grey health,
+  Lifeline shields (conditional on dropping low; they stay eHP contributions).
 - **eHP+ (with sustain)** = eHP with the health pool raised by your own healing and shielding per
   second (DPS rotation) × the fight length setting: each restored point of health is worth
   eHP / pool. Shields already counted as eHP defense contributions (Eclipse with its eHP
@@ -588,5 +595,5 @@ as settings.
 ## 9. Known gaps (later stages)
 
 Enemy-side mechanics (enemy items' passives, enemy damage profiles), ally interactions
-(Tahm R on an ally), healing metrics (Q heal, E heal, Grasp heal), tenacity/CC metrics,
+(beyond heals and shields), tenacity/CC metrics,
 summoner spells (Ignite), elixirs, and Baron/Elder buffs.

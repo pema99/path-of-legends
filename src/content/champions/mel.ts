@@ -5,7 +5,7 @@
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
 import { simState, type ChampionKit, type DealtDamage, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { dot, hit, kitIcon } from './shared';
+import { dot, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Mel';
 
@@ -267,6 +267,7 @@ export const mel: ChampionKit = {
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
       cast(sim, rank) {
+        shield(sim, 'Mel', 'W', 'W · Rebuttal', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         const bolts = Math.max(0, Math.min(W_MAX_BOLTS, Math.round(sim.opt<number>(ID, 'wBolts'))));
         if (bolts <= 0) return;
         sim.schedule(W_BOLTS_AT, () => {

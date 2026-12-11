@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, missingHealth } from './shared';
 
 const ID = 'kit:Yorick';
 
@@ -211,6 +211,9 @@ export const yorick: ChampionKit = {
           sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Last Rites', 'physical', qBonus(rank, sim.sheet), ['basic']));
+          const L = Math.min(18, sim.level);
+          const base = 10 + 2 * (Math.min(L, 6) - 1) + 3 * Math.max(0, Math.min(L, 12) - 6) + 5 * Math.max(0, L - 12);
+          heal(sim, 'Yorick', 'Q', 'Q · Last Rites', base + ([6, 7, 8, 9, 10][rank - 1] / 100) * missingHealth(sim));
           lastRitesHit(sim);
         });
       },

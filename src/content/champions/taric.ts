@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Taric';
 
@@ -133,10 +133,14 @@ export const taric: ChampionKit = {
       lockout: () => Q_CAST,
       canCast: (sim) => sim.state(st).charges > 0,
       cast(sim) {
-        sim.state(st).charges = 0;
+        const s = sim.state(st);
+        const amount = s.charges * (25 + 0.15 * sim.sheet.total.ap + 0.01 * sim.sheet.total.health);
+        s.charges = 0;
+        heal(sim, 'Taric', 'Q', "Q · Starlight's Touch", amount);
+        heal(sim, 'Taric', 'Q', "Q · Starlight's Touch", amount, { ally: true });
       },
-      describe(rank) {
-        return [`Heals allies (no damage); up to ${rank} charges. Triggers Bravado.`];
+      describe(rank, sheet) {
+        return [`Heals Taric and an ally ${fmt(25 + 0.15 * sheet.total.ap + 0.01 * sheet.total.health)} per charge; up to ${rank} charges. Triggers Bravado.`];
       },
     },
     // "Passive: bonus armor equal to 6–10% of Taric's armor. Active: shields Taric and the bound
@@ -149,7 +153,11 @@ export const taric: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
-      cast() {},
+      cast(sim, rank) {
+        const amount = rankValue(W_SHIELD, rank) * sim.sheet.total.health;
+        shield(sim, 'Taric', 'W', 'W · Bastion', amount, { inEhp: sim.opt<boolean>(ID, 'bastionShield') });
+        shield(sim, 'Taric', 'W', 'W · Bastion', amount, { ally: true });
+      },
       describe(rank, sheet) {
         return [
           `Passive: +${fmt(rankValue(W_ARMOR, rank) * 100)}% armor; shield ${fmt(rankValue(W_SHIELD, rank) * sheet.total.health)}. Triggers Bravado.`,

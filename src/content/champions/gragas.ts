@@ -113,7 +113,7 @@ export const gragas: ChampionKit = {
     name: 'Happy Hour',
     icon: kitIcon('Gragas', 'P'),
     describe(sheet) {
-      return [`Casting an ability heals ${fmt(0.055 * sheet.total.health)} (5.5% max health) periodically (healing is not part of any metric).`];
+      return [`Casting an ability heals ${fmt(0.055 * sheet.total.health)} (5.5% max health), every 12 → 6 s by level`];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],

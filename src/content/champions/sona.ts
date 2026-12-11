@@ -180,7 +180,7 @@ export const sona: ChampionKit = {
         shield(sim, 'Sona', 'W', 'W · Aria of Perseverance', wShield(rank, sim.sheet), { ally: true });
       },
       describe(rank, sheet) {
-        return [`Shield: ${fmt(wShield(rank, sheet))} for 1.5 s (healing is not part of any metric)`];
+        return [`Heals Sona and an ally ${fmt([30, 45, 60, 75, 90][rank - 1] + 0.3 * sheet.total.ap)}; shield ${fmt(wShield(rank, sheet))} for 1.5 s`];
       },
     },
     // "Sona gains 20% (+2% per 100 AP) move speed. Tempo: Power Chord slows by 50% (+4% per

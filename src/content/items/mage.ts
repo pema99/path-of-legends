@@ -152,7 +152,7 @@ export const whisperingCirclet: ItemBehavior = {
   options: [manaflowOption('Diadem of Songs', ['damage'])],
   notes: [
     'Transformed (360 Manaflow mana): Diadem of Songs, 1000 mana and 100% base mana regen; the Manaflow mana is replaced.',
-    'Heal and shield power and the Consonance ally heal are not part of any metric.',
+    'The Consonance ally heal is not part of any metric.',
   ],
   modifiers(ctx) {
     const flow = ctx.opt<number>('manaflow');
@@ -189,7 +189,6 @@ export const rodOfAges: ItemBehavior = {
 // base mana regeneration." (Continuous: the wiki totals 15 AP for Dawncore's own 100%.)
 export const dawncore: ItemBehavior = {
   id: 6621,
-  notes: ['Heal and shield power is not part of any metric.'],
   modifiers: () => [
     { stat: 'ap', op: 'add', stage: MANA_CONVERSION_STAGE, kind: 'item', value: (s) => 0.15 * s.total.manaRegen },
   ],
@@ -524,7 +523,6 @@ const GUNBLADE = eid(3146);
 const ACTIVE_TAGS: DamageTag[] = ['item'];
 export const hextechGunblade: ItemBehavior = {
   id: 3146,
-  notes: ['Omnivamp is not part of any metric.'],
   active: {
     name: 'Lightning Bolt',
     cooldown: 60,

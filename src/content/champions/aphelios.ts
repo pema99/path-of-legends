@@ -21,7 +21,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Aphelios';
 
@@ -354,6 +354,7 @@ function castR(sim: SimApi, rank: number) {
     if (!sim.target.targetable) return;
     const s = sim.sheet;
     sim.deal(hit(ID, 'R', 'R · Moonlight Vigil', 'physical', rankValue(R_BASE, rank) + 0.2 * bAd(s) + s.total.ap, ['ability', 'aoe']));
+    if (w === 'severum') heal(sim, 'Aphelios', 'R', 'R · Moonlight Vigil', [250, 350, 450][rank - 1]);
     if (w === 'infernum')
       sim.deal(hit(ID, 'R', 'R · Moonlight Vigil (Infernum)', 'physical', rankValue(R_INFERNUM, rank) + 0.25 * bAd(s), ['ability', 'aoe']));
     sim.schedule(R_ATTACK_DELAY, () => {

@@ -93,19 +93,20 @@ export const hollowRadiance: ItemBehavior = {
 // "Every 4 seconds after entering combat with champions ... deal magic damage equal to 3% of your bonus health"
 export const unendingDespair: ItemBehavior = {
   id: 2502,
-  notes: ['First drain at 4 s into combat. The heal is not part of any metric yet.'],
+  notes: ['First drain at 4 s into combat.'],
   hooks: {
     periodic: {
       interval: 4,
       fn(sim) {
         if (!sim.target.targetable) return;
-        sim.deal({
+        const final = sim.deal({
           source: 'Unending Despair',
           effectId: eid(2502),
           type: 'magic',
           raw: 0.03 * bonus(sim.sheet, 'health'),
           tags: ['item', 'aoe'],
         });
+        sim.heal(2.5 * final, { source: 'Unending Despair', effectId: eid(2502) });
       },
     },
   },
@@ -221,10 +222,13 @@ export const riftmaker: ItemBehavior = {
       help: 'Stacks already built before the combo (e.g. from trading); one more each second in combat.',
     },
   ],
-  notes: ['Omnivamp at max stacks is not part of any metric yet.'],
   modifiers: () => [{ stat: 'ap', op: 'add', stage: 3, kind: 'item', value: (s) => 0.02 * bonus(s, 'health') }],
   hooks: {
     amp: (sim) => 0.02 * Math.min(4, sim.opt<number>(RIFTMAKER, 'startStacks') + Math.floor(sim.combatTime)),
+    onDamage(sim, d) {
+      if (sim.opt<number>(RIFTMAKER, 'startStacks') + Math.floor(sim.combatTime) < 4) return;
+      sim.heal((sim.isMelee ? 0.1 : 0.06) * d.final, { source: 'Riftmaker', effectId: RIFTMAKER, power: false });
+    },
   },
 };
 

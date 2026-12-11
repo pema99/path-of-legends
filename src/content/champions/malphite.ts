@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Malphite';
 
@@ -68,6 +68,9 @@ const effect: Effect = {
     return [{ stat: 'armor', op: 'mul', value: 1 + pct, stage: 2, kind: 'kit', source: 'Thunderclap' }];
   },
   hooks: {
+    init(sim) {
+      if (sim.opt<boolean>(ID, 'graniteShield')) shield(sim, 'Malphite', 'P', 'P · Granite Shield', graniteShield(sim.sheet), { inEhp: true });
+    },
     onAttack(sim, h) {
       const st = sim.state(wState);
       if (!st.pending || !h.basic || sim.t > st.castAt + W_WINDOW) return;

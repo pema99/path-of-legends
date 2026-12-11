@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type OptionValue, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Thresh';
 
@@ -151,7 +151,7 @@ export const thresh: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'W', 'E'],
   defaultCombo: ['Q', 'AA', 'E', 'R', 'AA'],
-  defaultPriority: ['R', 'Q', 'E', 'AA'],
+  defaultPriority: ['R', 'Q', 'E', 'AA', 'W'],
   abilities: {
     // Death Sentence: "throws his scythe, dealing 100–300 (+90% AP) magic damage and stunning the
     // first enemy hit for 1.5 s; hitting reduces the cooldown by 2 s. Recast: leaps to the enemy."
@@ -188,8 +188,11 @@ export const thresh: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
-      canCast: () => false,
-      cast() {},
+      cast(sim, rank) {
+        const amount = wShield(rank, soulsOf(sim.sheet));
+        shield(sim, 'Thresh', 'W', 'W · Dark Passage', amount, { inEhp: sim.opt<boolean>(ID, 'lanternShield') });
+        shield(sim, 'Thresh', 'W', 'W · Dark Passage', amount, { ally: true });
+      },
       describe(rank, sheet) {
         return [`Shield: ${fmt(wShield(rank, soulsOf(sheet)))} for 4 s`];
       },

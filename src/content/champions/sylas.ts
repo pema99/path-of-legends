@@ -176,7 +176,7 @@ export const sylas: ChampionKit = {
     },
     /**
      * Kingslayer: Sylas dashes to the target enemy and deals 75–215 (+60% AP) magic damage,
-     * healing himself against champions (healing is not part of any metric).
+     * healing himself against champions, more at low health.
      */
     W: {
       slot: 'W',

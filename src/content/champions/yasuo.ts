@@ -5,7 +5,7 @@
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Yasuo';
 
@@ -174,6 +174,9 @@ const effect: Effect = {
     },
   ],
   hooks: {
+    init(sim) {
+      if (sim.opt<boolean>(ID, 'flowShield')) shield(sim, 'Yasuo', 'P', 'P · Way of the Wanderer', flowShield(sim.level), { inEhp: true });
+    },
     amp(sim, inst) {
       if (inst.type !== 'physical') return 0;
       const s = sim.state(st);

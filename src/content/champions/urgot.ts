@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Urgot';
 
@@ -204,6 +204,7 @@ export const urgot: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST + E_DASH,
       cast(sim, rank) {
+        shield(sim, 'Urgot', 'E', 'E · Disdain', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.schedule(E_CAST, () => sim.dash());
         sim.schedule(E_CAST + E_DASH, () => {
           if (!sim.target.targetable) return;

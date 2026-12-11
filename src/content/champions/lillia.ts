@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Lillia';
 
@@ -72,6 +72,8 @@ function applyDust(sim: SimApi) {
     if (sim.target.targetable) {
       const raw = (dustTotalPct(sim.sheet) / P_TICKS) * sim.target.maxHp;
       sim.deal(hit(ID, 'P', 'Passive · Dream Dust', 'magic', raw, ['ability', 'dot']));
+      const x = Math.min(18, sim.level) - 1;
+      heal(sim, 'Lillia', 'P', 'Passive · Dream Dust', (6 + (84 / 17) * x * (0.7025 + 0.0175 * x) + 0.3 * sim.sheet.total.ap) / P_TICKS);
     }
     if (sim.t + 1e-9 >= s.dustUntil) s.ticking = false;
     else sim.schedule(P_INTERVAL, tick, 'dot');

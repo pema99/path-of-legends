@@ -99,7 +99,7 @@ export const ardentCenser: ItemBehavior = {
   ],
   notes: [
     'Sanctify needs an ally to heal or shield; when enabled it is assumed up for the whole fight.',
-    'The buff to allies and heal/shield power are not part of any metric.',
+    'The buff to allies is not part of any metric.',
   ],
   modifiers: (ctx) => (ctx.opt<boolean>('sanctify') ? [{ stat: 'attackSpeed', op: 'add', value: 25 }] : []),
   hooks: {
@@ -197,7 +197,7 @@ export const supportStatsComplete: ItemBehavior[] = [
   statsComplete(6620, 'Soul Siphon heals allies, which is not part of any metric.'),
   statsComplete(3109, 'Pledge/Sacrifice act on a tethered ally, which is not part of any metric.'),
   statsComplete(3190, 'Devotion (active shield, mostly for allies) is ignored.'),
-  statsComplete(3222, 'Purify (active cleanse and heal) and heal/shield power are not part of any metric.'),
+  statsComplete(3222, 'Purify (active cleanse and heal) is not part of any metric.'),
   statsComplete(6617, 'Starlit Grace chains heals/shields to allies, which is not part of any metric.'),
   statsComplete(2065, 'Inspiring Speech (active movement speed) is not part of any metric.'),
 ];

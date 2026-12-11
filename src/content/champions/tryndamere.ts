@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Tryndamere';
 
@@ -125,8 +125,10 @@ export const tryndamere: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => Q_CD,
       lockout: () => 0,
-      // The heal isn't part of any metric; casting only spends Fury.
-      cast(sim) {
+      cast(sim, rank) {
+        const fury = sim.state(furyState).fury;
+        const ap = sim.sheet.total.ap;
+        heal(sim, 'Tryndamere', 'Q', 'Q · Bloodlust', [30, 40, 50, 60, 70][rank - 1] + 0.3 * ap + fury * ([0.5, 0.95, 1.4, 1.85, 2.3][rank - 1] + 0.012 * ap));
         setFury(sim, 0);
       },
       describe(rank) {

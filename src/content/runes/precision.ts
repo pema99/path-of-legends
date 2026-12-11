@@ -154,7 +154,6 @@ export const precision: Record<number, RuneBehavior> = {
   // Legend: Bloodline: 0.45% life steal per Legend stack (max 15); 85 bonus health at max stacks.
   9103: {
     options: [{ id: 'stacks', label: 'Legend stacks', type: 'number', default: 15, min: 0, max: 15, step: 1, affects: ['damage', 'ehp'] }],
-    notes: ['Life steal is shown but healing is not part of any metric.'],
     modifiers: (ctx) => {
       const stacks = ctx.opt<number>('stacks');
       return [

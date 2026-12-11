@@ -191,8 +191,10 @@ export const resolve: Record<number, RuneBehavior> = {
   // 10% while you are below 40% of your maximum health."
   8453: {
     assumptions: ['selfHealthPct'],
-    notes: ['The +10% below 40% health is added as heal and shield power. Outgoing heals and shields on allies are not modeled.'],
-    modifiers: (ctx) => [{ stat: 'healShieldPower', op: 'add', value: ctx.selfHealthPct < 40 ? 15 : 5, kind: 'rune' }],
+    modifiers: (ctx) => [
+      { stat: 'healShieldPower', op: 'add', value: 5, kind: 'rune' },
+      ...(ctx.selfHealthPct < 40 ? [{ stat: 'shieldReceived' as const, op: 'add' as const, value: 10, kind: 'rune' as const }] : []),
+    ],
   },
   // Unflinching: "While afflicted with crowd control from enemy champions, gain 10 bonus armor
   // and 10 bonus magic resistance, lingering for 2 seconds after the impairment ends."

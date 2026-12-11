@@ -90,7 +90,7 @@ const botrkOnHit: OnHitFn = (sim, out) => {
 export const bladeOfTheRuinedKing: ItemBehavior = {
   id: 3153,
   notes: [
-    'Clawing Shadows applies its slow (it can trigger slow-based effects such as Bandlepipes). Life steal is not part of any metric.',
+    'Clawing Shadows applies its slow (it can trigger slow-based effects such as Bandlepipes).',
   ],
   hooks: {
     init: registerOnHit(botrkOnHit),
@@ -618,7 +618,7 @@ export const bloodthirster: ItemBehavior = {
       help: 'The shield is built by overhealing with life steal and lasts until destroyed.',
     },
   ],
-  notes: ['Life steal healing is not part of any metric; the shield counts toward eHP when full.'],
+  notes: ['The shield counts toward eHP when full.'],
   defense(ctx) {
     if (!ctx.opt<boolean>('ichorshield')) return undefined;
     const shield = fromLevel9(165, 15, ctx.sheet.level, 20);
@@ -643,5 +643,5 @@ export const marksmanStatsComplete: ItemBehavior[] = [
     3085,
     "Wind's Fury bolts hit other enemies only (each applying on-hit effects); they don't affect the single target.",
   ),
-  statsComplete(3139, 'Quicksilver (cleanse, movement speed) and life steal are not part of any metric.'),
+  statsComplete(3139, 'Quicksilver (cleanse, movement speed) is not part of any metric.'),
 ];

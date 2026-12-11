@@ -3,8 +3,8 @@
  * the League Wiki (V26.23).
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { byLevel, fmt, rankValue } from '../util';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Vi';
 
@@ -70,6 +70,8 @@ function updateCharges(sim: SimApi, rank: number) {
 }
 
 /** Add a Denting Blows stack; the third consumes them all. Returns the proc's damage, if any. */
+const blastState = simState(() => ({ readyAt: 0 }));
+
 function dent(sim: SimApi) {
   const rank = sim.rank('W');
   if (rank <= 0) return undefined;
@@ -109,6 +111,13 @@ const effect: Effect = {
   ],
   notes: ['Vault Breaker’s cooldown is counted from the start of the charge; the charge blocks attacks and abilities.'],
   hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID || !d.tags.includes('ability')) return;
+      const s = sim.state(blastState);
+      if (sim.t < s.readyAt) return;
+      s.readyAt = sim.t + byLevel(16, 12, sim.level);
+      shield(sim, 'Vi', 'P', 'P · Blast Shield', P_SHIELD * sim.sheet.total.health, { inEhp: sim.opt<boolean>(ID, 'blastShield') });
+    },
     onAttack(sim, h) {
       const s = sim.state(eState);
       if (s.pending && h.basic) {
