@@ -67,6 +67,54 @@ const cloneSheet = (s: StatSheet): StatSheet => ({
   total: { ...s.total },
 });
 
+/** Modifiers grouped by stage, in order (the adaptive stage is always present). */
+function groupByStage(mods: Modifier[]) {
+  const byStage = new Map<number, Modifier[]>([[ADAPTIVE_STAGE, []]]);
+  for (const m of mods) {
+    const st = defaultStage(m);
+    let list = byStage.get(st);
+    if (!list) byStage.set(st, (list = []));
+    list.push(m);
+  }
+  return byStage;
+}
+
+const hasFunction = (mods: Modifier[]) => mods.some((m) => typeof m.value === 'function');
+const valueOf = (m: Modifier, snapshot: StatSheet) => (typeof m.value === 'function' ? m.value(snapshot) : m.value);
+
+/** A stage's `add`s, from index `from` of its modifiers. */
+function applyAdds(sheet: StatSheet, inStage: Modifier[], snapshot: StatSheet, from = 0) {
+  for (let i = from; i < inStage.length; i++) {
+    const m = inStage[i];
+    if (m.op !== 'add') continue;
+    const v = valueOf(m, snapshot);
+    // Percentage penetration from several sources stacks multiplicatively (wiki: Armor
+    // penetration): 1 − (1 − a)(1 − b), e.g. Void Staff 40% + Sorcerer's Shoes 8% = 44.8%.
+    if (m.stat === 'armorPenPct' || m.stat === 'magicPenPct')
+      sheet.total[m.stat] = 100 - ((100 - sheet.total[m.stat]) * (100 - v)) / 100;
+    else sheet.total[m.stat] += v;
+    const kind: SourceKind = m.kind ?? 'buff';
+    const byKind = (sheet.flatByKind[kind] ??= {});
+    byKind[m.stat] = (byKind[m.stat] ?? 0) + v;
+  }
+}
+
+/** A stage's multipliers. */
+function applyMultipliers(sheet: StatSheet, inStage: Modifier[], snapshot: StatSheet) {
+  for (const m of inStage) {
+    if (m.op === 'add') continue;
+    const v = valueOf(m, snapshot);
+    const k = m.stat;
+    if (m.op === 'mul') sheet.total[k] *= v;
+    else if (m.op === 'mulAll') {
+      sheet.total[k] *= v;
+      sheet.base[k] *= v;
+    } else if (m.op === 'mulBonus') {
+      sheet.total[k] = sheet.base[k] + (sheet.total[k] - sheet.base[k]) * v;
+    }
+  }
+}
+
 /**
  * Apply modifiers in stage order. Within a stage all `add`s apply before
  * multipliers; function values see the sheet as of the end of the previous stage.
@@ -75,13 +123,7 @@ const cloneSheet = (s: StatSheet): StatSheet => ({
 export function resolveSheet(start: StatSheet, mods: Modifier[]): StatSheet {
   const sheet = cloneSheet(start);
   sheet.flatByKind = {};
-  const byStage = new Map<number, Modifier[]>([[ADAPTIVE_STAGE, []]]);
-  for (const m of mods) {
-    const st = defaultStage(m);
-    let list = byStage.get(st);
-    if (!list) byStage.set(st, (list = []));
-    list.push(m);
-  }
+  const byStage = groupByStage(mods);
   const stages = [...byStage.keys()].sort((a, b) => a - b);
 
   for (const stage of stages) {
@@ -91,34 +133,79 @@ export function resolveSheet(start: StatSheet, mods: Modifier[]): StatSheet {
     }
     const inStage = byStage.get(stage)!;
     // Function values read the sheet as of the end of the previous stage.
-    const snapshot = inStage.some((m) => typeof m.value === 'function') ? cloneSheet(sheet) : sheet;
-    const val = (m: Modifier) => (typeof m.value === 'function' ? m.value(snapshot) : m.value);
-    for (const m of inStage) {
-      if (m.op !== 'add') continue;
-      const v = val(m);
-      // Percentage penetration from several sources stacks multiplicatively (wiki: Armor
-      // penetration): 1 − (1 − a)(1 − b), e.g. Void Staff 40% + Sorcerer's Shoes 8% = 44.8%.
-      if (m.stat === 'armorPenPct' || m.stat === 'magicPenPct')
-        sheet.total[m.stat] = 100 - ((100 - sheet.total[m.stat]) * (100 - v)) / 100;
-      else sheet.total[m.stat] += v;
-      const kind: SourceKind = m.kind ?? 'buff';
-      const byKind = (sheet.flatByKind[kind] ??= {});
-      byKind[m.stat] = (byKind[m.stat] ?? 0) + v;
-    }
-    for (const m of inStage) {
-      if (m.op === 'add') continue;
-      const v = val(m);
-      const k = m.stat;
-      if (m.op === 'mul') sheet.total[k] *= v;
-      else if (m.op === 'mulAll') {
-        sheet.total[k] *= v;
-        sheet.base[k] *= v;
-      } else if (m.op === 'mulBonus') {
-        sheet.total[k] = sheet.base[k] + (sheet.total[k] - sheet.base[k]) * v;
-      }
-    }
+    const snapshot = hasFunction(inStage) ? cloneSheet(sheet) : sheet;
+    applyAdds(sheet, inStage, snapshot);
+    applyMultipliers(sheet, inStage, snapshot);
   }
   return sheet;
+}
+
+const NONE: Modifier[] = [];
+
+/**
+ * resolveSheet(start, [...mods, ...extra]) for one `mods` and many `extra`s (a build's
+ * static modifiers, then the buffs of the moment): the additions of the lowest stage of
+ * `mods` (the flat stats, most of the work) are applied once. Same operations in the same
+ * order as resolveSheet, so the same sheet.
+ */
+export class SheetResolver {
+  private readonly byStage: Map<number, Modifier[]>;
+  /** The lowest stage of `mods`, whose additions are applied up front. */
+  private readonly first: number;
+  /** The sheet after them. */
+  private readonly prepared: StatSheet;
+
+  constructor(
+    readonly start: StatSheet,
+    readonly mods: Modifier[],
+  ) {
+    this.byStage = groupByStage(mods);
+    this.first = Math.min(...this.byStage.keys());
+    const sheet = cloneSheet(start);
+    sheet.flatByKind = {};
+    const inStage = this.byStage.get(this.first)!;
+    if (this.first !== ADAPTIVE_STAGE) applyAdds(sheet, inStage, hasFunction(inStage) ? cloneSheet(sheet) : sheet);
+    this.prepared = sheet;
+  }
+
+  resolve(extra: Modifier[]): StatSheet {
+    const extraByStage = new Map<number, Modifier[]>();
+    for (const m of extra) {
+      const st = defaultStage(m);
+      // Below the prepared stage: it would change what was applied up front.
+      if (st < this.first) return resolveSheet(this.start, [...this.mods, ...extra]);
+      let list = extraByStage.get(st);
+      if (!list) extraByStage.set(st, (list = []));
+      list.push(m);
+    }
+    const p = this.prepared;
+    const flatByKind: StatSheet['flatByKind'] = {};
+    for (const k in p.flatByKind) flatByKind[k as SourceKind] = { ...p.flatByKind[k as SourceKind] };
+    const sheet: StatSheet = { ...p, base: { ...p.base }, total: { ...p.total }, flatByKind };
+    const stages = [...new Set([...this.byStage.keys(), ...extraByStage.keys()])].sort((a, b) => a - b);
+
+    for (const stage of stages) {
+      if (stage === ADAPTIVE_STAGE) {
+        resolveAdaptive(sheet, this.start.adaptiveAs);
+        continue;
+      }
+      const own = this.byStage.get(stage) ?? NONE;
+      const more = extraByStage.get(stage) ?? NONE;
+      const prepared = stage === this.first;
+      let snapshot = sheet;
+      if (hasFunction(own) || hasFunction(more)) {
+        // Function values read the sheet as of the end of the previous stage: for the prepared
+        // stage, the start (with the flat sums so far, which the snapshot shares).
+        snapshot = cloneSheet(prepared ? this.start : sheet);
+        snapshot.flatByKind = sheet.flatByKind;
+      }
+      applyAdds(sheet, own, snapshot, prepared ? own.length : 0);
+      applyAdds(sheet, more, snapshot);
+      applyMultipliers(sheet, own, snapshot);
+      applyMultipliers(sheet, more, snapshot);
+    }
+    return sheet;
+  }
 }
 
 /**

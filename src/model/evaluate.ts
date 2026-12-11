@@ -5,7 +5,7 @@ import { allyBuffEffects, allyEffects, allyItemStacksWithOwn } from '../content/
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SheetMemo, type SimConfig, type SimResult } from '../engine/sim';
-import { baseSheet, resolveSheet, statAtLevel, statsToBlock } from '../engine/stats';
+import { baseSheet, SheetResolver, statAtLevel, statsToBlock } from '../engine/stats';
 import type {
   AbilitySlot,
   ChampionKit,
@@ -200,7 +200,8 @@ export function makeEvaluator(input: CalcInput) {
     // Rune modifiers may depend on the items (Jack of All Trades), so they're per build.
     for (const e of runeEffects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e, items, itemStatKeys)));
     if (extraMods) mods.push(...extraMods);
-    const sheet = resolveSheet(start, mods);
+    const resolver = new SheetResolver(start, mods);
+    const sheet = resolver.resolve([]);
     let cost = 0;
     for (const id of items) cost += itemCost(id);
     const out: Evaluation = { sheet, kit, effects, target, cost, fightLength: setting<number>('fightLength') };
@@ -210,6 +211,7 @@ export function makeEvaluator(input: CalcInput) {
       startSheet: start,
       staticMods: mods,
       sheetMemo,
+      resolver,
       sheet,
       kit,
       ranks: input.ranks,
