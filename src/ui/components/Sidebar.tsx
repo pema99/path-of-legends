@@ -60,7 +60,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
           const rank = input.ranks[slot];
           const max = maxRank(input.level, slot, kit);
           const t = ev.sheet.total;
-          const haste = t.abilityHaste + (slot === 'R' ? t.ultimateHaste : t.basicAbilityHaste);
+          const haste = t.abilityHaste + (slot === 'R' && !kit.ranks?.ultIsBasic ? t.ultimateHaste : t.basicAbilityHaste);
           const baseCd = ab.cooldown(Math.max(1, rank), ev.sheet);
           const cd = ab.noHaste ? baseCd : (baseCd * 100) / (100 + haste);
           return (
@@ -105,7 +105,7 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
             <input type="checkbox" checked={autoRanks} onChange={(e) => setAutoRanks(e.target.checked)} /> Auto-level
           </label>
           <span className="dim">max order</span>
-          <MaxOrder order={maxOrder} onChange={setMaxOrder} />
+          <MaxOrder order={maxOrder} onChange={setMaxOrder} withR={!!kit.ranks?.ultIsBasic} />
         </div>
         {issues.map((i) => (
           <div key={i} className="warn small">
@@ -117,15 +117,12 @@ export function ChampionPanel({ ev }: { ev: Evaluation }) {
   );
 }
 
-function MaxOrder({ order, onChange }: { order: AbilitySlot[]; onChange: (o: AbilitySlot[]) => void }) {
-  const options: AbilitySlot[][] = [
-    ['Q', 'W', 'E'],
-    ['Q', 'E', 'W'],
-    ['W', 'Q', 'E'],
-    ['W', 'E', 'Q'],
-    ['E', 'Q', 'W'],
-    ['E', 'W', 'Q'],
-  ];
+/** Every order of the abilities being maxed (Q/W/E, plus R for kits where it levels like a basic). */
+const permutations = <T,>(xs: T[]): T[][] =>
+  xs.length <= 1 ? [xs] : xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
+
+function MaxOrder({ order, onChange, withR }: { order: AbilitySlot[]; onChange: (o: AbilitySlot[]) => void; withR?: boolean }) {
+  const options = permutations<AbilitySlot>(withR ? ['Q', 'W', 'E', 'R'] : ['Q', 'W', 'E']);
   return (
     <select value={order.join('')} onChange={(e) => onChange(e.target.value.split('') as AbilitySlot[])}>
       {options.map((o) => (

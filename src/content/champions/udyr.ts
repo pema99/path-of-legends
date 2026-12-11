@@ -8,8 +8,7 @@
  * a Stance again (the recast) Awakens it, on a cooldown shared by all four (Awakened Spirit:
  * 50/40/30/20 s at levels 1/6/11/16, unaffected by ability haste, reduced by ultimate haste).
  *
- * ENGINE-GAP: auto-leveling puts R ranks first (levels 1/3/5/…/11, i.e. R max); manual ranks
- * follow the game's rules. The engine also hastes R with ultimate haste, not basic-ability haste.
+ * R levels like a basic ability (RankRules.ultIsBasic): any order, basic-ability haste.
  * ENGINE-GAP: Analytical mode ignores recast conditions, so every Q/R use there counts as
  * Awakened (the shared Awakened Spirit cooldown is only respected in the simulation).
  */
@@ -262,7 +261,7 @@ const effect: Effect = {
 
 export const udyr: ChampionKit = {
   key: 'Udyr',
-  ranks: { ultLevels: [1, 3, 5, 7, 9, 11] },
+  ranks: { ultIsBasic: true },
   effect,
   passive: {
     name: 'Bridge Between',
@@ -274,7 +273,7 @@ export const udyr: ChampionKit = {
       ];
     },
   },
-  defaultMaxOrder: ['Q', 'E', 'W'],
+  defaultMaxOrder: ['R', 'Q', 'E', 'W'],
   defaultCombo: ['E', 'AA', 'R', 'R', 'AA', 'AA', 'Q', 'AA', 'AA'],
   defaultPriority: ['R', 'Q', 'E', 'AA'],
   abilities: {

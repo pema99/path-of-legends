@@ -105,9 +105,8 @@ const effect: Effect = {
 
 export const karma: ChampionKit = {
   key: 'Karma',
-  // ENGINE-GAP: Karma's first Mantra rank (level 1) is free in game (19 points at 18); the engine
-  // can only make every R rank free or none, so level 1 spends its point on Mantra.
-  ranks: { ultLevels: [1, 6, 11, 16] },
+  // The first Mantra rank (level 1) is free (19 points at 18).
+  ranks: { ultLevels: [1, 6, 11, 16], freeUltRanks: 1 },
   effect,
   passive: {
     name: 'Gathering Fire',

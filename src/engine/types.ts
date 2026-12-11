@@ -442,6 +442,13 @@ export interface RankRules {
   ultLevels?: number[];
   /** R ranks are granted automatically and don't spend skill points (Jayce, Elise, Nidalee). */
   freeUlt?: boolean;
+  /** Only the first N R ranks are free (Karma: 1, at level 1). */
+  freeUltRanks?: number;
+  /**
+   * R is leveled like a basic ability (one rank per two levels, costs a point, basic-ability
+   * haste): Udyr. Auto-leveling puts it after the max order unless the order includes it.
+   */
+  ultIsBasic?: boolean;
 }
 
 export interface ChampionKit {

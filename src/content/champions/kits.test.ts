@@ -50,7 +50,8 @@ describe.each(Object.keys(kits))('%s kit', (key) => {
         expect(finite(a.lockout(r)) && a.lockout(r) >= 0, `${s}${r} lockout`).toBe(true);
       }
     }
-    expect(new Set(kit.defaultMaxOrder)).toEqual(new Set(['Q', 'W', 'E']));
+    // R joins the max order only when it levels like a basic ability (Udyr).
+    expect(new Set(kit.defaultMaxOrder)).toEqual(new Set(kit.ranks?.ultIsBasic ? ['Q', 'W', 'E', 'R'] : ['Q', 'W', 'E']));
     for (const l of [1, 6, 11, 18]) expect(rankIssues(l, autoRanks(l, kit.defaultMaxOrder, kit), kit)).toEqual([]);
   });
 

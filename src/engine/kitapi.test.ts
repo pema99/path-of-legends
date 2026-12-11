@@ -221,3 +221,28 @@ describe('kit API: forms, recasts and cast rules', () => {
     expect(isImmobilize('silence')).toBe(false);
   });
 });
+
+describe('rank rules: Udyr and Karma', () => {
+  const udyrLike = {
+    ranks: { ultIsBasic: true },
+    abilities: { Q: { maxRank: 6 }, W: { maxRank: 6 }, E: { maxRank: 6 }, R: { maxRank: 6 } },
+  } as unknown as ChampionKit;
+  const karmaLike = {
+    ranks: { ultLevels: [1, 6, 11, 16], freeUltRanks: 1 },
+    abilities: { Q: { maxRank: 5 }, W: { maxRank: 5 }, E: { maxRank: 5 }, R: { maxRank: 4 } },
+  } as unknown as ChampionKit;
+
+  it('Udyr: R is a fourth basic ability, leveled after the max order', () => {
+    // One point in each of the four by level 4, then the max order (R appended if missing).
+    expect(autoRanks(4, ['Q', 'E', 'W'], udyrLike)).toEqual({ Q: 1, W: 1, E: 1, R: 1 });
+    expect(autoRanks(18, ['Q', 'E', 'W'], udyrLike)).toEqual({ Q: 6, W: 5, E: 6, R: 1 });
+    expect(autoRanks(18, ['R', 'Q', 'E', 'W'], udyrLike)).toEqual({ Q: 6, W: 1, E: 5, R: 6 });
+    expect(rankIssues(18, { Q: 6, W: 5, E: 6, R: 1 }, udyrLike)).toEqual([]);
+  });
+
+  it('Karma: the first R rank is free, the rest cost points', () => {
+    expect(autoRanks(1, ['Q', 'E', 'W'], karmaLike)).toEqual({ Q: 1, W: 0, E: 0, R: 1 });
+    expect(autoRanks(18, ['Q', 'E', 'W'], karmaLike)).toEqual({ Q: 5, W: 5, E: 5, R: 4 });
+    expect(rankIssues(18, { Q: 5, W: 5, E: 5, R: 4 }, karmaLike)).toEqual([]);
+  });
+});

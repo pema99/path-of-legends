@@ -29,8 +29,10 @@ const EXCEPTIONS: Record<string, string> = {
   'Shyvana.R': 'Fury-gated: the kit reports the time to refill Fury',
   'Nilah.E': 'charges: Slipstream recharge time (Data Dragon 0.5 s is between charges)',
   'Sylas.R': 'per-enemy steal lockout',
+  'Teemo.R': 'charges: mushroom recharge time (Data Dragon 0.25 s is between throws)',
   'TahmKench.R': 'game data cooldown (Data Dragon has 0)',
   'Veigar.W': 'cooldown shrinks with stacks (the kit models it)',
+  'Velkoz.W': 'charges: Void Rift recharge time',
   'Yasuo.E': 'per-target static cooldown',
 };
 

@@ -9,13 +9,15 @@ const maxRankOf = (kit: RankKit, slot: AbilitySlot) => kit?.abilities[slot].maxR
 /** Highest rank a basic ability can have at a level: one rank per two levels, up to its max. */
 export const maxBasicRank = (level: number, maxRank = 5) => Math.min(maxRank, Math.floor((level + 1) / 2));
 export const maxUltRank = (level: number, kit?: RankKit) =>
-  Math.min(maxRankOf(kit, 'R'), (kit?.ranks?.ultLevels ?? DEFAULT_ULT_LEVELS).filter((l) => level >= l).length);
+  kit?.ranks?.ultIsBasic
+    ? maxBasicRank(level, maxRankOf(kit, 'R'))
+    : Math.min(maxRankOf(kit, 'R'), (kit?.ranks?.ultLevels ?? DEFAULT_ULT_LEVELS).filter((l) => level >= l).length);
 export const maxRank = (level: number, slot: AbilitySlot, kit?: RankKit) =>
   slot === 'R' ? maxUltRank(level, kit) : maxBasicRank(level, maxRankOf(kit, slot));
 
-/** Skill points spent (R ranks are free for some kits). */
+/** Skill points spent (R ranks are free for some kits, or only the first few). */
 const points = (ranks: Record<AbilitySlot, number>, kit: RankKit) =>
-  ranks.Q + ranks.W + ranks.E + (kit?.ranks?.freeUlt ? 0 : ranks.R);
+  ranks.Q + ranks.W + ranks.E + (kit?.ranks?.freeUlt ? 0 : Math.max(0, ranks.R - (kit?.ranks?.freeUltRanks ?? 0)));
 
 /**
  * Standard leveling: one point in each basic ability at 1–3 (in max order), R whenever a
@@ -23,11 +25,21 @@ const points = (ranks: Record<AbilitySlot, number>, kit: RankKit) =>
  */
 export function autoRanks(level: number, maxOrder: AbilitySlot[], kit?: RankKit): Record<AbilitySlot, number> {
   const r: Record<AbilitySlot, number> = { Q: 0, W: 0, E: 0, R: 0 };
+  if (kit?.ranks?.ultIsBasic) {
+    // Udyr: R is just a fourth basic ability in the max order.
+    const order = maxOrder.includes('R') ? maxOrder : [...maxOrder, 'R' as const];
+    for (let l = 1; l <= level; l++) {
+      const s = l <= order.length && r[order[l - 1]] === 0 ? order[l - 1] : order.find((x) => r[x] < maxRank(l, x, kit));
+      if (s) r[s]++;
+    }
+    return r;
+  }
   const freeUlt = !!kit?.ranks?.freeUlt;
+  const freeRanks = kit?.ranks?.freeUltRanks ?? 0;
   for (let l = 1; l <= level; l++) {
     while (r.R < maxUltRank(l, kit)) {
       r.R++;
-      if (!freeUlt) break;
+      if (!freeUlt && r.R > freeRanks) break;
     }
     if (!freeUlt && points(r, kit) >= l) continue;
     if (l <= 3) {

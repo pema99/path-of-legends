@@ -452,7 +452,7 @@ export class Simulator implements SimApi {
         slot,
         cfg.kit.abilities[slot],
         cfg.ranks[slot],
-        slot === 'R' ? 'ultimate' : 'basic',
+        slot === 'R' && !cfg.kit.ranks?.ultIsBasic ? 'ultimate' : 'basic',
         cfg.kit.abilities[slot].isCast !== false,
       ) as AbilityAction;
     this.abilities = { Q: ability('Q'), W: ability('W'), E: ability('E'), R: ability('R') };
