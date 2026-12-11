@@ -55,4 +55,11 @@ describe('Vex kit', () => {
     expect(on.shield).toBeCloseTo(150, 6);
     expect(on.ehp).toBeGreaterThan(off.ehp);
   });
+
+  it('W · Personal Space shields as much as its eHP shield, marked inEhp', () => {
+    const ev = run(input(['W']));
+    const sh = ev.combo!.breakdown.find((b) => b.type === 'shield' && b.source === 'W · Personal Space')!;
+    expect(sh.total).toBeCloseTo(ev.ehp!.shield, 6);
+    expect(sh.inEhp).toBe(true);
+  });
 });

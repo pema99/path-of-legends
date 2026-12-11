@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Neeko';
 
@@ -188,7 +188,9 @@ export const neeko: ChampionKit = {
       cast(sim, rank) {
         sim.blockAttacks(R_WINDUP + R_LEAP);
         sim.schedule(R_WINDUP, () => {
-          if (sim.target.targetable) sim.applyCC('knockup', R_LEAP);
+          if (!sim.target.targetable) return;
+          sim.applyCC('knockup', R_LEAP);
+          shield(sim, 'Neeko', 'R', 'R · Pop Blossom', rShield(rank, sim.sheet.total.ap), { inEhp: sim.opt<boolean>(ID, 'rShield') });
         });
         sim.schedule(R_WINDUP + R_LEAP, () => {
           if (!sim.target.targetable) return;

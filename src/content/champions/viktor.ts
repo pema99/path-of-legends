@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Viktor';
 
@@ -136,6 +136,7 @@ export const viktor: ChampionKit = {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Siphon Power', 'magic', qMissile(rank, sim.sheet)));
+          shield(sim, 'Viktor', 'Q', 'Q · Siphon Power', qShield(sim.sheet, sim.opt<boolean>(ID, 'augQ')), { inEhp: sim.opt<boolean>(ID, 'qShield') });
           const s = sim.state(qState);
           const castAt = sim.t;
           s.pending = true;

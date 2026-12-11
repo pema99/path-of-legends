@@ -49,4 +49,11 @@ describe('Viktor kit', () => {
     expect(run(input([])).ehp!.shield).toBeCloseTo(130, 6);
     expect(run(input([], { augQ: true })).ehp!.shield).toBeCloseTo(208, 6);
   });
+
+  it('Q · Siphon Power shields as much as its eHP shield, marked inEhp', () => {
+    const ev = run(input(['Q']));
+    const sh = ev.combo!.breakdown.find((b) => b.type === 'shield' && b.source === 'Q · Siphon Power')!;
+    expect(sh.total).toBeCloseTo(ev.ehp!.shield, 6);
+    expect(sh.inEhp).toBe(true);
+  });
 });

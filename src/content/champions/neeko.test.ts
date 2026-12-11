@@ -45,4 +45,11 @@ describe('Neeko kit', () => {
     // Shield: 125 + 80 (one champion hit) at 0 AP.
     expect(ev.ehp!.shield).toBeCloseTo(205, 6);
   });
+
+  it('R · Pop Blossom shields as much as its eHP shield, marked inEhp', () => {
+    const ev = run(input(['R']));
+    const sh = ev.combo!.breakdown.find((b) => b.type === 'shield' && b.source === 'R · Pop Blossom')!;
+    expect(sh.total).toBeCloseTo(ev.ehp!.shield, 6);
+    expect(sh.inEhp).toBe(true);
+  });
 });

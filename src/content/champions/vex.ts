@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Vex';
 
@@ -180,6 +180,7 @@ export const vex: ChampionKit = {
       lockout: () => W_CAST,
       cast(sim, rank) {
         const doom = consumeDoom(sim);
+        sim.schedule(W_CAST, () => shield(sim, 'Vex', 'W', 'W · Personal Space', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') }));
         sim.schedule(W_CAST, () =>
           abilityHit(
             sim,
