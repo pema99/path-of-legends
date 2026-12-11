@@ -326,10 +326,10 @@ class TaperedWindow {
     this.breakdown.add(inst, w * final, w * inst.raw, w);
   }
   /** A heal or shield: same weighting, not part of the damage total. */
-  addRestore(row: RestoreRow, amount: number, time: number) {
+  addRestore(type: 'heal' | 'shield', r: RestoreOpts, amount: number, time: number) {
     if (time <= this.from || time >= this.to) return;
     const w = this.weight(time);
-    this.breakdown.addRestore(row, w * amount, w);
+    this.breakdown.addRestore(type, r, w * amount, w);
   }
   private weight(time: number) {
     if (time !== this.lastTime) {
@@ -345,11 +345,16 @@ class TaperedWindow {
   }
 }
 
-type RestoreRow = Pick<BreakdownRow, 'source' | 'effectId' | 'slot' | 'ally' | 'inEhp'> & { type: 'heal' | 'shield' };
-
 /** Damage totals per breakdown source, in order of first hit. */
 class Breakdown {
   private rows = new Map<string, BreakdownRow>();
+  // Heal and shield rows, in order of first restore, and by source for each type and target
+  // (the same identity as `rowKey`, without building the key on every heal).
+  private restoreRows: BreakdownRow[] = [];
+  private heals = new Map<string, BreakdownRow>();
+  private allyHeals = new Map<string, BreakdownRow>();
+  private shields = new Map<string, BreakdownRow>();
+  private allyShields = new Map<string, BreakdownRow>();
   add(inst: DamageInstance, total: number, raw: number, count: number) {
     let row = this.rows.get(inst.source);
     if (!row) {
@@ -360,12 +365,13 @@ class Breakdown {
     row.raw += raw;
     row.count += count;
   }
-  addRestore(r: RestoreRow, amount: number, count: number) {
-    const key = rowKey(r);
-    let row = this.rows.get(key);
+  addRestore(type: 'heal' | 'shield', r: RestoreOpts, amount: number, count: number) {
+    const rows = type === 'heal' ? (r.ally ? this.allyHeals : this.heals) : r.ally ? this.allyShields : this.shields;
+    let row = rows.get(r.source);
     if (!row) {
-      row = { source: r.source, effectId: r.effectId, type: r.type, slot: r.slot, total: 0, raw: 0, count: 0, ally: r.ally, inEhp: r.inEhp };
-      this.rows.set(key, row);
+      row = { source: r.source, effectId: r.effectId, type, slot: r.slot, total: 0, raw: 0, count: 0, ally: r.ally, inEhp: r.inEhp };
+      rows.set(r.source, row);
+      this.restoreRows.push(row);
     }
     row.total += amount;
     row.raw += amount;
@@ -374,7 +380,7 @@ class Breakdown {
   /** Damage rows by total, largest first, then heal and shield rows. */
   sorted(): BreakdownRow[] {
     // Damage rows first, then heals and shields (both by total): a lookup by source finds the damage row.
-    return [...this.rows.values()].sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
+    return [...this.rows.values(), ...this.restoreRows].sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
   }
 }
 
@@ -770,9 +776,8 @@ export class Simulator implements SimApi {
     let v = amount;
     if (opts.power !== false) v *= 1 + s.healShieldPower / 100;
     if (!opts.ally) v *= 1 + s.shieldReceived / 100;
-    const row: RestoreRow = { type, source: opts.source, effectId: opts.effectId, slot: opts.slot, ally: opts.ally, inEhp: opts.inEhp };
-    if (this.window) this.window.addRestore(row, v, this.t);
-    else this.breakdown.addRestore(row, v, 1);
+    if (this.window) this.window.addRestore(type, opts, v, this.t);
+    else this.breakdown.addRestore(type, opts, v, 1);
   }
 
   // ------------------------------------------------------------ internals
