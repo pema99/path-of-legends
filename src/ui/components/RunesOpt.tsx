@@ -3,7 +3,7 @@ import { SHARDS } from '../../content/runes';
 import { icons, runesById, runeTrees } from '../../data';
 import { makeEvaluator } from '../../model/evaluate';
 import { METRICS, metricValue, type MetricId } from '../../model/metrics';
-import { effectiveLocks, noRuneLocks, runeHasEffect, samePage, anyRuneLock, type RuneLocks, type RuneResult } from '../../model/runeSearch';
+import { effectiveLocks, noRuneLocks, samePage, anyRuneLock, type RuneLocks, type RuneResult } from '../../model/runeSearch';
 import type { RunePage } from '../../model/types';
 import { useStore } from '../store';
 import { Icon, Tip } from './common';
@@ -21,7 +21,6 @@ function runeTip(id: number) {
     <div>
       <div className="tip-title">{r?.name}</div>
       <div className="tip-section">{r?.shortDesc}</div>
-      {!runeHasEffect(id) && <div className="tip-section dim">Not modeled: doesn't change the numbers, so any rune in its row does the same here.</div>}
     </div>
   );
 }
@@ -31,7 +30,7 @@ export function RunePageIcons({ page, size = 30 }: { page: RunePage; size?: numb
   const small = Math.round(size * 0.7);
   const rune = (id: number, s: number) => (
     <Tip key={id} tip={runeTip(id)}>
-      <Icon src={icons.rune(runesById[id]?.icon ?? '')} size={s} round className={runeHasEffect(id) ? '' : 'dimmed'} />
+      <Icon src={icons.rune(runesById[id]?.icon ?? '')} size={s} round />
     </Tip>
   );
   const secondary = treeOf(page.secondaryTree);
@@ -74,7 +73,7 @@ export function RuneLocksCard() {
   };
 
   const lockable = (on: boolean, implied: boolean, onClick: () => void, child: ReactNode, tip: ReactNode) => (
-    <Tip tip={<div>{tip}<div className="tip-section dim">{on ? 'Locked: click to unlock' : implied ? 'Locked by a locked rune' : 'Click to lock'}</div></div>}>
+    <Tip tip={tip}>
       <button className={`lockable ${on ? 'locked' : implied ? 'implied' : ''}`} onClick={onClick}>
         {child}
         {(on || implied) && <span className="lock">🔒</span>}
@@ -124,7 +123,6 @@ export function RuneLocksCard() {
             ))}
           </div>
         </div>
-        <div className="small dim">Click a tree, rune or shard to keep it. The optimizer picks the rest.</div>
       </div>
       {editing && <RuneModal onClose={() => setEditing(false)} />}
     </section>
@@ -178,19 +176,16 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
       </header>
       <div className="body">
         <div className="row wrap small dim" style={{ gap: 6 }}>
-          For your current build:
-          {input.items.length ? input.items.map((id) => <ItemIcon key={id} id={id} size={22} />) : <span>no items</span>}
+          {input.items.map((id) => <ItemIcon key={id} id={id} size={22} />)}
           <span className="grow" />
           {groups.length > 0 && (
             <span>
-              Your page: <span className="num">{fmt(mine, digits)}</span>
-              {best > mine * (1 + 1e-9) ? (
+              Current <span className="num">{fmt(mine, digits)}</span>
+              {best > mine * (1 + 1e-9) && (
                 <>
                   {' '}
-                  · best <span style={{ color: 'var(--teal)' }}>+{fmt(((best - mine) / Math.max(1e-9, mine)) * 100, 1)}%</span>
+                  <span className="num" style={{ color: 'var(--teal)' }}>+{fmt(((best - mine) / Math.max(1e-9, mine)) * 100, 1)}%</span>
                 </>
-              ) : (
-                ' · already the best'
               )}
             </span>
           )}
@@ -223,12 +218,11 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
                         <Tip
                           tip={
                             <div>
-                              <div className="tip-title">{r.alts.length + 1} pages, same value</div>
-                              <div className="tip-section">Also as good here: {alternatives(r.page, r.alts).join(', ')}.</div>
+                              <div className="tip-section">{alternatives(r.page, r.alts).join(', ')}</div>
                             </div>
                           }
                         >
-                          <span className="tie-badge">+{r.alts.length} equal</span>
+                          <span className="tie-badge">+{r.alts.length}</span>
                         </Tip>
                       )}
                     </div>
@@ -260,26 +254,22 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
 }
 
 /** The rune page an items + runes search settled on, above its build list. */
-export function BestPageBanner({ page, rounds }: { page: RunePage; rounds: number }) {
+export function BestPageBanner({ page }: { page: RunePage }) {
   const { input, setRunes } = useStore();
   const current = samePage(page, input.runes);
   return (
     <section className="card">
       <header>
-        Best rune page<span className="spacer" />
-        <span className="meta">
-          {rounds > 1 ? `${rounds} rounds of items ⇄ runes` : 'found in one round'}
-        </span>
+        Runes
       </header>
       <div className="body">
         <div className="row wrap" style={{ gap: 12 }}>
           <RunePageIcons page={page} size={34} />
           <span className="grow" />
           <button className="btn small" disabled={current} onClick={() => setRunes(page)}>
-            {current ? 'Your page ✓' : 'Use these runes'}
+            {current ? 'Applied ✓' : 'Apply runes'}
           </button>
         </div>
-        <div className="small dim">Every build below is ranked with this page. Load sets both the items and the runes.</div>
       </div>
     </section>
   );

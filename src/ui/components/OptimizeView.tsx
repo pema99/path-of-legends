@@ -101,8 +101,8 @@ export function OptimizeView() {
               onChange={(t) => setOptimizer({ target: t })}
               options={[
                 { value: 'items', label: 'Items' },
-                { value: 'runes', label: <span title="Best rune page for your current build">Runes</span> },
-                { value: 'both', label: <span title="Items and runes together">Items + runes</span> },
+                { value: 'runes', label: 'Runes' },
+                { value: 'both', label: 'Items + runes' },
               ]}
             />
             {target === 'items' && (
@@ -230,7 +230,7 @@ function BothResults() {
   const { config } = bothResult;
   return (
     <>
-      {!bothResult.error && <BestPageBanner page={bothResult.page} rounds={bothResult.rounds} />}
+      {!bothResult.error && <BestPageBanner page={bothResult.page} />}
       <ResultsTable
         results={bothResult.results}
         metric={config.metric}

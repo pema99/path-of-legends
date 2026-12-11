@@ -33,7 +33,6 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
           <button
             className={`btn small ${showOrder ? 'on' : ''}`}
             onClick={() => setShowOrder(!showOrder)}
-            title="The best order to buy these items in, for the selected metric"
           >
             Build order
           </button>
@@ -258,7 +257,7 @@ function StatSheetCard({ ev, metric }: { ev: Evaluation; metric: MetricId }) {
           onChange={setView}
           options={[
             { value: 'stats', label: 'Totals' },
-            { value: 'value', label: <span title="What 1000 gold of each stat would add to the selected metric">Value</span> },
+            { value: 'value', label: 'Value' },
           ]}
         />
       </header>

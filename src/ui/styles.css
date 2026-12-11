@@ -349,7 +349,6 @@ table.t.fixed td { overflow: hidden; }
 .rune-line { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rune-line img { display: block; }
 .rune-sep { width: 1px; height: 18px; background: var(--line-2); margin: 0 4px; }
-.icon.dimmed { opacity: 0.45; }
 .rune-locks { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; }
 .lockable { position: relative; display: inline-flex; padding: 3px; border-radius: 50%; border: 2px solid var(--line-2); background: none; cursor: pointer; }
 .lockable img { display: block; border-radius: 50%; }

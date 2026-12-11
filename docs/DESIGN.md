@@ -274,7 +274,7 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
     combinations for the 30 best pages; if the shards changed, both steps run again.
   - Locks keep parts of the current page (tree, keystone, a row, a secondary rune, a shard
     row); a locked rune locks its tree.
-  - Pages with equal value are shown as one row ("+2 equal"): they differ only in runes
+  - Pages with equal value are shown as one row (a "+2" badge listing the alternatives): they differ only in runes
     that don't matter for the metric.
 - **Items + runes** alternates: best builds for the page, best page for the top build,
   best builds for that page… until neither changes (at most 3 item searches).

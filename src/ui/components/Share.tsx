@@ -25,13 +25,12 @@ export function ShareButton() {
   };
   return (
     <>
-      <button className="btn small" onClick={share} title="Copy a link to this exact setup: champion, level, items, runes, enemy, combo and settings">
+      <button className="btn small" onClick={share}>
         {copied ? 'Link copied ✓' : 'Share'}
       </button>
       {link && (
         <Modal title="Share link" width={640} onClose={() => setLink(null)}>
           <input readOnly value={link} autoFocus onFocus={(e) => e.target.select()} style={{ width: '100%' }} />
-          <div className="small dim">Copy this link: opening it loads this exact setup.</div>
         </Modal>
       )}
     </>
