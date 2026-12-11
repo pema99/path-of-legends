@@ -97,6 +97,8 @@ const effect: Effect = {
       const s = sim.state(qState);
       if (!s.pending || !h.basic) return;
       s.pending = false;
+      // The empowered attack doesn't start the attack timer (wiki: a double reset, as Volibear Q).
+      sim.resetAttack();
       sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki: post-effect)
       h.addOnHit(hit(ID, 'Q', 'Q · Shield of Daybreak', 'magic', qBonus(sim.rank('Q'), sim.sheet)));
       shieldOfDaybreak(sim);

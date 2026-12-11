@@ -109,7 +109,7 @@ const effect: Effect = {
   ],
   notes: [
     'The 50% bonus Fury below half health and Fury decay out of combat are ignored.',
-    'Ruthless Predator strikes at the end of its 0.2 s cast and does not change the attack timer.',
+    'Ruthless Predator strikes at the end of its 0.2 s cast, then resets the attack timer.',
   ],
   hooks: {
     onAttack(sim) {
@@ -213,6 +213,7 @@ export const renekton: ChampionKit = {
           st.noFury = false;
           sim.applyCC('stun', emp ? W_EMP_STUN : W_STUN);
           if (!emp) gain(st, W_FURY_BONUS);
+          sim.resetAttack(); // resets the basic attack timer (wiki)
         });
       },
       describe(rank, sheet) {

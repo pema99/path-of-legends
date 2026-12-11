@@ -63,4 +63,12 @@ describe('Renekton kit', () => {
     const off = run(input([], { dominusEhp: false })).ehp!;
     expect(on.ehp).toBeGreaterThan(off.ehp);
   });
+
+  it('Ruthless Predator resets the attack timer (wiki)', () => {
+    const ev = run(input(['AA', 'W', 'AA']));
+    const tl = ev.combo!.timeline;
+    const w = tl.find((x) => x.action === 'W')!.t;
+    const aa2 = tl.filter((x) => x.action === 'AA')[1].t;
+    expect(aa2 - w).toBeCloseTo(0.2, 6); // right after its 0.2 s cast
+  });
 });

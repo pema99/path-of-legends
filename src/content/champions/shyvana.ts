@@ -167,6 +167,8 @@ function empoweredAttack(sim: SimApi, st: ShyState, attack?: NonNullable<AttackH
   const flat = rankValue(Q_BASE, rank) + Q_AP * s.total.ap;
   const source = third ? 'Q · Emberstrike (bite)' : 'Q · Emberstrike';
   if (attack) {
+    // The empowered attack doesn't start the attack timer either (wiki: a double reset).
+    sim.resetAttack();
     attack.multiplier = third ? Q_AD * Q_TRUE_MULT : Q_AD;
     attack.flat = third ? flat * Q_TRUE_MULT : flat;
     attack.type = third ? 'true' : 'physical';
