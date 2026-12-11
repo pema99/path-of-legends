@@ -71,9 +71,11 @@ for (const champion of CHAMPIONS) try {
   const items = {};
   /** Most-played rune page per role: keystone + 3 primary, 2 secondary, 3 shard perk ids. */
   const runes = {};
+  /** Roles that failed to load, with the reason. */
+  const laneErrors = [];
   for (const lane of LANES) {
     // A role nobody plays can come back empty: skip that role, keep the champion.
-    const data = await fetchBuild(champion, lane).catch(() => null);
+    const data = await fetchBuild(champion, lane).catch((e) => (laneErrors.push(`${lane} (${e.message})`), null));
     if (!data) {
       lanes[lane] = 0;
       await sleep(500);
@@ -85,6 +87,10 @@ for (const champion of CHAMPIONS) try {
     if (page?.set) runes[lane] = { primary: page.set.pri, secondary: page.set.sec, shards: page.set.mod, games: page.n };
     await sleep(500);
   }
+  // Every role failed (network error, rate limit, renamed slug): keep the previous snapshot
+  // instead of overwriting it with zeros.
+  if (laneErrors.length === LANES.length) throw new Error(`every role failed, kept previous data: ${laneErrors[0]}`);
+  if (laneErrors.length) console.log(`  ${champion}: no data for ${laneErrors.join(', ')}`);
   result.champions[champion] = { games: lanes, items, runes };
   console.log(`${champion}: ${Object.entries(lanes).map(([l, n]) => `${l} ${n}`).join(', ')} games; ${Object.keys(items).length} items`);
 } catch (e) {

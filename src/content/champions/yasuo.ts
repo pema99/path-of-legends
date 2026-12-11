@@ -3,9 +3,8 @@
  * mechanics from the League Wiki (Template:Data_Yasuo/*).
  */
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
-import { growthFactor } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
-import { fmt, rankValue } from '../util';
+import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Yasuo';
@@ -58,7 +57,7 @@ export function qCastTime(sheet: StatSheet, whirlwind = false) {
 }
 
 /** Flow shield: 125–600 by level on the champion stat growth curve (CDragon mScaleByStatProgressionMultiplier). */
-export const flowShield = (level: number) => 125 + ((600 - 125) / 17) * growthFactor(Math.min(level, 18));
+export const flowShield = (level: number) => byLevelGrowth(125, 600, level);
 
 /** Sweeping Blade dash time: 475 units at 750 + 60% movement speed. */
 const eDashTime = (sheet?: StatSheet) =>

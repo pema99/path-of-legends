@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { kits, isMeleeAt } from '../content/champions';
 import { buyableBy, itemInfo, recommendedPool } from '../content/items';
-import { champions } from '../data';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
 import { DEFAULT_CHAMPION, initialInput, recommendedRunes } from '../model/defaults';
@@ -66,7 +65,7 @@ interface State {
 }
 
 const initialOptimizer = (): OptimizerConfig => ({
-  pool: recommendedPool(DEFAULT_CHAMPION, champions[DEFAULT_CHAMPION].rangeType === 'Melee'),
+  pool: recommendedPool(DEFAULT_CHAMPION, isMeleeAt(DEFAULT_CHAMPION, initialInput().level)),
   locked: [3047],
   slots: 6,
   metric: 'combo',
@@ -188,21 +187,25 @@ export const useStore = create<State>()(
         if (version < 4 && s.optimizer) s.optimizer.mode ??= 'sim';
         // v5: the default pool became the champion's Recommended items.
         if (version < 5 && s.optimizer && s.input)
-          s.optimizer.pool = recommendedPool(s.input.champion, champions[s.input.champion]?.rangeType === 'Melee');
+          s.optimizer.pool = recommendedPool(s.input.champion, isMeleeAt(s.input.champion, s.input.level));
         // v6: un-upgraded Boots (1001) were briefly part of the Recommended default.
         if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
-        // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).
+        // v8: more results kept per run.
         if (version < 8 && s.optimizer) s.optimizer.topK = 500;
+        // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).
         if (version < 7) {
           const known = (id: number) => itemInfo.has(id);
           if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
           if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
         }
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
-        // A champion whose kit no longer exists falls back to the default setup.
+        // A champion whose kit no longer exists falls back to the default setup, including the
+        // item pool (the old one was that champion's Recommended items).
         if (s.input && !kits[s.input.champion]) {
           s.input = initialInput();
           s.maxOrder = [...kits[DEFAULT_CHAMPION].defaultMaxOrder];
+          if (s.optimizer)
+            s.optimizer = { ...s.optimizer, pool: recommendedPool(DEFAULT_CHAMPION, isMeleeAt(DEFAULT_CHAMPION, s.input.level)), locked: [] };
         }
         return s as State;
       },

@@ -3,7 +3,7 @@
  * mechanics from the League Wiki.
  */
 import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
+import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Olaf';
@@ -44,10 +44,7 @@ const R_EXTEND = 2.5;
 const R_BUFF = 'olaf.r';
 
 /** Berserker Rage's maximum bonus attack speed (%), 50% → 100% on the standard growth curve. */
-export const rageMaxAS = (level: number) => {
-  const l = Math.min(18, Math.max(1, level)) - 1;
-  return 50 + (50 / 17) * l * (0.7025 + 0.0175 * l);
-};
+export const rageMaxAS = (level: number) => byLevelGrowth(50, 100, level);
 const missingFraction = (selfHealthPct: number) => Math.min(1, Math.max(0, 1 - selfHealthPct / 100) / P_MISSING_CAP);
 
 const bonusAd = (sheet: StatSheet) => sheet.total.ad - sheet.base.ad;

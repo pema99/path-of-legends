@@ -26,7 +26,7 @@
       "MonsterDamageCap": "byLevel(70 → 180)",
       "{b5d0316f}": "6.5 + 0.025 × AP",
       "{395ffd44}": "({b5d0316f}) × SmallMonsterHealMod",
-      "ChampionHeal": "byLevel(1 → 15) + 0.05 × AP",
+      "ChampionHeal": "byLevelGrowth(1 → 15) + 0.05 × AP",
       "ChampionHealTT": "(ChampionHeal) × DotTicks",
       "MonsterHealTT": "({b5d0316f}) × DotTicks",
       "{7969ffc2}": "({b5d0316f}) × (DotTicks) × (SmallMonsterHealMod)",

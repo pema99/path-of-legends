@@ -179,8 +179,11 @@ export function NumberInput({
 }) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
+  // Keep the step's precision: an integer step (stacks, levels) takes whole numbers only.
+  const decimals = (String(step).split('.')[1] ?? '').length;
+  const round = (v: number) => Number(v.toFixed(decimals));
   const commit = (s: string) => {
-    let v = Number(s);
+    let v = round(Number(s));
     if (!Number.isFinite(v)) return setText(String(value));
     if (min != null) v = Math.max(min, v);
     if (max != null) v = Math.min(max, v);
@@ -199,7 +202,7 @@ export function NumberInput({
         setText(e.target.value);
         if (e.target.value !== '' && Number.isFinite(Number(e.target.value))) {
           const v = Number(e.target.value);
-          if ((min == null || v >= min) && (max == null || v <= max)) onChange(v);
+          if (v === round(v) && (min == null || v >= min) && (max == null || v <= max)) onChange(v);
         }
       }}
       onBlur={(e) => commit(e.target.value)}

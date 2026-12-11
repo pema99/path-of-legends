@@ -19,11 +19,11 @@
      "formulas": {
       "TotalAttackRange": "byLevel(0 → 100)",
       "TotalMS": "levelBreakpoints(L1 0, +1/lvl; L16:+2/lvl)",
-      "TotalAS": "byLevel(0.055 → 0.99)  [shown as %]",
+      "TotalAS": "byLevelGrowth(0.055 → 0.99)  [shown as %]",
       "TotalMegaGnarHealth": "{\"StartDataValue\":\"MegaHealthStartingValue\",\"EndDataValue\":\"MegaHealthEndingValue\",\"__type\":\"{ee18a47b}\"}",
-      "TotalMegaGnarArmor": "byLevel(3.5 → 54.5)",
-      "TotalMegaGnarMR": "byLevel(3.5 → 63)",
-      "TotalMegaGnarAD": "byLevel(6 → 48.5)"
+      "TotalMegaGnarArmor": "byLevelGrowth(3.5 → 54.5)",
+      "TotalMegaGnarMR": "byLevelGrowth(3.5 → 63)",
+      "TotalMegaGnarAD": "byLevelGrowth(6 → 48.5)"
      }
     }
    ]

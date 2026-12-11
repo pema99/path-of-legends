@@ -799,7 +799,8 @@ export class Simulator implements SimApi {
       if (recast.cooldownOnRecast) {
         a.total = this.abilityCooldown(a);
         a.readyAt = this.t + a.total;
-        a.lastCastAt = this.t;
+        // lastCastAt stays at the first cast: one full use (cast → recast → cooldown) is the
+        // cycle effectiveCooldown measures, so the analytical rate counts the recast gap.
       }
       this.lockoutUntil = this.t + (recast.lockout?.(a.rank, this.sheet, this) ?? 0);
       this.inCast(++this.castSeq, () => {

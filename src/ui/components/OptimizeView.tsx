@@ -14,6 +14,12 @@ import { MetricConfig } from './MetricConfig';
 const fmt = (n: number, d = 0) =>
   Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '∞';
 
+/**
+ * Run generation, shared by every mount: a run left over from an earlier mount (switching tabs
+ * mid-run) goes stale when a new one starts, so its "Cancelled" result is never shown.
+ */
+let generation = 0;
+
 export function OptimizeView() {
   const s = useStore();
   const { input, optimizer, setOptimizer, optimizeMode, setOptimizeMode, sweep, setSweep, running, set, maxOrder } = s;
@@ -35,17 +41,16 @@ export function OptimizeView() {
         : { optimizeMode, input: rest, optimizer },
     );
   }, [optimizeMode, input, optimizer, sweep, maxOrder]);
-  const generation = useRef(0);
   useEffect(() => {
     const st = useStore.getState();
     const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult }[optimizeMode]?.key;
     if (current === key) return;
-    const gen = ++generation.current;
+    const gen = ++generation;
     if (st.running) {
       pool.cancel();
       set({ running: null });
     }
-    const stale = () => gen !== generation.current;
+    const stale = () => gen !== generation;
     const timer = setTimeout(async () => {
       if (stale()) return;
       const kind = ({ builds: 'optimize', levels: 'sweep', order: 'order' } as const)[optimizeMode];

@@ -8,6 +8,16 @@ export const rankValue = (values: number[], rank: number) =>
 export const byLevel = (from: number, to: number, level: number, levels = 18) =>
   from + ((to - from) * (Math.min(level, levels) - 1)) / (levels - 1);
 
+/**
+ * Levels 1–18 on the champion stat-growth curve, (n−1) × (0.7025 + 0.0175 × (n−1)): CDragon's
+ * ByCharLevelInterpolation with mScaleByStatProgressionMultiplier (`byLevelGrowth` in
+ * reference/kits), the wiki's "based on level" with statistic growth.
+ */
+export const byLevelGrowth = (from: number, to: number, level: number) => {
+  const n = Math.min(18, Math.max(1, level)) - 1;
+  return from + ((to - from) / 17) * n * (0.7025 + 0.0175 * n);
+};
+
 export const fmt = (n: number, digits = 0) =>
   Number.isFinite(n)
     ? n.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 })

@@ -192,8 +192,8 @@
       "effect6": 2
      },
      "formulas": {
-      "{c2505620}": "byLevel(5 → 64.5)",
-      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevel(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
+      "{c2505620}": "byLevelGrowth(5 → 64.5)",
+      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevelGrowth(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
      }
     },
     {
@@ -240,8 +240,8 @@
       "effect6": 2
      },
      "formulas": {
-      "{c2505620}": "byLevel(5 → 64.5)",
-      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevel(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
+      "{c2505620}": "byLevelGrowth(5 → 64.5)",
+      "VoidlingBonusDamageTooltip": "VoidlingBaseDamage + byLevelGrowth(5 → 64.5) + ADRatio × bonus AD + APRatio × AP"
      }
     }
    ]

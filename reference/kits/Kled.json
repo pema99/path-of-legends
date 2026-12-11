@@ -32,7 +32,7 @@
      },
      "formulas": {
       "DismountedMS": "levelBreakpoints(L1 70, +5/lvl)",
-      "SkaarlHealth": "byLevel(400 → 1400)",
+      "SkaarlHealth": "byLevelGrowth(400 → 1400)",
       "SkaarlRemountHealth": "levelBreakpoints(L1 0.4, +0/lvl; L6:+0.1, L11:+0.1, L16:+0.1)  [shown as %]",
       "DismountedResistBonus": "4 + DismountedResistRatio × bonus max health",
       "MountCooldown": "MountCD",

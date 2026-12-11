@@ -111,7 +111,8 @@ conversions and dependency order deterministically.
 | 0 | Base stats from level: `base + growth × (n−1) × (0.7025 + 0.0175 × (n−1))` | |
 | 1 | Flat stats from items, runes and shards; configured stacks | Mejai's, Heartsteel stacks |
 | 2 | Percentage increases to HP and resists | Overgrowth, Warmog's, Jak'Sho, Conditioning |
-| 3 | Conversions and adaptive force resolution | Riftmaker (AP from bonus HP) |
+| 2.5 | Adaptive force resolves to AD or AP (by bonus AD vs AP at this point) | Shards, Gathering Storm |
+| 3 | Conversions | Riftmaker (AP from bonus HP) |
 | 4 | Final AP/AD multipliers | Rabadon's |
 
 The sheet keeps `base` and `total`; `bonus = total − base`. This matters because many

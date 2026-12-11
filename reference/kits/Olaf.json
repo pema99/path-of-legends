@@ -18,8 +18,8 @@
       "MaxStatsThreshold": 0.3
      },
      "formulas": {
-      "MaxAttackSpeed": "byLevel(0.5 → 1)  [shown as %]",
-      "MaxLifeSteal": "byLevel(0.08 → 0.25)  [shown as %]"
+      "MaxAttackSpeed": "byLevelGrowth(0.5 → 1)  [shown as %]",
+      "MaxLifeSteal": "byLevelGrowth(0.08 → 0.25)  [shown as %]"
      }
     }
    ]

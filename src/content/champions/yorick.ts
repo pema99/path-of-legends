@@ -3,7 +3,7 @@
  * mechanics from the League Wiki.
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Yorick';
@@ -16,7 +16,7 @@ const SPAWN_DELAY = 1;
 /** Mist Walker attack speed 0.54 → 0.96 by level (wiki; game data gives only the bonus part). */
 const walkerAS = (level: number) => byLevel(0.54, 0.96, level);
 /** Mist Walker AD: 15 → 100 by level (+20% bonus AD) (game data; the wiki lists 15–113). */
-export const walkerAD = (s: StatSheet) => byLevel(15, 100, s.level) + 0.2 * bonus(s, 'ad');
+export const walkerAD = (s: StatSheet) => byLevelGrowth(15, 100, s.level) + 0.2 * bonus(s, 'ad');
 
 // Last Rites / Awakening
 const Q_BASE = [30, 50, 70, 90, 110];

@@ -3,7 +3,7 @@
  * from the League Wiki (Template:Data_Rumble/*).
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { dot, hit, kitIcon } from './shared';
 
 const ID = 'kit:Rumble';
@@ -60,10 +60,7 @@ const R_MAX_TICKS = 20;
 const R_LINGER = 1;
 
 /** Overheat bonus attack speed, 30–100% on the stat growth curve (game data mScaleByStatProgressionMultiplier). */
-export const overheatAS = (level: number) => {
-  const n = Math.min(18, Math.max(1, level)) - 1;
-  return 30 + ((100 - 30) / 17) * n * (0.7025 + 0.0175 * n);
-};
+export const overheatAS = (level: number) => byLevelGrowth(30, 100, level);
 /** Overheat on-hit: 5–40 (linear) + 25% AP + 4% of the target's max health. */
 const overheatFlat = (sheet: StatSheet) => byLevel(5, 40, sheet.level) + 0.25 * sheet.total.ap;
 

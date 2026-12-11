@@ -105,7 +105,7 @@
      },
      "formulas": {
       "ActiveDamageThatCanCrit": "BaseDamage + ActiveADRatio × AD",
-      "MinDamage": "byLevel(10 → 25) + 0.03 × AP",
+      "MinDamage": "byLevelGrowth(10 → 25) + 0.03 × AP",
       "CurrentCritDamage": "1 × crit damage",
       "PassiveMaxDamage": "byLevel(75 → 160) + 1.1 × AP",
       "PassiveMaxChargePercentHealth": "byLevel(0.01 → 0.11)  [shown as %]",

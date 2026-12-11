@@ -16,7 +16,7 @@ import {
   type SimApi,
   type StatSheet,
 } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Zeri';
@@ -75,10 +75,7 @@ const st = simState(() => ({
 const bonusAd = (s: StatSheet) => s.total.ad - s.base.ad;
 
 /** Uncharged zap: 10–25 by level (statistic growth, wiki) + 3% AP. */
-export const zapDamage = (s: StatSheet) => {
-  const x = s.level - 1;
-  return 10 + (15 / 17) * x * (0.7025 + 0.0175 * x) + ZAP_AP * s.total.ap;
-};
+export const zapDamage = (s: StatSheet) => byLevelGrowth(10, 25, s.level) + ZAP_AP * s.total.ap;
 const executeThreshold = (s: StatSheet) => byLevel(70, 160, s.level) + EXECUTE_AP * s.total.ap;
 /** Charged zap: 75–160 (+110% AP) + 1–11% (by level) of the target's max health. */
 export const chargedDamage = (s: StatSheet, maxHp: number) =>

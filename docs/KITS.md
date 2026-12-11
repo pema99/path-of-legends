@@ -65,7 +65,7 @@ Each `AbilityDef`:
   buff (e.g. an attack-speed steroid via `sim.setBuff`).
 
 Helpers in `src/content/champions/shared.ts`: `kitIcon`, `hit(...)` for damage instances,
-`dot(...)` for damage over time. In `src/content/util.ts`: `rankValue`, `byLevel`, `fmt`.
+`dot(...)` for damage over time. In `src/content/util.ts`: `rankValue`, `byLevel` (linear), `byLevelGrowth` (the stat-growth curve: reference formulas print `byLevelGrowth(...)` when the game data sets mScaleByStatProgressionMultiplier), `fmt`.
 
 ## Simulation API (`SimApi`)
 

@@ -9,15 +9,14 @@
  * Dismounting mid-fight (Skaarl's health running out) isn't simulated.
  */
 import { champions } from '../../data';
-import { growthFactor } from '../../engine/stats';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
+import { byLevelGrowth, fmt, rankValue } from '../util';
 import { formIcon, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kled';
 
 // Passive
-const SKAARL_HP: [number, number] = [400, 1000 / 17]; // 400 → 1400 on the stat growth curve
+const SKAARL_HP: [number, number] = [400, 1400]; // on the stat growth curve
 const COURAGE_PER_ATTACK = 15; // CourageVsChamps
 const COURAGE_PER_PELLET = 5;
 const DISMOUNTED_ATTACK = [0.85, 0.9, 0.95, 1]; // vs champions, levels 1/6/11/16
@@ -72,7 +71,7 @@ const windup = () => {
   const { attackCastTime, attackTotalTime } = champions.Kled.stats;
   return attackCastTime && attackTotalTime ? attackCastTime / attackTotalTime : 0.25;
 };
-export const skaarlHealth = (level: number) => SKAARL_HP[0] + SKAARL_HP[1] * growthFactor(Math.min(level, 18));
+export const skaarlHealth = (level: number) => byLevelGrowth(SKAARL_HP[0], SKAARL_HP[1], level);
 const dismountedMult = (level: number) => DISMOUNTED_ATTACK[[6, 11, 16].filter((l) => level >= l).length];
 
 const bearTrap = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + Q_BONUS_AD * bonusAd(s);

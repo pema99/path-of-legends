@@ -3,7 +3,7 @@
  * mechanics from the League Wiki.
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Malzahar';
@@ -35,7 +35,7 @@ const voidShiftCooldown = (level: number) => 30 - 6 * [6, 11, 16].filter((l) => 
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + 0.55 * s.total.ap;
 /** Voidling attack: 12–20 + 5–64.5 (level) + 40% bonus AD + 20% AP magic damage. */
 const voidlingDamage = (rank: number, s: StatSheet) =>
-  rankValue(W_VOIDLING, rank) + byLevel(5, 64.5, s.level) + 0.4 * (s.total.ad - s.base.ad) + 0.2 * s.total.ap;
+  rankValue(W_VOIDLING, rank) + byLevelGrowth(5, 64.5, s.level) + 0.4 * (s.total.ad - s.base.ad) + 0.2 * s.total.ap;
 /** Voidling attack speed: 0.665 → 0.891 by level. */
 const voidlingAS = (level: number) => byLevel(0.665, 0.891, level);
 const eTotal = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + 0.8 * s.total.ap;

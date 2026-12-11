@@ -23,7 +23,7 @@ export const GLOBAL_SETTINGS: OptionDef[] = [
     min: 1,
     max: 100,
     step: 1,
-    help: 'Drives Last Stand and Absolute Focus.',
+    help: 'Drives Last Stand, Absolute Focus, Revitalize, Overlord’s Bloodmail and missing-health passives (Dr. Mundo, Olaf, Tryndamere, Poppy).',
   },
   {
     id: 'dotTail',

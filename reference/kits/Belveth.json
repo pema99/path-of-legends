@@ -29,7 +29,7 @@
      },
      "formulas": {
       "AttackSpeedPerStack": "{\"{91d404a5}\":\"ASPerStackLevel1Value\",\"{bbd778a2}\":\"ASPerStackInitialBonusPerLevel\",\"{9823b29a}\":[{\"level\":6,\"{ae9b464d}\":\"AdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"ASPerStackLevel6BonusPerLevel\",\"__type\":\"{0333530c}\"},{\"level\":11,\"{ae9b464d}\":\"AdditionalBonusAtThisLevel\",\"{b0d8b2ac}\":\"ASPerStackLevel11BonusPerLevel\",\"__type\":\"{0333530c}\"}],\"__type\":\"{4ce08984}\"}",
-      "SheenSpeedPerStack": "byLevel(0.2 → 0.2)  [shown as %]",
+      "SheenSpeedPerStack": "byLevelGrowth(0.2 → 0.2)  [shown as %]",
       "TotalAttackSpeedFromStacks": "(AttackSpeedPerStack) × 1 × stacks({7f3c01cf})"
      }
     },

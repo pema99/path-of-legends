@@ -58,7 +58,8 @@ function part(p) {
     case 'ClampSubPartsCalculationPart':
       return `clamp(${(p.mSubparts ?? []).map(part).join(' + ')}, ${num(p.mFloor)}, ${num(p.mCeiling)})`;
     case 'ByCharLevelInterpolationCalculationPart':
-      return `byLevel(${num(p.mStartValue ?? 0)} → ${num(p.mEndValue ?? 0)})`;
+      // mScaleByStatProgressionMultiplier: the champion stat-growth curve, not a straight line.
+      return `${p.mScaleByStatProgressionMultiplier ? 'byLevelGrowth' : 'byLevel'}(${num(p.mStartValue ?? 0)} → ${num(p.mEndValue ?? 0)})`;
     case 'ByCharLevelBreakpointsCalculationPart': {
       const bps = (p.mBreakpoints ?? []).map(
         (b) =>

@@ -3,7 +3,7 @@
  * mechanics from the League Wiki (Akshan page, Template:Data_Akshan/*).
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Akshan';
@@ -60,7 +60,7 @@ const atLevel = (levels: number[], values: number[], level: number) => {
 
 /** Dirty Fighting third-hit damage: 15/40/80/150 (levels 1/6/11/16) + 60% AP magic. */
 export const dfDamage = (sheet: StatSheet) => atLevel(DF_LEVELS, DF_DAMAGE, sheet.level) + DF_AP * sheet.total.ap;
-const dfShield = (sheet: StatSheet) => byLevel(40, 280, sheet.level) + DF_SHIELD_BONUS_AD * bonus(sheet, 'ad');
+const dfShield = (sheet: StatSheet) => byLevelGrowth(40, 280, sheet.level) + DF_SHIELD_BONUS_AD * bonus(sheet, 'ad');
 
 const qDamage = (rank: number, sheet: StatSheet) => rankValue(Q_BASE, rank) + Q_BONUS_AD * bonus(sheet, 'ad');
 /** One Heroic Swing shot before crits. */

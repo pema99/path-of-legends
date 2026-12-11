@@ -24,7 +24,7 @@
      },
      "formulas": {
       "MS": "byLevel(20 → 75)",
-      "TotalShieldAmount": "byLevel(40 → 280) + ShieldBADRatio × bonus AD",
+      "TotalShieldAmount": "byLevelGrowth(40 → 280) + ShieldBADRatio × bonus AD",
       "PassiveProcDamage": "levelBreakpoints(L1 15, +0/lvl; L6:+25, L11:+40, L16:+70) + APRatio × AP",
       "SecondAutoDamage": "SecondAutoADRatio × AD",
       "PassiveCooldown": "levelBreakpoints(L1 16, +0/lvl; L6:+-4, L11:+-4, L16:+-4)",

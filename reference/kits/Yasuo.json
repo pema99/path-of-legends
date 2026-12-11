@@ -20,7 +20,7 @@
       "CritDamageMod": 0.95
      },
      "formulas": {
-      "ShieldValue": "byLevel(125 → 600)",
+      "ShieldValue": "byLevelGrowth(125 → 600)",
       "{74ce5438}": "levelBreakpoints(L1 55, +0/lvl; L7:+-5, L13:+-5, L19:+-5, L25:+-5)",
       "CurrentCritDamage": "1 × crit damage  [shown as %]"
      }

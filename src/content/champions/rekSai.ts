@@ -292,7 +292,8 @@ export const rekSai: ChampionKit = {
       maxRank: 5,
       // Burrow needs no target; Unburrow checks for one itself.
       targetsEnemy: false,
-      // ENGINE-GAP: isCast is per slot; Burrow (no Spellblade in game) counts as a cast here.
+      // Neither Burrow nor Unburrow counts as an ability cast (no Spellblade, no on-cast effects).
+      isCast: false,
       cooldown: () => W_CD,
       lockout: (_r, _s, sim) => (sim && sim.state(rekState).form === 'burrowed' ? UW_LOCK : 0),
       canCast(sim) {

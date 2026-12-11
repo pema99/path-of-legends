@@ -161,7 +161,7 @@ const MIN_BUILD_SHARE = 2;
  * scripts/sync-popular.mjs): built in ≥2% of games in any role with ≥100 games, or
  * across all roles combined. Limited to modeled items the champion can buy, and never
  * includes un-upgraded items (tier-1 Boots are bought on the way to real boots). Falls
- * back to the full default pool when the champion isn't in the snapshot.
+ * back to the full default pool when the champion isn't in the snapshot or has no data.
  */
 export function recommendedPool(champion: string, isMelee: boolean): number[] {
   const stats = popularItems.champions[champion];
@@ -178,5 +178,7 @@ export function recommendedPool(champion: string, isMelee: boolean): number[] {
     }
     return overall >= MIN_BUILD_SHARE;
   };
-  return defaultPool.filter((id) => eligible(id) && stats.items[id] && recommended(stats.items[id]));
+  const pool = defaultPool.filter((id) => eligible(id) && stats.items[id] && recommended(stats.items[id]));
+  // An empty snapshot entry (no games recorded) shouldn't leave the optimizer with nothing.
+  return pool.length ? pool : defaultPool.filter(eligible);
 }

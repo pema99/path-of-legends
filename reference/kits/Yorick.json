@@ -29,11 +29,11 @@
       "MonsterDamageTakenMod": 1
      },
      "formulas": {
-      "YorickPassiveGhoulHealth": "byLevel(100 → 300) + GhoulHealthRatio × bonus max health",
-      "YorickPassiveGhoulDamage": "byLevel(15 → 100) + GhoulADRatio × bonus AD",
+      "YorickPassiveGhoulHealth": "byLevelGrowth(100 → 300) + GhoulHealthRatio × bonus max health",
+      "YorickPassiveGhoulDamage": "byLevelGrowth(15 → 100) + GhoulADRatio × bonus AD",
       "YorickPassiveSpawnThreshold": "levelBreakpoints(L1 8, +0/lvl; L3:+-1, L5:+-1, L7:+-1, L9:+-1, L11:+-1, L13:+-1)",
       "AOEDamageModifier": "levelBreakpoints(L1 0.66, +-0.02/lvl; L15:)  [shown as %]",
-      "BonusAttackSpeed": "byLevel(0.08 → 0.8)"
+      "BonusAttackSpeed": "byLevelGrowth(0.08 → 0.8)"
      }
     }
    ]
