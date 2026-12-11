@@ -485,7 +485,18 @@ export function AlliesPanel() {
             {ALLY_BUFFS.map((b) => {
               const on = allyBuffs.includes(b.id);
               return (
-                <Tip key={b.id} tip={`${champions[b.champion]?.name ?? b.champion} ${b.slot} · ${b.name}`}>
+                <Tip
+                  key={b.id}
+                  tip={
+                    <div>
+                      <div className="tip-title">
+                        {champions[b.champion]?.name ?? b.champion} {b.slot} · {b.name}
+                      </div>
+                      <div className="tip-sub">{b.text}</div>
+                      <div className="tip-sub" style={{ color: 'var(--teal)' }}>{b.counted}</div>
+                    </div>
+                  }
+                >
                   <Icon
                     src={icons.kit(b.icon)}
                     size={40}

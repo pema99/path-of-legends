@@ -81,15 +81,20 @@ export interface AllyBuff {
   /** Ability name. */
   name: string;
   icon: string;
+  /** What the ability does for you, and the value counted. */
+  text: string;
+  counted: string;
   effect: Effect;
 }
 
 const buffId = (champion: string, slot: string) => `allybuff:${champion}:${slot}`;
-const statBuff = (champion: string, slot: AllyBuff['slot'], name: string, stat: 'attackSpeed' | 'ad', value: number): AllyBuff => ({
+const statBuff = (champion: string, slot: AllyBuff['slot'], name: string, stat: 'attackSpeed' | 'ad', value: number, text: string): AllyBuff => ({
   id: `${champion}:${slot}`,
   champion,
   slot,
   name,
+  text,
+  counted: stat === 'ad' ? `+${value} attack damage` : `+${value}% attack speed`,
   icon: kitIcon(champion, slot),
   effect: {
     id: buffId(champion, slot),
@@ -100,7 +105,7 @@ const statBuff = (champion: string, slot: AllyBuff['slot'], name: string, stat: 
 });
 
 /** Empowered attacks granted every `interval` seconds (`charges` of them), each dealing `damage` magic on-hit. */
-const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, charges: number, interval: number, damage: number): AllyBuff => {
+const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, charges: number, interval: number, damage: number, text: string): AllyBuff => {
   const id = buffId(champion, slot);
   const st = simState(() => ({ left: 0, refillAt: 0 }));
   return {
@@ -108,6 +113,8 @@ const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, char
     champion,
     slot,
     name,
+    text,
+    counted: `${charges > 1 ? `${charges} attacks` : '1 attack'} +${damage} magic damage every ${interval} s`,
     icon: kitIcon(champion, slot),
     effect: {
       id,
@@ -133,19 +140,19 @@ const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, char
 /** Rank 5 (rank 3 for ultimates) values, without the ally's AP. Stat buffs count as always up. */
 export const ALLY_BUFFS: AllyBuff[] = [
   // Whimsy on an ally: "25% bonus movement speed and 20–30% bonus attack speed".
-  statBuff('Lulu', 'W', 'Whimsy', 'attackSpeed', 30),
+  statBuff('Lulu', 'W', 'Whimsy', 'attackSpeed', 30, 'Cast on an ally: they gain 25% bonus movement speed and 20–30% bonus attack speed for 3–4 s.'),
   // Zoomies while attached: 25–35% (+8% per 100 AP) bonus attack speed.
-  statBuff('Yuumi', 'E', 'Zoomies', 'attackSpeed', 35),
+  statBuff('Yuumi', 'E', 'Zoomies', 'attackSpeed', 35, 'Attached: the ally Yuumi rides is shielded and gains 25–35% (+8% per 100 AP) bonus attack speed.'),
   // Eye of the Storm: the shielded ally gains 10–30 (+10% AP) bonus attack damage.
-  statBuff('Janna', 'E', 'Eye of the Storm', 'ad', 30),
+  statBuff('Janna', 'E', 'Eye of the Storm', 'ad', 30, 'Shields an ally, who gains 10–30 (+10% AP) bonus attack damage while the shield holds.'),
   // Bailout: 10–30% (+1% per 100 AP) bonus attack speed.
-  statBuff('Renata', 'W', 'Bailout', 'attackSpeed', 30),
+  statBuff('Renata', 'W', 'Bailout', 'attackSpeed', 30, 'An ally gains 10–30% (+1% per 100 AP) bonus attack speed and movement speed, doubling over 5 s; their death is delayed.'),
   // Demacian Standard: allies near the standard gain 20–30% attack speed.
-  statBuff('JarvanIV', 'E', 'Demacian Standard', 'attackSpeed', 30),
+  statBuff('JarvanIV', 'E', 'Demacian Standard', 'attackSpeed', 30, 'The standard grants nearby allies 20–30% bonus attack speed.'),
   // Tidecaller's Blessing: the ally's next 3 attacks deal 20–80 (+20% AP) bonus magic damage (11 s cooldown).
-  chargeBuff('Nami', 'E', "Tidecaller's Blessing", 3, 11, 80),
+  chargeBuff('Nami', 'E', "Tidecaller's Blessing", 3, 11, 80, "Empowers an ally's next 3 attacks or ability hits to deal 20–80 (+20% AP) bonus magic damage and slow."),
   // Hymn of Valor: allies in the aura empower their next attack for 10–30 (+10% AP) magic damage (8 s cooldown).
-  chargeBuff('Sona', 'Q', 'Hymn of Valor', 1, 8, 30),
+  chargeBuff('Sona', 'Q', 'Hymn of Valor', 1, 8, 30, 'Allies in the aura empower their next attack to deal 10–30 (+10% AP) bonus magic damage.'),
 ];
 
 export const allyBuffEffects = (ids: readonly string[] = []): Effect[] =>
