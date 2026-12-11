@@ -186,3 +186,26 @@ describe('ally items', () => {
     for (const id of [3190, 3222, 3109]) expect(run([id]).ehp).toBeGreaterThan(none.ehp);
   });
 });
+
+describe('nearby enemies', () => {
+  const setup = (nearby: number, mode?: 'expr') => {
+    const input = defaultInput();
+    input.champion = 'Lux';
+    input.scenario.combo = ['Q', 'E', 'R', 'AA'];
+    input.scenario.priority = ['R', 'E', 'Q', 'AA'];
+    input.enemy.nearby = nearby;
+    const ev = makeEvaluator(input)(input.items, { combo: true, dps: true, mode });
+    return { combo: metricValue(ev, 'combo', false), team: metricValue(ev, 'teamCombo', false), dps: metricValue(ev, 'dps', false), teamDps: metricValue(ev, 'teamDps', false) };
+  };
+
+  for (const mode of [undefined, 'expr'] as const)
+    it(`area damage also hits nearby enemies without changing the target's totals (${mode ?? 'sim'})`, () => {
+      const alone = setup(0, mode);
+      const two = setup(2, mode);
+      expect(two.combo).toBeCloseTo(alone.combo, 6);
+      expect(two.dps).toBeCloseTo(alone.dps, 6);
+      expect(alone.team).toBeCloseTo(alone.combo, 6);
+      expect(two.team).toBeGreaterThan(two.combo * 1.2);
+      expect(two.teamDps).toBeGreaterThan(two.dps * 1.1);
+    });
+});

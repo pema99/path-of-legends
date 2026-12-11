@@ -138,7 +138,7 @@ const simSummary = (r: SimResult, fullTimeline: boolean) => ({
   duration: r.duration,
   dps: r.dps,
   // Damage rows (heal / shield rows are tracked separately and aren't part of this snapshot).
-  breakdown: r.breakdown.filter((b) => !isRestore(b)).map((b) => [b.source, b.effectId, b.type, b.slot ?? '', b.total, b.raw, b.count]),
+  breakdown: r.breakdown.filter((b) => !isRestore(b) && !b.nearby).map((b) => [b.source, b.effectId, b.type, b.slot ?? '', b.total, b.raw, b.count]),
   timeline: fullTimeline ? r.timeline.map((e) => [e.t, e.action]) : r.timeline.length,
   timelineTail: r.timeline.slice(-5).map((e) => [e.t, e.action]),
   notes: r.notes,

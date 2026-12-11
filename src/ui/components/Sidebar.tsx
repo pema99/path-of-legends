@@ -205,6 +205,10 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
             <span className="muted">HP %</span>
             <NumberInput value={e.startHealthPct} min={1} max={100} onChange={(startHealthPct) => setEnemy({ startHealthPct })} />
           </label>
+          <label className="col small">
+            <span className="muted">Nearby</span>
+            <NumberInput value={e.nearby ?? 0} min={0} max={4} onChange={(nearby) => setEnemy({ nearby })} />
+          </label>
         </div>
       </div>
       {picking && (

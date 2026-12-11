@@ -21,6 +21,8 @@ export interface EnemyConfig {
   bonusHealth: number;
   /** Starting health in percent. */
   startHealthPct: number;
+  /** Other enemies near the target, hit by area damage. */
+  nearby?: number;
 }
 
 export interface Scenario {

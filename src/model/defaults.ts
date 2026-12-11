@@ -69,7 +69,7 @@ export function defaultInput(): CalcInput {
       secondary: [8345, 8347],
       shards: ['adaptive', 'healthScaling', 'healthScaling'],
     },
-    enemy: { champion: 'Darius', level, bonusArmor: 0, bonusMr: 0, bonusHealth: 0, startHealthPct: 100 },
+    enemy: { champion: 'Darius', level, bonusArmor: 0, bonusMr: 0, bonusHealth: 0, startHealthPct: 100, nearby: 0 },
     scenario: {
       combo: [...kit.defaultCombo],
       priority: [...kit.defaultPriority],

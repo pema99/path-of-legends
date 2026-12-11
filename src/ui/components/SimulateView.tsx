@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { kits } from '../../content/champions';
 import { itemEffect, itemInfo } from '../../content/items';
 import { icons, runesById } from '../../data';
-import { isRestore, rowKey, type BreakdownRow, type SimResult } from '../../engine/sim';
+import { isRestore, isSideRow, nearbyTotal, rowKey, type BreakdownRow, type SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
 import { BASE_METRICS, metricDef, type MetricId } from '../../model/metrics';
@@ -176,8 +176,9 @@ function effectIcon(row: BreakdownRow): string | null {
 function Breakdown({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) {
   // DPS view: per-source damage per second and hits per second over the measurement window.
   const scale = perSecond ? 1 / sim.duration : 1;
-  const rows = sim.breakdown.filter((r) => !isRestore(r));
+  const rows = sim.breakdown.filter((r) => !isSideRow(r));
   const max = Math.max(1, ...rows.map((r) => r.total));
+  const nearby = nearbyTotal(sim.breakdown) * scale;
   return (
     <section className="card">
       <header>
@@ -185,6 +186,7 @@ function Breakdown({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) 
         <span className="num meta">
           {perSecond ? `${fmt(sim.dps, 1)} DPS` : Number.isFinite(sim.duration) ? `${fmt(sim.total)} in ${fmt(sim.duration, 2)}s` : fmt(sim.total)}
         </span>
+        {nearby > 0 && <span className="num meta">+{fmt(nearby, perSecond ? 1 : 0)} nearby</span>}
       </header>
       <div className="body">
         <table className="t fixed">

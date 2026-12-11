@@ -1,4 +1,4 @@
-import { restoreTotals, type SimResult } from '../engine/sim';
+import { nearbyTotal, restoreTotals, type SimResult } from '../engine/sim';
 import { STAT_LABELS } from '../engine/stats';
 import { attacksPerSecond, STAT_KEYS, type StatKey } from '../engine/types';
 import type { Evaluation, Want } from './evaluate';
@@ -47,6 +47,30 @@ const perSecond = (e: Evaluation) => {
 export const METRIC_VARS: MetricVar[] = [
   { id: 'combo', label: 'Combo damage', short: 'Combo', digits: 0, want: { combo: true }, get: (e) => e.combo?.total ?? 0, sim: true, defense: false, heal: false, comboTiming: true },
   { id: 'dps', label: 'DPS', short: 'DPS', digits: 1, want: { dps: true }, get: (e) => e.dps?.dps ?? 0, sim: true, defense: false, heal: false, comboTiming: false },
+  {
+    id: 'teamCombo',
+    label: 'Combo damage with nearby enemies',
+    short: 'Team combo',
+    digits: 0,
+    want: { combo: true },
+    get: (e) => (e.combo ? e.combo.total + nearbyTotal(e.combo.breakdown) : 0),
+    sim: true,
+    defense: false,
+    heal: false,
+    comboTiming: true,
+  },
+  {
+    id: 'teamDps',
+    label: 'DPS with nearby enemies',
+    short: 'Team DPS',
+    digits: 1,
+    want: { dps: true },
+    get: (e) => (e.dps ? e.dps.dps + nearbyTotal(e.dps.breakdown) / (e.dps.duration || 1) : 0),
+    sim: true,
+    defense: false,
+    heal: false,
+    comboTiming: false,
+  },
   { id: 'ehp', label: 'eHP', short: 'eHP', digits: 0, want: { ehp: true }, get: (e) => e.ehp?.ehp ?? 0, sim: false, defense: true, heal: false, comboTiming: false },
   {
     // eHP with the health pool raised by your own healing and shielding over the fight length

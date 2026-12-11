@@ -25,7 +25,7 @@
  * Per-action damage comes from the simulator, so every item/rune behavior is respected
  * without a second hand-written formula per effect.
  */
-import { isRestore, rowKey, Simulator, windupTime, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
+import { isRestore, isSideRow, rowKey, Simulator, windupTime, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
 import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../engine/types';
 
 /** Mid-combat start time: well past every in-combat ramp. */
@@ -144,8 +144,9 @@ function saturation(cfg: SimConfig, abilities: AbilitySlot[], autos: boolean): M
   const result = sim.runCombo(new Array(rounds).fill(round).flat(), { dotTail: false, attacksLand: false });
   const duration = result.duration - MID_COMBAT;
   if (duration <= 0) return caps;
+  // Procs are counted on damage to the target (a heal row or nearby enemies would count them again).
   for (const r of result.breakdown)
-    if (r.effectId.startsWith('item:') || r.effectId.startsWith('rune:'))
+    if (!isSideRow(r) && (r.effectId.startsWith('item:') || r.effectId.startsWith('rune:')))
       caps.set(r.effectId, (caps.get(r.effectId) ?? 0) + r.count / duration);
   return caps;
 }
@@ -229,8 +230,9 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
       r.count *= k;
     }
   }
-  const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
-  const dps = breakdown.reduce((s, r) => s + (isRestore(r) ? 0 : r.total), 0);
+  const rank = (r: BreakdownRow) => (isRestore(r) ? 2 : r.nearby ? 1 : 0);
+  const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => rank(a) - rank(b) || b.total - a.total);
+  const dps = breakdown.reduce((s, r) => s + (isSideRow(r) ? 0 : r.total), 0);
   // Expressed per second: duration 1 so totals read as DPS.
   return { total: dps, duration: 1, dps, breakdown, timeline: [], notes: [] };
 }

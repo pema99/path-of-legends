@@ -65,6 +65,8 @@ export interface SimConfig {
    * model's saturation probe to find how often item and rune effects can proc at most.
    */
   ignoreCooldowns?: boolean;
+  /** Enemies near the target: area damage (tagged `aoe`) hits each of them too (rows marked `nearby`). */
+  nearbyEnemies?: number;
   opt(effectId: string, optionId: string): OptionValue;
   setting(id: string): OptionValue;
 }
@@ -82,13 +84,26 @@ export interface BreakdownRow {
   ally?: boolean;
   /** Heals and shields already counted in eHP (left out of eHP with sustain). */
   inEhp?: boolean;
+  /** Area damage to the other enemies nearby (not part of the target's damage totals). */
+  nearby?: boolean;
 }
 
 /** Heal and shield rows (they share the breakdown with damage; damage totals skip them). */
 export const isRestore = (r: Pick<BreakdownRow, 'type'>) => r.type === 'heal' || r.type === 'shield';
 
+/** Rows that aren't damage to the target: heals, shields, and area damage to nearby enemies. */
+export const isSideRow = (r: Pick<BreakdownRow, 'type' | 'nearby'>) => isRestore(r) || !!r.nearby;
+
 /** A row's identity: its source, plus type and target for heals and shields (Grasp deals damage and heals). */
-export const rowKey = (r: Pick<BreakdownRow, 'source' | 'type' | 'ally'>) => (isRestore(r) ? `${r.type}${r.ally ? '>ally' : ''}\u0000${r.source}` : r.source);
+export const rowKey = (r: Pick<BreakdownRow, 'source' | 'type' | 'ally' | 'nearby'>) =>
+  isRestore(r) ? `${r.type}${r.ally ? '>ally' : ''}\u0000${r.source}` : r.nearby ? `nearby\u0000${r.source}` : r.source;
+
+/** Area damage dealt to the enemies near the target. */
+export const nearbyTotal = (rows: BreakdownRow[]) => {
+  let t = 0;
+  for (const r of rows) if (r.nearby) t += r.total;
+  return t;
+};
 
 /** Healing and shielding in a result, split by target. */
 export function restoreTotals(rows: BreakdownRow[]) {
@@ -325,6 +340,12 @@ class TaperedWindow {
     this.total += w * final;
     this.breakdown.add(inst, w * final, w * inst.raw, w);
   }
+  /** Area damage to nearby enemies: same weighting, not part of the damage total. */
+  addNearby(inst: DamageInstance, amount: number, raw: number, n: number, time: number) {
+    if (time <= this.from || time >= this.to) return;
+    const w = this.weight(time);
+    this.breakdown.addNearby(inst, w * amount, w * raw, w * n);
+  }
   /** A heal or shield: same weighting, not part of the damage total. */
   addRestore(type: 'heal' | 'shield', r: RestoreOpts, amount: number, time: number) {
     if (time <= this.from || time >= this.to) return;
@@ -355,11 +376,22 @@ class Breakdown {
   private allyHeals = new Map<string, BreakdownRow>();
   private shields = new Map<string, BreakdownRow>();
   private allyShields = new Map<string, BreakdownRow>();
+  private nearbyRows = new Map<string, BreakdownRow>();
   add(inst: DamageInstance, total: number, raw: number, count: number) {
     let row = this.rows.get(inst.source);
     if (!row) {
       row = { source: inst.source, effectId: inst.effectId, type: inst.type, slot: inst.slot, total: 0, raw: 0, count: 0 };
       this.rows.set(inst.source, row);
+    }
+    row.total += total;
+    row.raw += raw;
+    row.count += count;
+  }
+  addNearby(inst: DamageInstance, total: number, raw: number, count: number) {
+    let row = this.nearbyRows.get(inst.source);
+    if (!row) {
+      row = { source: inst.source, effectId: inst.effectId, type: inst.type, slot: inst.slot, total: 0, raw: 0, count: 0, nearby: true };
+      this.nearbyRows.set(inst.source, row);
     }
     row.total += total;
     row.raw += raw;
@@ -380,7 +412,8 @@ class Breakdown {
   /** Damage rows by total, largest first, then heal and shield rows. */
   sorted(): BreakdownRow[] {
     // Damage rows first, then heals and shields (both by total): a lookup by source finds the damage row.
-    return [...this.rows.values(), ...this.restoreRows].sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
+    const rank = (r: BreakdownRow) => (isRestore(r) ? 2 : r.nearby ? 1 : 0);
+    return [...this.rows.values(), ...this.nearbyRows.values(), ...this.restoreRows].sort((a, b) => rank(a) - rank(b) || b.total - a.total);
   }
 }
 
@@ -752,6 +785,12 @@ export class Simulator implements SimApi {
     if (this.window) this.window.add(inst, final, this.t);
     // Combo mode: running per-source totals.
     else this.breakdown.add(inst, final, inst.raw, 1);
+    // Area damage lands on the enemies near the target too (same resists as the target).
+    const n = this.cfg.nearbyEnemies;
+    if (n && inst.tags.includes('aoe')) {
+      if (this.window) this.window.addNearby(inst, n * final, n * inst.raw, n, this.t);
+      else this.breakdown.addNearby(inst, n * final, n * inst.raw, n);
+    }
 
     // Life steal (basic attacks and their on-hits) and omnivamp (all damage) heal you.
     const s = this.sheet.total;

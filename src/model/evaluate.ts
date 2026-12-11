@@ -205,6 +205,7 @@ export function makeEvaluator(input: CalcInput) {
       attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
       setting: (id: string) => setting(id),
+      nearbyEnemies: Math.max(0, Math.round(input.enemy.nearby ?? 0)),
     });
 
     const expr = want.mode === 'expr';
