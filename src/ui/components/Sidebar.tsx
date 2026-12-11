@@ -308,7 +308,7 @@ function RuneSummary() {
   );
 }
 
-function RuneModal({ onClose }: { onClose: () => void }) {
+export function RuneModal({ onClose }: { onClose: () => void }) {
   const { input, setRunes } = useStore();
   const recommended = recommendedRunes(input.champion);
   const isRecommended = !!recommended && JSON.stringify(recommended) === JSON.stringify(input.runes);

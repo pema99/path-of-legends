@@ -1,26 +1,36 @@
 /// <reference lib="webworker" />
+import { bestBuildOrder, type OrderRequest } from './buildOrder';
 import { optimize, type OptimizeRequest, type Shard } from './optimizer';
+import { searchRunes, type RuneSearchRequest } from './runeSearch';
+import { statValues, type StatValueRequest } from './statValue';
 
-export interface WorkerTask {
-  id: number;
-  req: OptimizeRequest;
-  shard: Shard;
-}
+export type WorkerJob =
+  | { kind: 'optimize'; req: OptimizeRequest; shard: Shard }
+  | { kind: 'runes'; req: RuneSearchRequest }
+  | { kind: 'order'; req: OrderRequest }
+  | { kind: 'values'; req: StatValueRequest };
+
+export type WorkerTask = WorkerJob & { id: number };
 
 self.onmessage = (ev: MessageEvent<WorkerTask>) => {
-  const { id, req, shard } = ev.data;
+  const task = ev.data;
+  const { id } = task;
+  let last = 0;
+  const progress = (done: number, total: number) => {
+    const now = performance.now();
+    if (now - last < 100) return;
+    last = now;
+    self.postMessage({ id, type: 'progress', done, total });
+  };
   try {
-    let last = 0;
-    const res = optimize(
-      req,
-      (done, total) => {
-        const now = performance.now();
-        if (now - last < 100) return;
-        last = now;
-        self.postMessage({ id, type: 'progress', done, total });
-      },
-      shard,
-    );
+    const res =
+      task.kind === 'optimize'
+        ? optimize(task.req, progress, task.shard)
+        : task.kind === 'runes'
+          ? searchRunes(task.req, progress)
+          : task.kind === 'order'
+            ? bestBuildOrder(task.req)
+            : statValues(task.req);
     self.postMessage({ id, type: 'result', res });
   } catch (err) {
     self.postMessage({ id, type: 'result', res: { results: [], evaluated: 0, method: 'exhaustive', error: String(err) } });

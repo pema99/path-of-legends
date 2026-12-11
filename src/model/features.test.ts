@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { itemCost } from '../content/items';
+import { runeTrees } from '../data';
+import { bestBuildOrder } from './buildOrder';
+import { defaultInput } from './defaults';
+import { makeEvaluator } from './evaluate';
+import { METRICS, metricValue } from './metrics';
+import { noRuneLocks, runeSearchTrees, samePage, searchRunes } from './runeSearch';
+import { statGoldValues, statValues } from './statValue';
+
+describe('stat values', () => {
+  it('prices stats from the basic items', () => {
+    const g = statGoldValues();
+    expect(g.get('ad')).toBeCloseTo(35, 6); // Long Sword 350 g / 10 AD
+    expect(g.get('ap')).toBeCloseTo(20, 6); // Amplifying Tome 400 g / 20 AP
+    expect(g.get('health')).toBeCloseTo(400 / 150, 6);
+    expect(g.get('lethality')).toBeCloseTo((1000 - 20 * 35) / 10, 6); // Serrated Dirk minus its AD
+  });
+
+  it('ranks what 1000 gold of each stat adds, biggest first', () => {
+    const input = defaultInput();
+    const res = statValues({ input, metric: 'ehp' });
+    expect(res.rows[0].gain).toBeGreaterThanOrEqual(res.rows.at(-1)!.gain);
+    const hp = res.rows.find((r) => r.stat === 'health')!;
+    expect(hp.amount).toBeCloseTo(375, 6);
+    expect(hp.gain).toBeGreaterThan(0);
+    // eHP doesn't care about attack damage.
+    expect(res.rows.find((r) => r.stat === 'ad')!.gain).toBeCloseTo(0, 6);
+  });
+});
+
+describe('build order', () => {
+  it('finds the order with the highest average metric over the gold spent (brute force check)', () => {
+    const input = defaultInput();
+    const items = [3047, 3084, 3068, 3075];
+    const res = bestBuildOrder({ input, items, metric: 'combo' });
+    expect(res.steps.map((s) => s.item).sort()).toEqual([...items].sort());
+    // Every permutation.
+    const evaluator = makeEvaluator(input);
+    const value = (set: number[]) => metricValue(evaluator(set, METRICS.combo.want), 'combo', false);
+    const perms = (a: number[]): number[][] => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    const total = items.reduce((s, id) => s + itemCost(id), 0);
+    let best = -Infinity;
+    for (const p of perms(items)) {
+      let area = 0;
+      for (let i = 0; i < p.length; i++) area += value(p.slice(0, i)) * itemCost(p[i]);
+      best = Math.max(best, area / total);
+    }
+    expect(res.average).toBeCloseTo(best, 6);
+    expect(res.average).toBeGreaterThanOrEqual(res.currentAverage - 1e-9);
+    expect(res.steps.at(-1)!.gold).toBe(total);
+  });
+});
+
+describe('rune search', () => {
+  const input = defaultInput();
+  const req = { input, items: input.items, metric: 'combo' as const, perGold: false, topK: 20 };
+  const valueOf = (page = input.runes) => metricValue(makeEvaluator({ ...input, runes: page })(input.items, METRICS.combo.want), 'combo', false);
+
+  it('beats or matches the current page, and every result is a valid page', () => {
+    const all = runeTrees.flatMap((t) => searchRunes({ ...req, locks: noRuneLocks(), primaryTree: t.id }).results);
+    all.sort((a, b) => b.value - a.value);
+    expect(all[0].value).toBeGreaterThanOrEqual(valueOf() - 1e-9);
+    for (const r of all) {
+      expect(r.page.secondaryTree).not.toBe(r.page.primaryTree);
+      expect(r.page.primary).toHaveLength(3);
+      expect(r.page.secondary).toHaveLength(2);
+      expect(r.page.shards).toHaveLength(3);
+      expect(r.value).toBeCloseTo(valueOf(r.page), 6);
+    }
+  }, 120_000);
+
+  it('keeps locked runes, trees and shards', () => {
+    const locks = { ...noRuneLocks(), keystone: true, secondary: [true, false], shards: [false, false, true] };
+    expect(runeSearchTrees(input.runes, locks)).toEqual([input.runes.primaryTree]);
+    const res = searchRunes({ ...req, locks, primaryTree: input.runes.primaryTree });
+    expect(res.results.length).toBeGreaterThan(0);
+    for (const r of res.results) {
+      expect(r.page.keystone).toBe(input.runes.keystone);
+      expect(r.page.secondaryTree).toBe(input.runes.secondaryTree);
+      expect(r.page.secondary).toContain(input.runes.secondary[0]);
+      expect(r.page.shards[2]).toBe(input.runes.shards[2]);
+    }
+    expect(samePage(input.runes, { ...input.runes, secondary: [...input.runes.secondary].reverse() })).toBe(true);
+  }, 60_000);
+});
+
+describe('share links', () => {
+  it('round-trips a setup through the URL payload and rejects junk', async () => {
+    const { encodeSetup, decodeSetup, sharedPayload } = await import('./share');
+    const input = defaultInput();
+    input.items = [3047, 3084, 3068, 3075];
+    input.options = { 'kit:TahmKench': { stacks: 2 } };
+    const setup = { input, maxOrder: ['W', 'Q', 'E'] as ('Q' | 'W' | 'E')[], autoRanks: false, mode: 'expr' as const, metric: 'ehp' as const };
+    const payload = await encodeSetup(setup);
+    expect(payload.startsWith('z')).toBe(true);
+    expect(payload.length).toBeLessThan(1200);
+    expect(sharedPayload(`#b=${payload}`)).toBe(payload);
+    const fallback = { input: defaultInput(), maxOrder: ['Q', 'W', 'E'] as ('Q' | 'W' | 'E')[], autoRanks: true, mode: 'sim' as const, metric: 'combo' as const };
+    expect(await decodeSetup(payload, fallback)).toEqual(setup);
+    expect(await decodeSetup('zgarbage!!', fallback)).toBeNull();
+    // Unknown items are dropped, a missing kit rejects the link.
+    const odd = await encodeSetup({ ...setup, input: { ...input, items: [3047, 999999] } });
+    expect((await decodeSetup(odd, fallback))!.input.items).toEqual([3047]);
+    expect(await decodeSetup(await encodeSetup({ ...setup, input: { ...input, champion: 'Nobody' } }), fallback)).toBeNull();
+  });
+});

@@ -5,6 +5,7 @@ import { ALL_METRICS_WANT } from '../model/metrics';
 import { Seg, TooltipProvider } from './components/common';
 import { OptimizeView } from './components/OptimizeView';
 import { SettingsView } from './components/SettingsView';
+import { ShareButton, useSharedLink } from './components/Share';
 import { ChampionPanel, EnemyPanel } from './components/Sidebar';
 import { SimulateView } from './components/SimulateView';
 import { useStore, type Tab } from './store';
@@ -18,6 +19,7 @@ const TABS: { id: Tab; label: string }[] = [
 export function App() {
   const { input, tab, setTab, setOptimizer } = useStore();
   const mode = useStore((s) => s.optimizer.mode);
+  useSharedLink();
   const ev = useMemo(() => {
     try {
       return { ok: evaluate(input, { ...ALL_METRICS_WANT, mode }) } as const;
@@ -56,6 +58,7 @@ export function App() {
               </button>
             ))}
           </nav>
+          <ShareButton />
         </div>
         {'error' in ev ? (
           <div className="empty bad">

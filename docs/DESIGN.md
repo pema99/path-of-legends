@@ -266,6 +266,25 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
   across workers, so the UI never blocks.
 - **Level sweep**: rerun for levels 1–18. Ability ranks come from a configurable skill
   order (R at 6/11/16, otherwise max order such as Q > W > E).
+- **Rune search** (`model/runeSearch.ts`), for a fixed build, one worker per primary tree:
+  - Runes with no modeled effect give identical numbers, so each row keeps one of them
+    (the current pick if it is one). That leaves about 13k keystone × rows × secondary
+    pages over all trees.
+  - Every such page is evaluated with the current shards, then all 27 shard
+    combinations for the 30 best pages; if the shards changed, both steps run again.
+  - Locks keep parts of the current page (tree, keystone, a row, a secondary rune, a shard
+    row); a locked rune locks its tree.
+  - Pages with equal value are shown as one row ("+2 equal"): they differ only in runes
+    that don't matter for the metric.
+- **Items + runes** alternates: best builds for the page, best page for the top build,
+  best builds for that page… until neither changes (at most 3 item searches).
+- **Build order** (`model/buildOrder.ts`): for a build of n items, the metric of all 2^n
+  subsets, then a dynamic program over subsets. It picks the order that maximizes the
+  metric averaged over gold spent (items owned count until the next purchase), which
+  equals the time average at a steady gold income. Exact; 64 evaluations for 6 items.
+- **Stat values** (`model/statValue.ts`): the metric gain from 1000 gold of each stat
+  added to the build as item stats. Gold per point comes from the basic items (Long
+  Sword, Amplifying Tome…); mixed items pay for their other stats first (Serrated Dirk).
 
 ### 4.7 Assumptions and simplifications (first-class)
 
@@ -325,7 +344,9 @@ A PoB-like layout with a dark theme and game iconography. Principle: show only c
 and results. No explanatory prose, no "not modeled" markers, and no config for metrics
 that aren't on screen.
 
-- **Top bar:** the Simulated / Analytical damage-model toggle and the three views.
+- **Top bar:** the Simulated / Analytical damage-model toggle, the three views, and
+  **Share**, which copies a link with the whole setup in the URL hash (`#b=`, deflated
+  JSON, `model/share.ts`). Opening it loads that setup, then clears the hash.
 - **Layout:** two-column views (a main column for results, and a side column for config
   and stats or the item pool) that collapse to one column below 1300 px. Base font
   14 px. Item grids use fixed-size cells with no captions; the hover tooltip shows
@@ -335,8 +356,13 @@ that aren't on screen.
 - **Simulate**: item slots plus the settings of the items in the build. Five metric
   tiles (Combo, DPS, eHP, and the DPS × eHP and Combo × eHP products); clicking one selects it, and below it shows that metric's config (combo
   sequence / DPS rotation priority / incoming damage split) and its detail (damage
-  breakdown or eHP breakdown). The stat sheet sits alongside.
-- **Optimize**: mode, metric, total or per gold, item count. There are three modes:
+  breakdown or eHP breakdown). The stat sheet sits alongside, with a Totals / Value
+  switch (Value: what 1000 gold of each stat adds to the selected metric). The Items
+  card's **Build order** button shows the best purchase order and can reorder the slots.
+- **Optimize**: what to choose (Items, Runes for the current build, or Items + runes),
+  then mode, metric, total or per gold, item slots. Rune targets add a Runes card to the
+  side column: the current page, where clicking a part locks it. There are three item
+  modes:
   - *Best overall*: the top builds.
   - *By level*: the best build at each champion level.
   - *By item count*: the best build at each item count. Each count is an independent
@@ -379,12 +405,10 @@ Practice Tool target dummy) can be the **enemy**, since enemies only need base s
 Enemy damage profiles for eHP ("survive Zed's combo") will reuse `ChampionKit` with
 the roles swapped. The sim already models both sides as stat sheets.
 
-### 7.4 Rune optimization (future)
-A rune page is a list of `Effect`s, exactly like items. The optimizer's search space
-generalizes from "k items from a pool" to a product of independent choice groups
-(item slots, keystone, rune rows, shard rows). Rune choices add few combinations
-(keystone × rows ≈ low thousands), so a joint search is a nested loop over the same
-evaluation function. `Loadout` already holds runes as data, not UI state, to allow this.
+### 7.4 Rune optimization
+See §4.6 (Rune search, Items + runes). A newly modeled rune joins the search
+automatically: the search treats any rune with modifiers, hooks or a defense
+contribution as distinct.
 
 ## 8. Ambiguities register
 

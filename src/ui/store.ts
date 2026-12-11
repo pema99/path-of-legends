@@ -9,11 +9,14 @@ import type { EvalMode } from '../model/evaluate';
 import type { MetricId } from '../model/metrics';
 import type { OptimizeResponse } from '../model/optimizer';
 import { autoRanks } from '../model/ranks';
+import { noRuneLocks, type RuneLocks, type RuneSearchResponse } from '../model/runeSearch';
 import type { CalcInput, EnemyConfig, RunePage, Scenario } from '../model/types';
-import type { CountResult, LevelResult } from '../model/workerPool';
+import type { CountResult, ItemsAndRunesResponse, LevelResult } from '../model/workerPool';
 
 export type Tab = 'simulate' | 'optimize' | 'settings';
 export type OptimizeMode = 'builds' | 'levels' | 'order';
+/** What the optimizer chooses: items, the rune page (for the current items), or both. */
+export type OptimizeTarget = 'items' | 'runes' | 'both';
 
 export interface OptimizerConfig {
   pool: number[];
@@ -24,6 +27,9 @@ export interface OptimizerConfig {
   topK: number;
   /** Simulate, or evaluate damage as isolated-action expressions (faster). */
   mode: EvalMode;
+  target: OptimizeTarget;
+  /** Parts of the current rune page the rune search keeps. */
+  runeLocks: RuneLocks;
 }
 
 interface State {
@@ -40,7 +46,9 @@ interface State {
   optResult: (OptimizeResponse & { config: OptimizerConfig; ms: number; key: string }) | null;
   sweepResult: { levels: LevelResult[]; metric: MetricId; perGold: boolean; key: string } | null;
   orderResult: { counts: CountResult[]; metric: MetricId; perGold: boolean; key: string } | null;
-  running: null | { kind: 'optimize' | 'sweep' | 'order'; progress: number };
+  runeResult: (RuneSearchResponse & { metric: MetricId; perGold: boolean; ms: number; key: string }) | null;
+  bothResult: (ItemsAndRunesResponse & { config: OptimizerConfig; ms: number; key: string }) | null;
+  running: null | { kind: 'optimize' | 'sweep' | 'order' | 'runes' | 'both'; progress: number };
 
   setTab(tab: Tab): void;
   setOptimizeMode(mode: OptimizeMode): void;
@@ -60,7 +68,9 @@ interface State {
   setSetting(id: string, value: OptionValue): void;
   setOptimizer(patch: Partial<OptimizerConfig>): void;
   setSweep(patch: Partial<State['sweep']>): void;
-  set(patch: Partial<Pick<State, 'optResult' | 'sweepResult' | 'orderResult' | 'running'>>): void;
+  set(patch: Partial<Pick<State, 'optResult' | 'sweepResult' | 'orderResult' | 'runeResult' | 'bothResult' | 'running'>>): void;
+  /** Apply a shared setup (from a link). */
+  loadShared(setup: { input: CalcInput; maxOrder: AbilitySlot[]; autoRanks: boolean; mode: EvalMode; metric: MetricId }): void;
   reset(): void;
 }
 
@@ -73,7 +83,11 @@ const initialOptimizer = (): OptimizerConfig => ({
   // Results kept per search; the table shows them progressively (infinite scroll).
   topK: 500,
   mode: 'sim',
+  target: 'items',
+  runeLocks: noRuneLocks(),
 });
+
+const NO_RESULTS = { optResult: null, sweepResult: null, orderResult: null, runeResult: null, bothResult: null };
 
 export const useStore = create<State>()(
   persist(
@@ -88,6 +102,8 @@ export const useStore = create<State>()(
       optResult: null,
       sweepResult: null,
       orderResult: null,
+      runeResult: null,
+      bothResult: null,
       running: null,
 
       setTab: (tab) => set({ tab }),
@@ -114,10 +130,9 @@ export const useStore = create<State>()(
             ...optimizer,
             pool: recommendedPool(champion, melee),
             locked: optimizer.locked.filter((id) => buyableBy(id, melee)),
+            runeLocks: noRuneLocks(),
           },
-          optResult: null,
-          sweepResult: null,
-          orderResult: null,
+          ...NO_RESULTS,
         });
       },
       setLevel: (level) => {
@@ -163,20 +178,39 @@ export const useStore = create<State>()(
       setOptimizer: (patch) => set({ optimizer: { ...get().optimizer, ...patch } }),
       setSweep: (patch) => set({ sweep: { ...get().sweep, ...patch } }),
       set: (patch) => set(patch),
+      loadShared: ({ input, maxOrder, autoRanks: auto, mode, metric }) => {
+        const { optimizer } = get();
+        const melee = isMeleeAt(input.champion, input.level);
+        const sameChampion = get().input.champion === input.champion;
+        set({
+          input,
+          maxOrder,
+          autoRanks: auto,
+          optimizer: {
+            ...optimizer,
+            mode,
+            metric,
+            // Another champion: its Recommended pool, as when picking it.
+            pool: sameChampion ? optimizer.pool : recommendedPool(input.champion, melee),
+            locked: optimizer.locked.filter((id) => buyableBy(id, melee)),
+            runeLocks: noRuneLocks(),
+          },
+          tab: 'simulate',
+          ...NO_RESULTS,
+        });
+      },
       reset: () =>
         set({
           input: initialInput(),
           maxOrder: [...kits[DEFAULT_CHAMPION].defaultMaxOrder],
           autoRanks: true,
           optimizer: initialOptimizer(),
-          optResult: null,
-          sweepResult: null,
-          orderResult: null,
+          ...NO_RESULTS,
         }),
     }),
     {
       name: 'path-of-legends',
-      version: 8,
+      version: 9,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -192,6 +226,8 @@ export const useStore = create<State>()(
         if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
         // v8: more results kept per run.
         if (version < 8 && s.optimizer) s.optimizer.topK = 500;
+        // v9: rune optimization.
+        if (version < 9 && s.optimizer) s.optimizer = { ...s.optimizer, target: 'items', runeLocks: noRuneLocks() };
         // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).
         if (version < 7) {
           const known = (id: number) => itemInfo.has(id);

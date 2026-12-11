@@ -5,12 +5,13 @@ import { icons, runesById } from '../../data';
 import type { BreakdownRow, SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
-import { METRIC_LIST } from '../../model/metrics';
+import { METRIC_LIST, type MetricId } from '../../model/metrics';
 import { useStore } from '../store';
 import { groupLabel } from '../../content/items/groups';
 import { groupConflict } from '../../model/optimizer';
 import { getItem } from '../../data';
-import { Gold, Icon } from './common';
+import { Gold, Icon, Seg } from './common';
+import { BuildOrder, StatValues } from './Insights';
 import { ItemIcon, ItemPicker } from './items';
 import { Options } from './SettingsView';
 import { MetricConfig } from './MetricConfig';
@@ -22,12 +23,20 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
   const { input, setItems, optimizer, setOptimizer } = useStore();
   const metric = optimizer.metric;
   const conflict = groupConflict(input.items);
+  const [showOrder, setShowOrder] = useState(false);
 
   return (
     <>
       <section className="card">
         <header>
           Items<span className="spacer" />
+          <button
+            className={`btn small ${showOrder ? 'on' : ''}`}
+            onClick={() => setShowOrder(!showOrder)}
+            title="The best order to buy these items in, for the selected metric"
+          >
+            Build order
+          </button>
           <span className="meta">
             <Gold amount={ev.cost} />
           </span>
@@ -44,6 +53,7 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
               <ItemOptions />
             </div>
           </div>
+          {showOrder && <BuildOrder metric={metric} />}
         </div>
       </section>
 
@@ -69,7 +79,7 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
           {(metric === 'ehp' || metric === 'dpsEhp' || metric === 'comboEhp') && <EhpCard ev={ev} />}
         </div>
         <div className="stack">
-          <StatSheetCard ev={ev} />
+          <StatSheetCard ev={ev} metric={metric} />
         </div>
       </div>
     </>
@@ -236,46 +246,61 @@ const SHEET_ROWS: { key: StatKey; label: string; digits?: number }[] = [
   { key: 'moveSpeed', label: 'Move Speed (flat)' },
 ];
 
-function StatSheetCard({ ev }: { ev: Evaluation }) {
+function StatSheetCard({ ev, metric }: { ev: Evaluation; metric: MetricId }) {
   const s = ev.sheet;
+  const [view, setView] = useState<'stats' | 'value'>('stats');
   return (
     <section className="card">
-      <header>Stats</header>
+      <header>
+        Stats<span className="spacer" />
+        <Seg
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'stats', label: 'Totals' },
+            { value: 'value', label: <span title="What 1000 gold of each stat would add to the selected metric">Value</span> },
+          ]}
+        />
+      </header>
       <div className="body">
-        <table className="t fixed">
-          <colgroup>
-            <col />
-            <col style={{ width: 84 }} />
-            <col style={{ width: 84 }} />
-            <col style={{ width: 84 }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Stat</th>
-              <th className="r">Base</th>
-              <th className="r">Bonus</th>
-              <th className="r">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SHEET_ROWS.filter((r) => s.total[r.key] !== 0 || ['health', 'ap', 'ad', 'armor', 'mr'].includes(r.key)).map((r) => (
-              <tr key={r.key}>
-                <td className="muted">{r.label}</td>
-                <td className="r num dim">{fmt(s.base[r.key], r.digits)}</td>
-                <td className="r num" style={{ color: 'var(--teal)' }}>
-                  {bonus(s, r.key) ? `+${fmt(bonus(s, r.key), r.digits)}` : ''}
-                </td>
-                <td className="r num">{fmt(s.total[r.key], r.digits)}</td>
+        {view === 'value' ? (
+          <StatValues metric={metric} />
+        ) : (
+          <table className="t fixed">
+            <colgroup>
+              <col />
+              <col style={{ width: 84 }} />
+              <col style={{ width: 84 }} />
+              <col style={{ width: 84 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th className="r">Base</th>
+                <th className="r">Bonus</th>
+                <th className="r">Total</th>
               </tr>
-            ))}
-            <tr>
-              <td className="muted">Attacks / second</td>
-              <td />
-              <td />
-              <td className="r num">{fmt(attacksPerSecond(s), 3)}</td>
-            </tr>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {SHEET_ROWS.filter((r) => s.total[r.key] !== 0 || ['health', 'ap', 'ad', 'armor', 'mr'].includes(r.key)).map((r) => (
+                <tr key={r.key}>
+                  <td className="muted">{r.label}</td>
+                  <td className="r num dim">{fmt(s.base[r.key], r.digits)}</td>
+                  <td className="r num" style={{ color: 'var(--teal)' }}>
+                    {bonus(s, r.key) ? `+${fmt(bonus(s, r.key), r.digits)}` : ''}
+                  </td>
+                  <td className="r num">{fmt(s.total[r.key], r.digits)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="muted">Attacks / second</td>
+                <td />
+                <td />
+                <td className="r num">{fmt(attacksPerSecond(s), 3)}</td>
+              </tr>
+            </tbody>
+          </table>
+        )}
       </div>
     </section>
   );

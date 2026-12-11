@@ -4,12 +4,13 @@ import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPo
 import { groupLabel } from '../../content/items/groups';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
-import { itemCountSweep, levelSweep, optimizeParallel, pool } from '../../model/workerPool';
+import { itemCountSweep, levelSweep, optimizeItemsAndRunes, optimizeParallel, pool, runeSearchParallel } from '../../model/workerPool';
 import { useStore } from '../store';
 import { Gold, NumberInput, Seg } from './common';
 import { ItemIcon } from './items';
 import { sortBootsFirst, StepChart } from './StepChart';
 import { MetricConfig } from './MetricConfig';
+import { BestPageBanner, RuneLocksCard, RuneResultsTable } from './RunesOpt';
 
 const fmt = (n: number, d = 0) =>
   Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '∞';
@@ -23,6 +24,9 @@ let generation = 0;
 export function OptimizeView() {
   const s = useStore();
   const { input, optimizer, setOptimizer, optimizeMode, setOptimizeMode, sweep, setSweep, running, set, maxOrder } = s;
+  const target = optimizer.target;
+  // Runes (alone or with items) are searched for the best overall result only.
+  const view = target === 'items' ? optimizeMode : target;
   const space = useMemo(() => countSearchSpace({ input, ...optimizer }), [input, optimizer]);
   // Approximate when the pool is screened to the top items or the search falls back to beam search.
   const exhaustive = space.total <= EXHAUSTIVE_LIMIT && space.screened === 0;
@@ -31,19 +35,22 @@ export function OptimizeView() {
   // during a run cancels it; results carry the key of the settings they came from.
   // The Simulate build (input.items) isn't an optimizer input: loading a result must not restart the search.
   const key = useMemo(() => {
+    // Rune search keeps the Simulate build; everything else ignores it.
     const { items: _items, ...rest } = input;
     // The level sweep sets level and ranks per row (and the enemy level if it follows ours).
     const { level: _level, ranks: _ranks, ...swept } = rest;
     const sweptInput = sweep.enemyFollows ? { ...swept, enemy: { ...swept.enemy, level: 0 } } : swept;
     return JSON.stringify(
-      optimizeMode === 'levels'
-        ? { optimizeMode, input: sweptInput, optimizer, sweep, maxOrder }
-        : { optimizeMode, input: rest, optimizer },
+      view === 'levels'
+        ? { view, input: sweptInput, optimizer, sweep, maxOrder }
+        : view === 'runes'
+          ? { view, input, optimizer: { ...optimizer, pool: [], locked: [], slots: 0 } }
+          : { view, input: rest, optimizer },
     );
-  }, [optimizeMode, input, optimizer, sweep, maxOrder]);
+  }, [view, input, optimizer, sweep, maxOrder]);
   useEffect(() => {
     const st = useStore.getState();
-    const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult }[optimizeMode]?.key;
+    const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult, runes: st.runeResult, both: st.bothResult }[view]?.key;
     if (current === key) return;
     const gen = ++generation;
     if (st.running) {
@@ -53,15 +60,25 @@ export function OptimizeView() {
     const stale = () => gen !== generation;
     const timer = setTimeout(async () => {
       if (stale()) return;
-      const kind = ({ builds: 'optimize', levels: 'sweep', order: 'order' } as const)[optimizeMode];
+      const kind = ({ builds: 'optimize', levels: 'sweep', order: 'order', runes: 'runes', both: 'both' } as const)[view];
       const progress = (p: number) => !stale() && set({ running: { kind, progress: p } });
       progress(0);
       const started = performance.now();
-      if (optimizeMode === 'builds') {
+      if (view === 'runes') {
+        const res = await runeSearchParallel(
+          { input, items: input.items, metric: optimizer.metric, perGold: optimizer.perGold, mode: optimizer.mode, locks: optimizer.runeLocks, topK: 300 },
+          progress,
+        );
+        if (!stale()) set({ running: null, runeResult: { ...res, metric: optimizer.metric, perGold: optimizer.perGold, ms: performance.now() - started, key } });
+      } else if (view === 'both') {
+        const config = { ...optimizer };
+        const res = await optimizeItemsAndRunes({ input, ...config }, optimizer.runeLocks, progress);
+        if (!stale()) set({ running: null, bothResult: { ...res, config, ms: performance.now() - started, key } });
+      } else if (view === 'builds') {
         const config = { ...optimizer };
         const res = await optimizeParallel({ input, ...config }, progress);
         if (!stale()) set({ running: null, optResult: { ...res, config, ms: performance.now() - started, key } });
-      } else if (optimizeMode === 'order') {
+      } else if (view === 'order') {
         const counts = await itemCountSweep({ input, ...optimizer, topK: 3 }, progress);
         if (!stale()) set({ running: null, orderResult: { counts, metric: optimizer.metric, perGold: optimizer.perGold, key } });
       } else {
@@ -80,14 +97,25 @@ export function OptimizeView() {
         <div className="body">
           <div className="controls">
             <Seg
-              value={optimizeMode}
-              onChange={setOptimizeMode}
+              value={target}
+              onChange={(t) => setOptimizer({ target: t })}
               options={[
-                { value: 'builds', label: 'Best overall' },
-                { value: 'levels', label: 'By level' },
-                { value: 'order', label: 'By item count' },
+                { value: 'items', label: 'Items' },
+                { value: 'runes', label: <span title="Best rune page for your current build">Runes</span> },
+                { value: 'both', label: <span title="Items and runes together">Items + runes</span> },
               ]}
             />
+            {target === 'items' && (
+              <Seg
+                value={optimizeMode}
+                onChange={setOptimizeMode}
+                options={[
+                  { value: 'builds', label: 'Best overall' },
+                  { value: 'levels', label: 'By level' },
+                  { value: 'order', label: 'By item count' },
+                ]}
+              />
+            )}
             <select value={optimizer.metric} onChange={(e) => setOptimizer({ metric: e.target.value as MetricId })}>
                 {METRIC_LIST.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -103,11 +131,13 @@ export function OptimizeView() {
                   { value: 'gold', label: 'Per gold' },
                 ]}
               />
-            <label className="group">
-              <span className="muted">Items</span>
-              <NumberInput value={optimizer.slots} min={1} max={6} width={60} onChange={(slots) => setOptimizer({ slots })} />
-            </label>
-            {optimizeMode === 'levels' && (
+            {target !== 'runes' && (
+              <label className="group">
+                <span className="muted">Item slots</span>
+                <NumberInput value={optimizer.slots} min={1} max={6} width={60} onChange={(slots) => setOptimizer({ slots })} />
+              </label>
+            )}
+            {view === 'levels' && (
               <>
                 <label className="group">
                   <span className="muted">Levels</span>
@@ -122,7 +152,7 @@ export function OptimizeView() {
               </>
             )}
             <div className="group grow" style={{ justifyContent: 'flex-end', minWidth: 220 }}>
-              {!exhaustive && <span className="warn small">approximate</span>}
+              {!exhaustive && target !== 'runes' && <span className="warn small">approximate</span>}
               {running && (
                 <>
                   <div className="progress grow" style={{ maxWidth: 260 }}>
@@ -140,11 +170,12 @@ export function OptimizeView() {
 
       <div className="layout opt">
         <div className="stack" style={{ opacity: running ? 0.55 : 1, transition: 'opacity 0.15s' }}>
-          {optimizeMode === 'builds' ? <BuildResults /> : optimizeMode === 'levels' ? <LevelResults /> : <OrderResults />}
+          {view === 'builds' ? <BuildResults /> : view === 'levels' ? <LevelResults /> : view === 'order' ? <OrderResults /> : view === 'runes' ? <RuneResults /> : <BothResults />}
         </div>
         <div className="stack">
           <MetricConfig metric={optimizer.metric} />
-          <PoolEditor />
+          {target !== 'items' && <RuneLocksCard />}
+          {target !== 'runes' && <PoolEditor />}
         </div>
       </div>
     </>
@@ -176,6 +207,44 @@ function BuildResults() {
         setTab('simulate');
       }}
     />
+  );
+}
+
+function RuneResults() {
+  const runeResult = useStore((s) => s.runeResult);
+  if (!runeResult) return <EmptyResults />;
+  return (
+    <RuneResultsTable
+      results={runeResult.results}
+      metric={runeResult.metric}
+      perGold={runeResult.perGold}
+      error={runeResult.error}
+      footer={`${fmt(runeResult.evaluated)} pages · ${fmt(runeResult.ms / 1000, 1)}s`}
+    />
+  );
+}
+
+function BothResults() {
+  const { input, bothResult, setItems, setRunes, setTab } = useStore();
+  if (!bothResult) return <EmptyResults />;
+  const { config } = bothResult;
+  return (
+    <>
+      {!bothResult.error && <BestPageBanner page={bothResult.page} rounds={bothResult.rounds} />}
+      <ResultsTable
+        results={bothResult.results}
+        metric={config.metric}
+        perGold={config.perGold}
+        footer={`${fmt(bothResult.ms / 1000, 1)}s`}
+        error={bothResult.error}
+        current={input.items}
+        onLoad={(items) => {
+          setItems(items);
+          setRunes(bothResult.page);
+          setTab('simulate');
+        }}
+      />
+    </>
   );
 }
 

@@ -167,7 +167,8 @@ export function makeEvaluator(input: CalcInput) {
     return m;
   };
 
-  function evaluateItems(items: number[], want: Want): Evaluation {
+  /** `extraMods`: modifiers added on top of the build (stat values: "+1000 gold of AP"). */
+  function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
     const itemEffects = items.map(itemEffect);
     for (const e of itemEffects) byId.set(e.id, e);
     const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects];
@@ -179,6 +180,7 @@ export function makeEvaluator(input: CalcInput) {
     for (const id of items) mods.push(...itemMods(id));
     // Rune modifiers may depend on the items (Jack of All Trades), so they're per build.
     for (const e of runeEffects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e, items, itemStatKeys)));
+    if (extraMods) mods.push(...extraMods);
     const sheet = resolveSheet(start, mods);
     let cost = 0;
     for (const id of items) cost += itemCost(id);
