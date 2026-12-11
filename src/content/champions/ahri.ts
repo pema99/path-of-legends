@@ -111,7 +111,7 @@ export const ahri: ChampionKit = {
     icon: kitIcon('Ahri', 'P'),
     describe(sheet, level) {
       return [
-        `Heals ${fmt(byLevel(75, 165, level) + 0.3 * sheet.total.ap)} on champion takedowns (healing is not part of any metric).`,
+        `Heals ${fmt(byLevel(75, 165, level) + 0.3 * sheet.total.ap)} on champion takedowns.`,
       ];
     },
   },

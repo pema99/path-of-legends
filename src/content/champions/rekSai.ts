@@ -229,7 +229,7 @@ export const rekSai: ChampionKit = {
     describe() {
       return [
         `Attacks and ability hits (except Queen's Wrath) generate ${FURY_PER_HIT} Fury. At ${FURY_MAX} Fury, Furious Bite deals true damage.`,
-        'Burrowed, Rek\'Sai consumes Fury to heal (healing is not part of any metric).',
+        'Burrowed, Rek\'Sai consumes Fury to heal.',
       ];
     },
   },

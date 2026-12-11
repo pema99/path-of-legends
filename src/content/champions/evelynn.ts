@@ -151,7 +151,7 @@ export const evelynn: ChampionKit = {
     describe(sheet, level) {
       return [
         'Out of combat: Demon Shade (camouflage from level 6); entering it empowers Whiplash.',
-        `Below ${fmt(250 + 20 * (Math.min(level, 18) - 1) + 2.5 * sheet.total.ap)} health, heals ${fmt(byLevel(15, 150, level))} per second (not part of any metric).`,
+        `Below ${fmt(250 + 20 * (Math.min(level, 18) - 1) + 2.5 * sheet.total.ap)} health, heals ${fmt(byLevel(15, 150, level))} per second.`,
       ];
     },
   },

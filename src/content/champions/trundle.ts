@@ -103,7 +103,7 @@ export const trundle: ChampionKit = {
     name: "King's Tribute",
     icon: kitIcon('Trundle', 'P'),
     describe() {
-      return ['Heals when a nearby enemy dies (healing is not part of any metric).'];
+      return ['Heals when a nearby enemy dies.'];
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],

@@ -97,7 +97,7 @@ export const chogath: ChampionKit = {
     name: 'Carnivore',
     icon: kitIcon('Chogath', 'P'),
     describe() {
-      return ['Restores health and mana on kills (healing is not part of any metric).'];
+      return ['Restores health and mana on kills.'];
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],

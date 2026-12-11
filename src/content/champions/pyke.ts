@@ -58,7 +58,7 @@ export const pyke: ChampionKit = {
     name: 'Gift of the Drowned Ones',
     icon: kitIcon('Pyke', 'P'),
     describe() {
-      return ['Bonus health is converted into bonus AD (1 AD per 14 health). Regenerating grey health is healing: no metric uses it.'];
+      return ['Bonus health is converted into bonus AD (1 AD per 14 health).'];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],

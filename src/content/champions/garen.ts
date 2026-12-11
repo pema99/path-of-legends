@@ -147,7 +147,7 @@ export const garen: ChampionKit = {
     name: 'Perseverance',
     icon: kitIcon('Garen', 'P'),
     describe() {
-      return ['Regenerates a percentage of max health when out of combat (healing is not part of any metric).'];
+      return ['Regenerates a percentage of max health when out of combat.'];
     },
   },
   defaultMaxOrder: ['E', 'Q', 'W'],
