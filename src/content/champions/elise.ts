@@ -336,6 +336,7 @@ export const elise: ChampionKit = {
         lockout: SE_LOCKOUT,
         cast(sim, rank, st) {
           sim.schedule(SE_LOCKOUT, () => {
+            if (st.form === 'spider') sim.restartCooldown('E'); // cooldown starts on landing (wiki)
             sim.dash();
             st.rappelUntil = sim.t + SE_AMP_DURATION;
             st.rappelAmp = rankValue(SE_AMP, rank);

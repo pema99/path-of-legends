@@ -137,6 +137,7 @@ const effect: Effect = {
       const st = sim.state(nidState);
       if (st.form !== 'cougar' || st.takedownUntil < sim.t) return;
       st.takedownUntil = -1;
+      sim.restartCooldown('Q'); // cooldown starts after the empowered attack (wiki)
       const hunted = isHunted(sim, st) && st.huntTakedown;
       if (hunted) st.huntTakedown = false;
       const s = sim.sheet;

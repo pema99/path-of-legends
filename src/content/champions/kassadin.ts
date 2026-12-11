@@ -116,6 +116,7 @@ const effect: Effect = {
       const ap = sim.sheet.total.ap;
       if (st.pending && h.basic) {
         st.pending = false;
+        sim.restartCooldown('W'); // cooldown starts after the empowered attack (wiki)
         h.addOnHit(hit(ID, 'W', 'W · Nether Blade (empowered)', 'magic', wActive(rank, ap), ['ability', 'onHit']));
         return;
       }
@@ -196,6 +197,7 @@ export const kassadin: ChampionKit = {
         sim.schedule(Math.min(W_WINDOW, 1 / attacksPerSecond(sim.sheet)), () => {
           if (!st.pending || st.castAt !== castAt) return;
           st.pending = false;
+          sim.restartCooldown('W');
           if (sim.target.targetable)
             sim.deal(hit(ID, 'W', 'W · Nether Blade (empowered)', 'magic', wActive(rank, sim.sheet.total.ap), ['ability', 'onHit']));
         });

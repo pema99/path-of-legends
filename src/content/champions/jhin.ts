@@ -300,6 +300,8 @@ export const jhin: ChampionKit = {
       lockout: () => R_CAST + R_RECAST + 3 * R_GAP,
       cast(sim, rank) {
         const shots = Math.min(4, Math.max(0, Number(sim.opt<number>(ID, 'rShots'))));
+        // The cooldown starts when the channel ends.
+        sim.setCooldownRemaining('R', sim.cooldownRemaining('R') + R_CAST + R_RECAST + 3 * R_GAP);
         for (let i = 0; i < shots; i++)
           sim.schedule(R_CAST + R_RECAST + i * R_GAP, () => {
             if (!sim.target.targetable) return;

@@ -181,7 +181,7 @@ export const urgot: ChampionKit = {
         for (let i = 0; i < shots; i++)
           sim.schedule(i / W_RATE, () => {
             if (!sim.target.targetable) return;
-            sim.strike(hit(ID, 'W', 'W · Purge', 'physical', boltDamage(rank, sim.sheet), ['basic']), { onHitScale: W_ON_HIT });
+            sim.strike(hit(ID, 'W', 'W · Purge', 'physical', boltDamage(rank, sim.sheet), ['basic']), { onHitScale: W_ON_HIT, isAttack: false });
           });
       },
       describe(rank, sheet) {

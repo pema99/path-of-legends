@@ -184,7 +184,7 @@ export const blitzcrank: ChampionKit = {
           if (!f.pending || f.castAt !== castAt) return;
           f.pending = false;
           if (!sim.target.targetable) return;
-          sim.deal(hit(ID, 'E', 'E · Power Fist', 'physical', eBonus(sim.sheet) * sim.critMultiplier(), ['basic']));
+          sim.deal(hit(ID, 'E', 'E · Power Fist', 'physical', sim.sheet.total.ad * sim.critMultiplier() + E_AP * sim.sheet.total.ap, ['basic']));
           knockUp(sim);
         });
       },

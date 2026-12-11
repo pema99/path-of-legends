@@ -74,6 +74,7 @@ function bleedTick(sim: SimApi) {
 function wEmpowered(sim: SimApi, rank: number) {
   const s = sim.state(st);
   s.wPendingAt = -1;
+  sim.restartCooldown('W'); // cooldown starts after the empowered attack (wiki)
   // Assumes the empowered attack doesn't kill: attacks gain bonus on-hit damage for 5 s.
   s.onHitUntil = sim.t + W_ONHIT_DURATION;
   return hit(ID, 'W', 'W · Seastone Trident', 'magic', wActive(rank, sim.sheet), ['ability']);

@@ -41,6 +41,7 @@ const R_BASE = [200, 325, 450];
 const R_BONUS_AD = 1.8;
 const R_CD = [120, 105, 90];
 const R_LEAP = 0.35;
+const R_ARENA = 3.5; // the arena lasts 3.5 s; the cooldown starts when it ends
 
 /** Martial Cadence per-target cooldown: 6/5/4/3 s at levels 1/6/11/16. */
 export const cadenceCooldown = (level: number) => (level >= 16 ? 3 : level >= 11 ? 4 : level >= 6 ? 5 : 6);
@@ -219,6 +220,7 @@ export const jarvanIV: ChampionKit = {
       lockout: () => R_LEAP,
       cast(sim, rank) {
         sim.dash();
+        sim.setCooldownRemaining('R', sim.cooldownRemaining('R') + R_LEAP + R_ARENA); // post-effect
         sim.schedule(R_LEAP, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'R', 'R · Cataclysm', 'physical', rDamage(rank, sim.sheet), ['ability', 'aoe']));

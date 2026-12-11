@@ -186,6 +186,7 @@ export const fiora: ChampionKit = {
       lockout: () => W_LOCK,
       cast(sim, rank) {
         sim.schedule(W_POISE, () => {
+          sim.restartCooldown('W'); // cooldown starts after the stab (post-effect)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Riposte', 'magic', wDamage(rank, sim.sheet)));
           sim.applyCC('slow', 2);

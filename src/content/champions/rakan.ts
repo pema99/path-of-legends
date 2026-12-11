@@ -31,7 +31,7 @@ const E_AP = 0.7;
 const R_BASE = [100, 200, 300];
 const R_AP = 0.5;
 const R_CD = [130, 110, 90];
-const R_CAST = 0.5;
+const R_CAST = 0.5; // time to reach and touch the target (R itself has no cast time)
 const R_CHARM = [1, 1.25, 1.5];
 
 /** Fey Feathers shield: 30 → 225 by level (linear), + 95% AP. */
@@ -140,7 +140,7 @@ export const rakan: ChampionKit = {
       maxRank: 3,
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
-      lockout: () => R_CAST,
+      lockout: () => 0, // no cast time: W and E can follow at once
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

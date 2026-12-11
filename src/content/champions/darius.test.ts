@@ -50,4 +50,13 @@ describe('Darius kit', () => {
     const ev = run(input(['AA', 'AA', 'AA', 'AA', 'AA', 'R']));
     expect(row(ev, 'R · Noxian Guillotine')!.raw).toBeCloseTo((375 + 0.75 * 230) * 2, 6);
   });
+
+  it('Crippling Strike: the cooldown starts when the empowered attack lands (post-effect)', () => {
+    const ev = run(input(['W', 'AA', 'W']));
+    const t = ev.combo!.timeline.filter((x) => x.action === 'W' || x.action === 'AA').map((x) => x.t);
+    expect(t).toHaveLength(3);
+    // 5 s cooldown measured from the hit, not from the cast at 0.
+    expect(t[2] - t[1]).toBeGreaterThan(5);
+    expect(t[2] - t[1]).toBeLessThan(5.5);
+  });
 });

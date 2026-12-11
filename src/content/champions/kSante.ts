@@ -248,6 +248,7 @@ export const kSante: ChampionKit = {
       cast(sim, rank) {
         const charge = wCharge(sim);
         const ao = allOut(sim);
+        sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + charge); // cooldown starts on release
         sim.schedule(charge, () => sim.dash());
         sim.schedule(charge + W_DASH, () => {
           if (!sim.target.targetable) return;

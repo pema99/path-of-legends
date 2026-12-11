@@ -196,6 +196,7 @@ export const irelia: ChampionKit = {
       lockout: (_rank, _sheet, sim) => (sim ? Math.min(W_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'wCharge'))) : W_FULL_CHARGE),
       cast(sim, rank) {
         const charge = Math.min(W_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'wCharge')));
+        sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + charge); // cooldown starts on release
         sim.schedule(charge, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Defiant Dance', 'physical', wDamage(rank, sim.sheet, charge), ['ability', 'aoe']));

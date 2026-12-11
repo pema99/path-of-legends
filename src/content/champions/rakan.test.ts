@@ -28,9 +28,9 @@ describe('Rakan kit', () => {
     expect(row(ev, 'R · The Quickness')!.raw).toBeCloseTo(300 + 0.5 * 65, 6);
   });
 
-  it('The Quickness delays Grand Entrance until its 0.5 s cast ends', () => {
+  it('The Quickness has no cast time (game data): Grand Entrance follows at once', () => {
     const ev = run(input(['R', 'W']));
-    expect(ev.combo!.timeline.find((x) => x.action === 'W')!.t).toBeCloseTo(0.5, 6);
+    expect(ev.combo!.timeline.find((x) => x.action === 'W')!.t).toBeCloseTo(0, 6);
   });
 
   it('Fey Feathers shield at level 18: 225 + 95% AP, as an eHP option', () => {

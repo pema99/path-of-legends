@@ -37,7 +37,7 @@ describe('Heimerdinger kit', () => {
     expect(row(run(input(['W'], { turrets: 3, wRockets: 3 })), 'Q · Turret beam')).toBeUndefined();
   });
 
-  it('Turrets attack for 23 magic each, 1.25 times per second (game data)', () => {
+  it('Turrets attack for 23 magic each, 1.75 times per second (wiki)', () => {
     const ev = run(input(['AA', 'AA', 'AA'], { turrets: 2 }));
     const t = row(ev, 'Q · Turret attacks')!;
     expect(t.raw / t.count).toBeCloseTo(23, 6);

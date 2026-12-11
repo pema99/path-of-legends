@@ -126,6 +126,7 @@ const effect: Effect = {
       const st = sim.state(dState);
       if (st.wPending && h.basic) {
         st.wPending = false;
+        sim.restartCooldown('W'); // cooldown starts after the empowered attack (wiki)
         h.basic.multiplier = rankValue(W_RATIO, sim.rank('W'));
         h.basic.source = 'W · Crippling Strike';
         sim.applyCC('slow', 1);
@@ -206,6 +207,7 @@ export const darius: ChampionKit = {
         sim.schedule(Math.min(W_WINDOW, 1 / attacksPerSecond(sim.sheet)), () => {
           if (!st.wPending || st.wCastAt !== castAt) return;
           st.wPending = false;
+          sim.restartCooldown('W');
           if (!sim.target.targetable) return;
           const bonusRaw = (rankValue(W_RATIO, rank) - 1) * sim.sheet.total.ad;
           sim.deal(hit(ID, 'W', 'W · Crippling Strike', 'physical', bonusRaw, ['basic']));
