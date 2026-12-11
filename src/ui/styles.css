@@ -384,3 +384,47 @@ table.t.fixed td { overflow: hidden; }
   .layout.opt > .stack:last-child { order: -1; }
   .pool-card .item-grid { max-height: 108px; overflow-y: auto; }
 }
+
+/* ------------------------------------------------------------ metric picker */
+.metric-picker { position: relative; }
+.metric-button {
+  display: inline-flex; align-items: center; gap: 10px; height: var(--control-h); max-width: 320px; padding: 0 12px;
+  background: #0c121b; border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink); cursor: pointer; font: inherit;
+}
+.metric-button:hover, .metric-button.on { border-color: var(--gold-dim); }
+.metric-button .metric-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metric-button .caret { color: var(--ink-3); font-size: 11px; }
+.metric-panel {
+  position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; width: min(620px, 92vw);
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--radius);
+  box-shadow: 0 12px 32px #0009; padding: 14px; display: flex; flex-direction: column; gap: 14px;
+}
+.metric-section { display: flex; flex-direction: column; gap: 8px; }
+.metric-head { color: var(--gold); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; font-weight: 600; }
+.chips, .var-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px; color: var(--ink-2);
+  cursor: pointer; font: inherit; font-size: 13px;
+}
+.chip:hover { border-color: var(--gold-dim); color: var(--ink); }
+.chip.on { border-color: var(--gold); color: var(--gold-2); background: #c8aa6e14; }
+.chip.small { padding: 2px 8px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.chip.dim-chip { color: var(--ink-3); }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 18px; }
+.product-cell { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; color: var(--ink-3); }
+.product-cell.on { color: var(--ink); }
+.expr-input { width: 100%; font-family: ui-monospace, Consolas, monospace; }
+.expr-input.invalid { border-color: var(--bad); }
+
+/* Simulate: the selected metric and the build's base values. */
+.metric-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.metric-main { display: flex; align-items: baseline; gap: 14px; }
+.metric-main .value { font-size: 30px; font-weight: 700; color: var(--gold-2); }
+.metric-main .sub { color: var(--ink-3); font-size: 12px; }
+.base-values { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-left: auto; }
+.base-value { display: flex; flex-direction: column; align-items: flex-end; }
+.base-value .k { color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.base-value .v { font-size: 16px; font-weight: 600; }
+.order-group { display: flex; align-items: flex-start; gap: 4px; }
+.order-parts { display: grid; grid-template-columns: repeat(2, 26px); gap: 2px; align-content: start; margin-top: 2px; }
+.order-toggle { display: flex; align-items: center; gap: 6px; line-height: 52px; color: var(--ink-2); cursor: pointer; }

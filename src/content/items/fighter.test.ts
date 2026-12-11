@@ -16,8 +16,9 @@ const withItems = (items: number[], tweak?: (i: CalcInput) => void) => {
   tweak?.(input);
   return input;
 };
-const row = (rows: { source: string; raw: number; total: number; count: number }[], source: string) =>
-  rows.find((r) => r.source === source);
+/** A damage row (heal / shield rows can share the source name). */
+const row = (rows: { source: string; raw: number; total: number; count: number; type?: string }[], source: string) =>
+  rows.find((r) => r.source === source && r.type !== 'heal' && r.type !== 'shield');
 const combo = (input: CalcInput, actions: CalcInput['scenario']['combo']) => {
   input.scenario.combo = actions;
   return evaluate(input, { combo: true }).combo!;

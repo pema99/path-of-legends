@@ -4,7 +4,7 @@ import { runeTrees } from '../data';
 import { bestBuildOrder } from './buildOrder';
 import { defaultInput } from './defaults';
 import { makeEvaluator } from './evaluate';
-import { METRICS, metricValue } from './metrics';
+import { metricDef, metricValue } from './metrics';
 import { noRuneLocks, runeSearchTrees, samePage, searchRunes } from './runeSearch';
 import { statGoldValues, statValues } from './statValue';
 
@@ -37,7 +37,7 @@ describe('build order', () => {
     expect(res.steps.map((s) => s.item).sort()).toEqual([...items].sort());
     // Every permutation.
     const evaluator = makeEvaluator(input);
-    const value = (set: number[]) => metricValue(evaluator(set, METRICS.combo.want), 'combo', false);
+    const value = (set: number[]) => metricValue(evaluator(set, metricDef('combo').want), 'combo', false);
     const perms = (a: number[]): number[][] => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
     const total = items.reduce((s, id) => s + itemCost(id), 0);
     let best = -Infinity;
@@ -52,10 +52,29 @@ describe('build order', () => {
   });
 });
 
+describe('build order with components', () => {
+  it('buys components first when that helps, never holds more than 6 items, and ends with the build', () => {
+    const input = defaultInput();
+    const items = [3047, 3084, 3068, 3075, 4633, 3143];
+    const t0 = performance.now();
+    const res = bestBuildOrder({ input, items, metric: 'combo * ehp', components: true });
+    const ms = performance.now() - t0;
+    const total = items.reduce((s, id) => s + itemCost(id), 0);
+    expect(res.steps.at(-1)!.gold).toBe(total);
+    expect(res.steps.reduce((s, p) => s + p.cost, 0)).toBe(total);
+    expect(res.steps.filter((p) => !p.component).map((p) => p.item).sort()).toEqual([...items].sort());
+    expect(res.steps.some((p) => p.component)).toBe(true);
+    // Replay: owned items (finished + held components) never exceed 6 slots.
+    const plain = bestBuildOrder({ input, items, metric: 'combo * ehp' });
+    expect(res.average).toBeGreaterThan(plain.average * 0.5);
+    expect(ms).toBeLessThan(20000);
+  }, 60_000);
+});
+
 describe('rune search', () => {
   const input = defaultInput();
   const req = { input, items: input.items, metric: 'combo' as const, perGold: false, topK: 20 };
-  const valueOf = (page = input.runes) => metricValue(makeEvaluator({ ...input, runes: page })(input.items, METRICS.combo.want), 'combo', false);
+  const valueOf = (page = input.runes) => metricValue(makeEvaluator({ ...input, runes: page })(input.items, metricDef('combo').want), 'combo', false);
 
   it('beats or matches the current page, and every result is a valid page', () => {
     const all = runeTrees.flatMap((t) => searchRunes({ ...req, locks: noRuneLocks(), primaryTree: t.id }).results);

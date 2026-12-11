@@ -171,12 +171,47 @@ so Liandry's never needs to know about Tahm Kench.
 
 ### 4.5 Metrics
 
-A registry of `{ id, label, evaluate(result) → number, format }`. Current metrics are
-combo damage, DPS (long-run), eHP, **DPS × eHP** and **Combo × eHP**. The two products
-are proportional to the damage you deal before dying for a fixed enemy damage rate
-(sustained or burst). Each is a product of quantities that only grow with stats, so
-dominance pruning stays exact; Combo × eHP inherits the combo's exact timing stats. **Per gold** is a toggle that
-divides any metric by build cost (× 1000).
+A metric is an **expression** over metric variables (`model/metrics.ts`,
+`model/metricExpr.ts`): `combo`, `dps * ehp`, `pow(combo, 0.6) * pow(ehp, 0.4)`,
+`sehp + 2 * allyHps`, `armor + mr`. Presets are just named expressions (Combo, DPS, eHP,
+eHP + sustain, Healing & shielding / s, DPS × eHP, Combo × eHP). **Per gold** divides any
+metric by build cost (× 1000).
+
+- **Variables.** Results: `combo`, `dps`, `ehp`, `sehp` (eHP + sustain), `hps` /
+  `selfHps` / `allyHps` (healing and shielding per second in the DPS rotation),
+  `comboHeal` (healing and shielding in the combo). Stats: every stat-sheet key (`ap`,
+  `armor`, `mr`, `moveSpeed`…), `aps` (attacks per second) and `ms` (final movement speed
+  with the game's soft caps).
+- **Language.** `+ - * / ^`, parentheses, `pow sqrt log exp abs min max`. A hand-written
+  parser (no eval) compiles to closures over the evaluation: a bare variable compiles to its
+  own getter and `a * b` to one multiplication, so presets cost nothing extra; only custom
+  expressions get a finite-value guard.
+- **What gets computed.** Each variable declares what it needs (combo sim, DPS sim, eHP, or
+  only the stat sheet); an expression computes only those. Stat-only metrics skip simulation.
+- **Pruning.** Dominance pruning is exact only for metrics that never decrease as a variable
+  grows. A monotonicity analysis of the expression tree (sign tracking through `+ - * /`,
+  powers with constant exponents, monotone functions) decides it; otherwise pruning is off
+  for that search. Variables also add their stats to the relevant set (life steal and omnivamp
+  for healing; a stat variable its own stat), and combo variables add the combo's exact timing
+  stats.
+- **Healing and shielding.** The simulator records heals and shields (`sim.heal`,
+  `sim.shield`) as breakdown rows typed `heal` / `shield`, on yourself or an ally; damage
+  totals skip them. Heal and shield power scales effect heals (not life steal or omnivamp);
+  healing and shielding received (Spirit Visage) scales what you receive. Life steal (basic
+  attacks and their on-hits) and omnivamp (all damage) heal from damage dealt. Your own health
+  isn't simulated, so there's no overheal cap. Modeled sources: life steal, omnivamp, Grasp,
+  Conqueror, Fleet Footwork, Taste of Blood, Font of Life (self and ally), Sundered Sky, Dusk and
+  Dawn, Eclipse, Redemption (ally), Tahm Kench's Tongue Lash and Devour on an ally. Other kits'
+  heals are not wired yet.
+- **eHP + sustain** = eHP with the health pool raised by your own healing and shielding per
+  second (DPS rotation) × the fight length setting: each restored point of health is worth
+  eHP / pool. Shields already counted as eHP defense contributions (Eclipse with its eHP
+  option on) are marked `inEhp` and left out, so they aren't counted twice.
+- **UI.** One metric picker (Simulate and Optimize): presets, a damage-vs-tankiness balance
+  slider (`pow(damage, w) * pow(tank, 1 − w)`), a multiply builder (an exponent per result
+  variable) and the expression box. Simulate shows the chosen metric's value and the base
+  values (Combo, DPS, eHP, eHP+, HPS), and only the config and breakdown cards the metric's
+  variables use.
 
 **Damage model: Simulated or Analytical** (global toggle; it applies to Simulate and Optimize).
 
@@ -282,6 +317,11 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
   subsets, then a dynamic program over subsets. It picks the order that maximizes the
   metric averaged over gold spent (items owned count until the next purchase), which
   equals the time average at a steady gold income. Exact; 64 evaluations for 6 items.
+  With **components** on, each step from one set of finished items to the next also picks
+  the best way to buy that item's components (recipe tree from the item data, a dynamic
+  program over which parts are bought; parts' stats count while held), with what's held
+  capped at 6 inventory slots; the item can always be bought outright for its remaining price,
+  as the shop does when parts don't fit. Buying an item uses up the owned parts it's built from.
 - **Stat values** (`model/statValue.ts`): the metric gain from 1000 gold of each stat
   added to the build as item stats. Gold per point comes from the basic items (Long
   Sword, Amplifying Tome…); mixed items pay for their other stats first (Serrated Dirk).
@@ -353,12 +393,13 @@ that aren't on screen.
   the item's details.
 - **Left sidebar: setup.** My champion (level, ability ranks), enemy (icon picker, level,
   bonus armor/MR/HP, starting HP %), and the rune page.
-- **Simulate**: item slots plus the settings of the items in the build. Five metric
-  tiles (Combo, DPS, eHP, and the DPS × eHP and Combo × eHP products); clicking one selects it, and below it shows that metric's config (combo
-  sequence / DPS rotation priority / incoming damage split) and its detail (damage
-  breakdown or eHP breakdown). The stat sheet sits alongside, with a Totals / Value
+- **Simulate**: item slots plus the settings of the items in the build. The metric picker
+  with the chosen metric's value and the base values (Combo, DPS, eHP, eHP+, HPS); below, the
+  config the metric uses (combo sequence / DPS rotation priority / incoming damage split and
+  fight length) and its detail (damage, eHP and healing breakdowns). The stat sheet sits alongside, with a Totals / Value
   switch (Value: what 1000 gold of each stat adds to the selected metric). The Items
-  card's **Build order** button shows the best purchase order and can reorder the slots.
+  card's **Build order** button shows the best purchase order (optionally through
+  components) and can reorder the slots.
 - **Optimize**: what to choose (Items, Runes for the current build, or Items + runes),
   then mode, metric, total or per gold, item slots. Rune targets add a Runes card to the
   side column: the current page, where clicking a part locks it. There are three item

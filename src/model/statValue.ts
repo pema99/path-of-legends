@@ -2,7 +2,7 @@ import { getItem } from '../data';
 import { statsToBlock } from '../engine/stats';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
-import { METRICS, metricValue, type MetricId } from './metrics';
+import { metricDef, metricValue, type MetricId } from './metrics';
 import type { CalcInput } from './types';
 
 /**
@@ -68,7 +68,7 @@ export interface StatValueRow {
 export function statValues(req: StatValueRequest): { base: number; gold: number; rows: StatValueRow[] } {
   const gold = req.gold ?? 1000;
   const evaluator = makeEvaluator(req.input);
-  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const want = { ...metricDef(req.metric).want, mode: req.mode };
   const value = (extra?: Parameters<typeof evaluator>[2]) => metricValue(evaluator(req.input.items, want, extra), req.metric, false);
   const base = value();
   const prices = statGoldValues();

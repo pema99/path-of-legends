@@ -25,7 +25,7 @@
  * Per-action damage comes from the simulator, so every item/rune behavior is respected
  * without a second hand-written formula per effect.
  */
-import { Simulator, windupTime, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
+import { isRestore, rowKey, Simulator, windupTime, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
 import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../engine/types';
 
 /** Mid-combat start time: well past every in-combat ramp. */
@@ -101,14 +101,14 @@ function autoTerm(cfg: SimConfig) {
 
 /** Per-source difference a − b − c (an interaction's extra damage). */
 function minus(a: Rows, ...others: Rows[]): Rows {
-  const map = new Map<string, BreakdownRow>(a.map((r) => [r.source, { ...r }]));
+  const map = new Map<string, BreakdownRow>(a.map((r) => [rowKey(r), { ...r }]));
   for (const rows of others)
     for (const r of rows) {
-      const m = map.get(r.source) ?? { ...r, total: 0, raw: 0, count: 0 };
+      const m = map.get(rowKey(r)) ?? { ...r, total: 0, raw: 0, count: 0 };
       m.total -= r.total;
       m.raw -= r.raw;
       m.count -= r.count;
-      map.set(r.source, m);
+      map.set(rowKey(r), m);
     }
   return [...map.values()];
 }
@@ -155,11 +155,11 @@ function merge(parts: { rows: Rows; scale: number }[]): Rows {
   const map = new Map<string, BreakdownRow>();
   for (const { rows, scale } of parts)
     for (const r of rows) {
-      const m = map.get(r.source) ?? { ...r, total: 0, raw: 0, count: 0 };
+      const m = map.get(rowKey(r)) ?? { ...r, total: 0, raw: 0, count: 0 };
       m.total += r.total * scale;
       m.raw += r.raw * scale;
       m.count += r.count * scale;
-      map.set(r.source, m);
+      map.set(rowKey(r), m);
     }
   return [...map.values()];
 }
@@ -230,7 +230,7 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     }
   }
   const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => b.total - a.total);
-  const dps = breakdown.reduce((s, r) => s + r.total, 0);
+  const dps = breakdown.reduce((s, r) => s + (isRestore(r) ? 0 : r.total), 0);
   // Expressed per second: duration 1 so totals read as DPS.
   return { total: dps, duration: 1, dps, breakdown, timeline: [], notes: [] };
 }

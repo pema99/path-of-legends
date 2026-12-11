@@ -6,7 +6,7 @@ import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
 import { DEFAULT_CHAMPION, initialInput, recommendedRunes } from '../model/defaults';
 import type { EvalMode } from '../model/evaluate';
-import type { MetricId } from '../model/metrics';
+import { LEGACY_METRICS, type MetricId } from '../model/metrics';
 import type { OptimizeResponse } from '../model/optimizer';
 import { autoRanks } from '../model/ranks';
 import { noRuneLocks, type RuneLocks, type RuneSearchResponse } from '../model/runeSearch';
@@ -210,7 +210,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 9,
+      version: 10,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -226,6 +226,8 @@ export const useStore = create<State>()(
         if (version < 6 && s.optimizer) s.optimizer.pool = s.optimizer.pool.filter((id) => id !== 1001);
         // v8: more results kept per run.
         if (version < 8 && s.optimizer) s.optimizer.topK = 500;
+        // v10: metrics are expressions (old ids for products map to theirs).
+        if (version < 10 && s.optimizer) s.optimizer = { ...s.optimizer, metric: LEGACY_METRICS[s.optimizer.metric] ?? s.optimizer.metric };
         // v9: rune optimization.
         if (version < 9 && s.optimizer) s.optimizer = { ...s.optimizer, target: 'items', runeLocks: noRuneLocks() };
         // v7: drop items that are no longer buildable (un-upgraded Boots were removed entirely).

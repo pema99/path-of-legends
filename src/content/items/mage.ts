@@ -494,13 +494,14 @@ const duskRepeatState = simState(() => ({ captureAt: -1 }));
 const duskSpellblade = magicSpellblade(2510, 'Dusk and Dawn', 0.75, 0.1, {
   onProc: (sim) => {
     sim.state(duskRepeatState).captureAt = sim.t;
+    // "heals you for 10% AP (+ 3% bonus health)"
+    sim.heal(0.1 * sim.sheet.total.ap + 0.03 * (sim.sheet.total.health - sim.sheet.base.health), { source: 'Dusk and Dawn', effectId: 'item:2510' });
   },
 });
 export const duskAndDawn: ItemBehavior = {
   id: 2510,
   notes: [
     'The repeat application re-deals the on-hit damage of the empowered attack (same amounts, 0.2 s later); side effects such as stacks are not repeated, nor are once-per-cooldown procs.',
-    'The heal is not part of any metric.',
   ],
   hooks: {
     ...duskSpellblade,

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { kits } from '../../content/champions';
 import { itemEffect, itemInfo } from '../../content/items';
 import { icons, runesById } from '../../data';
-import type { BreakdownRow, SimResult } from '../../engine/sim';
+import { isRestore, type BreakdownRow, type SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
-import { METRIC_LIST, type MetricId } from '../../model/metrics';
+import { BASE_METRICS, metricDef, type MetricId } from '../../model/metrics';
+import { MetricPicker } from './MetricPicker';
 import { useStore } from '../store';
 import { groupLabel } from '../../content/items/groups';
 import { groupConflict } from '../../model/optimizer';
@@ -20,8 +21,11 @@ const fmt = (n: number, d = 0) =>
   Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '∞';
 
 export function SimulateView({ ev }: { ev: Evaluation }) {
-  const { input, setItems, optimizer, setOptimizer } = useStore();
+  const { input, setItems, optimizer } = useStore();
   const metric = optimizer.metric;
+  const def = metricDef(metric);
+  const uses = (...v: string[]) => def.vars.some((x) => v.includes(x));
+  const value = def.get(ev);
   const conflict = groupConflict(input.items);
   const [showOrder, setShowOrder] = useState(false);
 
@@ -56,26 +60,37 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
         </div>
       </section>
 
-      <div className="tiles">
-        {METRIC_LIST.map((m) => {
-          const v = m.get(ev);
-          return (
-            <button key={m.id} className={`tile ${metric === m.id ? 'active' : ''}`} onClick={() => setOptimizer({ metric: m.id })}>
-              <div className="label">{m.label}</div>
-              <div className="value num">{fmt(v, m.digits)}</div>
-              <div className="sub num">{ev.cost > 0 ? `${fmt((v / ev.cost) * 1000, 1)} / 1000 g` : ' '}</div>
-            </button>
-          );
-        })}
-      </div>
+      <section className="card">
+        <div className="body">
+          <div className="metric-bar">
+            <div className="metric-main">
+              <MetricPicker />
+              <span className="value num">{fmt(value, def.digits)}</span>
+              {ev.cost > 0 && <span className="sub num">{fmt((value / ev.cost) * 1000, 1)} / 1000 g</span>}
+            </div>
+            <div className="base-values">
+              {BASE_METRICS.map((id) => {
+                const m = metricDef(id);
+                return (
+                  <div key={id} className="base-value">
+                    <span className="k">{m.short}</span>
+                    <span className="v num">{fmt(m.get(ev), m.digits)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="layout sim">
         <div className="stack">
           <MetricConfig metric={metric} combo={ev.combo} />
-          {metric !== 'ehp' && (
-            <Breakdown sim={metric === 'combo' || metric === 'comboEhp' ? ev.combo! : ev.dps!} perSecond={metric === 'dps' || metric === 'dpsEhp'} />
-          )}
-          {(metric === 'ehp' || metric === 'dpsEhp' || metric === 'comboEhp') && <EhpCard ev={ev} />}
+          {uses('combo') && ev.combo && <Breakdown sim={ev.combo} />}
+          {uses('dps') && ev.dps && <Breakdown sim={ev.dps} perSecond />}
+          {uses('ehp', 'sehp') && <EhpCard ev={ev} />}
+          {uses('hps', 'selfHps', 'allyHps', 'sehp') && ev.dps && <HealingCard sim={ev.dps} perSecond />}
+          {uses('comboHeal') && ev.combo && <HealingCard sim={ev.combo} />}
         </div>
         <div className="stack">
           <StatSheetCard ev={ev} metric={metric} />
@@ -161,7 +176,8 @@ function effectIcon(row: BreakdownRow): string | null {
 function Breakdown({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) {
   // DPS view: per-source damage per second and hits per second over the measurement window.
   const scale = perSecond ? 1 / sim.duration : 1;
-  const max = Math.max(1, ...sim.breakdown.map((r) => r.total));
+  const rows = sim.breakdown.filter((r) => !isRestore(r));
+  const max = Math.max(1, ...rows.map((r) => r.total));
   return (
     <section className="card">
       <header>
@@ -189,7 +205,7 @@ function Breakdown({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) 
             </tr>
           </thead>
           <tbody>
-            {sim.breakdown.map((r) => {
+            {rows.map((r) => {
               const src = effectIcon(r);
               return (
                 <tr key={r.source}>
@@ -350,6 +366,60 @@ function EhpCard({ ev }: { ev: Evaluation }) {
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+  );
+}
+
+/** Healing and shielding per source, on you and on allies. */
+function HealingCard({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }) {
+  const scale = perSecond ? 1 / (sim.duration || 1) : 1;
+  const rows = sim.breakdown.filter(isRestore);
+  const total = rows.reduce((s, r) => s + r.total, 0);
+  const max = Math.max(1e-9, ...rows.map((r) => r.total));
+  return (
+    <section className="card">
+      <header>
+        {perSecond ? 'Healing & shielding per second' : 'Healing & shielding'}
+        <span className="spacer" />
+        <span className="num meta">{fmt(total * scale, perSecond ? 1 : 0)}</span>
+      </header>
+      <div className="body">
+        {rows.length === 0 ? (
+          <div className="empty" style={{ padding: 16 }}>
+            –
+          </div>
+        ) : (
+          <table className="t fixed">
+            <colgroup>
+              <col />
+              <col style={{ width: 64 }} />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 60 }} />
+              <col style={{ width: 110 }} />
+            </colgroup>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.source + (r.ally ? ':ally' : '')}>
+                  <td>
+                    <span className="row">
+                      <span>{r.source}</span>
+                      <span className="dim small">{r.type === 'shield' ? 'shield' : 'heal'}</span>
+                    </span>
+                  </td>
+                  <td className="small dim">{r.ally ? 'Ally' : 'Self'}</td>
+                  <td className="r num">{fmt(r.total * scale, perSecond ? 1 : 0)}</td>
+                  <td className="r num dim">{fmt((r.total / Math.max(1e-9, total)) * 100, 1)}</td>
+                  <td>
+                    <div className="share">
+                      <div style={{ width: `${(r.total / max) * 100}%`, background: r.type === 'shield' ? 'var(--ink-2)' : 'var(--teal)' }} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </section>
   );

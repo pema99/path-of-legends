@@ -3,7 +3,7 @@ import { buyableBy, itemInfo } from '../content/items';
 import { getItem } from '../data';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
-import { ALL_METRICS_WANT, METRIC_LIST, METRICS, metricValue, type MetricId } from './metrics';
+import { ALL_METRICS_WANT, baseMetrics, metricDef, metricValue, type MetricId } from './metrics';
 import type { CalcInput } from './types';
 
 export interface OptimizeRequest {
@@ -26,7 +26,7 @@ export interface BuildResult {
   items: number[];
   cost: number;
   value: number;
-  metrics: Record<MetricId, number>;
+  metrics: Record<string, number>;
 }
 
 export interface OptimizeResponse {
@@ -156,9 +156,12 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
     (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
   );
 
-  const metric = METRICS[req.metric];
+  const metric = metricDef(req.metric);
+  if (metric.error) return { ...empty, error: `Metric: ${metric.error}` };
   const evaluator = makeEvaluator(req.input);
-  const usePruning = req.pruning !== false && !evaluator.runeIds.includes(JACK_OF_ALL_TRADES);
+  // Dominance needs a metric that never drops as stats grow: custom expressions with
+  // subtraction or division by a variable turn pruning off.
+  const usePruning = req.pruning !== false && metric.monotone && !evaluator.runeIds.includes(JACK_OF_ALL_TRADES);
   const relevant: StatKey[] = metric.relevantStats;
   const exact = relevant.map((s) => metric.exactStats.includes(s));
   const relevantSet = new Set<StatKey>(relevant);
@@ -170,7 +173,8 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
     const b = info?.behavior;
     // Hooks and actives both add damage beyond the stat vector, so either makes it non-linear.
     const damageLinear = !b?.hooks && !b?.active;
-    let linear = metric.kind === 'damage' ? damageLinear : metric.kind === 'ehp' ? !b?.defense : damageLinear && !b?.defense;
+    let linear =
+      metric.kind === 'damage' ? damageLinear : metric.kind === 'ehp' ? !b?.defense : metric.kind === 'stats' ? true : damageLinear && !b?.defense;
     for (const m of evaluator.itemModifiers(id)) {
       if (!relevantSet.has(m.stat)) continue;
       const constantAdd = m.op === 'add' && typeof m.value === 'number' && (m.stage ?? 1) <= 1;
@@ -236,7 +240,7 @@ function screenCandidates(
   candidates: number[],
   k: number,
 ): Set<number> {
-  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const want = { ...metricDef(req.metric).want, mode: req.mode };
   const score = (items: number[]) => metricValue(evaluator(items, want), req.metric, req.perGold);
   const fits = (set: number[], id: number) => {
     const used = new Set(set.flatMap(groupsFor));
@@ -299,7 +303,7 @@ export function optimize(
   if (plan.error) return { results: [], evaluated: 0, method: 'exhaustive', error: plan.error };
   const { locked, candidates, dominators, k, total } = plan;
 
-  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const want = { ...metricDef(req.metric).want, mode: req.mode };
   const evalItems = makeEvaluator(req.input);
   let evaluated = 0;
   const score = (ids: number[]) => {
@@ -394,7 +398,7 @@ export function optimize(
 
   const results: BuildResult[] = top.items.map(({ value, ids }) => {
     const e = evalItems(ids, { ...ALL_METRICS_WANT, mode: req.mode });
-    const metrics = Object.fromEntries(METRIC_LIST.map((m) => [m.id, m.get(e)])) as Record<MetricId, number>;
+    const metrics = baseMetrics(e);
     return { items: ids, cost: e.cost, value, metrics };
   });
   return { results, evaluated, method, pruned: plan.pruned };

@@ -6,6 +6,16 @@ import type { OptionDef, OptionValue } from '../engine/types';
  */
 export const GLOBAL_SETTINGS: OptionDef[] = [
   {
+    id: 'fightLength',
+    label: 'Fight length (s)',
+    type: 'number',
+    default: 10,
+    min: 1,
+    max: 60,
+    step: 1,
+    help: 'eHP + sustain counts your own healing and shielding over this long.',
+  },
+  {
     id: 'gameMinute',
     label: 'Game time (minutes)',
     type: 'number',

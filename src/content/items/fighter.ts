@@ -124,7 +124,7 @@ export const sunderedSky: ItemBehavior = {
   id: 6610,
   notes: [
     'The empowered crit is added on top of the attack’s expected crit damage, never lowering it (with crit chance above 80% the game may deal slightly less).',
-    'The heal and the excess-heal bonus health are not part of any metric.',
+    'The excess-heal bonus health is not part of any metric.',
   ],
   hooks: {
     onAttack(sim, hit) {
@@ -139,6 +139,9 @@ export const sunderedSky: ItemBehavior = {
       const expected = 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
       const extra = Math.max(0, 0.8 * critDamage - expected) * s.ad;
       hit.addOnHit({ source: 'Sundered Sky', effectId: SUNDERED_SKY, type: 'physical', raw: extra, tags: ITEM_PROC });
+      // Heal: 90% (melee) / 45% (ranged) base AD + 4% missing health ("My current health" setting).
+      const missing = Math.max(0, 1 - sim.setting<number>('selfHealthPct') / 100) * s.health;
+      sim.heal((sim.isMelee ? 0.9 : 0.45) * sim.sheet.base.ad + 0.04 * missing, { source: 'Sundered Sky', effectId: SUNDERED_SKY });
     },
   },
 };
@@ -293,6 +296,9 @@ function eclipseStack(sim: SimApi) {
     raw: (sim.isMelee ? 0.08 : 0.05) * sim.target.maxHp,
     tags: ITEM_PROC,
   });
+  // The shield; with the eHP option on it's already part of eHP, so eHP + sustain skips it.
+  const ad = bonus(sim.sheet, 'ad');
+  sim.shield(sim.isMelee ? 150 + 0.4 * ad : 75 + 0.2 * ad, { source: 'Eclipse', effectId: ECLIPSE, inEhp: sim.opt<boolean>(ECLIPSE, 'shield') });
 }
 export const eclipse: ItemBehavior = {
   id: 6692,

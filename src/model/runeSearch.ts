@@ -1,7 +1,7 @@
 import { runeEffect, SHARD_ROWS } from '../content/runes';
 import { runeTrees, type RuneData } from '../data';
 import { makeEvaluator, type EvalMode } from './evaluate';
-import { ALL_METRICS_WANT, METRIC_LIST, METRICS, metricValue, type MetricId } from './metrics';
+import { ALL_METRICS_WANT, baseMetrics, metricDef, metricValue, type MetricId } from './metrics';
 import type { CalcInput, RunePage } from './types';
 
 /**
@@ -129,7 +129,7 @@ export interface RuneSearchRequest {
 export interface RuneResult {
   page: RunePage;
   value: number;
-  metrics: Record<MetricId, number>;
+  metrics: Record<string, number>;
 }
 
 export interface RuneSearchResponse {
@@ -155,7 +155,7 @@ export function searchRunes(req: RuneSearchRequest, onProgress?: (done: number, 
   const prim = primaryParts(page0, locks, req.primaryTree);
   const sec = secondaryParts(page0, locks, req.primaryTree);
   const shards = shardOptions(page0, locks);
-  const want = { ...METRICS[req.metric].want, mode: req.mode };
+  const want = { ...metricDef(req.metric).want, mode: req.mode };
 
   const cache = new Map<string, number>();
   let done = 0;
@@ -204,7 +204,7 @@ export function searchRunes(req: RuneSearchRequest, onProgress?: (done: number, 
     .slice(0, req.topK)
     .map(({ page, value }) => {
       const e = makeEvaluator({ ...req.input, runes: page })(req.items, { ...ALL_METRICS_WANT, mode: req.mode });
-      return { page, value, metrics: Object.fromEntries(METRIC_LIST.map((m) => [m.id, m.get(e)])) as Record<MetricId, number> };
+      return { page, value, metrics: baseMetrics(e) };
     });
   return { results, evaluated: done };
 }

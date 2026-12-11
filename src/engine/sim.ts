@@ -17,6 +17,7 @@ import {
   type Effect,
   type Modifier,
   type OptionValue,
+  type RestoreOpts,
   type SimApi,
   type SimHooks,
   type SimStateKey,
@@ -71,11 +72,34 @@ export interface SimConfig {
 export interface BreakdownRow {
   source: string;
   effectId: string;
-  type: DealtDamage['type'];
+  /** Damage type, or a heal / shield (see `isRestore`). */
+  type: DealtDamage['type'] | 'heal' | 'shield';
   slot?: string;
   total: number;
   raw: number;
   count: number;
+  /** Heals and shields: on an ally. */
+  ally?: boolean;
+  /** Heals and shields already counted in eHP (left out of eHP with sustain). */
+  inEhp?: boolean;
+}
+
+/** Heal and shield rows (they share the breakdown with damage; damage totals skip them). */
+export const isRestore = (r: Pick<BreakdownRow, 'type'>) => r.type === 'heal' || r.type === 'shield';
+
+/** A row's identity: its source, plus type and target for heals and shields (Grasp deals damage and heals). */
+export const rowKey = (r: Pick<BreakdownRow, 'source' | 'type' | 'ally'>) => (isRestore(r) ? `${r.type}${r.ally ? '>ally' : ''}\u0000${r.source}` : r.source);
+
+/** Healing and shielding in a result, split by target. */
+export function restoreTotals(rows: BreakdownRow[]) {
+  const t = { selfHeal: 0, selfShield: 0, allyHeal: 0, allyShield: 0, sustain: 0 };
+  for (const r of rows) {
+    if (!isRestore(r)) continue;
+    if (r.type === 'heal') t[r.ally ? 'allyHeal' : 'selfHeal'] += r.total;
+    else t[r.ally ? 'allyShield' : 'selfShield'] += r.total;
+    if (!r.ally && !r.inEhp) t.sustain += r.total;
+  }
+  return t;
 }
 
 export interface SimResult {
@@ -297,20 +321,31 @@ class TaperedWindow {
   }
   add(inst: DamageInstance, final: number, time: number) {
     if (time <= this.from || time >= this.to) return;
+    const w = this.weight(time);
+    this.total += w * final;
+    this.breakdown.add(inst, w * final, w * inst.raw, w);
+  }
+  /** A heal or shield: same weighting, not part of the damage total. */
+  addRestore(row: RestoreRow, amount: number, time: number) {
+    if (time <= this.from || time >= this.to) return;
+    const w = this.weight(time);
+    this.breakdown.addRestore(row, w * amount, w);
+  }
+  private weight(time: number) {
     if (time !== this.lastTime) {
       const s = Math.sin((Math.PI * (time - this.from)) / this.span);
       this.lastWeight = s * s;
       this.lastTime = time;
     }
-    const w = this.lastWeight;
-    this.total += w * final;
-    this.breakdown.add(inst, w * final, w * inst.raw, w);
+    return this.lastWeight;
   }
   /** ∫ sin² over the span = span / 2: the window's effective duration. */
   get duration() {
     return this.span / 2;
   }
 }
+
+type RestoreRow = Pick<BreakdownRow, 'source' | 'effectId' | 'slot' | 'ally' | 'inEhp'> & { type: 'heal' | 'shield' };
 
 /** Damage totals per breakdown source, in order of first hit. */
 class Breakdown {
@@ -323,6 +358,17 @@ class Breakdown {
     }
     row.total += total;
     row.raw += raw;
+    row.count += count;
+  }
+  addRestore(r: RestoreRow, amount: number, count: number) {
+    const key = rowKey(r);
+    let row = this.rows.get(key);
+    if (!row) {
+      row = { source: r.source, effectId: r.effectId, type: r.type, slot: r.slot, total: 0, raw: 0, count: 0, ally: r.ally, inEhp: r.inEhp };
+      this.rows.set(key, row);
+    }
+    row.total += amount;
+    row.raw += amount;
     row.count += count;
   }
   /** Rows by total damage, largest first. */
@@ -682,6 +728,12 @@ export class Simulator implements SimApi {
     // Combo mode: running per-source totals.
     else this.breakdown.add(inst, final, inst.raw, 1);
 
+    // Life steal (basic attacks and their on-hits) and omnivamp (all damage) heal you.
+    const s = this.sheet.total;
+    if (s.lifeSteal > 0 && (inst.tags.includes('basic') || inst.tags.includes('onHit')))
+      this.restore('heal', (final * s.lifeSteal) / 100, LIFE_STEAL);
+    if (s.omnivamp > 0) this.restore('heal', (final * s.omnivamp) / 100, OMNIVAMP);
+
     if (this.damageHooks.length) {
       const dealt: DealtDamage = {
         source: inst.source,
@@ -699,6 +751,27 @@ export class Simulator implements SimApi {
       for (const h of this.damageHooks) h(this, dealt);
     }
     return final;
+  }
+
+  heal(amount: number, opts: RestoreOpts) {
+    this.restore('heal', amount, opts);
+  }
+  shield(amount: number, opts: RestoreOpts) {
+    this.restore('shield', amount, opts);
+  }
+  /**
+   * Record a heal or shield: heal and shield power scales effects (not life steal / omnivamp),
+   * and healing and shielding *received* (Spirit Visage) scales what you get yourself.
+   */
+  private restore(type: 'heal' | 'shield', amount: number, opts: RestoreOpts) {
+    if (!(amount > 0)) return;
+    const s = this.sheet.total;
+    let v = amount;
+    if (opts.power !== false) v *= 1 + s.healShieldPower / 100;
+    if (!opts.ally) v *= 1 + s.shieldReceived / 100;
+    const row: RestoreRow = { type, source: opts.source, effectId: opts.effectId, slot: opts.slot, ally: opts.ally, inEhp: opts.inEhp };
+    if (this.window) this.window.addRestore(row, v, this.t);
+    else this.breakdown.addRestore(row, v, 1);
   }
 
   // ------------------------------------------------------------ internals
@@ -1022,6 +1095,8 @@ export function windupTime(c: Pick<SimConfig, 'windupFraction' | 'windupModifier
   return c.windupModifier == null || c.baseWindup == null ? w : c.baseWindup + (w - c.baseWindup) * c.windupModifier;
 }
 
+const LIFE_STEAL: RestoreOpts = { source: 'Life steal', effectId: 'stat:lifeSteal', power: false };
+const OMNIVAMP: RestoreOpts = { source: 'Omnivamp', effectId: 'stat:omnivamp', power: false };
 const BASIC_TAGS: DamageInstance['tags'] = ['basic'];
 /** An empowered attack that is also spell damage. */
 const BASIC_SPELL_TAGS: DamageInstance['tags'] = ['basic', 'ability'];

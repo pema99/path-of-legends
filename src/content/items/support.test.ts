@@ -5,8 +5,9 @@ import { evaluate } from '../../model/evaluate';
 import { itemEffect, itemInfo } from './index';
 import { redemption } from './support';
 
-const row = (rows: { source: string; raw: number; total: number; count: number }[], source: string) =>
-  rows.find((r) => r.source === source);
+/** A damage row (heal / shield rows can share the source name). */
+const row = (rows: { source: string; raw: number; total: number; count: number; type?: string }[], source: string) =>
+  rows.find((r) => r.source === source && r.type !== 'heal' && r.type !== 'shield');
 
 describe('support items', () => {
   it('every support item has a behavior; ally-only items are statsComplete', () => {
@@ -88,6 +89,8 @@ describe('support items', () => {
         delay = d;
         fn();
       },
+      level: 18,
+      heal: () => {},
       deal: (inst: { raw: number; type: string }) => {
         dealt.push(inst);
         return inst.raw;

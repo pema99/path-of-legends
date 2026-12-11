@@ -7,6 +7,7 @@ const SHIELD_BASH = rid(8401);
 
 const graspState = simState((sim) => ({ readyAt: sim.opt<boolean>(rid(8437), 'charged') ? 0 : 4 }));
 const aftershockState = simState(() => ({ readyAt: 0 }));
+const fontState = simState(() => ({ readyAt: 0 }));
 const shieldBashState = simState((sim) => ({ readyAt: sim.opt<boolean>(SHIELD_BASH, 'charged') ? 0 : Infinity }));
 
 export const resolve: Record<number, RuneBehavior> = {
@@ -16,7 +17,7 @@ export const resolve: Record<number, RuneBehavior> = {
       { id: 'stacks', label: 'Permanent health procs so far', type: 'number', default: 15, min: 0, max: 200, step: 1, affects: ['damage', 'ehp'] },
       { id: 'charged', label: 'Charged at fight start', type: 'boolean', default: true, affects: ['damage'] },
     ],
-    notes: ['Re-charges after 4 s of continuous combat. The heal is not part of any metric yet.'],
+    notes: ['Re-charges after 4 s of continuous combat.'],
     modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stacks') * (ctx.isMelee ? 5 : 2), kind: 'rune' }],
     hooks: {
       onAttack(sim, hit) {
@@ -30,6 +31,8 @@ export const resolve: Record<number, RuneBehavior> = {
           raw: (sim.isMelee ? 0.035 : 0.014) * sim.sheet.total.health,
           tags: ['onHit', 'rune', 'proc'],
         });
+        // "heal you for 1.3% (melee) / 0.52% (ranged) of your maximum health"
+        sim.heal((sim.isMelee ? 0.013 : 0.0052) * sim.sheet.total.health, { source: 'Grasp of the Undying', effectId: rid(8437) });
       },
     },
   },
@@ -81,7 +84,21 @@ export const resolve: Record<number, RuneBehavior> = {
     },
   },
   8446: notesOnly('Turret damage: structures are not part of any metric.'),
-  8463: notesOnly('Heal on slowing or immobilizing a champion: healing is not part of any metric.'),
+  // Font of Life: "Slowing or immobilizing an enemy champion heals you and the nearest and most wounded
+  // allied champion within 1000 units for 10–50 (ranged: 70%)" (level). 20 s cooldown.
+  8463: {
+    hooks: {
+      onCC(sim, kind) {
+        if (kind !== 'slow' && !isImmobilize(kind)) return;
+        const st = sim.state(fontState);
+        if (sim.t < st.readyAt) return;
+        st.readyAt = sim.t + 20;
+        const heal = byLevel(10, 50, sim.level) * (sim.isMelee ? 1 : 0.7);
+        sim.heal(heal, { source: 'Font of Life', effectId: rid(8463) });
+        sim.heal(heal, { source: 'Font of Life', effectId: rid(8463), ally: true });
+      },
+    },
+  },
   // Shield Bash: "Whenever you gain a shield, your next attack against an enemy champion is
   // empowered to deal 5–30 (+2.5% bonus health) (+15% shield amount) bonus adaptive damage on-hit."
   8401: {

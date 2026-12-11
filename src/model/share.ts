@@ -11,7 +11,7 @@ import { SHARDS } from '../content/runes';
 import { champions, runesById, TARGET_DUMMY } from '../data';
 import type { AbilitySlot } from '../engine/types';
 import type { EvalMode } from './evaluate';
-import { METRICS, type MetricId } from './metrics';
+import { metricDef, type MetricId } from './metrics';
 import type { CalcInput } from './types';
 
 export interface SharedSetup {
@@ -102,7 +102,7 @@ function sanitize(raw: Partial<SharedSetup> & { v?: number }, fallback: SharedSe
     maxOrder: Array.isArray(raw.maxOrder) && raw.maxOrder.every((s) => slots.includes(s)) ? raw.maxOrder : [...kit.defaultMaxOrder],
     autoRanks: typeof raw.autoRanks === 'boolean' ? raw.autoRanks : fallback.autoRanks,
     mode: raw.mode === 'expr' ? 'expr' : 'sim',
-    metric: raw.metric && raw.metric in METRICS ? raw.metric : fallback.metric,
+    metric: typeof raw.metric === 'string' && !metricDef(raw.metric).error ? raw.metric : fallback.metric,
   };
 }
 

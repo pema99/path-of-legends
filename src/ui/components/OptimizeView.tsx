@@ -2,7 +2,8 @@ import { isMeleeAt } from '../../content/champions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
 import { groupLabel } from '../../content/items/groups';
-import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
+import { BASE_METRICS, metricDef, type MetricId } from '../../model/metrics';
+import { MetricPicker } from './MetricPicker';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeItemsAndRunes, optimizeParallel, pool, runeSearchParallel } from '../../model/workerPool';
 import { useStore } from '../store';
@@ -116,13 +117,7 @@ export function OptimizeView() {
                 ]}
               />
             )}
-            <select value={optimizer.metric} onChange={(e) => setOptimizer({ metric: e.target.value as MetricId })}>
-                {METRIC_LIST.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+            <MetricPicker />
               <Seg
                 value={optimizer.perGold ? 'gold' : 'raw'}
                 onChange={(v) => setOptimizer({ perGold: v === 'gold' })}
@@ -248,14 +243,12 @@ function BothResults() {
   );
 }
 
-/** Context columns per ranked metric: the other base metrics, or a product's two factors. */
-const CONTEXT_METRICS: Record<MetricId, MetricId[]> = {
-  combo: ['dps', 'ehp'],
-  dps: ['combo', 'ehp'],
-  ehp: ['combo', 'dps'],
-  dpsEhp: ['dps', 'ehp'],
-  comboEhp: ['combo', 'ehp'],
-};
+/** Context columns: the base values the metric is built from, else two others (combo, DPS, eHP). */
+function contextFor(metric: MetricId): MetricId[] {
+  const used = metricDef(metric).vars.filter((v) => (BASE_METRICS as readonly string[]).includes(v));
+  if (used.length >= 2) return used.slice(0, 2);
+  return ['combo', 'dps', 'ehp'].filter((v) => v !== metricDef(metric).id).slice(0, 2);
+}
 
 function ResultsTable({
   results,
@@ -278,7 +271,7 @@ function ResultsTable({
   const same = (a: number[]) => a.length === current.length && a.every((x) => current.includes(x));
   // Narrow card: drop the context metric columns rather than squeezing the builds.
   const [cardRef, cardWidth] = useWidth<HTMLElement>();
-  const context = cardWidth < 760 ? [] : CONTEXT_METRICS[metric].map((id) => METRICS[id]);
+  const context = cardWidth < 760 ? [] : contextFor(metric).map((id) => metricDef(id));
   // Infinite scroll: render a page of rows, add another when the sentinel scrolls into view.
   const PAGE = 50;
   const [shown, setShown] = useState(PAGE);
@@ -320,7 +313,7 @@ function ResultsTable({
                 <tr>
                   <th>#</th>
                   <th>Build</th>
-                  <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
+                  <th>{perGold ? `${metricDef(metric).short} / 1000 g` : metricDef(metric).short}</th>
                   <th className="r">Cost</th>
                   {context.map((m) => (
                     <th key={m.id} className="r">
@@ -343,7 +336,7 @@ function ResultsTable({
                     </td>
                     <td className="valbar">
                       <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
-                      <span className="v num">{fmt(r.value, perGold ? 2 : METRICS[metric].digits)}</span>
+                      <span className="v num">{fmt(r.value, perGold ? 2 : metricDef(metric).digits)}</span>
                       {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
                     </td>
                     <td className="r">
@@ -376,11 +369,11 @@ function LevelResults() {
   const [cardRef, cardWidth] = useWidth<HTMLElement>();
   const wide = cardWidth >= 720;
   if (!sweepResult) return <EmptyResults />;
-  const digits = sweepResult.perGold ? 2 : METRICS[sweepResult.metric].digits;
+  const digits = sweepResult.perGold ? 2 : metricDef(sweepResult.metric).digits;
   return (
     <section className="card" ref={cardRef}>
       <header>
-        {METRICS[sweepResult.metric].label}
+        {metricDef(sweepResult.metric).label}
         {sweepResult.perGold ? ' / 1000 g' : ''} by level
       </header>
       <div className="body">
@@ -534,11 +527,11 @@ function OrderResults() {
   const [cardRef, cardWidth] = useWidth<HTMLElement>();
   const wide = cardWidth >= 720;
   if (!orderResult) return <EmptyResults />;
-  const digits = orderResult.perGold ? 2 : METRICS[orderResult.metric].digits;
+  const digits = orderResult.perGold ? 2 : metricDef(orderResult.metric).digits;
   return (
     <section className="card" ref={cardRef}>
       <header>
-        {METRICS[orderResult.metric].label}
+        {metricDef(orderResult.metric).label}
         {orderResult.perGold ? ' / 1000 g' : ''} by item count
       </header>
       <div className="body">

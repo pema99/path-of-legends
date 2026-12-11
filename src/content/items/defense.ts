@@ -21,7 +21,7 @@ export const warmogs: ItemBehavior = {
 // Spirit Visage. Boundless Vitality: "Increases all healing and shielding received by 25%."
 export const spiritVisage: ItemBehavior = {
   id: 3065,
-  notes: ['The healing part is not part of any metric; the shielding part strengthens every self-shield in eHP.'],
+  notes: ['Strengthens every self-shield in eHP and every heal and shield you receive in a fight.'],
   modifiers: () => [{ stat: 'shieldReceived', op: 'add', value: 25, kind: 'item' }],
 };
 

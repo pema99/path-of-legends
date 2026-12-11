@@ -145,6 +145,23 @@ export interface DealtDamage extends DamageInstance {
   castId: number;
 }
 
+/** A heal or shield produced in a fight (`sim.heal`, `sim.shield`). */
+export interface RestoreOpts {
+  /** Breakdown label, e.g. "Grasp of the Undying". */
+  source: string;
+  effectId: string;
+  slot?: string;
+  /** On an ally instead of yourself. */
+  ally?: boolean;
+  /** Scaled by heal and shield power (default true; life steal and omnivamp aren't). */
+  power?: boolean;
+  /**
+   * Already part of eHP as a defense contribution (e.g. Eclipse's shield): left out of eHP with
+   * sustain, so it isn't counted twice.
+   */
+  inEhp?: boolean;
+}
+
 // ------------------------------------------------------------------ target
 
 export interface TargetProfile {
@@ -207,6 +224,10 @@ export interface SimApi {
   attackWindup(): number;
   /** Is the ability's recast available right now (within its window)? */
   recastReady(slot: AbilitySlot): boolean;
+  /** Heal yourself or an ally (tracked for the healing metrics; your health isn't simulated). */
+  heal(amount: number, opts: RestoreOpts): void;
+  /** Shield yourself or an ally (tracked for the shielding metrics). */
+  shield(amount: number, opts: RestoreOpts): void;
   cooldownRemaining(slot: AbilitySlot): number;
   /** Reduce an ability's remaining cooldown by a fraction of its total cooldown. */
   refundCooldown(slot: AbilitySlot, fractionOfTotal: number): void;

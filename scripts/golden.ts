@@ -8,7 +8,7 @@
  * metric (combo, steady-state DPS, eHP), plus optimizer top results on a small pool.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { SimResult } from '../src/engine/sim';
+import { isRestore, type SimResult } from '../src/engine/sim';
 import type { ActionId } from '../src/engine/types';
 import { defaultInput } from '../src/model/defaults';
 import { makeEvaluator } from '../src/model/evaluate';
@@ -137,7 +137,8 @@ const simSummary = (r: SimResult, fullTimeline: boolean) => ({
   total: r.total,
   duration: r.duration,
   dps: r.dps,
-  breakdown: r.breakdown.map((b) => [b.source, b.effectId, b.type, b.slot ?? '', b.total, b.raw, b.count]),
+  // Damage rows (heal / shield rows are tracked separately and aren't part of this snapshot).
+  breakdown: r.breakdown.filter((b) => !isRestore(b)).map((b) => [b.source, b.effectId, b.type, b.slot ?? '', b.total, b.raw, b.count]),
   timeline: fullTimeline ? r.timeline.map((e) => [e.t, e.action]) : r.timeline.length,
   timelineTail: r.timeline.slice(-5).map((e) => [e.t, e.action]),
   notes: r.notes,

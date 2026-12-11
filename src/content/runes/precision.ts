@@ -1,7 +1,7 @@
 /** Precision tree. Values from the wiki's Template:Rune_data_* pages. */
-import { simState, type DamageInstance, type Modifier, type SimApi } from '../../engine/types';
+import { bonus, simState, type DamageInstance, type Modifier, type SimApi } from '../../engine/types';
 import { energizedAttack } from '../items/energized';
-import { byLevel } from '../util';
+import { byLevel, byLevelGrowth } from '../util';
 import { adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
 
 const conquerorState = simState(() => ({ stacks: 0, until: -1, lastCast: {} as Record<number, number> }));
@@ -27,7 +27,7 @@ export const precision: Record<number, RuneBehavior> = {
   // Conqueror: stacks (max 12) grant 1.8–4 adaptive (AP units) each.
   8010: {
     options: [{ id: 'startStacks', label: 'Stacks at fight start', type: 'number', default: 0, min: 0, max: 12, step: 1, affects: ['damage'] }],
-    notes: ['Ability damage grants 2 stacks once per ability cast. The heal at max stacks is not modeled.'],
+    notes: ['Ability damage grants 2 stacks once per ability cast.'],
     hooks: {
       init(sim) {
         const st = sim.state(conquerorState);
@@ -36,6 +36,9 @@ export const precision: Record<number, RuneBehavior> = {
       },
       onDamage(sim, d) {
         const st = sim.state(conquerorState);
+        // Fully stacked: "heal for 8% (melee) / 5% (ranged) of the post-mitigation damage dealt".
+        if (st.stacks >= 12 && sim.t <= st.until)
+          sim.heal(d.final * (sim.isMelee ? 0.08 : 0.05), { source: 'Conqueror', effectId: rid(8010) });
         let gain = 0;
         if (d.tags.includes('basic')) gain = sim.isMelee ? 2 : 1;
         else if (d.tags.includes('ability')) {
@@ -124,10 +127,15 @@ export const precision: Record<number, RuneBehavior> = {
   // Fleet Footwork: an Energized effect (heal + movement speed). Shares the Energized charge
   // pool with items, but adds no charge of its own.
   8021: {
-    notes: ['Energized heal and movement speed are not part of any metric. Shares the Energized charge with items.'],
+    notes: ['The movement speed is not part of any metric. Shares the Energized charge with items.'],
     hooks: {
       onAttack(sim, hit) {
-        energizedAttack(sim, hit);
+        if (!energizedAttack(sim, hit)) return;
+        // "heal you for 15–160 (ranged: 60%) (+ 10% / 6% bonus AD) (+ 5% / 3% AP)" (level, growth curve).
+        const s = sim.sheet;
+        const melee = sim.isMelee;
+        const heal = byLevelGrowth(15, 160, sim.level) * (melee ? 1 : 0.6) + (melee ? 0.1 : 0.06) * bonus(s, 'ad') + (melee ? 0.05 : 0.03) * s.total.ap;
+        sim.heal(heal, { source: 'Fleet Footwork', effectId: rid(8021) });
       },
     },
   },

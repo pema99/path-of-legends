@@ -115,6 +115,8 @@ export const ardentCenser: ItemBehavior = {
 //  target's level), while enemy champions within take 10% of target's maximum health as true damage."
 const interventionState = simState((sim: SimApi) => ({
   strike: () => {
+    // "Allies within the area are healed for 150 – 350 (based on target's level)"
+    sim.heal(150 + (200 * (Math.min(18, sim.level) - 1)) / 17, { source: 'Redemption', effectId: REDEMPTION, ally: true });
     if (!sim.target.targetable) return;
     sim.deal({
       source: 'Redemption',
@@ -129,7 +131,7 @@ export const redemption: ItemBehavior = {
   id: 3107,
   notes: [
     'Intervention is aimed at the target, which is assumed to stay in the beam; it lands 2.5 s after use and misses an untargetable target.',
-    'The ally heal and heal/shield power are not part of any metric.',
+    'The ally heal assumes an ally of your level in the beam.',
   ],
   active: {
     name: 'Intervention',

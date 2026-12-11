@@ -21,6 +21,7 @@ const electrocuteState = simState(() => ({
 }));
 const darkHarvestState = simState((sim) => ({ readyAt: 0, souls: sim.opt<number>(DARK_HARVEST, 'souls') }));
 const hailState = simState(() => ({ readyAt: 0, stacks: 0, until: -1 }));
+const tasteState = simState(() => ({ readyAt: 0 }));
 const cheapShotState = simState(() => ({ readyAt: 0 }));
 const suddenImpactState = simState((sim) => {
   const mode = sim.opt<string>(SUDDEN_IMPACT, 'trigger');
@@ -176,7 +177,21 @@ export const domination: Record<number, RuneBehavior> = {
       },
     },
   },
-  8139: notesOnly('Heal on damaging a champion: healing is not part of any metric.'),
+  // Taste of Blood: "Damaging an enemy champion heals you for 16–40 (+ 10% bonus AD) (+ 5% AP).
+  // Does not trigger at full health." 20 s cooldown.
+  8139: {
+    assumptions: ['selfHealthPct'],
+    hooks: {
+      onDamage(sim) {
+        if (sim.setting<number>('selfHealthPct') >= 100) return;
+        const st = sim.state(tasteState);
+        if (sim.t < st.readyAt) return;
+        st.readyAt = sim.t + 20;
+        const s = sim.sheet;
+        sim.heal(byLevel(16, 40, sim.level) + 0.1 * bonus(s, 'ad') + 0.05 * s.total.ap, { source: 'Taste of Blood', effectId: rid(8139) });
+      },
+    },
+  },
   // Sudden Impact: "Dealing damage to an enemy champion within 4 seconds of using a dash or blink,
   // or exiting stealth, deals 20–80 bonus true damage." 10 s cooldown, starting after the damage.
   8143: {

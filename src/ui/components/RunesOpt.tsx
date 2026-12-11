@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { SHARDS } from '../../content/runes';
 import { icons, runesById, runeTrees } from '../../data';
 import { makeEvaluator } from '../../model/evaluate';
-import { METRICS, metricValue, type MetricId } from '../../model/metrics';
+import { metricDef, metricValue, type MetricId } from '../../model/metrics';
 import { effectiveLocks, noRuneLocks, samePage, anyRuneLock, type RuneLocks, type RuneResult } from '../../model/runeSearch';
 import type { RunePage } from '../../model/types';
 import { useStore } from '../store';
@@ -164,10 +164,10 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
   const current = input.runes;
   // The current page's value, for reference.
   const mine = useMemo(
-    () => metricValue(makeEvaluator(input)(input.items, { ...METRICS[metric].want, mode }), metric, perGold),
+    () => metricValue(makeEvaluator(input)(input.items, { ...metricDef(metric).want, mode }), metric, perGold),
     [input, metric, perGold, mode],
   );
-  const digits = perGold ? 2 : METRICS[metric].digits;
+  const digits = perGold ? 2 : metricDef(metric).digits;
   return (
     <section className="card">
       <header>
@@ -204,7 +204,7 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
                 <tr>
                   <th>#</th>
                   <th>Runes</th>
-                  <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
+                  <th>{perGold ? `${metricDef(metric).short} / 1000 g` : metricDef(metric).short}</th>
                   <th />
                 </tr>
               </thead>

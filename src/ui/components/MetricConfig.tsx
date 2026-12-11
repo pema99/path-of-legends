@@ -3,7 +3,8 @@ import { icons } from '../../data';
 import type { SimResult } from '../../engine/sim';
 import { itemEffect } from '../../content/items';
 import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../../engine/types';
-import type { MetricId } from '../../model/metrics';
+import { metricDef, type MetricId } from '../../model/metrics';
+import { settingValue } from '../../model/evaluate';
 import { useStore } from '../store';
 import { Icon, NumberInput, Tip } from './common';
 
@@ -53,23 +54,15 @@ const buildActives = (items: number[]): ItemActionId[] =>
 
 /** The scenario settings for one metric. */
 export function MetricConfig({ metric, combo }: { metric: MetricId; combo?: SimResult }) {
-  if (metric === 'combo') return <ComboConfig combo={combo} />;
-  if (metric === 'comboEhp')
-    return (
-      <>
-        <ComboConfig combo={combo} />
-        <EhpConfig />
-      </>
-    );
-  if (metric === 'dps') return <SustainedConfig />;
-  if (metric === 'dpsEhp')
-    return (
-      <>
-        <SustainedConfig />
-        <EhpConfig />
-      </>
-    );
-  return <EhpConfig />;
+  const vars = metricDef(metric).vars;
+  const uses = (...v: string[]) => vars.some((x) => v.includes(x));
+  return (
+    <>
+      {uses('combo', 'comboHeal') && <ComboConfig combo={combo} />}
+      {uses('dps', 'hps', 'selfHps', 'allyHps', 'sehp') && <SustainedConfig />}
+      {uses('ehp', 'sehp') && <EhpConfig sustain={uses('sehp')} />}
+    </>
+  );
 }
 
 function ComboConfig({ combo }: { combo?: SimResult }) {
@@ -157,8 +150,8 @@ function SustainedConfig() {
   );
 }
 
-function EhpConfig() {
-  const { input, setEhp } = useStore();
+function EhpConfig({ sustain }: { sustain?: boolean }) {
+  const { input, setEhp, setSetting } = useStore();
   const ehp = input.scenario.ehp;
   return (
     <section className="card">
@@ -207,6 +200,12 @@ function EhpConfig() {
             <span>Magic pen %</span>
             <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
           </label>
+          {sustain && (
+            <label className="field small">
+              <span>Fight length (s)</span>
+              <NumberInput value={Number(settingValue(input, 'fightLength'))} min={1} max={60} width={56} onChange={(v) => setSetting('fightLength', v)} />
+            </label>
+          )}
         </div>
       </div>
     </section>

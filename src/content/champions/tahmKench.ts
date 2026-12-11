@@ -18,7 +18,10 @@ const W_CD = [21, 20, 19, 18, 17];
 const W_REFUND = [0.4, 0.425, 0.45, 0.475, 0.5];
 const E_GREY = [0.15, 0.23, 0.31, 0.39, 0.47];
 const E_GREY_ENHANCED = [0.42, 0.44, 0.46, 0.48, 0.5];
+const Q_HEAL = [10, 20, 30, 40, 50];
+const Q_HEAL_MISSING = [0.05, 0.055, 0.06, 0.065, 0.07];
 const R_BASE = [100, 250, 400];
+const R_ALLY_SHIELD = [650, 800, 950]; // + 100% AP
 const R_CD = [120, 100, 80];
 
 const icon = (slot: string) => {
@@ -72,6 +75,17 @@ const effect: Effect = {
       ],
       affects: ['damage'],
       help: 'How long the enemy stays in Tahm’s belly before Regurgitate deals damage.',
+    },
+    {
+      id: 'devourTarget',
+      label: 'Devour target',
+      type: 'select',
+      default: 'enemy',
+      choices: [
+        { value: 'enemy', label: 'Enemy' },
+        { value: 'ally', label: 'Ally (shield)' },
+      ],
+      affects: ['damage'],
     },
     {
       id: 'thickSkin',
@@ -172,6 +186,9 @@ export const tahmKench: ChampionKit = {
             slot: 'Q',
           });
           sim.applyCC('slow', 2);
+          // Hitting a champion heals 10–50 (+ 5–7% missing health; "My current health" setting).
+          const missing = Math.max(0, 1 - sim.setting<number>('selfHealthPct') / 100) * sim.sheet.total.health;
+          sim.heal(rankValue(Q_HEAL, rank) + rankValue(Q_HEAL_MISSING, rank) * missing, { source: 'Q · Tongue Lash', effectId: ID, slot: 'Q' });
           if (empowered) {
             sim.target.clearStacks(AAT);
             sim.applyCC('stun', 1.5);
@@ -241,9 +258,17 @@ export const tahmKench: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
       canCast(sim) {
+        if (sim.opt<string>(ID, 'devourTarget') === 'ally') return true;
         return sim.target.getStacks(AAT) >= AAT_MAX || sim.state(devourWindow).devourUntil >= sim.t;
       },
       cast(sim, rank) {
+        // Devouring an ally: "they are granted a shield" of 650–950 (+ 100% AP). No damage.
+        if (sim.opt<string>(ID, 'devourTarget') === 'ally') {
+          sim.schedule(0.25, () =>
+            sim.shield(rankValue(R_ALLY_SHIELD, rank) + sim.sheet.total.ap, { source: 'R · Devour (ally)', effectId: ID, slot: 'R', ally: true }),
+          );
+          return;
+        }
         sim.target.clearStacks(AAT);
         sim.state(devourWindow).devourUntil = -1;
         const inBelly = Number(sim.opt<string>(ID, 'regurgitate'));
