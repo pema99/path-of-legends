@@ -71,6 +71,31 @@ export const METRIC_VARS: MetricVar[] = [
     heal: false,
     comboTiming: false,
   },
+  {
+    // The DPS rotation from full mana until the next ability can't be paid for (180 s at most).
+    id: 'oomDamage',
+    label: 'Damage until out of mana',
+    short: 'Until OOM',
+    digits: 0,
+    want: { oom: true },
+    get: (e) => e.oom?.total ?? 0,
+    sim: true,
+    defense: false,
+    heal: false,
+    comboTiming: true,
+  },
+  {
+    id: 'oomTime',
+    label: 'Seconds until out of mana',
+    short: 'OOM time',
+    digits: 1,
+    want: { oom: true },
+    get: (e) => e.oom?.duration ?? 0,
+    sim: true,
+    defense: false,
+    heal: false,
+    comboTiming: true,
+  },
   { id: 'ehp', label: 'eHP', short: 'eHP', digits: 0, want: { ehp: true }, get: (e) => e.ehp?.ehp ?? 0, sim: false, defense: true, heal: false, comboTiming: false },
   {
     // eHP with the health pool raised by your own healing and shielding over the fight length
@@ -153,6 +178,7 @@ export const PRESETS: { id: MetricId; label: string; short: string }[] = [
   { id: 'hps', label: 'Healing & shielding / s', short: 'HPS' },
   { id: 'allyHps', label: 'Ally healing & shielding / s', short: 'Ally HPS' },
   { id: 'allyHps * ehp', label: 'Ally HPS × eHP', short: 'Ally HPS × eHP' },
+  { id: 'oomDamage', label: 'Damage until out of mana', short: 'Until OOM' },
 ];
 
 /** Metric ids from before metrics were expressions. */

@@ -257,3 +257,32 @@ describe('ally buffs', () => {
     expect(run(['Sona:Q']).dps).toBeGreaterThan(none.dps);
   });
 });
+
+describe('damage until out of mana', () => {
+  const run = (champion: string, items: number[]) => {
+    const input = defaultInput();
+    input.champion = champion;
+    input.level = 11;
+    input.ranks = autoRanks(11, kits[champion].defaultMaxOrder, kits[champion]);
+    input.scenario.priority = [...kits[champion].defaultPriority];
+    const ev = makeEvaluator(input)(items, { oom: true });
+    return { damage: metricValue(ev, 'oomDamage', false), time: metricValue(ev, 'oomTime', false), out: ev.oom!.outOfMana };
+  };
+
+  it('casts until the next ability costs more mana than is left', () => {
+    const plain = run('Annie', []);
+    expect(plain.out).toBe(true);
+    expect(plain.time).toBeGreaterThan(0);
+    expect(plain.time).toBeLessThan(180);
+    // More mana: longer and more damage before running out.
+    const tear = run('Annie', [3070]);
+    expect(tear.time).toBeGreaterThan(plain.time);
+    expect(tear.damage).toBeGreaterThan(plain.damage);
+  });
+
+  it('champions without mana never run out (180 s)', () => {
+    const r = run('Garen', []);
+    expect(r.out).toBe(false);
+    expect(r.time).toBeCloseTo(180, 6);
+  });
+});

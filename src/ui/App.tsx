@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { icons, meta } from '../data';
 import { evaluate } from '../model/evaluate';
-import { ALL_METRICS_WANT } from '../model/metrics';
+import { ALL_METRICS_WANT, metricDef } from '../model/metrics';
 import { Seg, TooltipProvider } from './components/common';
 import { OptimizeView } from './components/OptimizeView';
 import { SettingsView } from './components/SettingsView';
@@ -19,14 +19,16 @@ const TABS: { id: Tab; label: string }[] = [
 export function App() {
   const { input, tab, setTab, setOptimizer } = useStore();
   const mode = useStore((s) => s.optimizer.mode);
+  // The selected metric may need more than the base results (out-of-mana runs).
+  const metricWant = metricDef(useStore((s) => s.optimizer.metric)).want;
   useSharedLink();
   const ev = useMemo(() => {
     try {
-      return { ok: evaluate(input, { ...ALL_METRICS_WANT, mode }) } as const;
+      return { ok: evaluate(input, { ...ALL_METRICS_WANT, ...metricWant, mode }) } as const;
     } catch (err) {
       return { error: String(err) } as const;
     }
-  }, [input, mode]);
+  }, [input, mode, metricWant]);
 
   return (
     <TooltipProvider>
@@ -73,8 +75,10 @@ export function App() {
           <div className="main">
             <aside className="sidebar">
               <ChampionPanel ev={ev.ok} />
-              <EnemyPanel ev={ev.ok} />
-              <AlliesPanel />
+              <div className="side-stack">
+                <EnemyPanel ev={ev.ok} />
+                <AlliesPanel />
+              </div>
             </aside>
             <main className="content">
               {tab === 'simulate' && <SimulateView ev={ev.ok} />}

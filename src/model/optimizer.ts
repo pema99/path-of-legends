@@ -436,7 +436,7 @@ export function optimize(
   }
 
   const results: BuildResult[] = top.items.map(({ value, ids }) => {
-    const e = evalItems(ids, { ...ALL_METRICS_WANT, mode: req.mode });
+    const e = evalItems(ids, { ...ALL_METRICS_WANT, ...metricDef(req.metric).want, mode: req.mode });
     const metrics = baseMetrics(e);
     return { items: ids, cost: e.cost, value, metrics };
   });

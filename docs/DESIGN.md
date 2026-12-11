@@ -214,6 +214,15 @@ metric by build cost (× 1000).
   second (DPS rotation) × the fight length setting: each restored point of health is worth
   eHP / pool. Shields already counted as eHP defense contributions (Eclipse with its eHP
   option on) are marked `inEhp` and left out, so they aren't counted twice.
+- **Nearby enemies** (global setting, 0–4): damage tagged `aoe` also lands on that many enemies
+  with the target's resists, as breakdown rows marked `nearby` (`isSideRow`), outside the
+  target's totals. `teamCombo` / `teamDps` add them. Damage to them triggers no hooks.
+- **Out of mana** (`oomDamage`, `oomTime`, preset "Damage until out of mana"): the DPS rotation
+  from full mana (`Simulator.runUntilOom`) until the next ability costs more than is left, at
+  most 180 s. Costs per rank come from the game data (`scripts/gen-costs.mjs` →
+  `costs.json`, mana champions only); regeneration is the champion's base mana regen at the
+  level × (1 + bonus mana regen %). Recasts and item actives are free; damage still in flight
+  when mana runs out isn't counted. Champions without mana never run out.
 - **UI.** One metric picker (Simulate and Optimize): presets, a damage-vs-tankiness balance
   slider (`pow(damage, w) * pow(tank, 1 − w)`), a multiply builder (an exponent per result
   variable) and the expression box. Simulate shows the chosen metric's value and the base
@@ -252,6 +261,16 @@ metric by build cost (× 1000).
 
 **eHP**: with incoming split `p/m/t` and effective resists after enemy penetration,
 `raw damage to kill = (HP + shields) / (p·mulA·(1−DRphys) + m·mulM·(1−DRmag) + t·(1−DRtrue))`.
+Physical damage splits further into abilities, basic attacks and crits (settings: basic-attack
+share of physical, crit share of attacks; defaults 50% / 50%): `basic` reductions (Plated
+Steelcaps −10%, Frozen Heart's −20% attack speed) and `crit` reductions (Randuin's −30%) apply
+to their shares.
+
+**Allies** (scenario): allies' items (Ardent Censer, Staff of Flowing Water, Black Cleaver,
+Bloodletter's Curse, Abyssal Mask, Locket, Mikael's, Knight's Vow) and allied champions' buffs
+(Lulu W, Yuumi E, Janna E, Renata W, Jarvan IV E as stats; Nami E and Sona Q as empowered
+attacks on their cooldowns), at max rank without the ally's AP. Buffs count as always up and
+shred at full stacks; Locket and Mikael's count once in eHP (`content/allies.ts`).
 Type-restricted shields (Kaenic Rookern) count only while the incoming damage of that
 type would break them. Tahm's Thick Skin grey health is an assumption setting.
 
@@ -260,6 +279,8 @@ type would break them. Tahm's Thick Skin grey health is an assumption setting.
 Input: base loadout, candidate pool, locked items, slot count, metric.
 
 - Builds are **combinations**; order doesn't affect final stats.
+- Tier 3 boots (Feats of Strength upgrades, same gold as their tier 2) are buildable and in the
+  All pool, not in Recommended pools (the popularity data has none).
 - Constraints: at most one boots, plus unique groups (Immolate, Spellblade, Hydra,
   Support, Lifeline…), which are maintained in `content/items/groups.ts`.
 - **Recommended pool (default):** the items players actually build on the champion.
@@ -329,6 +350,11 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
   program over which parts are bought; parts' stats count while held), with what's held
   capped at 6 inventory slots; the item can always be bought outright for its remaining price,
   as the shop does when parts don't fit. Buying an item uses up the owned parts it's built from.
+  The same dynamic program keeps the five best orders: the next four are listed with their loss.
+  **By level**: each owned set is valued at the level you'd have halfway to the next purchase
+  (gold from minute 1.5 at 450/min, a typical solo-lane level curve reaching 18 at ~31 min),
+  with ranks auto-leveled in the max order and the enemy at the same level; still exact, as
+  the level depends only on the gold spent.
 - **Stat values** (`model/statValue.ts`): the metric gain from 1000 gold of each stat
   added to the build as item stats. Gold per point comes from the basic items (Long
   Sword, Amplifying Tome…); mixed items pay for their other stats first (Serrated Dirk).

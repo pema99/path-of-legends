@@ -203,7 +203,7 @@ export function searchRunes(req: RuneSearchRequest, onProgress?: (done: number, 
   const results = ranked()
     .slice(0, req.topK)
     .map(({ page, value }) => {
-      const e = makeEvaluator({ ...req.input, runes: page })(req.items, { ...ALL_METRICS_WANT, mode: req.mode });
+      const e = makeEvaluator({ ...req.input, runes: page })(req.items, { ...ALL_METRICS_WANT, ...metricDef(req.metric).want, mode: req.mode });
       return { page, value, metrics: baseMetrics(e) };
     });
   return { results, evaluated: done };

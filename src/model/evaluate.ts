@@ -7,6 +7,7 @@ import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
 import { baseSheet, resolveSheet, statAtLevel, statsToBlock } from '../engine/stats';
 import type {
+  AbilitySlot,
   ChampionKit,
   DefenseContribution,
   Effect,
@@ -16,6 +17,7 @@ import type {
   StatSheet,
   TargetProfile,
 } from '../engine/types';
+import costsJson from '../data/generated/costs.json';
 import { expressionCombo, expressionDps } from './expression';
 import { settingDefault } from './settings';
 import type { CalcInput, RunePage } from './types';
@@ -32,6 +34,8 @@ export interface Evaluation {
   /** Long-run DPS of the priority rotation. */
   dps?: SimResult;
   ehp?: EhpResult;
+  /** The priority rotation from full mana until out of mana (or 180 s). */
+  oom?: SimResult & { outOfMana: boolean };
 }
 
 export interface Want {
@@ -39,6 +43,8 @@ export interface Want {
   /** true, or steady-state window options (for verification). */
   dps?: boolean | { warmup?: number; minWindow?: number; maxHorizon?: number };
   ehp?: boolean;
+  /** The rotation until out of mana. */
+  oom?: boolean;
   /**
    * How damage metrics are computed: simulate the rotation/combo (default), or sum each
    * action in isolation (see expression.ts). eHP is always a closed-form expression.
@@ -217,6 +223,14 @@ export function makeEvaluator(input: CalcInput) {
       out.dps = expr
         ? expressionDps(simConfig(), input.scenario.priority)
         : new Simulator(simConfig()).runSteadyState(input.scenario.priority, want.dps === true ? {} : want.dps);
+    if (want.oom) {
+      // Mana: the pool, base regeneration (per 5 s, scaled by bonus regeneration) per second, ability costs.
+      const champ = champions[input.champion];
+      const costs = (costsJson as Record<string, Partial<Record<AbilitySlot, number[]>>>)[input.champion] ?? {};
+      const mp5 = champ?.stats.mp5 ? statAtLevel(champ.stats.mp5, input.level) : 0;
+      const mana = { max: sheet.total.mana, regen: (mp5 * (1 + sheet.total.manaRegen / 100)) / 5, costs };
+      out.oom = new Simulator({ ...simConfig(), mana }).runUntilOom(input.scenario.priority);
+    }
     if (want.ehp) {
       const contributions: DefenseContribution[] = [];
       for (const e of effects) {

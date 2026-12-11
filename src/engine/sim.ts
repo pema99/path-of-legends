@@ -67,6 +67,8 @@ export interface SimConfig {
   ignoreCooldowns?: boolean;
   /** Enemies near the target: area damage (tagged `aoe`) hits each of them too (rows marked `nearby`). */
   nearbyEnemies?: number;
+  /** Mana for `runUntilOom`: the pool, regeneration per second, and ability costs by rank. */
+  mana?: { max: number; regen: number; costs: Partial<Record<AbilitySlot, number[]>> };
   opt(effectId: string, optionId: string): OptionValue;
   setting(id: string): OptionValue;
 }
@@ -1148,6 +1150,70 @@ export class Simulator implements SimApi {
         return actions.toArray();
       },
       notes: this.notes,
+    };
+  }
+
+  /**
+   * The DPS rotation from full mana until the next ability can't be paid for, or `cap` seconds:
+   * the damage dealt in that time (damage still in flight when mana runs out isn't counted).
+   * Mana regenerates continuously; recasts and item actives are free.
+   */
+  runUntilOom(priority: ActionId[], cap = 180): SimResult & { outOfMana: boolean } {
+    const m = this.cfg.mana ?? { max: 0, regen: 0, costs: {} };
+    const rotation = priority.map((a) => this.action(a)).filter((a): a is Action => !!a);
+    if (this.cfg.setting('itemActives') === 'auto')
+      for (const a of this.itemActions.values()) if (!rotation.includes(a)) rotation.unshift(a);
+    const start = this.t;
+    const end = start + cap;
+    this.horizon = end;
+    this.combatEnd = end;
+    this.target.healthMode = this.cfg.setting('dpsTargetHealth') === 'frozen' ? 'frozen' : 'respawn';
+
+    let mana = m.max;
+    let regenFrom = this.t;
+    let outAt = Infinity;
+    let guard = 0;
+    while (this.t < end && guard++ < 200_000) {
+      if (this.t + 1e-9 < this.lockoutUntil) {
+        this.advanceTo(Math.min(this.lockoutUntil, end));
+        continue;
+      }
+      let chosen: Action | undefined;
+      for (const a of rotation)
+        if (this.blocked(a) === null) {
+          chosen = a;
+          break;
+        }
+      if (chosen) {
+        const recast = chosen.ability?.recast && this.t <= chosen.recastUntil + 1e-9;
+        const cost = chosen.ability && !recast ? (m.costs[chosen.id as AbilitySlot]?.[chosen.rank - 1] ?? 0) : 0;
+        if (cost > 0) {
+          mana = Math.min(m.max, mana + (this.t - regenFrom) * m.regen);
+          regenFrom = this.t;
+          if (cost > mana + 1e-9) {
+            outAt = this.t;
+            break;
+          }
+          mana -= cost;
+        }
+        this.perform(chosen);
+        continue;
+      }
+      this.advanceTo(Math.min(this.nextInterestingTime(rotation), end));
+    }
+    if (outAt === Infinity) this.advanceTo(end);
+    const duration = Math.min(outAt, end) - start;
+    const actions = this.actionLog;
+    return {
+      total: this.totalDamage,
+      duration,
+      dps: duration > 0 ? this.totalDamage / duration : 0,
+      breakdown: this.breakdown.sorted(),
+      get timeline() {
+        return actions.toArray();
+      },
+      notes: this.notes,
+      outOfMana: outAt < Infinity,
     };
   }
 }
