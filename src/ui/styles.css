@@ -418,7 +418,7 @@ table.t.fixed td { overflow: hidden; }
 
 /* Simulate: the selected metric and the build's base values. */
 .metric-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.metric-main { display: flex; align-items: baseline; gap: 14px; }
+.metric-main { display: flex; align-items: center; gap: 14px; }
 .metric-main .value { font-size: 30px; font-weight: 700; color: var(--gold-2); }
 .metric-main .sub { color: var(--ink-3); font-size: 12px; }
 .base-values { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-left: auto; }
