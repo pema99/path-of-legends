@@ -59,6 +59,9 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
   useEffect(() => setText(metric), [metric]);
   const textDef = metricDef(text);
   const input = useRef<HTMLInputElement>(null);
+  // Multiply and the expression stay folded away unless the metric needs them to be shown.
+  const simple = PRESETS.some((p) => p.id === def.id) || !!balance;
+  const [advanced, setAdvanced] = useState(!simple);
 
   const setBalance = (damage: string, tank: string, w: number) => {
     const r = Math.round(w * 20) / 20;
@@ -112,71 +115,79 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
         </div>
       </div>
 
-      <div className="metric-section">
-        <span className="metric-head">Multiply</span>
-        <div className="product-grid">
-          {RESULT_VARS.map((v) => {
-            const e = product?.get(v) ?? 0;
-            return (
-              <label key={v} className={`product-cell ${e ? 'on' : ''}`}>
-                <Tip tip={<div className="tip-title">{metricDef(v).label}</div>}>
-                  <span>{metricDef(v).short}</span>
-                </Tip>
-                <span className="dim small">^</span>
-                <NumberInput
-                  value={e}
-                  min={0}
-                  max={10}
-                  step={0.5}
-                  width={52}
-                  onChange={(x) => {
-                    const next = new Map(product ?? []);
-                    next.set(v, x);
-                    const expr = productExpression([...next]);
-                    if (expr) onChange(expr);
-                  }}
-                />
-              </label>
-            );
-          })}
-        </div>
-      </div>
+      <button className={`metric-advanced ${advanced ? 'on' : ''}`} onClick={() => setAdvanced(!advanced)}>
+        Advanced <span className="caret">{advanced ? '▴' : '▾'}</span>
+      </button>
 
-      <div className="metric-section">
-        <span className="metric-head">Expression</span>
-        <input
-          type="text"
-          ref={input}
-          className={`expr-input ${textDef.error ? 'invalid' : ''}`}
-          value={text}
-          spellCheck={false}
-          onChange={(e) => {
-            setText(e.target.value);
-            if (!metricDef(e.target.value).error) onChange(e.target.value);
-          }}
-        />
-        <div className="row wrap small" style={{ gap: 8, minHeight: 18 }}>
-          {textDef.error ? <span className="bad">{textDef.error}</span> : !textDef.monotone && <span className="warn">Slower search</span>}
+      {advanced && (
+        <>
+        <div className="metric-section">
+          <span className="metric-head">Multiply</span>
+          <div className="product-grid">
+            {RESULT_VARS.map((v) => {
+              const e = product?.get(v) ?? 0;
+              return (
+                <label key={v} className={`product-cell ${e ? 'on' : ''}`}>
+                  <Tip tip={<div className="tip-title">{metricDef(v).label}</div>}>
+                    <span>{metricDef(v).short}</span>
+                  </Tip>
+                  <span className="dim small">^</span>
+                  <NumberInput
+                    value={e}
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    width={52}
+                    onChange={(x) => {
+                      const next = new Map(product ?? []);
+                      next.set(v, x);
+                      const expr = productExpression([...next]);
+                      if (expr) onChange(expr);
+                    }}
+                  />
+                </label>
+              );
+            })}
+          </div>
         </div>
-        <div className="var-chips">
-          {RESULT_VARS.map((v) => (
-            <Tip key={v} tip={<div className="tip-title">{metricDef(v).label}</div>}>
-              <button className="chip small" onClick={() => insert(v)}>
-                {v}
-              </button>
-            </Tip>
-          ))}
+
+        <div className="metric-section">
+          <span className="metric-head">Expression</span>
+          <input
+            type="text"
+            ref={input}
+            className={`expr-input ${textDef.error ? 'invalid' : ''}`}
+            value={text}
+            spellCheck={false}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (!metricDef(e.target.value).error) onChange(e.target.value);
+            }}
+          />
+          <div className="row wrap small" style={{ gap: 8, minHeight: 18 }}>
+            {textDef.error ? <span className="bad">{textDef.error}</span> : !textDef.monotone && <span className="warn">Slower search</span>}
+          </div>
+          <div className="var-chips">
+            {RESULT_VARS.map((v) => (
+              <Tip key={v} tip={<div className="tip-title">{metricDef(v).label}</div>}>
+                <button className="chip small" onClick={() => insert(v)}>
+                  {v}
+                </button>
+              </Tip>
+            ))}
+          </div>
+          <div className="var-chips">
+            {STAT_VAR_IDS.map((v) => (
+              <Tip key={v} tip={<div className="tip-title">{metricDef(v).label}</div>}>
+                <button className="chip small dim-chip" onClick={() => insert(v)}>
+                  {v}
+                </button>
+              </Tip>
+            ))}
+          </div>
         </div>
-        <div className="var-chips">
-          {STAT_VAR_IDS.map((v) => (
-            <Tip key={v} tip={<div className="tip-title">{metricDef(v).label}</div>}>
-              <button className="chip small dim-chip" onClick={() => insert(v)}>
-                {v}
-              </button>
-            </Tip>
-          ))}
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }
