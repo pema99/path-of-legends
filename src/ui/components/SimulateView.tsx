@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { kits } from '../../content/champions';
 import { itemEffect, itemInfo } from '../../content/items';
 import { icons, runesById } from '../../data';
-import { isRestore, type BreakdownRow, type SimResult } from '../../engine/sim';
+import { isRestore, rowKey, type BreakdownRow, type SimResult } from '../../engine/sim';
 import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
 import { BASE_METRICS, metricDef, type MetricId } from '../../model/metrics';
@@ -400,7 +400,7 @@ function HealingCard({ sim, perSecond }: { sim: SimResult; perSecond?: boolean }
             </colgroup>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.source + (r.ally ? ':ally' : '')}>
+                <tr key={rowKey(r)}>
                   <td>
                     <span className="row">
                       <span>{r.source}</span>
