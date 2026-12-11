@@ -371,9 +371,10 @@ class Breakdown {
     row.raw += amount;
     row.count += count;
   }
-  /** Rows by total damage, largest first. */
+  /** Damage rows by total, largest first, then heal and shield rows. */
   sorted(): BreakdownRow[] {
-    return [...this.rows.values()].sort((a, b) => b.total - a.total);
+    // Damage rows first, then heals and shields (both by total): a lookup by source finds the damage row.
+    return [...this.rows.values()].sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
   }
 }
 

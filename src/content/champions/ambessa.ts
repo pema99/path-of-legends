@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Ambessa';
 
@@ -47,6 +47,7 @@ const R_BAD = 0.8;
 const R_CAST = 0.7;
 const R_SUPPRESS = 0.75;
 const R_ARPEN = [10, 20, 30];
+const R_HEAL = [0.15, 0.175, 0.2]; // + 50% life steal, of post-mitigation active-ability damage
 
 /** Medarda Maxim bonus damage per empowered attack: 5–25 (by level) + 20% bonus AD. */
 export const maximDamage = (sheet: StatSheet) => byLevel(5, 25, sheet.level) + 0.2 * bonus(sheet, 'ad');
@@ -122,6 +123,11 @@ const effect: Effect = {
     ];
   },
   hooks: {
+    onDamage(sim, d) {
+      if (sim.rank('R') <= 0 || d.effectId !== ID || !d.tags.includes('ability')) return;
+      const pct = rankValue(R_HEAL, sim.rank('R')) + (0.5 * sim.sheet.total.lifeSteal) / 100;
+      heal(sim, 'Ambessa', 'R', 'R · Public Execution (passive)', pct * d.final);
+    },
     onCast(sim) {
       const st = sim.state(maxim);
       st.stacks = Math.min(P_MAX_STACKS, (sim.t <= st.until ? st.stacks : 0) + 1);
@@ -210,6 +216,7 @@ export const ambessa: ChampionKit = {
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_BRACE,
       cast(sim, rank) {
+        shield(sim, 'Ambessa', 'W', 'W · Repudiation', wShield(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         if (dashes(sim)) sim.schedule(W_BRACE, () => sim.dash());
         sim.schedule(W_BRACE, () => {
           if (!sim.target.targetable) return;

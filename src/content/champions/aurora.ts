@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Aurora';
 
@@ -82,6 +82,9 @@ const effect: Effect = {
       if (abjure(sim)) h.addOnHit(abjurationHit(sim));
     },
     onDamage(sim, dealt) {
+      if (dealt.source === 'Passive · Spirit Abjuration')
+        for (let i = 1; i <= 4; i++)
+          sim.schedule(i, () => heal(sim, 'Aurora', 'P', 'Passive · Spirit Abjuration', 2 + sim.level + 0.02 * sim.sheet.total.ap), 'dot');
       // Each ability hit adds a stack (the detonation itself doesn't).
       if (dealt.effectId !== ID || dealt.slot === 'P' || !dealt.tags.includes('ability')) return;
       if (abjure(sim)) sim.deal(abjurationHit(sim));

@@ -229,7 +229,7 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
       r.count *= k;
     }
   }
-  const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => b.total - a.total);
+  const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => Number(isRestore(a)) - Number(isRestore(b)) || b.total - a.total);
   const dps = breakdown.reduce((s, r) => s + (isRestore(r) ? 0 : r.total), 0);
   // Expressed per second: duration 1 so totals read as DPS.
   return { total: dps, duration: 1, dps, breakdown, timeline: [], notes: [] };

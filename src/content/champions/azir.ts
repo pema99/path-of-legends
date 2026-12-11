@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Azir';
 
@@ -239,6 +239,7 @@ export const azir: ChampionKit = {
       canCast: (sim) => soldiers(sim) > 0,
       cast(sim, rank) {
         sim.dash();
+        shield(sim, 'Azir', 'E', 'E · Shifting Sands', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.schedule(E_DASH, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'E', 'E · Shifting Sands', 'magic', eDamage(rank, sim.sheet)));

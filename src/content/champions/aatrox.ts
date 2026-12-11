@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Aatrox';
 
@@ -39,6 +39,10 @@ const R_CD = [120, 100, 80];
 const R_CAST = 0.25;
 const R_DURATION = 10;
 const R_BUFF = 'aatrox.r';
+const R_HEAL_AMP = [0.5, 0.75, 1]; // RHealingAmp: increased healing during World Ender
+const P_HEAL_RATIO = 1; // PHealingRatio: the passive heals for its post-mitigation damage
+const E_VAMP = 0.16; // ESpellVamp: 16% (+1.3% per 100 bonus health) of damage dealt to champions
+const E_VAMP_PER_HP = 0.00013;
 
 /** Deathbringer Stance: 4–10% (by level) of the target's max health as magic damage. */
 export const passiveRatio = (level: number) => byLevel(0.04, 0.1, level);
@@ -115,6 +119,14 @@ const effect: Effect = {
     'The second Q press casts Q2 and then Q3 one second later; only Q2 triggers on-cast effects (Sheen...).',
   ],
   hooks: {
+    onDamage(sim, d) {
+      const amp = sim.hasBuff(R_BUFF) ? 1 + rankValue(R_HEAL_AMP, sim.rank('R')) : 1;
+      if (d.source === 'P · Deathbringer Stance') heal(sim, 'Aatrox', 'P', 'P · Deathbringer Stance', P_HEAL_RATIO * d.final * amp);
+      if (sim.rank('E') > 0) {
+        const vamp = E_VAMP + E_VAMP_PER_HP * (sim.sheet.total.health - sim.sheet.base.health);
+        heal(sim, 'Aatrox', 'E', 'E · Umbral Dash', vamp * d.final * amp);
+      }
+    },
     onAttack(sim, h) {
       if (!h.basic) return;
       const s = sim.state(st);

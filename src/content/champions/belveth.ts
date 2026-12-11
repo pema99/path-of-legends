@@ -33,6 +33,7 @@ const E_DURATION = 1.5;
 const E_STRIKES = 6;
 const E_AS_RATIO = 0.4; // game data: 6 + 6 × (0.4 × bonus AS) strikes
 const E_ON_HIT = 0.12;
+const E_LIFE_STEAL = [0.2, 0.25, 0.3, 0.35, 0.4]; // BonusLifeSteal during Royal Maelstrom
 
 const R_ON_HIT = [2, 4, 6];
 const R_ON_HIT_BONUS_AD = 0.03;
@@ -168,6 +169,11 @@ const effect: Effect = {
     return mods;
   },
   hooks: {
+    onDamage(sim, d) {
+      if (d.source !== 'E · Royal Maelstrom') return;
+      const ls = sim.sheet.total.lifeSteal / 100 + rankValue(E_LIFE_STEAL, sim.rank('E'));
+      sim.heal(ls * d.final, { source: 'E · Royal Maelstrom', effectId: ID, slot: 'E', power: false });
+    },
     onCast(sim) {
       sim.setBuff(
         'belveth.decree',

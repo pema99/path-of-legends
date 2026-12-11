@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Annie';
 
@@ -246,6 +246,7 @@ export const annie: ChampionKit = {
       lockout: () => 0,
       cast(sim, rank) {
         pyromania(sim, false);
+        shield(sim, 'Annie', 'E', 'E · Molten Shield', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         if (!sim.opt<boolean>(ID, 'eReflect')) return;
         // Assume the enemy strikes the shield shortly after it goes up.
         sim.schedule(0.5, () => {

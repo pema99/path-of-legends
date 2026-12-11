@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Briar';
 
@@ -66,6 +66,13 @@ const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + 1.3 * 
 const st = simState(() => ({ ticking: false, snack: false, snackAt: -1 }));
 
 /** Apply one Crimson Curse stack (refreshing the bleed) and start ticking if needed. */
+/** Briar's increased healing: 0.4% (+ 0.025% per 100 bonus health) per 1% missing health. */
+const healAmp = (sim: SimApi) =>
+  1 + ((100 - sim.setting<number>('selfHealthPct')) * (0.4 + 0.00025 * bonus(sim.sheet, 'health'))) / 100;
+const E_HEAL = [0.1, 0.115, 0.13, 0.145, 0.16]; // max health over a full charge
+const R_LIFE_STEAL = [0.1, 0.15, 0.2];
+const R_LIFE_STEAL_BUFF = 'briar.rLifeSteal';
+
 function applyBleed(sim: SimApi) {
   sim.target.addStacks(BLEED, 1, BLEED_MAX, BLEED_DURATION);
   const s = sim.state(st);
@@ -77,7 +84,10 @@ function applyBleed(sim: SimApi) {
       s.ticking = false;
       return;
     }
-    sim.deal(hit(ID, 'P', 'Passive · Crimson Curse bleed', 'physical', bleedTick(sim.sheet) * bleedMult(n), ['dot']));
+    const raw = bleedTick(sim.sheet) * bleedMult(n);
+    sim.deal(hit(ID, 'P', 'Passive · Crimson Curse bleed', 'physical', raw, ['dot']));
+    // "The bleed always heals Briar for 25% of the pre-mitigation damage dealt."
+    heal(sim, 'Briar', 'P', 'Passive · Crimson Curse', 0.25 * raw * healAmp(sim));
     sim.schedule(BLEED_TICK, tick, 'dot');
   };
   sim.schedule(BLEED_TICK, tick, 'dot');
@@ -253,7 +263,11 @@ export const briar: ChampionKit = {
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_CHANNEL + E_RELEASE);
         sim.clearBuff(FRENZY);
         sim.clearBuff(HEMOMANIA);
+        sim.clearBuff(R_LIFE_STEAL_BUFF);
         sim.state(st).snack = false;
+        // Charging heals 10–16% max health over the 1 s channel (every 0.25 s).
+        for (let i = 1; i <= 4; i++)
+          sim.schedule(i * 0.25, () => heal(sim, 'Briar', 'E', 'E · Chilling Scream', (rankValue(E_HEAL, rank) / 4) * sim.sheet.total.health * healAmp(sim)));
         sim.schedule(E_CHANNEL + E_RELEASE, () => {
           if (!sim.target.targetable) return;
           const wall = sim.opt<boolean>(ID, 'eWall');
@@ -289,6 +303,7 @@ export const briar: ChampionKit = {
           sim.deal(hit(ID, 'R', 'R · Certain Death', 'magic', rDamage(rank, sim.sheet)));
           applyBleed(sim);
           frenzy(sim, HEMOMANIA, HEMOMANIA_DURATION);
+          sim.setBuff(R_LIFE_STEAL_BUFF, [{ stat: 'lifeSteal', op: 'add', value: 100 * rankValue(R_LIFE_STEAL, rank), kind: 'buff', source: 'Hematomania' }], HEMOMANIA_DURATION);
         });
       },
       describe(rank, sheet) {

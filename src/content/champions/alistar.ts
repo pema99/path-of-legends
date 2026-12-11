@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Alistar';
 
@@ -44,6 +44,16 @@ function consumeProc(sim: SimApi, tags: ('onHit' | 'basic')[]) {
   return hit(ID, 'E', 'E · Trample (empowered attack)', 'magic', trampleProc(sim.level), tags);
 }
 
+/**
+ * Triumphant Roar: a stack per enemy champion stunned or displaced by his abilities; at 7 stacks he
+ * heals himself for 5% and nearby allies for 7% of his maximum health (3 s cooldown). Stacks
+ * from nearby deaths aren't simulated (single-target fight).
+ */
+const roarState = simState(() => ({ stacks: 0, readyAt: 0 }));
+const ROAR_STACKS = 7;
+const ROAR_SELF = 0.05;
+const ROAR_ALLY = 0.07;
+
 const effect: Effect = {
   id: ID,
   name: 'Alistar',
@@ -73,6 +83,17 @@ const effect: Effect = {
     'Pulverize after Headbutt uses the normal 0.25 s cast time (in game 0.15 s when buffered).',
   ],
   hooks: {
+    onCC(sim, kind) {
+      if (kind !== 'stun' && kind !== 'knockup') return;
+      const r = sim.state(roarState);
+      r.stacks = Math.min(ROAR_STACKS, r.stacks + 1);
+      if (r.stacks < ROAR_STACKS || sim.t < r.readyAt) return;
+      r.stacks = 0;
+      r.readyAt = sim.t + 3;
+      const hp = sim.sheet.total.health;
+      heal(sim, 'Alistar', 'P', 'P · Triumphant Roar', ROAR_SELF * hp);
+      heal(sim, 'Alistar', 'P', 'P · Triumphant Roar', ROAR_ALLY * hp, { ally: true });
+    },
     onAttack(sim, h) {
       const st = sim.state(eState);
       if (!st.pending || sim.t > st.chargedAt + E_CHARGED) return;
@@ -97,7 +118,7 @@ export const alistar: ChampionKit = {
     name: 'Triumphant Roar',
     icon: kitIcon('Alistar', 'P'),
     describe() {
-      return ['Heals Alistar and allies after 7 stacks from crowd control and nearby deaths (healing is not part of any metric).'];
+      return ['Heals Alistar for 5% and allies for 7% of his maximum health after 7 stacks from crowd control and nearby deaths.'];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],

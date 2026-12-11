@@ -4,7 +4,7 @@
  */
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Bard';
 
@@ -29,6 +29,8 @@ const Q_TRAVEL = 0.35; // ~500 units at 1500 speed
 const E_CD = [22, 20.5, 19, 17.5, 16];
 const R_CD = [110, 95, 80];
 const CAST = 0.25;
+const W_HEAL_MIN = [25, 50, 75, 100, 125]; // + 40% AP
+const W_HEAL_MAX = [50, 87.5, 125, 162.5, 200]; // + 70% AP, fully charged
 
 const chimes = (opt: (id: string) => unknown) => Math.max(0, Math.round(Number(opt('chimes')) || 0));
 export const meepDamage = (chimeCount: number, s: StatSheet) =>
@@ -107,7 +109,7 @@ export const bard: ChampionKit = {
   },
   defaultMaxOrder: ['Q', 'W', 'E'],
   defaultCombo: ['AA', 'Q', 'AA', 'AA', 'AA'],
-  defaultPriority: ['Q', 'AA'],
+  defaultPriority: ['Q', 'W', 'AA'],
   abilities: {
     // "Fires a bolt dealing 80–260 (+100% AP) magic damage to the first enemy hit (and the next).
     // If it hits terrain or a second enemy, the target is stunned for 1–1.8 s; otherwise slowed."
@@ -140,10 +142,12 @@ export const bard: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 18,
       lockout: () => CAST,
-      canCast: () => false,
-      cast() {},
-      describe() {
-        return ['Places a healing shrine (2 charges, 18 s recharge).'];
+      cast(sim, rank) {
+        // Cast on an ally: "healed for an amount based on the shrine's power" (the minimum, 25–125 + 40% AP).
+        heal(sim, 'Bard', 'W', "W · Caretaker's Shrine", rankValue(W_HEAL_MIN, rank) + 0.4 * sim.sheet.total.ap, { ally: true });
+      },
+      describe(rank, sheet) {
+        return [`Ally heal: ${fmt(rankValue(W_HEAL_MIN, rank) + 0.4 * sheet.total.ap)} (up to ${fmt(rankValue(W_HEAL_MAX, rank) + 0.7 * sheet.total.ap)} once charged)`];
       },
     },
     // Terrain corridor: no damage.

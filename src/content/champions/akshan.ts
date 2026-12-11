@@ -4,7 +4,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Akshan';
 
@@ -85,6 +85,8 @@ function dirtyFighting(sim: SimApi) {
   if (sim.target.addStacks(DF, 1, DF_MAX, DF_DURATION) < DF_MAX) return;
   sim.target.clearStacks(DF);
   sim.deal(hit(ID, 'P', 'P · Dirty Fighting', 'magic', dfDamage(sim.sheet), ['proc']));
+  // "...and grants him a shield if the target was a champion."
+  shield(sim, 'Akshan', 'P', 'P · Dirty Fighting', dfShield(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'dfShield') });
 }
 
 /** A shot that applies on-hit effects at 30% (Heroic Swing, Comeuppance). */

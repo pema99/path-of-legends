@@ -2,7 +2,7 @@
  * Helpers shared by champion kit modules. See docs/KITS.md for how to write a kit.
  */
 import { kitIcons } from '../../data';
-import type { DamageInstance, DamageTag, DamageType, SimApi } from '../../engine/types';
+import type { DamageInstance, DamageTag, DamageType, RestoreOpts, SimApi } from '../../engine/types';
 
 /**
  * A spell icon from the game files (CommunityDragon), by file stem, for second-form spells that
@@ -51,4 +51,22 @@ export function dot(
   const base = inst.tags ?? ['ability'];
   const tags: DamageTag[] = base.includes('dot') ? base : [...base, 'dot'];
   for (let i = 0; i < ticks; i++) sim.schedule(first + i * interval, () => sim.deal({ ...inst, tags }), 'dot');
+}
+
+// ----------------------------------------------------------------- healing and shielding
+
+/** Your missing health, from the "My current health" setting (your health isn't simulated). */
+export const missingHealth = (sim: SimApi) => Math.max(0, 1 - sim.setting<number>('selfHealthPct') / 100) * sim.sheet.total.health;
+
+/**
+ * Heal yourself (or an ally with `ally`). Abilities that can target yourself or an ally count
+ * on the ally (that's what they're for); area heals count you and one ally (call twice).
+ */
+export function heal(sim: SimApi, champion: string, slot: string, source: string, amount: number, opts: Omit<RestoreOpts, 'source' | 'effectId' | 'slot'> = {}) {
+  sim.heal(amount, { source, effectId: `kit:${champion}`, slot, ...opts });
+}
+
+/** Shield yourself or an ally (see `heal`). `inEhp`: also counted in eHP by the kit's defense. */
+export function shield(sim: SimApi, champion: string, slot: string, source: string, amount: number, opts: Omit<RestoreOpts, 'source' | 'effectId' | 'slot'> = {}) {
+  sim.shield(amount, { source, effectId: `kit:${champion}`, slot, ...opts });
 }

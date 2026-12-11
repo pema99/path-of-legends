@@ -183,7 +183,7 @@ function EhpConfig({ sustain }: { sustain?: boolean }) {
             />
           </span>
         </div>
-        <div className="grid2" style={{ gap: 6 }}>
+        <div className="grid2" style={{ gap: '6px 28px' }}>
           <label className="field small">
             <span>Enemy lethality</span>
             <NumberInput value={ehp.enemyLethality} min={0} max={200} width={56} onChange={(v) => setEhp({ enemyLethality: v })} />
