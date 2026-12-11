@@ -198,8 +198,12 @@ export const trundle: ChampionKit = {
           // Max health is snapshotted when the cast completes.
           const total = rPct(rank, sim.sheet) * sim.target.maxHp;
           sim.state(st).rCastAt = sim.t;
-          // Trundle heals for the damage dealt.
-          const drain = (raw: number, tags?: DamageTag[]) => heal(sim, 'Trundle', 'R', 'R · Subjugate', sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', raw, tags)));
+          // Trundle heals for the same amount: the drain's % of max health, before the target's MR
+          // (wiki leveling: "Total Healing: 20–30% (+2% per 100 AP) of the target's maximum health").
+          const drain = (raw: number, tags?: DamageTag[]) => {
+            sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', raw, tags));
+            heal(sim, 'Trundle', 'R', 'R · Subjugate', raw);
+          };
           drain(total / 2);
           for (let i = 1; i <= R_TICKS; i++)
             sim.schedule(i, () => {
@@ -210,7 +214,7 @@ export const trundle: ChampionKit = {
       describe(rank, sheet, target) {
         const p = rPct(rank, sheet);
         return [
-          `Magic damage: ${fmt(p * 100, 2)}% max health (${fmt(p * target.maxHealth)}), half on cast, half over 4 s; heals the damage dealt`,
+          `Magic damage: ${fmt(p * 100, 2)}% max health (${fmt(p * target.maxHealth)}), half on cast, half over 4 s; heals as much`,
           `Steals 40% armor and MR (20% on cast, the rest over 4 s) for 8 s`,
         ];
       },

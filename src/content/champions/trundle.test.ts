@@ -35,8 +35,9 @@ describe('Trundle kit', () => {
     const r = row(ev, 'R · Subjugate')!;
     expect(r.count).toBe(5);
     expect(r.raw).toBeCloseTo(0.3 * ev.target.maxHealth, 6);
-    // Trundle heals for the damage dealt.
-    expect(ev.combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'R · Subjugate')!.total).toBeCloseTo(r.total, 6);
+    // Trundle heals for the same % of max health, before the target's magic resist.
+    expect(r.total).toBeLessThan(r.raw);
+    expect(ev.combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'R · Subjugate')!.total).toBeCloseTo(r.raw, 6);
   });
 
   it('Subjugate shreds 20% armor on cast, 40% after the drain', () => {

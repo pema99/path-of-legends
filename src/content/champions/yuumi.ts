@@ -2,7 +2,7 @@
  * Yuumi — numbers from CommunityDragon game data (reference/kits/Yuumi.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Yuumi/*).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -44,8 +44,28 @@ const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + 0.
 const pHeal = (sheet: StatSheet) => 20 + (90 / 17) * (Math.min(18, sheet.level) - 1) + 0.3 * sheet.total.ap;
 const pCooldown = (level: number) => Math.max(8, 21 - level);
 
+// You and Me!, Best Friend bonus (attached to the Best Friend): Yuumi gains 4–8% heal and shield
+// power (W rank), and the Best Friend's attacks heal them for 3–7 (+3% AP), with her power.
+const W_POWER = [4, 5, 6, 7, 8];
+const W_ON_HIT = [3, 4, 5, 6, 7];
+const W_ON_HIT_AP = 0.03;
+const bestFriend = (sim: SimApi) => attached(sim) && sim.opt<boolean>(ID, 'bestFriend');
+
 /** Final Chapter channel end (Prowling Projectile is disabled meanwhile); Feline Friendship ready. */
 const st = simState(() => ({ channelUntil: -1, pReadyAt: 0 }));
+
+/**
+ * Feline Friendship: periodically an attack or Prowling Projectile hit on a champion heals Yuumi,
+ * and her ally for the same amount when attached.
+ */
+function felineFriendship(sim: SimApi) {
+  const s = sim.state(st);
+  if (sim.t + 1e-9 < s.pReadyAt) return;
+  s.pReadyAt = sim.t + pCooldown(sim.level);
+  const amount = pHeal(sim.sheet);
+  heal(sim, 'Yuumi', 'P', 'P · Feline Friendship', amount);
+  if (attached(sim)) heal(sim, 'Yuumi', 'P', 'P · Feline Friendship', amount, { ally: true });
+}
 
 const effect: Effect = {
   id: ID,
@@ -80,6 +100,25 @@ const effect: Effect = {
       help: 'The first wave deals full damage, later ones 25%.',
     },
     {
+      id: 'bestFriend',
+      label: 'Attached to her Best Friend',
+      type: 'boolean',
+      default: true,
+      affects: ['damage'],
+      help: 'Best Friend bonus: Yuumi gains 4–8% heal and shield power and her Best Friend heals on-hit.',
+    },
+    {
+      id: 'allyAttacks',
+      label: 'Best Friend’s attacks per second',
+      type: 'number',
+      default: 1,
+      min: 0,
+      max: 3,
+      step: 0.1,
+      affects: ['damage'],
+      help: 'Each of the Best Friend’s attacks heals them for 3–7 (+3% AP).',
+    },
+    {
       id: 'eShield',
       label: 'Zoomies shield in eHP (detached only)',
       type: 'boolean',
@@ -87,18 +126,32 @@ const effect: Effect = {
       affects: ['ehp'],
     },
   ],
-  notes: ['While attached Yuumi is untargetable; eHP is shown as if she could be hit.'],
+  notes: [
+    'While attached Yuumi is untargetable; eHP is shown as if she could be hit.',
+    'The Best Friend’s on-hit healing comes at a steady attack rate (option).',
+  ],
+  modifiers(ctx) {
+    const w = ctx.rank('W');
+    if (!ctx.opt<boolean>('attached') || !ctx.opt<boolean>('bestFriend') || w <= 0) return [];
+    const mods: Modifier[] = [{ stat: 'healShieldPower', op: 'add', value: rankValue(W_POWER, w), kind: 'kit', source: 'Best Friend' }];
+    return mods;
+  },
   hooks: {
     init(sim) {
       // Attached: no basic attacks at all.
       if (attached(sim)) sim.blockAttacks(1e9);
+      const aps = sim.opt<number>(ID, 'allyAttacks');
+      const w = sim.rank('W');
+      if (bestFriend(sim) && aps > 0 && w > 0) {
+        const tick = () => {
+          heal(sim, 'Yuumi', 'W', 'W · Best Friend', rankValue(W_ON_HIT, w) + W_ON_HIT_AP * sim.sheet.total.ap, { ally: true });
+          sim.schedule(1 / aps, tick, 'periodic');
+        };
+        sim.schedule(1 / aps, tick, 'periodic');
+      }
     },
     onAttack(sim, h) {
-      // Detached: periodically an attack on a champion heals Yuumi.
-      const s = sim.state(st);
-      if (!h.basic || sim.t + 1e-9 < s.pReadyAt) return;
-      s.pReadyAt = sim.t + pCooldown(sim.level);
-      heal(sim, 'Yuumi', 'P', 'P · Feline Friendship', pHeal(sim.sheet));
+      if (h.basic) felineFriendship(sim);
     },
   },
   defense(ctx) {
@@ -116,7 +169,7 @@ export const yuumi: ChampionKit = {
     name: 'Feline Friendship',
     icon: kitIcon('Yuumi', 'P'),
     describe(sheet) {
-      return [`Every ${pCooldown(sheet.level)} s an attack on a champion heals Yuumi for ${fmt(pHeal(sheet))} (her ally too when attached)`];
+      return [`Every ${pCooldown(sheet.level)} s an attack or Prowling Projectile hit on a champion heals Yuumi for ${fmt(pHeal(sheet))} (her ally too when attached)`];
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
@@ -144,6 +197,7 @@ export const yuumi: ChampionKit = {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'Q', 'Q · Prowling Projectile', 'magic', qDamage(rank, sim.sheet, enhanced)));
           sim.applyCC('slow', enhanced ? 2 : 1);
+          felineFriendship(sim);
         });
       },
       describe(rank, sheet) {
@@ -162,8 +216,11 @@ export const yuumi: ChampionKit = {
       lockout: () => 0,
       canCast: () => false,
       cast() {},
-      describe() {
-        return ['Attach to an ally (set with the “Attached” option).'];
+      describe(rank, sheet) {
+        return [
+          'Attach to an ally (set with the “Attached” option).',
+          `Best Friend: +${rankValue(W_POWER, rank)}% heal and shield power; their attacks heal them for ${fmt(rankValue(W_ON_HIT, rank) + W_ON_HIT_AP * sheet.total.ap)}`,
+        ];
       },
     },
     // "Shields Yuumi for 65–165 (+40% AP) and grants 25–35% (+8% per 100 AP) bonus attack speed for
@@ -209,6 +266,8 @@ export const yuumi: ChampionKit = {
           sim.schedule(R_FIRST + i * R_INTERVAL, () => {
             if (!sim.target.targetable) return;
             heal(sim, 'Yuumi', 'R', 'R · Final Chapter', [30, 50, 70][rank - 1] + 0.12 * sim.sheet.total.ap, { ally: true });
+            // A Final Chapter hit on her ally while attached triggers Feline Friendship.
+            if (attached(sim)) felineFriendship(sim);
             const raw = rDamage(rank, sim.sheet) * (i === 0 ? 1 : R_LATER);
             sim.deal(hit(ID, 'R', 'R · Final Chapter', 'magic', raw, ['ability', 'aoe']));
             sim.applyCC('slow', 1.25);

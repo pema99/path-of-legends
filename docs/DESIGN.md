@@ -196,7 +196,9 @@ metric by build cost (× 1000).
   stats.
 - **Healing and shielding.** The simulator records heals and shields (`sim.heal`,
   `sim.shield`) as breakdown rows typed `heal` / `shield`, on yourself or an ally; damage
-  totals skip them. Heal and shield power scales effect heals (not life steal or omnivamp);
+  totals skip them. Heal and shield power scales effect heals, drains included (Conqueror,
+  Trundle's Subjugate: the wiki's Healing page lists them as heals, apart from vamp), but not
+  life steal, omnivamp, physical vamp (Aatrox E, Ambessa R) or regeneration;
   healing and shielding received (Spirit Visage) scales what you receive. Life steal (basic
   attacks and their on-hits) and omnivamp (all damage) heal from damage dealt. Your own health
   isn't simulated, so there's no overheal cap. Modeled sources: life steal, omnivamp, Grasp,
@@ -206,9 +208,12 @@ metric by build cost (× 1000).
   ability lands; missing-health heals read the health setting; an ally-targeted heal or shield
   counts on the ally, an area one on yourself and one ally; a self-shield already in the kit's
   eHP defense is marked `inEhp` under the same option. Pure heal or shield abilities are castable
-  and sit at the end of the default rotation, except Meditate (a channel that costs damage),
-  Lamb's Respite and Stand United. Not modeled:
-  heals on takedowns or kills, out-of-combat regeneration, health costs and refunds, grey health,
+  and sit at the end of the default rotation (Udyr's Mantle Stance too), except Meditate (a
+  channel that costs damage), Lamb's Respite and Stand United. Sett's missing-health
+  regeneration (Heart of the Half-Beast) is modeled, at the health setting: it's his passive and
+  large at low health. Yuumi attached to her Best Friend gains 4–8% heal and shield power, and
+  the Best Friend's attacks heal them (attack rate option). Not modeled:
+  heals on takedowns or kills, other health regeneration, out-of-combat regeneration, health costs and refunds, grey health,
   Lifeline shields (conditional on dropping low; they stay eHP contributions).
 - **eHP+ (with sustain)** = eHP with the health pool raised by your own healing and shielding per
   second (DPS rotation) × the fight length setting: each restored point of health is worth

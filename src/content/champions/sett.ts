@@ -6,7 +6,7 @@ import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon, shield } from './shared';
+import { heal, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Sett';
 
@@ -60,6 +60,13 @@ function targetBonusHealth(p: TargetProfile) {
 export const showStopperDamage = (rank: number, sheet: StatSheet, target: TargetProfile) =>
   rankValue(R_BASE, rank) + R_BONUS_AD * bonus(sheet, 'ad') + rankValue(R_BONUS_HP, rank) * targetBonusHealth(target);
 
+/**
+ * Heart of the Half-Beast: health regeneration per second per 1% missing health, 0.03 / 0.10 /
+ * 0.20 / 0.40 from levels 1 / 6 / 11 / 16 (game data; the wiki's "0.075–1 every 0.5 s per 5%").
+ */
+export const regenPerMissingPct = (level: number) => (level >= 16 ? 0.4 : level >= 11 ? 0.2 : level >= 6 ? 0.1 : 0.03);
+const REGEN_TICK = 0.5;
+
 /** Pit Grit punch alternation and Knuckle Down empowered attacks. */
 const st = simState(() => ({ nextRight: false, leftAt: -Infinity, qAttacks: 0, qUntil: -1 }));
 
@@ -69,6 +76,7 @@ const effect: Effect = {
   id: ID,
   name: 'Sett',
   kind: 'kit',
+  assumptions: ['selfHealthPct'],
   options: [
     {
       id: 'grit',
@@ -107,8 +115,18 @@ const effect: Effect = {
   notes: [
     "Right Punch's shorter windup is not modelled (it doesn't change the attack rate).",
     'Grit stored is a fixed fraction of max Grit (option), not tracked from damage taken.',
+    'Heart of the Half-Beast regenerates at the health setting’s missing health (regeneration: not scaled by heal and shield power).',
   ],
   hooks: {
+    init(sim) {
+      const missing = 100 - sim.setting<number>('selfHealthPct');
+      if (!(missing > 0)) return;
+      const tick = () => {
+        heal(sim, 'Sett', 'P', 'P · Heart of the Half-Beast', regenPerMissingPct(sim.level) * missing * REGEN_TICK, { power: false });
+        sim.schedule(REGEN_TICK, tick, 'periodic');
+      };
+      sim.schedule(REGEN_TICK, tick, 'periodic');
+    },
     onAttack(sim, h) {
       if (!h.basic) return;
       const s = sim.state(st);
@@ -147,7 +165,10 @@ export const sett: ChampionKit = {
     name: 'Pit Grit',
     icon: kitIcon('Sett', 'P'),
     describe(sheet) {
-      return [`Every second attack is a Right Punch: +${fmt(rightPunchBonus(sheet))} physical (${fmt(RIGHT_PER_LEVEL * Math.min(sheet.level, 18))} + 55% bonus AD)`];
+      return [
+        `Every second attack is a Right Punch: +${fmt(rightPunchBonus(sheet))} physical (${fmt(RIGHT_PER_LEVEL * Math.min(sheet.level, 18))} + 55% bonus AD)`,
+        `Regenerates ${fmt(regenPerMissingPct(sheet.level), 2)} health per second per 1% missing health`,
+      ];
     },
   },
   defaultMaxOrder: ['Q', 'W', 'E'],

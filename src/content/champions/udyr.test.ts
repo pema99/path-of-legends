@@ -61,3 +61,15 @@ describe('Udyr kit', () => {
     expect(row(run(input(['R', 'R'], { awakenStance: 'Q' })), 'R · Awakened storm')).toBeUndefined();
   });
 });
+
+describe('Udyr: default rotation', () => {
+  it('casts Mantle Stance in the gaps: its shield counts, and damage doesn’t drop', () => {
+    const i = input([]);
+    i.scenario.priority = [...udyr.defaultPriority];
+    expect(i.scenario.priority).toContain('W');
+    const d = evaluate(i, { dps: true }).dps!;
+    expect(d.breakdown.some((b) => b.type === 'shield' && b.source === 'W · Iron Mantle')).toBe(true);
+    i.scenario.priority = udyr.defaultPriority.filter((a) => a !== 'W');
+    expect(d.dps).toBeGreaterThanOrEqual(evaluate(i, { dps: true }).dps!.dps);
+  });
+});

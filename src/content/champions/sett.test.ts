@@ -57,3 +57,18 @@ describe('Sett kit', () => {
     expect(row(ev, 'R · The Show Stopper')!.raw).toBeCloseTo(400 + 0.6 * 1000, 3);
   });
 });
+
+describe('Sett: Heart of the Half-Beast', () => {
+  it('regenerates 0.4 health per second per 1% missing health at level 16+, nothing at full health', () => {
+    const regen = (selfHealthPct: number) => {
+      const i = input([]);
+      i.settings = { ...i.settings, selfHealthPct };
+      i.scenario.priority = ['AA'];
+      const d = evaluate(i, { dps: true }).dps!;
+      const r = d.breakdown.find((b) => b.type === 'heal' && b.source === 'P · Heart of the Half-Beast');
+      return r ? r.total / d.duration : 0;
+    };
+    expect(regen(50)).toBeCloseTo(20, 1);
+    expect(regen(100)).toBe(0);
+  });
+});

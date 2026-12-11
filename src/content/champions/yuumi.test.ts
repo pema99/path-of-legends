@@ -42,8 +42,34 @@ describe('Yuumi kit', () => {
 
   it('Zoomies shields the ally while attached, Yuumi when detached', () => {
     const shields = (o: Record<string, unknown>) => run(input(['E'], o)).combo!.breakdown.filter((b) => b.type === 'shield');
-    expect(shields({}).map((b) => [b.total, !!b.ally])).toEqual([[165, true]]);
+    // Attached to her Best Friend: +4% heal and shield power at W rank 1.
+    expect(shields({}).map((b) => [b.total, !!b.ally])).toEqual([[165 * 1.04, true]]);
+    expect(shields({ bestFriend: false }).map((b) => [b.total, !!b.ally])).toEqual([[165, true]]);
     expect(shields({ attached: false }).map((b) => [b.total, !!b.ally])).toEqual([[165, false]]);
+  });
+
+  it('Best Friend: 4–8% heal and shield power by W rank, and on-hit healing on the ally', () => {
+    const i = input([], { allyAttacks: 2 });
+    i.ranks = { ...i.ranks, W: 5 };
+    expect(run(i).sheet.total.healShieldPower).toBeCloseTo(8, 6);
+    i.options = { 'kit:Yuumi': { allyAttacks: 2, attached: false } as never };
+    expect(run(i).sheet.total.healShieldPower).toBeCloseTo(0, 6);
+    // 2 attacks per second for 10 s: 20 heals of 7 (no AP), with her 8% power.
+    const j = input([], { allyAttacks: 2 });
+    j.ranks = { ...j.ranks, W: 5 };
+    j.scenario.priority = ['AA'];
+    const dps = evaluate(j, { dps: true }).dps!;
+    const onHit = dps.breakdown.find((b) => b.type === 'heal' && b.source === 'W · Best Friend')!;
+    expect(onHit.ally).toBe(true);
+    expect(onHit.total / dps.duration).toBeCloseTo(2 * 7 * 1.08, 1);
+  });
+
+  it('Feline Friendship: attached, a Prowling Projectile hit heals Yuumi and her ally', () => {
+    const heals = run(input(['Q'], { bestFriend: false })).combo!.breakdown.filter((b) => b.source === 'P · Feline Friendship');
+    expect(heals.map((b) => [b.total, !!b.ally])).toEqual([
+      [110, false],
+      [110, true],
+    ]);
   });
 
   it('Feline Friendship: a detached attack heals 110 at level 18, then 8 s cooldown', () => {

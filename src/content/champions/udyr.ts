@@ -287,7 +287,8 @@ export const udyr: ChampionKit = {
   },
   defaultMaxOrder: ['R', 'Q', 'E', 'W'],
   defaultCombo: ['E', 'AA', 'R', 'R', 'AA', 'AA', 'Q', 'AA', 'AA'],
-  defaultPriority: ['R', 'Q', 'E', 'AA'],
+  // Mantle Stance fills the gaps: its shield and healing, and the passive's attack speed after any Stance.
+  defaultPriority: ['R', 'Q', 'E', 'AA', 'W'],
   abilities: {
     // "Next two attacks deal 3–8% (+3.5% per 100 bonus AD) of max health bonus physical; gain
     // 20–80% AS and 6–36 (+20% bonus AD) (+1–2% bonus health) physical on-hit for 4 s.
