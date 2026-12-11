@@ -90,6 +90,7 @@ export const sorcery: Record<number, RuneBehavior> = {
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + byLevel(20, 8, sim.level);
         sim.schedule(0.8, () => {
+          if (!sim.target.targetable) return; // e.g. devoured meanwhile
           const s = sim.sheet;
           const adPart = 0.1 * bonus(s, 'ad');
           const apPart = 0.05 * s.total.ap;
@@ -169,9 +170,10 @@ export const sorcery: Record<number, RuneBehavior> = {
         const st = sim.state(scorchState);
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + 10;
-        sim.schedule(1, () =>
-          sim.deal({ source: 'Scorch', effectId: rid(8237), type: 'magic', raw: byLevel(20, 40, sim.level), tags: ['rune', 'dot'] }),
-        );
+        sim.schedule(1, () => {
+          if (sim.target.targetable)
+            sim.deal({ source: 'Scorch', effectId: rid(8237), type: 'magic', raw: byLevel(20, 40, sim.level), tags: ['rune', 'dot'] });
+        });
       },
     },
   },

@@ -138,6 +138,8 @@ export interface DealtDamage extends DamageInstance {
   mitigation: number;
   final: number;
   time: number;
+  /** Ability/active cast this damage belongs to (its delayed hits, ticks and pets too); 0 for none. */
+  castId: number;
 }
 
 // ------------------------------------------------------------------ target
@@ -188,6 +190,12 @@ export interface SimApi {
   applyCC(kind: CCKind, duration: number): void;
   /** Our champion dashed, blinked or leapt; notifies onDash hooks (Sudden Impact). */
   dash(): void;
+  /**
+   * Id of the ability or item-active cast currently running, including callbacks it scheduled
+   * (projectiles, delayed explosions, ticks, pets); 0 outside any cast (attacks, periodic items).
+   * "Once per cast instance" effects (Electrocute, Conqueror) key on it.
+   */
+  readonly castId: number;
   /** Switch melee/ranged mid-fight (Jayce, Nidalee, Elise, Gnar...); effects read `isMelee` at use time. */
   setMelee(melee: boolean): void;
   /** No basic attacks for this long (abilities can still be cast): Garen's spin, Thresh's Shackled. */

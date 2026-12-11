@@ -1,5 +1,5 @@
 /** Domination tree. Values from the wiki's Template:Rune_data_* pages. */
-import { bonus, simState, type Modifier, type SimApi } from '../../engine/types';
+import { bonus, simState, type Modifier, type SimApi, type CCKind } from '../../engine/types';
 import { byLevel } from '../util';
 import { adaptiveType, isNonProc, notesOnly, rid, variableType, type RuneBehavior } from './shared';
 
@@ -14,8 +14,8 @@ const electrocuteState = simState(() => ({
   /** Times of the two most recent stacks (older, newer). */
   older: -99,
   newer: -99,
-  /** Last stack time per ability slot, so one cast's several damage instances count once. */
-  lastBySlot: {} as Record<string, number>,
+  /** Casts that already gave a stack (one per cast instance, whatever its number of hits). */
+  counted: new Set<number>(),
   /** Last stack time from an item effect (several items hitting at once count once). */
   lastItem: -99,
 }));
@@ -57,6 +57,8 @@ function hailOnHit(sim: SimApi) {
   };
 }
 
+const CC_KINDS: CCKind[] = ['slow', 'silence', 'stun', 'knockup', 'suppress', 'root', 'fear', 'charm', 'taunt', 'sleep'];
+
 export const domination: Record<number, RuneBehavior> = {
   // Electrocute: "Damaging basic attacks, abilities, item effects [...] apply stacks against enemy
   // champions, up to one per cast instance. Applying 3 stacks within 3 seconds causes them to be
@@ -64,7 +66,7 @@ export const domination: Record<number, RuneBehavior> = {
   // (+5% AP) physical or magic damage" (variable damage). 20 s cooldown.
   8112: {
     notes: [
-      'Stacks: one per basic attack, one per ability cast (instances of the same slot within 0.3 s count once), one per item effect hit. Damage-over-time ticks and crowd control alone add no stacks.',
+      'Stacks: one per basic attack, one per ability or item-active cast (all its hits, ticks and pets count once), one per item effect hit. Crowd control alone adds no stacks.',
     ],
     hooks: {
       onDamage(sim, d) {
@@ -74,12 +76,11 @@ export const domination: Record<number, RuneBehavior> = {
         const tags = d.tags;
         if (tags.includes('basic')) {
           // the attack itself; its on-hit effects are part of the same instance
-        } else if (tags.includes('ability')) {
-          if (tags.includes('dot')) return;
-          const slot = d.slot ?? '';
-          const last = st.lastBySlot[slot] ?? -99;
-          st.lastBySlot[slot] = t;
-          if (t - last <= 0.3) return;
+        } else if (tags.includes('ability') || (d.castId > 0 && tags.includes('item') && !tags.includes('onHit'))) {
+          if (d.castId > 0) {
+            if (st.counted.has(d.castId)) return;
+            st.counted.add(d.castId);
+          }
         } else if (tags.includes('item') && !tags.includes('dot') && !tags.includes('onHit')) {
           if (st.lastItem === t) return;
           st.lastItem = t;
@@ -168,7 +169,8 @@ export const domination: Record<number, RuneBehavior> = {
         const st = sim.state(cheapShotState);
         if (sim.t < st.readyAt || !isNonProc(d.tags)) return;
         const tg = sim.target;
-        if (!(tg.hasDebuff('slow') || tg.hasDebuff('stun') || tg.hasDebuff('knockup') || tg.hasDebuff('suppress'))) return;
+        // Any crowd control qualifies (slows, silences and every immobilize).
+        if (!CC_KINDS.some((k) => tg.hasDebuff(k))) return;
         st.readyAt = sim.t + 4;
         sim.deal({ source: 'Cheap Shot', effectId: CHEAP_SHOT, type: 'true', raw: byLevel(10, 45, sim.level), tags: ['rune', 'proc'] });
       },

@@ -44,6 +44,7 @@ export const resolve: Record<number, RuneBehavior> = {
         if (sim.t < st.readyAt) return;
         st.readyAt = sim.t + 20;
         sim.schedule(2.5, () =>
+          sim.target.targetable &&
           sim.deal({
             source: 'Aftershock',
             effectId: rid(8439),

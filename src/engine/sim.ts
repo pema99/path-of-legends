@@ -625,7 +625,21 @@ export class Simulator implements SimApi {
   }
 
   schedule(delay: number, fn: () => void, kind: EventKind | string = 'hit') {
-    this.push(delay, kind === 'dot' || kind === 'periodic' ? kind : 'hit', fn);
+    // Scheduled work stays part of the cast that scheduled it.
+    const cast = this.castId;
+    const run = cast === 0 ? fn : () => this.inCast(cast, fn);
+    this.push(delay, kind === 'dot' || kind === 'periodic' ? kind : 'hit', run);
+  }
+  castId = 0;
+  private castSeq = 0;
+  private inCast(cast: number, fn: () => void) {
+    const prev = this.castId;
+    this.castId = cast;
+    try {
+      fn();
+    } finally {
+      this.castId = prev;
+    }
   }
 
   deal(inst: DamageInstance): number {
@@ -656,6 +670,7 @@ export class Simulator implements SimApi {
         mitigation,
         final,
         time: this.t,
+        castId: this.castId,
       };
       for (const h of this.damageHooks) h(this, dealt);
     }
@@ -772,8 +787,10 @@ export class Simulator implements SimApi {
         a.lastCastAt = this.t;
       }
       this.lockoutUntil = this.t + (recast.lockout?.(a.rank, this.sheet, this) ?? 0);
-      recast.cast(this, a.rank);
-      if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
+      this.inCast(++this.castSeq, () => {
+        recast.cast(this, a.rank);
+        if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
+      });
       return;
     }
     a.total = this.abilityCooldown(a);
@@ -785,8 +802,10 @@ export class Simulator implements SimApi {
       // Cooldown starting on the recast: hold it until the window closes at the latest.
       if (recast.cooldownOnRecast) a.readyAt = a.recastUntil + a.total;
     }
-    ability.cast(this, a.rank);
-    if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
+    this.inCast(++this.castSeq, () => {
+      ability.cast(this, a.rank);
+      if (a.isAbilityCast) for (const h of this.castHooks) h(this, a.id);
+    });
   }
 
   private landAttack() {

@@ -4,7 +4,7 @@ import { energizedAttack } from '../items/energized';
 import { byLevel } from '../util';
 import { adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
 
-const conquerorState = simState(() => ({ stacks: 0, until: -1, lastCast: {} as Record<string, number> }));
+const conquerorState = simState(() => ({ stacks: 0, until: -1, lastCast: {} as Record<number, number> }));
 const ptaState = simState(() => ({ hits: 0, lastHit: -99, readyAt: 0, exposed: false }));
 const lethalTempoState = simState((sim) => ({
   stacks: 0,
@@ -38,11 +38,14 @@ export const precision: Record<number, RuneBehavior> = {
         const st = sim.state(conquerorState);
         let gain = 0;
         if (d.tags.includes('basic')) gain = sim.isMelee ? 2 : 1;
-        else if (d.tags.includes('ability') && d.slot) {
-          const last = st.lastCast[d.slot] ?? -99;
-          if (sim.t - last > 0.3) gain = 2;
-          st.lastCast[d.slot] = sim.t;
-        } else if (d.tags.includes('ability')) gain = 2;
+        else if (d.tags.includes('ability')) {
+          // "Up to once every 4 seconds per cast instance."
+          const last = st.lastCast[d.castId] ?? -99;
+          if (d.castId === 0 || sim.t - last >= 4) {
+            gain = 2;
+            st.lastCast[d.castId] = sim.t;
+          }
+        }
         if (!gain) return;
         if (sim.t > st.until) st.stacks = 0;
         st.stacks = Math.min(12, st.stacks + gain);

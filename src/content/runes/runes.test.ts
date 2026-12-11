@@ -200,3 +200,40 @@ describe('runes', () => {
     expect(lb.total.lifeSteal - base.total.lifeSteal).toBeCloseTo(6.75, 6);
   });
 });
+
+describe('runes: once per cast instance (audit)', () => {
+  const asChampion = async (key: string, ids: number[]) => {
+    const { kits } = await import('../champions');
+    const { autoRanks } = await import('../../model/ranks');
+    const kit = kits[key];
+    const input = withRunes(...ids);
+    return { ...input, champion: key, ranks: autoRanks(11, kit.defaultMaxOrder, kit) };
+  };
+
+  it("Electrocute: Ahri's Q (out and back) plus one attack is two stacks, not three", async () => {
+    const input = await asChampion('Ahri', [8112]);
+    expect(row(combo(input, ['Q', 'AA']).combo!.breakdown, 'Electrocute')).toBeUndefined();
+    expect(row(combo(input, ['Q', 'AA', 'W']).combo!.breakdown, 'Electrocute')!.count).toBe(1);
+  });
+
+  it("Electrocute: one cast's many ticks are one stack (Amumu's Despair alone never procs it)", async () => {
+    const input = await asChampion('Amumu', [8112]);
+    input.settings = { ...input.settings, dotTail: true };
+    expect(row(combo(input, ['W']).combo!.breakdown, 'Electrocute')).toBeUndefined();
+  });
+
+  it('Cheap Shot triggers on a root', async () => {
+    const input = await asChampion('Morgana', [8126]);
+    // The first attack lands before Dark Binding's projectile; the second hits the rooted target.
+    expect(row(combo(input, ['Q', 'AA', 'AA']).combo!.breakdown, 'Cheap Shot')).toBeDefined();
+  });
+
+  it('Arcane Comet does not hit a devoured target', () => {
+    const input = withRunes(8229);
+    input.options = { 'kit:TahmKench': { regurgitate: '3' } };
+    // AA, AA, Q (stun, enables Devour), R: Comet from Q lands 0.8 s later while the target is in the belly.
+    const ev = combo(input, ['AA', 'AA', 'Q', 'R']);
+    const comet = row(ev.combo!.breakdown, 'Arcane Comet');
+    expect(comet).toBeUndefined();
+  });
+});
