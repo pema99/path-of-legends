@@ -76,7 +76,8 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
   const { input, setScenario } = useStore();
   const kit = kits[input.champion];
   const seq = input.scenario.combo;
-  const times = combo?.timeline ?? [];
+  // Per-step times (null = skipped), so a skipped step doesn't shift the times of later ones.
+  const times = combo?.steps ?? [];
   return (
     <section className="card">
       <header>
@@ -104,7 +105,7 @@ function ComboConfig({ combo }: { combo?: SimResult }) {
             <Tip key={i} tip={`${actionName(input.champion, a)} · click to remove`}>
               <button className="combo-step" onClick={() => setScenario({ combo: seq.filter((_, j) => j !== i) })}>
                 <ActionIcon action={a} size={36} />
-                <span className="t num">{times[i] ? `${times[i].t.toFixed(1)}s` : ''}</span>
+                <span className="t num">{times[i] == null ? (combo ? '–' : '') : `${times[i]!.toFixed(1)}s`}</span>
               </button>
             </Tip>
           ))}

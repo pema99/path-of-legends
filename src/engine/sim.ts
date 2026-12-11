@@ -78,6 +78,8 @@ export interface SimResult {
   breakdown: BreakdownRow[];
   timeline: { t: number; action: string }[];
   notes: string[];
+  /** Combo runs: when each combo step was performed, null if it was skipped (aligned with the combo). */
+  steps?: (number | null)[];
 }
 
 // ------------------------------------------------------------ event queue
@@ -879,7 +881,9 @@ export class Simulator implements SimApi {
     // attacksLand=false: rotation timing (the Analytical model's isolated runs).
     this.comboMode = opts.attacksLand ?? true;
     const maxWait = opts.maxWait ?? 30;
+    const steps: (number | null)[] = [];
     for (const id of actions) {
+      steps.push(null);
       const a = this.action(id);
       if (!a) {
         this.note(`${id} skipped: that item isn't in the build.`);
@@ -893,6 +897,7 @@ export class Simulator implements SimApi {
         }
         const why = this.blocked(a);
         if (why === null) {
+          steps[steps.length - 1] = this.t;
           this.perform(a);
           break;
         }
@@ -924,7 +929,7 @@ export class Simulator implements SimApi {
       this.dropDots = true;
       this.queue.clear();
     }
-    return this.result(Math.max(end, 1e-6));
+    return { ...this.result(Math.max(end, 1e-6)), steps };
   }
 
   /**

@@ -23,13 +23,18 @@ export function OptimizeView() {
 
   // Re-run automatically whenever anything the results depend on changes. A change
   // during a run cancels it; results carry the key of the settings they came from.
-  const key = useMemo(
-    () =>
-      JSON.stringify(
-        optimizeMode === 'levels' ? { optimizeMode, input, optimizer, sweep, maxOrder } : { optimizeMode, input, optimizer },
-      ),
-    [optimizeMode, input, optimizer, sweep, maxOrder],
-  );
+  // The Simulate build (input.items) isn't an optimizer input: loading a result must not restart the search.
+  const key = useMemo(() => {
+    const { items: _items, ...rest } = input;
+    // The level sweep sets level and ranks per row (and the enemy level if it follows ours).
+    const { level: _level, ranks: _ranks, ...swept } = rest;
+    const sweptInput = sweep.enemyFollows ? { ...swept, enemy: { ...swept.enemy, level: 0 } } : swept;
+    return JSON.stringify(
+      optimizeMode === 'levels'
+        ? { optimizeMode, input: sweptInput, optimizer, sweep, maxOrder }
+        : { optimizeMode, input: rest, optimizer },
+    );
+  }, [optimizeMode, input, optimizer, sweep, maxOrder]);
   const generation = useRef(0);
   useEffect(() => {
     const st = useStore.getState();
@@ -289,7 +294,7 @@ function ResultsTable({
 }
 
 function LevelResults() {
-  const { sweepResult, setItems, setLevel, setTab } = useStore();
+  const { sweepResult, sweep, setItems, setLevel, setInput, setEnemy, setTab } = useStore();
   if (!sweepResult) return <EmptyResults />;
   const digits = sweepResult.perGold ? 2 : METRICS[sweepResult.metric].digits;
   return (
@@ -360,8 +365,11 @@ function LevelResults() {
                       <button
                         className="btn small"
                         onClick={() => {
+                          // Reproduce the row exactly: its level, ranks and (if it followed ours) enemy level.
                           setItems(best.items);
                           setLevel(l.level);
+                          setInput({ ranks: l.ranks });
+                          if (sweep.enemyFollows) setEnemy({ level: l.level });
                           setTab('simulate');
                         }}
                       >
