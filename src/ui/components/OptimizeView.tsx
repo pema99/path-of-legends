@@ -6,7 +6,7 @@ import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeItemsAndRunes, optimizeParallel, pool, runeSearchParallel } from '../../model/workerPool';
 import { useStore } from '../store';
-import { Gold, NumberInput, Seg } from './common';
+import { Gold, NumberInput, Seg, useWidth } from './common';
 import { ItemIcon } from './items';
 import { sortBootsFirst, StepChart } from './StepChart';
 import { MetricConfig } from './MetricConfig';
@@ -276,7 +276,9 @@ function ResultsTable({
 }) {
   const best = results[0]?.value ?? 1;
   const same = (a: number[]) => a.length === current.length && a.every((x) => current.includes(x));
-  const context = CONTEXT_METRICS[metric].map((id) => METRICS[id]);
+  // Narrow card: drop the context metric columns rather than squeezing the builds.
+  const [cardRef, cardWidth] = useWidth<HTMLElement>();
+  const context = cardWidth < 760 ? [] : CONTEXT_METRICS[metric].map((id) => METRICS[id]);
   // Infinite scroll: render a page of rows, add another when the sentinel scrolls into view.
   const PAGE = 50;
   const [shown, setShown] = useState(PAGE);
@@ -292,7 +294,7 @@ function ResultsTable({
     return () => io.disconnect();
   }, [results, shown]);
   return (
-    <section className="card">
+    <section className="card" ref={cardRef}>
       <header>
         Results<span className="spacer" />
         <span className="meta num">{footer}</span>
@@ -303,7 +305,7 @@ function ResultsTable({
         {results.length > 0 && (
           // Fixed layout and column widths, so switching metric / per gold doesn't reflow the table.
           <div className="table-scroll">
-            <table className="t fixed" style={{ minWidth: 684 }}>
+            <table className="t fixed" style={{ minWidth: 544 + context.length * 70 }}>
               <colgroup>
                 <col style={{ width: 32 }} />
                 <col />
@@ -371,10 +373,12 @@ function ResultsTable({
 
 function LevelResults() {
   const { sweepResult, sweep, setItems, setLevel, setInput, setEnemy, setTab } = useStore();
+  const [cardRef, cardWidth] = useWidth<HTMLElement>();
+  const wide = cardWidth >= 720;
   if (!sweepResult) return <EmptyResults />;
   const digits = sweepResult.perGold ? 2 : METRICS[sweepResult.metric].digits;
   return (
-    <section className="card">
+    <section className="card" ref={cardRef}>
       <header>
         {METRICS[sweepResult.metric].label}
         {sweepResult.perGold ? ' / 1000 g' : ''} by level
@@ -386,14 +390,14 @@ function LevelResults() {
           xLabel="Champion level"
         />
         <div className="table-scroll">
-          <table className="t fixed" style={{ minWidth: 672 }}>
+          <table className="t fixed" style={{ minWidth: wide ? 672 : 512 }}>
             <colgroup>
               <col style={{ width: 44 }} />
               <col style={{ width: 56 }} />
               <col />
               <col style={{ width: 90 }} />
               <col style={{ width: 80 }} />
-              <col style={{ width: 160 }} />
+              {wide && <col style={{ width: 160 }} />}
               <col style={{ width: 62 }} />
             </colgroup>
             <thead>
@@ -403,7 +407,7 @@ function LevelResults() {
                 <th>Best build</th>
                 <th className="r">Value</th>
                 <th className="r">Cost</th>
-                <th>Runner-ups</th>
+                {wide && <th>Runner-ups</th>}
                 <th />
               </tr>
             </thead>
@@ -423,20 +427,22 @@ function LevelResults() {
                     </td>
                     <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
                     <td className="r">{best && <Gold amount={best.cost} />}</td>
-                    <td>
-                      <div className="col" style={{ gap: 2 }}>
-                        {l.response.results.slice(1).map((r) => (
-                          <div key={r.items.join()} className="row" style={{ gap: 2 }}>
-                            {sortBootsFirst(r.items).map((id) => (
-                              <ItemIcon key={id} id={id} size={18} />
-                            ))}
-                            <span className="dim small num" style={{ marginLeft: 4 }}>
-                              {fmt(((r.value - best.value) / best.value) * 100, 1)}%
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </td>
+                    {wide && (
+                      <td>
+                        <div className="col" style={{ gap: 2 }}>
+                          {l.response.results.slice(1).map((r) => (
+                            <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                              {sortBootsFirst(r.items).map((id) => (
+                                <ItemIcon key={id} id={id} size={18} />
+                              ))}
+                              <span className="dim small num" style={{ marginLeft: 4 }}>
+                                {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                    )}
                     <td>
                       {best && (
                         <button
@@ -525,10 +531,12 @@ function PoolEditor() {
 
 function OrderResults() {
   const { orderResult, setItems, setTab } = useStore();
+  const [cardRef, cardWidth] = useWidth<HTMLElement>();
+  const wide = cardWidth >= 720;
   if (!orderResult) return <EmptyResults />;
   const digits = orderResult.perGold ? 2 : METRICS[orderResult.metric].digits;
   return (
-    <section className="card">
+    <section className="card" ref={cardRef}>
       <header>
         {METRICS[orderResult.metric].label}
         {orderResult.perGold ? ' / 1000 g' : ''} by item count
@@ -540,13 +548,13 @@ function OrderResults() {
           xLabel="Items"
         />
         <div className="table-scroll">
-          <table className="t fixed" style={{ minWidth: 660 }}>
+          <table className="t fixed" style={{ minWidth: wide ? 660 : 500 }}>
             <colgroup>
               <col style={{ width: 52 }} />
               <col />
               <col style={{ width: 90 }} />
               <col style={{ width: 80 }} />
-              <col style={{ width: 160 }} />
+              {wide && <col style={{ width: 160 }} />}
               <col style={{ width: 62 }} />
             </colgroup>
             <thead>
@@ -555,7 +563,7 @@ function OrderResults() {
                 <th>Best build</th>
                 <th className="r">Value</th>
                 <th className="r">Cost</th>
-                <th>Runner-ups</th>
+                {wide && <th>Runner-ups</th>}
                 <th />
               </tr>
             </thead>
@@ -580,20 +588,22 @@ function OrderResults() {
                     </td>
                     <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
                     <td className="r">{best && <Gold amount={best.cost} />}</td>
-                    <td>
-                      <div className="col" style={{ gap: 2 }}>
-                        {c.response.results.slice(1).map((r) => (
-                          <div key={r.items.join()} className="row" style={{ gap: 2 }}>
-                            {sortBootsFirst(r.items).map((id) => (
-                              <ItemIcon key={id} id={id} size={18} />
-                            ))}
-                            <span className="dim small num" style={{ marginLeft: 4 }}>
-                              {fmt(((r.value - best.value) / best.value) * 100, 1)}%
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </td>
+                    {wide && (
+                      <td>
+                        <div className="col" style={{ gap: 2 }}>
+                          {c.response.results.slice(1).map((r) => (
+                            <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                              {sortBootsFirst(r.items).map((id) => (
+                                <ItemIcon key={id} id={id} size={18} />
+                              ))}
+                              <span className="dim small num" style={{ marginLeft: 4 }}>
+                                {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                    )}
                     <td>
                       {best && (
                         <button

@@ -228,3 +228,16 @@ export const Gold = ({ amount }: { amount: number }) => (
     <span style={{ fontSize: '0.85em' }}> g</span>
   </span>
 );
+
+/** An element's width, tracked as it resizes: `<div ref={ref}>`, then `width` (Infinity until measured). */
+export function useWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
+  const [el, setEl] = useState<T | null>(null);
+  const [width, setWidth] = useState(Infinity);
+  useLayoutEffect(() => {
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, width];
+}

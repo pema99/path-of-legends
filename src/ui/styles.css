@@ -375,15 +375,12 @@ table.t.fixed td { overflow: hidden; }
 }
 /* Result tables keep room for their build / rune column; too narrow, they scroll inside the card. */
 .table-scroll { overflow-x: auto; }
-/* Optimize: a narrower side column at mid widths; below 1620 px one column, the config cards first. */
+/* Optimize: a narrower side column at mid widths (result tables drop secondary columns when narrow);
+   below 1480 px one column, the config cards first. */
 @media (max-width: 1760px) { .layout.opt { grid-template-columns: minmax(0, 1fr) 420px; } }
-@media (max-width: 1619px) {
+@media (max-width: 1479px) {
   .layout.opt { grid-template-columns: minmax(0, 1fr); }
-  .layout.opt > .stack:last-child {
-    order: -1; display: grid; align-items: start;
-    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
-  }
-  /* The item pool spans the row and shows two rows of items (scrolls), so results stay near the top. */
-  .layout.opt > .stack:last-child > .pool-card { grid-column: 1 / -1; }
+  /* Config cards first, full width; the item pool shows two rows of items (scrolls). */
+  .layout.opt > .stack:last-child { order: -1; }
   .pool-card .item-grid { max-height: 108px; overflow-y: auto; }
 }
