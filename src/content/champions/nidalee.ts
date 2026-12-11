@@ -127,7 +127,6 @@ const effect: Effect = {
   ],
   notes: [
     'Javelin Toss hits at the end of its cast (no travel time); a Bushwhack trap springs once armed (1.5 s).',
-    'Cougar abilities need their Human ability ranked, as the calculator requires a rank to cast a slot.',
   ],
   hooks: {
     init(sim) {
@@ -178,6 +177,8 @@ function formAbility(slot: Basic, targetsEnemy: boolean, human: FormSpell, couga
     ],
     maxRank: 5,
     targetsEnemy,
+    // Cougar spells scale with R and work before their Human spell has a point.
+    usableUnranked: (sim) => sim.state(nidState).form === 'cougar' && sim.rank('R') > 0,
     cooldown: (rank, _sheet, sim) => current(sim).cooldown(sim ? rankFor(sim, rank, sim.state(nidState)) : rank),
     lockout: (_rank, _sheet, sim) => current(sim).lockout,
     canCast(sim, rank) {

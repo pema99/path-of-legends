@@ -246,3 +246,17 @@ describe('rank rules: Udyr and Karma', () => {
     expect(rankIssues(18, { Q: 5, W: 5, E: 5, R: 4 }, karmaLike)).toEqual([]);
   });
 });
+
+describe('usableUnranked', () => {
+  it('lets a kit cast an unranked slot when it says so', () => {
+    let casts = 0;
+    useKit({ usableUnranked: () => true, cast: () => void casts++ });
+    const i = input();
+    i.ranks = { ...i.ranks, Q: 0 };
+    combo(['Q'], i);
+    expect(casts).toBe(1);
+    useKit({ cast: () => void casts++ });
+    combo(['Q'], i);
+    expect(casts).toBe(1); // still 1: unranked and not allowed
+  });
+});

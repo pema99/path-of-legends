@@ -80,11 +80,6 @@ const effect: Effect = {
     return [{ stat: 'attackSpeed', op: 'add', value: ZEAL_AS * ZEAL_MAX, kind: 'kit', source: 'Transcendent' }];
   },
   hooks: {
-    init(sim) {
-      // ENGINE-GAP: the champion's range type is fixed for item/rune modifiers and eHP
-      // (Kayle's data says melee); only the simulation's `isMelee` changes here.
-      if (sim.level >= ARISEN) sim.setMelee(false);
-    },
     onAttack(sim, h) {
       const st = sim.state(kayleState);
       const eRank = sim.rank('E');
@@ -113,6 +108,8 @@ const effect: Effect = {
 };
 
 export const kayle: ChampionKit = {
+  // Ranged from Aflame (level 6): items, runes and eHP use it too.
+  isMelee: (level) => level < ARISEN,
   key: 'Kayle',
   effect,
   passive: {

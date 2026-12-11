@@ -421,6 +421,8 @@ export interface AbilityDef {
   lockout(rank: number, sheet?: StatSheet, sim?: SimApi): number;
   /** Cooldown unaffected by ability haste (Yasuo Q, static per-target cooldowns). */
   noHaste?: boolean;
+  /** Castable without a rank in this slot right now (Nidalee's cougar spells only need R). */
+  usableUnranked?(sim: SimApi): boolean;
   /** False for casts that don't count as casting an ability (Jayce/Nidalee/Elise form swaps): no Spellblade, no onCast hooks. */
   isCast?: boolean;
   recast?: RecastDef;
@@ -453,6 +455,8 @@ export interface RankRules {
 
 export interface ChampionKit {
   key: string;
+  /** Melee or ranged by level, when it changes (Kayle turns ranged at 6). Default: the champion data. */
+  isMelee?(level: number): boolean;
   /** Non-standard ability point rules. */
   ranks?: RankRules;
   /** The champion's passive and any always-on behavior. */

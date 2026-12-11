@@ -740,7 +740,7 @@ export class Simulator implements SimApi {
 
   /** Why an action can't be performed right now (or null if it can). */
   private blocked(a: Action): 'rank' | 'cast' | 'wait' | null {
-    if (a.rank <= 0) return 'rank';
+    if (a.rank <= 0 && !a.ability?.usableUnranked?.(this)) return 'rank';
     const recast = a.ability?.recast && this.t <= a.recastUntil + 1e-9;
     if (!recast && this.t + 1e-9 < a.readyAt && !(this.cfg.ignoreCooldowns && a.ability && a.isAbilityCast)) return 'wait';
     const ability = a.ability;

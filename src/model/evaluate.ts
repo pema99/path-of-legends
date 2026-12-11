@@ -100,7 +100,7 @@ export function makeEvaluator(input: CalcInput) {
   const champ = champions[input.champion];
   const kit = kits[input.champion];
   if (!champ || !kit) throw new Error(`No kit for ${input.champion}`);
-  const isMelee = champ.rangeType === 'Melee';
+  const isMelee = kit.isMelee?.(input.level) ?? champ.rangeType === 'Melee';
   const start = baseSheet(champ.stats, input.level, champ.adaptiveType === 'Physical' ? 'ad' : 'ap');
   const target = targetProfile(input);
   const windupFraction =
