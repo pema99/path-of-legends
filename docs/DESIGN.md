@@ -560,9 +560,8 @@ as settings.
 49. **Analytical mode** (DPS) caps item and rune procs at the rate a back-to-back probe of
     the rotation reaches, and models one interaction pattern, an auto right after a cast.
     Interactions that need several different actions (see §5) are approximate.
-50. **% penetration from several sources** is summed, but the game combines it
-    multiplicatively. This only matters for combinations like Void Staff + Spellslinger's
-    Shoes. Terminus already combines multiplicatively.
+50. **% penetration from several sources** combines multiplicatively, as in the game:
+    1 − (1 − a)(1 − b), e.g. 40% + 40% = 64% (fixed).
 51. **Dark Harvest** checks the target's health *after* the triggering hit, using simulated
     health (see #13). Souls are an option (default 10).
 52. **Guardian** and **Bone Plating** each count once in eHP (toggles, default on). Bone
