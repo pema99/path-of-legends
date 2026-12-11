@@ -54,6 +54,10 @@ describe("K'Sante kit", () => {
     const full = run(input(['R', 'W'], { wCharge: 'full' }));
     expect(row(full, 'W · Path Maker (All Out)')!.raw).toBeCloseTo(0.75 * w, 6);
     expect(row(run(input(['R'], { rWall: true })), 'R · All Out')!.raw).toBeCloseTo(300, 6);
+    // 20% omnivamp afterwards (the R hit itself lands before All Out starts).
+    const vamp = ev.combo!.breakdown.find((b) => b.source === 'Omnivamp')!.total;
+    const after = ev.combo!.breakdown.filter((b) => b.type !== 'heal' && b.type !== 'shield' && b.source !== 'R · All Out').reduce((s, b) => s + b.total, 0);
+    expect(vamp).toBeCloseTo(0.2 * after, 6);
   });
 
   it('eHP: Footwork shield counted; All Out lowers it', () => {

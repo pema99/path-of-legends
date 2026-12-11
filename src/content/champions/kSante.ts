@@ -62,6 +62,7 @@ const R_BONUS_ARMOR_PEN = 0.5;
 const R_RESIST_LOSS = 0.85; // base resists reduced by 85% of bonus resists
 const R_HEALTH_CAP = 0.65;
 const R_BUFF = 'ksante.allOut';
+const R_OMNIVAMP = 20; // game data Omnivamp 0.2
 
 const bonusResists = (s: StatSheet) => Math.max(0, bonus(s, 'armor')) + Math.max(0, bonus(s, 'mr'));
 const cappedResists = (s: StatSheet) => Math.min(Q_RESIST_CAP, bonusResists(s));
@@ -320,6 +321,7 @@ export const kSante: ChampionKit = {
               [
                 { stat: 'attackSpeed', op: 'add', value: rankValue(R_AS, rank), kind: 'buff', source: 'All Out' },
                 { stat: 'armorPenPct', op: 'add', value: pen, kind: 'buff', source: 'All Out' },
+                { stat: 'omnivamp', op: 'add', value: R_OMNIVAMP, kind: 'buff', source: 'All Out' },
               ],
               R_DURATION,
             );
@@ -333,7 +335,7 @@ export const kSante: ChampionKit = {
       describe(rank, sheet) {
         return [
           `Physical damage: ${fmt(rDamage(rank, sheet, false))} (${fmt(rDamage(rank, sheet, true))} through a wall)`,
-          `All Out 15 s: +${fmt(rankValue(R_AS, rank))}% attack speed, 50% bonus armor pen, +${fmt(allOutPct(sheet) * 100, 2)}% max health per hit`,
+          `All Out 15 s: +${fmt(rankValue(R_AS, rank))}% attack speed, 50% bonus armor pen, 20% omnivamp, +${fmt(allOutPct(sheet) * 100, 2)}% max health per hit`,
         ];
       },
     },
