@@ -36,6 +36,14 @@ describe('Milio kit', () => {
     expect(row(run(input(['W', 'Q'])), 'P · Fired Up!')!.count).toBe(1);
   });
 
+  it('Cozy Campfire rank 5 heals 150 over 6 s: the ally, and Milio while he stands in it', () => {
+    const heals = (o: Record<string, unknown>) => run(input(['W'], o)).combo!.breakdown.filter((b) => b.type === 'heal' && b.source === 'W · Cozy Campfire');
+    const both = heals({});
+    expect(both.find((b) => b.ally)!.total).toBeCloseTo(150, 6);
+    expect(both.find((b) => !b.ally)!.total).toBeCloseTo(150, 6);
+    expect(heals({ wInZone: false }).map((b) => !!b.ally)).toEqual([true]);
+  });
+
   it('Warm Hugs only matters when self-cast: shield 165 in eHP, 2 charges', () => {
     expect(run(input([])).ehp!.shield).toBeCloseTo(0, 6);
     expect(run(input([], { eSelf: true })).ehp!.shield).toBeCloseTo(165, 6);

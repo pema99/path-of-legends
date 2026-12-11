@@ -28,6 +28,9 @@ const W_CD = [29, 27, 25, 23, 21];
 const W_CAST = 0.25;
 const W_REENCHANT = 3; // grants Fired Up on summon and at most every 3 s
 const W_DURATION = 6;
+const W_HEAL = [70, 90, 110, 130, 150]; // + 15% AP, over the duration in 25 ticks (every 0.25 s)
+const W_HEAL_TICKS = 25;
+const wHeal = (rank: number, sheet: StatSheet) => rankValue(W_HEAL, rank) + 0.15 * sheet.total.ap;
 
 // Warm Hugs
 const E_CD = 0.5; // between casts; charges recharge separately
@@ -169,12 +172,23 @@ export const milio: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
-      cast(sim) {
-        if (!sim.opt<boolean>(ID, 'wInZone')) return;
+      cast(sim, rank) {
+        // Heals allied champions near it (Milio counts) every 0.25 s.
+        const inZone = sim.opt<boolean>(ID, 'wInZone');
+        for (let i = 0; i < W_HEAL_TICKS; i++)
+          sim.schedule(W_CAST + i * 0.25, () => {
+            const amount = wHeal(rank, sim.sheet) / W_HEAL_TICKS;
+            heal(sim, 'Milio', 'W', 'W · Cozy Campfire', amount, { ally: true });
+            if (inZone) heal(sim, 'Milio', 'W', 'W · Cozy Campfire', amount);
+          }, 'dot');
+        if (!inZone) return;
         for (let t = 0; t < W_DURATION; t += W_REENCHANT) sim.schedule(W_CAST + t, () => enchant(sim));
       },
-      describe() {
-        return ['Enchants Milio with Fired Up! on summon and every 3 s while he stays in it.'];
+      describe(rank, sheet) {
+        return [
+          `Heals allies near it ${fmt(wHeal(rank, sheet))} over 6 s`,
+          'Enchants Milio with Fired Up! on summon and every 3 s while he stays in it.',
+        ];
       },
     },
     // "Shields an ally (or Milio) for 45–165 (+45% AP) and speeds them up. 2 charges (17–13 s)."
