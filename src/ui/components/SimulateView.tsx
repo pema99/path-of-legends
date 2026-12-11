@@ -108,7 +108,7 @@ export function ItemSlots({ items, onChange }: { items: number[]; onChange: (ite
         const id = items[i];
         return id ? (
           <div key={i} className="slot filled" onClick={() => setPicking(i)}>
-            <ItemIcon id={id} size={52} />
+            <ItemIcon id={id} size={60} />
             <span
               className="x"
               onClick={(e) => {

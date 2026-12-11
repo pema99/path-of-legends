@@ -201,7 +201,7 @@ label.field > span { color: var(--ink-2); }
 /* ------------------------------------------------------------ build */
 .slots { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .slot {
-  width: 64px; height: 64px; border: 1px dashed var(--line-2); border-radius: 8px; font-size: 20px;
+  width: 70px; height: 70px; border: 1px dashed var(--line-2); border-radius: 8px; font-size: 20px;
   display: grid; place-items: center; color: var(--ink-3); cursor: pointer; position: relative; background: #0c121b;
 }
 .slot:hover { border-color: var(--gold-dim); color: var(--gold); }
@@ -245,14 +245,14 @@ table.t tr.sel td { background: #c8aa6e14; }
 .share > div.true { background: var(--true); }
 
 /* Combo editor: fixed-size steps (icon + time) in a grid; add buttons live in the header. */
-.combo-seq { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 10px 8px; }
+.combo-seq { display: grid; grid-template-columns: repeat(auto-fill, 50px); gap: 10px 8px; }
 .combo-step {
-  display: flex; flex-direction: column; align-items: center; gap: 3px; width: 44px; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; width: 50px; padding: 0;
   background: none; border: none; cursor: pointer; color: inherit; font: inherit;
 }
 .combo-step:hover .icon { border-color: var(--bad); }
 .combo-step .t { font-size: 11px; color: var(--ink-3); height: 14px; line-height: 14px; }
-.combo-step.empty { height: 36px; width: 36px; border: 1px dashed var(--line-2); border-radius: 6px; cursor: default; }
+.combo-step.empty { height: 42px; width: 42px; border: 1px dashed var(--line-2); border-radius: 6px; cursor: default; }
 .icon-btn { background: none; border: none; padding: 0; cursor: pointer; display: inline-flex; border-radius: 6px; }
 .icon-btn:hover .icon { border-color: var(--gold); }
 .header-divider { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; }
