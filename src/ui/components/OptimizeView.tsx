@@ -302,64 +302,66 @@ function ResultsTable({
         {!error && results.length === 0 && <div className="empty">No valid builds.</div>}
         {results.length > 0 && (
           // Fixed layout and column widths, so switching metric / per gold doesn't reflow the table.
-          <table className="t fixed">
-            <colgroup>
-              <col style={{ width: 36 }} />
-              <col />
-              <col style={{ width: 190 }} />
-              <col style={{ width: 92 }} />
-              {context.map((m) => (
-                <col key={m.id} style={{ width: 84 }} />
-              ))}
-              <col style={{ width: 66 }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Build</th>
-                <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
-                <th className="r">Cost</th>
+          <div className="table-scroll">
+            <table className="t fixed" style={{ minWidth: 684 }}>
+              <colgroup>
+                <col style={{ width: 32 }} />
+                <col />
+                <col style={{ width: 156 }} />
+                <col style={{ width: 78 }} />
                 {context.map((m) => (
-                  <th key={m.id} className="r">
-                    {m.short}
-                  </th>
+                  <col key={m.id} style={{ width: 70 }} />
                 ))}
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {results.slice(0, shown).map((r, i) => (
-                <tr key={r.items.join(',')} className={same(r.items) ? 'sel' : ''}>
-                  <td className="dim num">{i + 1}</td>
-                  <td>
-                    <div className="result-items">
-                      {sortBootsFirst(r.items).map((id) => (
-                        <ItemIcon key={id} id={id} size={34} />
-                      ))}
-                    </div>
-                  </td>
-                  <td className="valbar">
-                    <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
-                    <span className="v num">{fmt(r.value, perGold ? 2 : METRICS[metric].digits)}</span>
-                    {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
-                  </td>
-                  <td className="r">
-                    <Gold amount={r.cost} />
-                  </td>
+                <col style={{ width: 62 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Build</th>
+                  <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
+                  <th className="r">Cost</th>
                   {context.map((m) => (
-                    <td key={m.id} className="r num muted">
-                      {fmt(r.metrics[m.id], m.digits)}
-                    </td>
+                    <th key={m.id} className="r">
+                      {m.short}
+                    </th>
                   ))}
-                  <td>
-                    <button className="btn small" onClick={() => onLoad(r.items)}>
-                      Load
-                    </button>
-                  </td>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {results.slice(0, shown).map((r, i) => (
+                  <tr key={r.items.join(',')} className={same(r.items) ? 'sel' : ''}>
+                    <td className="dim num">{i + 1}</td>
+                    <td>
+                      <div className="result-items">
+                        {sortBootsFirst(r.items).map((id) => (
+                          <ItemIcon key={id} id={id} size={30} />
+                        ))}
+                      </div>
+                    </td>
+                    <td className="valbar">
+                      <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
+                      <span className="v num">{fmt(r.value, perGold ? 2 : METRICS[metric].digits)}</span>
+                      {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
+                    </td>
+                    <td className="r">
+                      <Gold amount={r.cost} />
+                    </td>
+                    {context.map((m) => (
+                      <td key={m.id} className="r num muted">
+                        {fmt(r.metrics[m.id], m.digits)}
+                      </td>
+                    ))}
+                    <td>
+                      <button className="btn small" onClick={() => onLoad(r.items)}>
+                        Load
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         {shown < results.length && <div ref={sentinel} style={{ height: 1 }} />}
       </div>
@@ -383,79 +385,81 @@ function LevelResults() {
           digits={digits}
           xLabel="Champion level"
         />
-        <table className="t fixed">
-          <colgroup>
-            <col style={{ width: 50 }} />
-            <col style={{ width: 84 }} />
-            <col />
-            <col style={{ width: 110 }} />
-            <col style={{ width: 96 }} />
-            <col style={{ width: 230 }} />
-            <col style={{ width: 72 }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Lvl</th>
-              <th>Q/W/E/R</th>
-              <th>Best build</th>
-              <th className="r">Value</th>
-              <th className="r">Cost</th>
-              <th>Runner-ups</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {sweepResult.levels.map((l) => {
-              const best = l.response.results[0];
-              return (
-                <tr key={l.level}>
-                  <td className="num">{l.level}</td>
-                  <td className="num dim small">
-                    {l.ranks.Q}/{l.ranks.W}/{l.ranks.E}/{l.ranks.R}
-                  </td>
-                  <td>
-                    <div className="result-items">
-                      {best ? sortBootsFirst(best.items).map((id) => <ItemIcon key={id} id={id} size={28} />) : <span className="bad">{l.response.error}</span>}
-                    </div>
-                  </td>
-                  <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
-                  <td className="r">{best && <Gold amount={best.cost} />}</td>
-                  <td>
-                    <div className="col" style={{ gap: 2 }}>
-                      {l.response.results.slice(1).map((r) => (
-                        <div key={r.items.join()} className="row" style={{ gap: 2 }}>
-                          {sortBootsFirst(r.items).map((id) => (
-                            <ItemIcon key={id} id={id} size={18} />
-                          ))}
-                          <span className="dim small num" style={{ marginLeft: 4 }}>
-                            {fmt(((r.value - best.value) / best.value) * 100, 1)}%
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td>
-                    {best && (
-                      <button
-                        className="btn small"
-                        onClick={() => {
-                          // Reproduce the row exactly: its level, ranks and (if it followed ours) enemy level.
-                          setItems(best.items);
-                          setLevel(l.level);
-                          setInput({ ranks: l.ranks });
-                          if (sweep.enemyFollows) setEnemy({ level: l.level });
-                          setTab('simulate');
-                        }}
-                      >
-                        Load
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="t fixed" style={{ minWidth: 672 }}>
+            <colgroup>
+              <col style={{ width: 44 }} />
+              <col style={{ width: 56 }} />
+              <col />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 80 }} />
+              <col style={{ width: 160 }} />
+              <col style={{ width: 62 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Lvl</th>
+                <th>Q/W/E/R</th>
+                <th>Best build</th>
+                <th className="r">Value</th>
+                <th className="r">Cost</th>
+                <th>Runner-ups</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {sweepResult.levels.map((l) => {
+                const best = l.response.results[0];
+                return (
+                  <tr key={l.level}>
+                    <td className="num">{l.level}</td>
+                    <td className="num dim small">
+                      {l.ranks.Q}/{l.ranks.W}/{l.ranks.E}/{l.ranks.R}
+                    </td>
+                    <td>
+                      <div className="result-items">
+                        {best ? sortBootsFirst(best.items).map((id) => <ItemIcon key={id} id={id} size={24} />) : <span className="bad">{l.response.error}</span>}
+                      </div>
+                    </td>
+                    <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
+                    <td className="r">{best && <Gold amount={best.cost} />}</td>
+                    <td>
+                      <div className="col" style={{ gap: 2 }}>
+                        {l.response.results.slice(1).map((r) => (
+                          <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                            {sortBootsFirst(r.items).map((id) => (
+                              <ItemIcon key={id} id={id} size={18} />
+                            ))}
+                            <span className="dim small num" style={{ marginLeft: 4 }}>
+                              {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                    <td>
+                      {best && (
+                        <button
+                          className="btn small"
+                          onClick={() => {
+                            // Reproduce the row exactly: its level, ranks and (if it followed ours) enemy level.
+                            setItems(best.items);
+                            setLevel(l.level);
+                            setInput({ ranks: l.ranks });
+                            if (sweep.enemyFollows) setEnemy({ level: l.level });
+                            setTab('simulate');
+                          }}
+                        >
+                          Load
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
@@ -482,7 +486,7 @@ function PoolEditor() {
   const conflict = groupConflict(locked);
 
   return (
-    <section className="card">
+    <section className="card pool-card">
       <header>
         Item pool<span className="spacer" />
         <button className="btn small" onClick={() => setOptimizer({ pool: recommendedPool(champion, isMelee) })}>
@@ -535,78 +539,80 @@ function OrderResults() {
           digits={digits}
           xLabel="Items"
         />
-        <table className="t fixed">
-          <colgroup>
-            <col style={{ width: 60 }} />
-            <col />
-            <col style={{ width: 110 }} />
-            <col style={{ width: 96 }} />
-            <col style={{ width: 230 }} />
-            <col style={{ width: 72 }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Items</th>
-              <th>Best build</th>
-              <th className="r">Value</th>
-              <th className="r">Cost</th>
-              <th>Runner-ups</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {orderResult.counts.map((c, idx) => {
-              const best = c.response.results[0];
-              const prev = idx > 0 ? (orderResult.counts[idx - 1].response.results[0]?.items ?? []) : [];
-              return (
-                <tr key={c.count}>
-                  <td className="num">{c.count}</td>
-                  <td>
-                    <div className="result-items">
-                      {best ? (
-                        sortBootsFirst(best.items).map((id) => (
-                          // Items new at this count are highlighted.
-                          <ItemIcon key={id} id={id} size={30} className={prev.includes(id) ? '' : 'gold'} />
-                        ))
-                      ) : (
-                        <span className="bad">{c.response.error}</span>
+        <div className="table-scroll">
+          <table className="t fixed" style={{ minWidth: 660 }}>
+            <colgroup>
+              <col style={{ width: 52 }} />
+              <col />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 80 }} />
+              <col style={{ width: 160 }} />
+              <col style={{ width: 62 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Items</th>
+                <th>Best build</th>
+                <th className="r">Value</th>
+                <th className="r">Cost</th>
+                <th>Runner-ups</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {orderResult.counts.map((c, idx) => {
+                const best = c.response.results[0];
+                const prev = idx > 0 ? (orderResult.counts[idx - 1].response.results[0]?.items ?? []) : [];
+                return (
+                  <tr key={c.count}>
+                    <td className="num">{c.count}</td>
+                    <td>
+                      <div className="result-items">
+                        {best ? (
+                          sortBootsFirst(best.items).map((id) => (
+                            // Items new at this count are highlighted.
+                            <ItemIcon key={id} id={id} size={30} className={prev.includes(id) ? '' : 'gold'} />
+                          ))
+                        ) : (
+                          <span className="bad">{c.response.error}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
+                    <td className="r">{best && <Gold amount={best.cost} />}</td>
+                    <td>
+                      <div className="col" style={{ gap: 2 }}>
+                        {c.response.results.slice(1).map((r) => (
+                          <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                            {sortBootsFirst(r.items).map((id) => (
+                              <ItemIcon key={id} id={id} size={18} />
+                            ))}
+                            <span className="dim small num" style={{ marginLeft: 4 }}>
+                              {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                    <td>
+                      {best && (
+                        <button
+                          className="btn small"
+                          onClick={() => {
+                            setItems(best.items);
+                            setTab('simulate');
+                          }}
+                        >
+                          Load
+                        </button>
                       )}
-                    </div>
-                  </td>
-                  <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
-                  <td className="r">{best && <Gold amount={best.cost} />}</td>
-                  <td>
-                    <div className="col" style={{ gap: 2 }}>
-                      {c.response.results.slice(1).map((r) => (
-                        <div key={r.items.join()} className="row" style={{ gap: 2 }}>
-                          {sortBootsFirst(r.items).map((id) => (
-                            <ItemIcon key={id} id={id} size={18} />
-                          ))}
-                          <span className="dim small num" style={{ marginLeft: 4 }}>
-                            {fmt(((r.value - best.value) / best.value) * 100, 1)}%
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td>
-                    {best && (
-                      <button
-                        className="btn small"
-                        onClick={() => {
-                          setItems(best.items);
-                          setTab('simulate');
-                        }}
-                      >
-                        Load
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

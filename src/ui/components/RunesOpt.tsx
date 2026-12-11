@@ -192,61 +192,63 @@ export function RuneResultsTable({ results, metric, perGold, footer, error }: { 
         </div>
         {error && <div className="bad">⚠ {error}</div>}
         {results.length > 0 && (
-          <table className="t fixed">
-            <colgroup>
-              <col style={{ width: 36 }} />
-              <col />
-              <col style={{ width: 190 }} />
-              <col style={{ width: 66 }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Runes</th>
-                <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {groups.slice(0, 50).map((r, i) => (
-                <tr key={JSON.stringify(r.page)} className={[r.page, ...r.alts].some((p) => samePage(p, current)) ? 'sel' : ''}>
-                  <td className="dim num">{i + 1}</td>
-                  <td>
-                    <div className="row" style={{ gap: 8 }}>
-                      <RunePageIcons page={r.page} size={28} />
-                      {r.alts.length > 0 && (
-                        <Tip
-                          tip={
-                            <div>
-                              <div className="tip-section">{alternatives(r.page, r.alts).join(', ')}</div>
-                            </div>
-                          }
-                        >
-                          <span className="tie-badge">+{r.alts.length}</span>
-                        </Tip>
-                      )}
-                    </div>
-                  </td>
-                  <td className="valbar">
-                    <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
-                    <span className="v num">{fmt(r.value, digits)}</span>
-                    {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
-                  </td>
-                  <td>
-                    <button
-                      className="btn small"
-                      onClick={() => {
-                        setRunes(r.page);
-                        setTab('simulate');
-                      }}
-                    >
-                      Load
-                    </button>
-                  </td>
+          <div className="table-scroll">
+            <table className="t fixed" style={{ minWidth: 580 }}>
+              <colgroup>
+                <col style={{ width: 32 }} />
+                <col />
+                <col style={{ width: 160 }} />
+                <col style={{ width: 62 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Runes</th>
+                  <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {groups.slice(0, 50).map((r, i) => (
+                  <tr key={JSON.stringify(r.page)} className={[r.page, ...r.alts].some((p) => samePage(p, current)) ? 'sel' : ''}>
+                    <td className="dim num">{i + 1}</td>
+                    <td>
+                      <div className="row" style={{ gap: 8 }}>
+                        <RunePageIcons page={r.page} size={28} />
+                        {r.alts.length > 0 && (
+                          <Tip
+                            tip={
+                              <div>
+                                <div className="tip-section">{alternatives(r.page, r.alts).join(', ')}</div>
+                              </div>
+                            }
+                          >
+                            <span className="tie-badge">+{r.alts.length}</span>
+                          </Tip>
+                        )}
+                      </div>
+                    </td>
+                    <td className="valbar">
+                      <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
+                      <span className="v num">{fmt(r.value, digits)}</span>
+                      {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
+                    </td>
+                    <td>
+                      <button
+                        className="btn small"
+                        onClick={() => {
+                          setRunes(r.page);
+                          setTab('simulate');
+                        }}
+                      >
+                        Load
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </section>

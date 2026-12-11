@@ -56,8 +56,9 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 }
 .content { overflow-y: auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 
-/* Narrow windows (half a 1920 screen or less): one column, sidebar first, the page scrolls. */
-@media (max-width: 1000px) {
+/* Narrow windows (up to ~60% of a 1920 screen): one column, sidebar first, the page scrolls.
+   1160 px: below it the content beside a 400 px sidebar is too narrow for the result tables. */
+@media (max-width: 1160px) {
   .app { height: auto; min-height: 100vh; }
   .topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 16px; }
   .main { grid-template-columns: minmax(0, 1fr); }
@@ -73,7 +74,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
   .tab { padding: 8px 10px; }
   .sidebar { padding: 10px; }
   .content { padding: 12px 10px 32px; }
-  .card > header { flex-wrap: wrap; row-gap: 6px; }
   /* Wide tables scroll sideways inside their card instead of squeezing their columns. */
   table.t { display: block; overflow-x: auto; }
 }
@@ -90,12 +90,13 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 .layout { display: grid; gap: var(--gap); align-items: start; }
 .layout.sim { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); }
 .layout.opt { grid-template-columns: minmax(0, 1fr) 460px; }
-@media (max-width: 1300px) { .layout.sim, .layout.opt { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1300px) { .layout.sim { grid-template-columns: minmax(0, 1fr); } }
 .stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 
 /* ------------------------------------------------------------ cards */
 .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
 .card > header {
+  flex-wrap: wrap; row-gap: 6px;
   display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 44px;
   border-bottom: 1px solid var(--line); font-weight: 600; color: var(--gold);
   text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em;
@@ -305,8 +306,8 @@ table.t tr.sel td { background: #c8aa6e14; }
 .progress > div { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width 0.15s; }
 .result-items { display: flex; gap: 4px; }
 .valbar { position: relative; min-width: 130px; }
-.valbar .bar { position: absolute; inset: 3px 0; background: #c98f1e2e; border-radius: 4px; }
-.valbar .v { position: relative; padding: 0 8px; font-weight: 600; }
+.valbar .bar { position: absolute; inset: 3px 0 3px 6px; background: #c98f1e2e; border-radius: 4px; }
+.valbar .v { position: relative; padding: 0 8px 0 12px; font-weight: 600; }
 .valbar .vs { position: relative; font-size: 12px; color: var(--ink-3); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .controls .group { display: flex; align-items: center; gap: 8px; }
@@ -371,4 +372,18 @@ table.t.fixed td { overflow: hidden; }
 @media (max-width: 860px) {
   .rune-editor { flex-direction: column; align-items: center; width: 100%; }
   .rune-editor > .rune-divider { border-left: none; border-top: 1px solid var(--line); align-self: stretch; }
+}
+/* Result tables keep room for their build / rune column; too narrow, they scroll inside the card. */
+.table-scroll { overflow-x: auto; }
+/* Optimize: a narrower side column at mid widths; below 1620 px one column, the config cards first. */
+@media (max-width: 1760px) { .layout.opt { grid-template-columns: minmax(0, 1fr) 420px; } }
+@media (max-width: 1619px) {
+  .layout.opt { grid-template-columns: minmax(0, 1fr); }
+  .layout.opt > .stack:last-child {
+    order: -1; display: grid; align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  }
+  /* The item pool spans the row and shows two rows of items (scrolls), so results stay near the top. */
+  .layout.opt > .stack:last-child > .pool-card { grid-column: 1 / -1; }
+  .pool-card .item-grid { max-height: 108px; overflow-y: auto; }
 }
