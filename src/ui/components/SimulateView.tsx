@@ -86,8 +86,9 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
       <div className="layout sim">
         <div className="stack">
           <MetricConfig metric={metric} combo={ev.combo} />
-          {uses('combo') && ev.combo && <Breakdown sim={ev.combo} />}
-          {uses('dps') && ev.dps && <Breakdown sim={ev.dps} perSecond />}
+          {uses('combo', 'teamCombo') && ev.combo && <Breakdown sim={ev.combo} />}
+          {uses('dps', 'teamDps') && ev.dps && <Breakdown sim={ev.dps} perSecond />}
+          {uses('oomDamage', 'oomTime') && ev.oom && <Breakdown sim={ev.oom} />}
           {uses('hps', 'selfHps', 'allyHps', 'sehp') && ev.dps && <HealingCard sim={ev.dps} perSecond />}
           {uses('comboHeal') && ev.combo && <HealingCard sim={ev.combo} />}
         </div>

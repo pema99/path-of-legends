@@ -143,6 +143,27 @@ describe('share links', () => {
     const odd = await encodeSetup({ ...setup, input: { ...input, items: [3047, 999999] } });
     expect((await decodeSetup(odd, fallback))!.input.items).toEqual([3047]);
     expect(await decodeSetup(await encodeSetup({ ...setup, input: { ...input, champion: 'Nobody' } }), fallback)).toBeNull();
+    // Incoming damage shares are clamped and the type split rescaled to 100; levels are whole.
+    const bad = { ...input, level: 7.6, scenario: { ...input.scenario, ehp: { ...input.scenario.ehp, physicalPct: 60, magicPct: 60, truePct: 0, critPct: 250 } } };
+    const fixed = (await decodeSetup(await encodeSetup({ ...setup, input: bad }), fallback))!.input;
+    expect(fixed.level).toBe(8);
+    expect([fixed.scenario.ehp.physicalPct, fixed.scenario.ehp.magicPct, fixed.scenario.ehp.truePct]).toEqual([50, 50, 0]);
+    expect(fixed.scenario.ehp.critPct).toBe(100);
+  });
+});
+
+describe('saved state', () => {
+  it('drops items, ally picks and champions this build of the app no longer has, on every load', async () => {
+    const { sanitizePersisted } = await import('../ui/store');
+    const input = defaultInput();
+    input.items = [3047, 999999];
+    input.scenario = { ...input.scenario, allyItems: [3071, 1], allyBuffs: ['Lulu:W', 'Nobody:Q'] };
+    const s = sanitizePersisted({ input, optimizer: { pool: [3047, 999999], locked: [999999] } as never });
+    expect(s.input!.items).toEqual([3047]);
+    expect(s.input!.scenario.allyItems).toEqual([3071]);
+    expect(s.input!.scenario.allyBuffs).toEqual(['Lulu:W']);
+    expect([s.optimizer!.pool, s.optimizer!.locked]).toEqual([[3047], []]);
+    expect(sanitizePersisted({ input: { ...input, champion: 'Nobody' } }).input!.champion).not.toBe('Nobody');
   });
 });
 
@@ -418,5 +439,37 @@ describe('out of mana', () => {
     const left = ev.sheet.total.mana + regen * oom.duration - 60 * casts;
     expect(left).toBeGreaterThanOrEqual(-1e-6);
     expect(left).toBeLessThan(60);
+  });
+});
+
+describe('healing amplifiers', () => {
+  it('Axiom Arcanist: +12% to ultimate heals on allies (not self-heals)', () => {
+    const run = (secondary: number[]) => {
+      const input = defaultInput();
+      input.champion = 'Yuumi';
+      input.level = 18;
+      input.ranks = { Q: 6, W: 1, E: 5, R: 3 };
+      input.items = [];
+      input.runes = { ...input.runes, keystone: 0, primary: [], secondary, shards: [] };
+      input.scenario.combo = ['R'];
+      input.options = { 'kit:Yuumi': { bestFriend: false } };
+      const b = makeEvaluator(input)([], { combo: true }).combo!.breakdown;
+      return b.find((r) => r.type === 'heal' && r.ally && r.source === 'R · Final Chapter')!.total;
+    };
+    expect(run([8224]) / run([])).toBeCloseTo(1.12, 6);
+  });
+
+  it("Whispering Circlet: heal and shield power of 0.5% bonus mana; Diadem of Songs heals an ally 0.8% max mana a second", () => {
+    const input = defaultInput();
+    input.champion = 'Lux';
+    input.options = { 'item:2526': { manaflow: 100 } };
+    const ev = makeEvaluator(input)([2526], { dps: true });
+    const bonusMana = ev.sheet.total.mana - ev.sheet.base.mana;
+    expect(ev.sheet.total.healShieldPower).toBeCloseTo(8 + 0.005 * bonusMana, 6);
+    expect(ev.dps!.breakdown.some((r) => r.source === 'Diadem of Songs')).toBe(false);
+    input.options = {};
+    const d = makeEvaluator(input)([2526], { dps: true });
+    const heal = d.dps!.breakdown.find((r) => r.source === 'Diadem of Songs' && r.ally)!;
+    expect(heal.total / d.dps!.duration).toBeCloseTo(0.008 * d.sheet.total.mana * (1 + d.sheet.total.healShieldPower / 100), 1);
   });
 });

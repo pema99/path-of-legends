@@ -146,7 +146,7 @@ export const resolve: Record<number, RuneBehavior> = {
           ]
         : [],
   },
-  8444: notesOnly('Health regeneration after taking damage: healing is not part of any metric.'),
+  8444: notesOnly('Regenerates after taking damage, which is not simulated.'),
   // Bone Plating: "After taking damage from an enemy champion, the next 3 spells or attacks you
   // receive from that champion within 1.5 seconds deal 30–60 less damage (including true damage)."
   // 55 s cooldown.

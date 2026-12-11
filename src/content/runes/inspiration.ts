@@ -66,7 +66,7 @@ export const inspiration: Record<number, RuneBehavior> = {
     modifiers: (ctx) =>
       ctx.opt<boolean>('force') && ctx.level >= 6 ? [{ stat: 'adaptiveForce', op: 'add', value: 25, kind: 'rune' }] : [],
   },
-  8352: notesOnly('Extra potion healing: healing is not part of any metric.'),
+  8352: notesOnly('Potions are not part of the fight.'),
   // Biscuits at 2:00, 4:00, 6:00; each consumed permanently grants +30 max health.
   8345: {
     assumptions: ['gameMinute'],

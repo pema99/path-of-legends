@@ -342,6 +342,8 @@ export interface SimHooks {
   onDash?(sim: SimApi): void;
   /** Crowd control was applied to the target by us. */
   onCC?(sim: SimApi, kind: CCKind, duration: number): void;
+  /** Amplification of a heal or shield we give, as a fraction (Axiom Arcanist on ultimates). */
+  restoreAmp?(sim: SimApi, type: 'heal' | 'shield', opts: RestoreOpts): number;
   /** We healed or shielded (after heal and shield power): Shield Bash arms on our own shields. */
   onRestore?(sim: SimApi, type: 'heal' | 'shield', amount: number, ally: boolean): void;
   /** Called after every damage instance is applied. */

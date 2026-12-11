@@ -139,7 +139,7 @@ export const precision: Record<number, RuneBehavior> = {
       },
     },
   },
-  9101: notesOnly('Heals on kills: not part of any metric (single-target fight, healing not measured).'),
+  9101: notesOnly('Heals on kills, which a single-target fight never has (DESIGN §8 #24).'),
   9111: notesOnly('Takedown heal and gold: not part of any metric (DESIGN §8 #24).'),
   8009: notesOnly('Mana and energy restoration: mana is not a constraint (DESIGN §8 #19).'),
   9104: {

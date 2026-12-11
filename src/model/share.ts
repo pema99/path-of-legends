@@ -81,11 +81,20 @@ function sanitize(raw: Partial<SharedSetup> & { v?: number }, fallback: SharedSe
     runes.shards?.length === 3 &&
     runes.shards.every((s: string) => SHARDS[s]);
   const enemy = { ...f.enemy, ...(r.enemy ?? {}) };
+  // Incoming damage: shares in 0–100, the type split summing to 100 (the split bars need it).
+  const e = { ...f.scenario.ehp, ...(r.scenario?.ehp ?? {}) };
+  for (const k of Object.keys(f.scenario.ehp) as (keyof typeof e)[]) e[k] = num(e[k], f.scenario.ehp[k], 0, k.endsWith('Pct') ? 100 : 1000);
+  const split = e.physicalPct + e.magicPct + e.truePct;
+  if (Math.abs(split - 100) > 1e-9) {
+    const p = split > 0 ? Math.round((e.physicalPct / split) * 100) : f.scenario.ehp.physicalPct;
+    const m = split > 0 ? Math.min(100 - p, Math.round((e.magicPct / split) * 100)) : f.scenario.ehp.magicPct;
+    Object.assign(e, { physicalPct: p, magicPct: m, truePct: 100 - p - m });
+  }
   if (enemy.champion !== TARGET_DUMMY && !champions[enemy.champion]) enemy.champion = f.enemy.champion;
 
   const input: CalcInput = {
     champion: r.champion,
-    level: num(r.level, f.level, 1, 18),
+    level: Math.round(num(r.level, f.level, 1, 18)),
     ranks: Object.fromEntries(slots.map((s) => [s, num(r.ranks?.[s], 0, 0, kit.abilities[s].maxRank)])) as Record<AbilitySlot, number>,
     items: Array.isArray(r.items) ? r.items.filter((id) => itemInfo.has(id)).slice(0, 6) : f.items,
     runes: validRunes ? runes : f.runes,
@@ -93,7 +102,7 @@ function sanitize(raw: Partial<SharedSetup> & { v?: number }, fallback: SharedSe
     scenario: {
       combo: actions(r.scenario?.combo, kit.defaultCombo) as CalcInput['scenario']['combo'],
       priority: actions(r.scenario?.priority, kit.defaultPriority) as CalcInput['scenario']['priority'],
-      ehp: { ...f.scenario.ehp, ...(r.scenario?.ehp ?? {}) },
+      ehp: e,
       allyBuffs: Array.isArray(r.scenario?.allyBuffs) ? r.scenario.allyBuffs.filter((id: string) => ALLY_BUFFS.some((b) => b.id === id)) : [],
       allyItems: Array.isArray(r.scenario?.allyItems) ? r.scenario.allyItems.filter((id: number) => ALLY_ITEMS.some((a) => a.id === id)) : [],
     },

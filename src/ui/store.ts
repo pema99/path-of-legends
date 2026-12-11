@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { ALLY_BUFFS, ALLY_ITEMS } from '../content/allies';
 import { kits, isMeleeAt } from '../content/champions';
 import { buyableBy, itemInfo, recommendedPool } from '../content/items';
 import type { EhpSettings } from '../engine/ehp';
@@ -88,6 +89,37 @@ const initialOptimizer = (): OptimizerConfig => ({
 });
 
 const NO_RESULTS = { optResult: null, sweepResult: null, orderResult: null, runeResult: null, bothResult: null };
+
+/**
+ * Saved state from another build of the app, on every load (not only when the version changes):
+ * a champion without a kit falls back to the default setup, items and ally picks that no longer
+ * exist are dropped (evaluating an unknown item throws).
+ */
+export function sanitizePersisted(s: Partial<State>): Partial<State> {
+  // A champion whose kit no longer exists falls back to the default setup, including the item
+  // pool (the old one was that champion's Recommended items).
+  if (s.input && !kits[s.input.champion]) {
+    s.input = initialInput();
+    s.maxOrder = [...kits[DEFAULT_CHAMPION].defaultMaxOrder];
+    if (s.optimizer)
+      s.optimizer = { ...s.optimizer, pool: recommendedPool(DEFAULT_CHAMPION, isMeleeAt(DEFAULT_CHAMPION, s.input.level)), locked: [] };
+  }
+  const known = (id: number) => itemInfo.has(id);
+  if (s.input) {
+    const sc = s.input.scenario;
+    s.input = {
+      ...s.input,
+      items: s.input.items.filter(known),
+      scenario: {
+        ...sc,
+        allyItems: (sc.allyItems ?? []).filter((id) => ALLY_ITEMS.some((a) => a.id === id)),
+        allyBuffs: (sc.allyBuffs ?? []).filter((id) => ALLY_BUFFS.some((b) => b.id === id)),
+      },
+    };
+  }
+  if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
+  return s;
+}
 
 export const useStore = create<State>()(
   persist(
@@ -239,16 +271,10 @@ export const useStore = create<State>()(
         // v11: incoming physical damage has basic-attack and crit shares.
         if (version < 11 && s.input?.scenario?.ehp) s.input.scenario.ehp = { ...{ basicPct: 50, critPct: 50 }, ...(s.input.scenario.ehp as Partial<typeof s.input.scenario.ehp>) } as typeof s.input.scenario.ehp;
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
-        // A champion whose kit no longer exists falls back to the default setup, including the
-        // item pool (the old one was that champion's Recommended items).
-        if (s.input && !kits[s.input.champion]) {
-          s.input = initialInput();
-          s.maxOrder = [...kits[DEFAULT_CHAMPION].defaultMaxOrder];
-          if (s.optimizer)
-            s.optimizer = { ...s.optimizer, pool: recommendedPool(DEFAULT_CHAMPION, isMeleeAt(DEFAULT_CHAMPION, s.input.level)), locked: [] };
-        }
         return s as State;
       },
+      // Runs on every load, after any migration.
+      merge: (persisted, current) => ({ ...current, ...sanitizePersisted((persisted ?? {}) as Partial<State>) }),
       partialize: (s) => ({
         input: s.input,
         maxOrder: s.maxOrder,

@@ -563,6 +563,7 @@ export class Simulator implements SimApi {
   private castHooks: NonNullable<SimHooks['onCast']>[] = [];
   private ccHooks: NonNullable<SimHooks['onCC']>[] = [];
   private restoreHooks: NonNullable<SimHooks['onRestore']>[] = [];
+  private restoreAmpHooks: NonNullable<SimHooks['restoreAmp']>[] = [];
   private dashHooks: NonNullable<SimHooks['onDash']>[] = [];
   // Last resist multiplier per damage type, reused while our sheet and the target's reductions are unchanged.
   private physicalMitigation = new MitigationCache();
@@ -599,6 +600,7 @@ export class Simulator implements SimApi {
       if (h.onCast) this.castHooks.push(h.onCast);
       if (h.onCC) this.ccHooks.push(h.onCC);
       if (h.onRestore) this.restoreHooks.push(h.onRestore);
+      if (h.restoreAmp) this.restoreAmpHooks.push(h.restoreAmp);
       if (h.onDash) this.dashHooks.push(h.onDash);
     }
     for (const e of cfg.effects) e.hooks?.init?.(this);
@@ -860,6 +862,7 @@ export class Simulator implements SimApi {
     const s = this.sheet.total;
     let v = amount;
     if (opts.power !== false) v *= 1 + s.healShieldPower / 100;
+    for (const h of this.restoreAmpHooks) v *= 1 + h(this, type, opts);
     if (!opts.ally) v *= 1 + s.shieldReceived / 100;
     if (this.window) this.window.addRestore(type, opts, v, this.t);
     else this.breakdown.addRestore(type, opts, v, 1);

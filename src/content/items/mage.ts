@@ -145,22 +145,36 @@ export const wintersApproach: ItemBehavior = {
 };
 
 // Whispering Circlet — "Harmony: Grants heal and shield power equal to 0.5% bonus mana." Manaflow up to
-// 360 bonus mana, then transforms into Diadem of Songs (1000 mana, 100% base mana regen; "Consonance"
-// heals allies). Only the mana and mana regen matter (Actualizer, Dawncore).
+// 360 bonus mana, then transforms into Diadem of Songs (1000 mana, 100% base mana regen). Consonance:
+// "Heal the nearest and most wounded allied champion within 900 units for 0.8% of your maximum mana
+// if you or any allied champion you have healed or shielded in the last 3 seconds is in combat with
+// enemy champions (1 second cooldown for triggering the heal)."
+const CIRCLET = eid(2526);
+const harmony: Modifier = { stat: 'healShieldPower', op: 'add', stage: 3, value: (s) => 0.005 * bonus(s, 'mana'), kind: 'item', source: 'Harmony' };
 export const whisperingCirclet: ItemBehavior = {
   id: 2526,
   options: [manaflowOption('Diadem of Songs', ['damage'])],
   notes: [
     'Transformed (360 Manaflow mana): Diadem of Songs, 1000 mana and 100% base mana regen; the Manaflow mana is replaced.',
-    'The Consonance ally heal is not part of any metric.',
+    'Consonance heals an ally every second of the fight.',
   ],
   modifiers(ctx) {
     const flow = ctx.opt<number>('manaflow');
-    if (flow < MANAFLOW_MAX) return [{ stat: 'mana', op: 'add', value: flow, kind: 'item' }];
+    if (flow < MANAFLOW_MAX) return [{ stat: 'mana', op: 'add', value: flow, kind: 'item' }, harmony];
     return [
       { stat: 'mana', op: 'add', value: 1000 - 300, kind: 'item' },
       { stat: 'manaRegen', op: 'add', value: 100 - 75, kind: 'item' },
+      harmony,
     ];
+  },
+  hooks: {
+    periodic: {
+      interval: 1,
+      fn(sim) {
+        if (sim.opt<number>(CIRCLET, 'manaflow') < MANAFLOW_MAX) return;
+        sim.heal(0.008 * sim.sheet.total.mana, { source: 'Diadem of Songs', effectId: CIRCLET, ally: true });
+      },
+    },
   },
 };
 
@@ -173,7 +187,7 @@ export const rodOfAges: ItemBehavior = {
   ],
   notes: [
     'The extra champion level at 10 stacks is not modeled.',
-    'Eternity (mana restore and healing) is not part of any metric.',
+    'Eternity restores mana from damage taken and heals from mana spent, neither of which is simulated.',
   ],
   modifiers(ctx) {
     const n = ctx.opt<number>('stacks');

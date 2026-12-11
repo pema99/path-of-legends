@@ -132,11 +132,12 @@ export const sorcery: Record<number, RuneBehavior> = {
     },
   },
   // Axiom Arcanist: "Your ultimate has 12% increased damage (reduced to 8% for area of effect
-  // abilities)."
+  // abilities), healing and shielding." Wiki notes: "will not amplify self-healing effects".
   8224: {
-    notes: ['The takedown cooldown refund is not modeled (DESIGN §8 #24). Healing and shielding are not part of any metric.'],
+    notes: ['The takedown cooldown refund is not modeled (DESIGN §8 #24).'],
     hooks: {
       amp: (_sim, inst) => (inst.slot === 'R' ? (inst.tags.includes('aoe') ? 0.08 : 0.12) : 0),
+      restoreAmp: (_sim, type, o) => (o.slot === 'R' && (type === 'shield' || o.ally) ? 0.12 : 0),
     },
   },
   8226: notesOnly('Bonus mana and mana restoration: mana is not a constraint (DESIGN §8 #19).'),

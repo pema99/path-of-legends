@@ -53,15 +53,14 @@ const actionName = (champion: string, a: ActionId) => {
 const buildActives = (items: number[]): ItemActionId[] =>
   items.filter((id) => itemEffect(id).active).map((id) => `item:${id}` as ItemActionId);
 
-/** The scenario settings for one metric. */
+/** The scenario settings for one metric: those of every computation its variables need. */
 export function MetricConfig({ metric, combo }: { metric: MetricId; combo?: SimResult }) {
-  const vars = metricDef(metric).vars;
-  const uses = (...v: string[]) => vars.some((x) => v.includes(x));
+  const { want, vars } = metricDef(metric);
   return (
     <>
-      {uses('combo', 'comboHeal') && <ComboConfig combo={combo} />}
-      {uses('dps', 'hps', 'selfHps', 'allyHps', 'sehp') && <SustainedConfig />}
-      {uses('ehp', 'sehp') && <EhpConfig sustain={uses('sehp')} />}
+      {want.combo && <ComboConfig combo={combo} />}
+      {(want.dps || want.oom) && <SustainedConfig />}
+      {want.ehp && <EhpConfig sustain={vars.includes('sehp')} />}
     </>
   );
 }

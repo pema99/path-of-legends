@@ -205,7 +205,8 @@ metric by build cost (× 1000).
   Conqueror, Fleet Footwork, Taste of Blood, Font of Life (self and ally), Sundered Sky, Dusk and
   Dawn, Eclipse, Redemption (ally), Locket's Devotion (self and ally), Mikael's Purify (ally),
   Echoes of Helia and Moonstone Renewer (on ally heals and shields), Unending Despair, Riftmaker,
-  Immortal Path (received below half health), and every champion kit's heals and
+  Immortal Path (received below half health), Diadem of Songs (ally, every second), Axiom Arcanist
+  (+12% to ultimate heals on allies and shields), and every champion kit's heals and
   shields (kit helpers `heal()` / `shield()`). Conventions: a restore is recorded when the
   ability lands; missing-health heals read the health setting; an ally-targeted heal or shield
   counts on the ally, an area one on yourself and one ally; a self-shield already in the kit's
@@ -226,7 +227,7 @@ metric by build cost (× 1000).
   target's totals. `teamCombo` / `teamDps` add them. Damage to them triggers no hooks.
 - **Out of mana** (`oomDamage`, `oomTime`, preset "Damage until out of mana"): the DPS rotation
   from full mana (`Simulator.runUntilOom`) until the next ability costs more than is left, at
-  most 180 s. Costs per rank come from the game data (`scripts/gen-costs.mjs` →
+  most 180 s. Costs per rank come from Data Dragon (`scripts/gen-costs.mjs` →
   `costs.json`, mana champions only); regeneration is the champion's base mana regen at the
   level × (1 + bonus mana regen %). Recasts and item actives are free; damage still in flight
   when mana runs out isn't counted. Champions without mana never run out.
