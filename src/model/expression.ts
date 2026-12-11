@@ -96,6 +96,8 @@ const LONG_COOLDOWN = 30;
 /** Blocks at the end of the long-cooldown run that tell a persisting effect, and the share of base damage it adds. */
 const TAIL = 10;
 const PERSIST_SHARE = 0.05;
+/** A cooldown that doesn't end within the run. */
+const NEVER = 1e9;
 
 /**
  * Long-run DPS, fast: the priority rotation simulated over a short steady-state window (60 s
@@ -105,46 +107,54 @@ const PERSIST_SHARE = 0.05;
  * cooldown.
  */
 export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
-  const longOnes: { slot: AbilitySlot; cooldown: number }[] = [];
-  const rotation = priority.filter((a) => {
-    if (a === 'AA' || isItemAction(a) || !usable(cfg, a)) return true;
+  // Item actives used on cooldown: first in the rotation, as the simulation puts them, so the
+  // long ones (Redemption, Locket) can be handled like ultimates.
+  const auto = cfg.setting('itemActives') === 'auto';
+  const actives = auto ? cfg.effects.filter((e) => e.active && isItemAction(e.id) && !priority.includes(e.id as ItemActionId)).map((e) => e.id as ItemActionId) : [];
+  const full: ActionId[] = [...actives.reverse(), ...priority];
+  const setting = cfg.setting;
+  if (auto) cfg = { ...cfg, setting: (id) => (id === 'itemActives' ? 'off' : setting(id)) };
+  const longOnes: { slot: AbilitySlot | ItemActionId; cooldown: number }[] = [];
+  const rotation = full.filter((a) => {
+    if (a === 'AA' || !usable(cfg, a)) return true;
     const cooldown = abilityTerm(cfg, a).cooldown;
     if (!(cooldown > LONG_COOLDOWN)) return true;
     longOnes.push({ slot: a, cooldown });
     return false;
   });
-  // The long-cooldown abilities: cast once, together, right at the start of the window. What they
-  // add over the base run (their own damage, buffs on the attacks and spells after them),
-  // unweighted from the cast until the shortest of their cooldowns (at most the window), counts
-  // once per cooldown. An effect still going at the end of a window shorter than the cooldown
-  // (Ragnarok kept up by attacks, Dragon Form by Fury) runs on at its rate over the last 20 s.
-  const cooldown = longOnes.length ? longOnes.length / longOnes.reduce((s, l) => s + 1 / l.cooldown, 0) : 0;
-  const span = Math.min(SHORT_WINDOW, ...longOnes.map((l) => l.cooldown));
-  const end = WARMUP + span;
-  const flatWindows = [
-    { from: WARMUP - 1e-6, to: end },
-    { from: end - 2 * TAIL, to: end - TAIL },
-    { from: end - TAIL, to: end },
-  ];
-  const opts = { warmup: WARMUP, minWindow: SHORT_WINDOW, maxHorizon: SHORT_WINDOW, flatWindows: longOnes.length ? flatWindows : undefined };
-  const base = new Simulator(cfg).runSteadyState(rotation, opts);
+  // Each long-cooldown action: cast once, alone, right at the start of the window. What it adds
+  // over the base run (its own damage, buffs on the attacks and spells after it), unweighted from
+  // the cast until its cooldown (at most the window), counts once per cooldown. An effect still
+  // going at the end of a window shorter than the cooldown (Ragnarok kept up by attacks, Dragon
+  // Form by Fury) runs on at its rate over the last 20 s.
+  const plans = longOnes.map((l) => {
+    const span = Math.min(SHORT_WINDOW, l.cooldown);
+    const end = WARMUP + span;
+    const windows = [
+      { from: WARMUP - 1e-6, to: end },
+      { from: end - 2 * TAIL, to: end - TAIL },
+      { from: end - TAIL, to: end },
+    ];
+    return { ...l, span, windows };
+  });
+  const opts = { warmup: WARMUP, minWindow: SHORT_WINDOW, maxHorizon: SHORT_WINDOW };
+  const base = new Simulator(cfg).runSteadyState(rotation, { ...opts, flatWindows: plans.length ? plans.flatMap((p) => p.windows) : undefined });
   const parts: { rows: Rows; scale: number }[] = [{ rows: base.breakdown, scale: 1 / base.duration }];
-  if (longOnes.length) {
+  plans.forEach((p, k) => {
     const sim = new Simulator(cfg);
-    for (const l of longOnes) sim.setCooldownRemaining(l.slot, WARMUP);
-    const withLong = sim.runSteadyState(priority, opts);
-    const [all, tail1, tail2] = withLong.flat!;
-    const [baseAll, baseTail1, baseTail2] = base.flat!;
-    parts.push({ rows: all.breakdown, scale: 1 / cooldown }, { rows: baseAll.breakdown, scale: -1 / cooldown });
+    for (const o of plans) sim.setCooldownRemaining(o.slot, o === p ? WARMUP : NEVER);
+    const [all, tail1, tail2] = sim.runSteadyState(full, { ...opts, flatWindows: p.windows }).flat!;
+    const [baseAll, baseTail1, baseTail2] = base.flat!.slice(3 * k, 3 * k + 3);
+    parts.push({ rows: all.breakdown, scale: 1 / p.cooldown }, { rows: baseAll.breakdown, scale: -1 / p.cooldown });
     // Persisting: both of the last two 10 s blocks gain a clear share of the base damage. A phase
     // shift between the two runs moves damage from one block to the other, so it can't pass both.
     const gain = Math.min(tail1.total - baseTail1.total, tail2.total - baseTail2.total);
-    if (cooldown > span && gain > PERSIST_SHARE * base.dps * TAIL) {
-      const scale = (cooldown - span) / (2 * TAIL) / cooldown;
+    if (p.cooldown > p.span && gain > PERSIST_SHARE * base.dps * TAIL) {
+      const scale = (p.cooldown - p.span) / (2 * TAIL) / p.cooldown;
       for (const [w, b] of [[tail1, baseTail1], [tail2, baseTail2]])
         parts.push({ rows: w.breakdown, scale }, { rows: b.breakdown, scale: -scale });
     }
-  }
+  });
   const rows = merge(parts);
   const rank = (r: BreakdownRow) => (isRestore(r) ? 2 : r.nearby ? 1 : 0);
   const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => rank(a) - rank(b) || b.total - a.total);

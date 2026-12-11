@@ -755,8 +755,9 @@ export class Simulator implements SimApi {
     ab.total = this.hasted(ab, base);
     ab.readyAt = this.t + ab.total;
   }
-  setCooldownRemaining(slot: AbilitySlot, seconds: number) {
-    this.abilities[slot].readyAt = this.t + Math.max(0, seconds);
+  setCooldownRemaining(slot: AbilitySlot | ItemActionId, seconds: number) {
+    const a = this.action(slot);
+    if (a) a.readyAt = this.t + Math.max(0, seconds);
   }
   restartCooldown(slot: AbilitySlot | ItemActionId) {
     const a = this.action(slot);

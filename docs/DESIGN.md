@@ -248,10 +248,10 @@ metric by build cost (× 1000).
     every interaction is kept: Spellblade, Electrocute, passive stacks, item cooldowns.
   - **DPS** simulates the priority rotation over a short steady-state window (60 s after a
     5 s warmup, against 240 s or more for Simulated), so every interaction between actions is
-    kept. Abilities with a cooldown over 30 s (ultimates) would only be cast in the warmup: the
-    window is run once without them, and once with them cast at its start; what they add,
-    unweighted from the cast to the shorter of their cooldown and the window, counts once per
-    cooldown. An effect still adding damage in both of the window's last two 10 s blocks (over
+    kept. Abilities and item actives with a cooldown over 30 s (ultimates, Redemption, Locket)
+    would only be cast in the warmup: the window is run once without them, and once for each of
+    them cast alone at its start; what it adds, unweighted from the cast to the shorter of its
+    cooldown and the window, counts once per its cooldown. An effect still adding damage in both of the window's last two 10 s blocks (over
     5% of the base damage each) is taken to persist, and its rate there is extended to the full
     cooldown (Ragnarok kept up by attacks, Dragon Form by Fury). Cast conditions are honored
     (unlike Analytical combos).

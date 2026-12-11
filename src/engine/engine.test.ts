@@ -172,6 +172,26 @@ describe('expression mode', () => {
       expect(Math.abs(evaluate(input, { dps: true, mode: 'expr' }).dps!.dps / sim - 1)).toBeLessThan(0.05);
     });
 
+  // Long-cooldown item actives used on cooldown were cast only in the warmup (Redemption's heal
+  // and damage missing), and two long cooldowns shared one averaged cooldown.
+  it('long item actives and several long cooldowns, each at its own rate', () => {
+    const input = defaultInput();
+    input.champion = 'Galio';
+    input.level = 9;
+    input.ranks = autoRanks(9, kits.Galio.defaultMaxOrder, kits.Galio);
+    input.items = [3190, 3107];
+    input.scenario.priority = [...kits.Galio.defaultPriority];
+    const rate = (mode: 'sim' | 'expr', source: string, type: string) => {
+      const d = evaluate(input, { dps: true, mode }).dps!;
+      return d.breakdown.filter((r) => r.source === source && r.type === type).reduce((s, r) => s + r.total, 0) / d.duration;
+    };
+    for (const [source, type] of [['Locket of the Iron Solari', 'shield'], ['Redemption', 'heal'], ['Redemption', 'true'], ["R · Hero's Entrance", 'shield']]) {
+      const sim = rate('sim', source, type);
+      expect(sim, source).toBeGreaterThan(0);
+      expect(Math.abs(rate('expr', source, type) / sim - 1), `${source} ${type}`).toBeLessThan(0.05);
+    }
+  });
+
   it('abilities that can never be cast alone deal nothing in DPS, Analytical included', () => {
     const input = defaultInput();
     input.items = []; // no periodic items: only R can deal damage
