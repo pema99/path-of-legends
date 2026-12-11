@@ -278,9 +278,18 @@ Two kinds of modeling uncertainty:
   yet. They are static `notes` on the effect and document the code. The UI shows only
   the champion's notes, in a collapsed section in Settings, to keep it uncluttered.
 
-## 5. Content in Stage 1
+## 5. Content
 
-### Tahm Kench (V26.20; values verified against wiki and CDragon)
+**Champions:** all 173 have a kit (`src/content/champions/<key>.ts`), written per
+`docs/KITS.md` from CommunityDragon game data and the wiki. Every kit passes a shared contract
+test (finite numbers, each damaging ability deals damage alone, tooltips render, all metrics
+evaluate at levels 1/6/11/18), a cooldown check against Data Dragon, and 2–5 exact-number
+tests of its own. Situational mechanics (stacks over a game, hits that land, forms, pet
+uptime) are options with the common in-game case as default. Data rules learned on the way:
+cooldowns come from Data Dragon (the game data's base cooldown field can be stale), and base
+crit damage is 200% (since V26.01).
+
+### Tahm Kench, the first kit (V26.20; values verified against wiki and CDragon)
 
 | Ability | Model |
 |---------|-------|
@@ -361,9 +370,9 @@ Keep per-hit hook code allocation-free where practical. Hooks run for every dama
 instance in long DPS simulations.
 
 ### 7.2 Adding a champion kit
-Create `content/champions/<key>.ts` implementing `ChampionKit`, add the key to
-`KIT_CHAMPIONS` in the sync script (for icons), and register it. Any champion can
-already be an **enemy**, since enemies only need base stats.
+See `docs/KITS.md`. A kit is one module in `content/champions/`, registered automatically;
+`npm run sync-kits` refreshes the reference data it is written from. Any champion (or the
+Practice Tool target dummy) can be the **enemy**, since enemies only need base stats.
 
 ### 7.3 Enemy kits (future)
 Enemy damage profiles for eHP ("survive Zed's combo") will reuse `ChampionKit` with
