@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultPool, itemInfo, recommendedPool } from '../content/items';
+import { ANY_BOOTS, ANY_SUPPORT, defaultPool, itemInfo, recommendedPool } from '../content/items';
 import { defaultInput } from './defaults';
 import { MAX_CANDIDATES, optimize, planSearch, planSearchWith, scoreBuilds } from './optimizer';
 
@@ -91,5 +91,41 @@ describe('small pools', () => {
     const boots = optimize({ input, pool: [3047, 3111, 3006], locked: [], slots: 3, metric: 'ehp', perGold: false, topK: 5 });
     expect(boots.results.length).toBe(3);
     for (const r of boots.results) expect(r.items.length).toBe(1);
+  });
+});
+
+describe('pseudo-items', () => {
+  const boots = (ids: number[]) => ids.filter((id) => itemInfo.get(id)?.isBoots).length;
+  const pool = [3047, 3111, 3006, 3068, 3084, 3075, 3143, 3065, 3869, 3870];
+
+  it('"Any boots" puts exactly one pair of boots in every build', () => {
+    const res = optimize({ input: defaultInput(), pool, locked: [ANY_BOOTS], slots: 3, metric: 'ehp', perGold: false, topK: 10 });
+    expect(res.error).toBeUndefined();
+    expect(res.results.length).toBe(10);
+    for (const r of res.results) {
+      expect(r.items).toHaveLength(3);
+      expect(boots(r.items)).toBe(1);
+    }
+    // Best builds first, across every boots choice.
+    for (let i = 1; i < res.results.length; i++) expect(res.results[i].value).toBeLessThanOrEqual(res.results[i - 1].value);
+  });
+
+  it('"Any support item" too, and both together', () => {
+    const res = optimize({ input: defaultInput(), pool, locked: [ANY_BOOTS, ANY_SUPPORT], slots: 3, metric: 'ehp', perGold: false, topK: 5 });
+    for (const r of res.results) {
+      expect(boots(r.items)).toBe(1);
+      expect(r.items.filter((id) => id === 3869 || id === 3870)).toHaveLength(1);
+    }
+  });
+
+  it('is already met by locked boots; no boots for Cassiopeia; an error without any in the pool', () => {
+    const met = optimize({ input: defaultInput(), pool, locked: [ANY_BOOTS, 3047], slots: 3, metric: 'ehp', perGold: false, topK: 3 });
+    for (const r of met.results) expect(r.items).toContain(3047);
+    const cass = defaultInput();
+    cass.champion = 'Cassiopeia';
+    const c = optimize({ input: cass, pool, locked: [ANY_BOOTS], slots: 3, metric: 'combo', perGold: false, topK: 3 });
+    for (const r of c.results) expect(boots(r.items)).toBe(0);
+    const none = optimize({ input: defaultInput(), pool: [3068, 3084], locked: [ANY_BOOTS], slots: 2, metric: 'ehp', perGold: false, topK: 3 });
+    expect(none.error).toMatch(/boots/i);
   });
 });

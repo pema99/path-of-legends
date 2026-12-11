@@ -75,7 +75,7 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
   const list = useMemo(
     () =>
       buildableItems.filter(
-        (i) => i.behavior && buyableBy(i.id, isMelee) && (!onlyRecommended || recommended.has(i.id)) && matchesItemQuery(i, q),
+        (i) => i.behavior && buyableBy(i.id, isMelee, champion) && (!onlyRecommended || recommended.has(i.id)) && matchesItemQuery(i, q),
       ),
     [q, isMelee, onlyRecommended, recommended],
   );

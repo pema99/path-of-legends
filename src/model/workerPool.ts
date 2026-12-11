@@ -2,6 +2,8 @@ import type { AbilitySlot } from '../engine/types';
 import {
   countSearchSpace,
   EXHAUSTIVE_LIMIT,
+  expandPseudo,
+  mergeResults,
   planSearchWith,
   type BuildResult,
   type OptimizeRequest,
@@ -137,6 +139,15 @@ const mergeTop = (lists: BuildResult[][], k: number) =>
  * then shard exhaustive searches across all workers.
  */
 export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
+  // "Any boots" / "any support item": one search per real choice, one after another.
+  const expanded = expandPseudo(req);
+  if (expanded) {
+    if (expanded.error) return { results: [], evaluated: 0, method: 'exhaustive', error: expanded.error };
+    const n = expanded.requests.length;
+    const parts: OptimizeResponse[] = [];
+    for (const [i, r] of expanded.requests.entries()) parts.push(await optimizeParallel(r, (p) => onProgress?.((i + p) / n)));
+    return mergeResults(parts, req.topK);
+  }
   let plan: SearchPlan;
   try {
     plan = await planSearchWith(req, (builds) => pool.score(req, builds));

@@ -290,6 +290,10 @@ Input: base loadout, candidate pool, locked items, slot count, metric.
 - Builds are **combinations**; order doesn't affect final stats.
 - Tier 3 boots (Feats of Strength upgrades, same gold as their tier 2) are buildable and in the
   All pool, not in Recommended pools (the popularity data has none).
+- **Pseudo-items** (pool editor, lock only): *Any boots* (locked by default) and *Any support item*
+  require one item of that group: the search runs once per choice in the pool (that item locked,
+  the group's other items out of the pool) and merges the results. Met already by a locked real item;
+  boots are dropped for Cassiopeia, who can't buy them (she never gets boots at all).
 - Constraints: at most one boots, plus unique groups (Immolate, Spellblade, Hydra,
   Support, Lifeline…), which are maintained in `content/items/groups.ts`.
 - **Recommended pool (default):** the items players actually build on the champion.

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ALLY_BUFFS, ALLY_ITEMS } from '../content/allies';
 import { kits, isMeleeAt } from '../content/champions';
-import { buyableBy, itemInfo, recommendedPool } from '../content/items';
+import { ANY_BOOTS, buyableBy, itemInfo, pseudoItem, recommendedPool } from '../content/items';
 import type { EhpSettings } from '../engine/ehp';
 import type { AbilitySlot, OptionValue } from '../engine/types';
 import { DEFAULT_CHAMPION, initialInput, recommendedRunes } from '../model/defaults';
@@ -77,7 +77,7 @@ interface State {
 
 const initialOptimizer = (): OptimizerConfig => ({
   pool: recommendedPool(DEFAULT_CHAMPION, isMeleeAt(DEFAULT_CHAMPION, initialInput().level)),
-  locked: [3047],
+  locked: [ANY_BOOTS],
   slots: 6,
   metric: 'combo',
   perGold: false,
@@ -117,7 +117,12 @@ export function sanitizePersisted(s: Partial<State>): Partial<State> {
       },
     };
   }
-  if (s.optimizer) s.optimizer = { ...s.optimizer, pool: (s.optimizer.pool ?? []).filter(known), locked: (s.optimizer.locked ?? []).filter(known) };
+  if (s.optimizer)
+    s.optimizer = {
+      ...s.optimizer,
+      pool: (s.optimizer.pool ?? []).filter(known),
+      locked: (s.optimizer.locked ?? []).filter((id) => known(id) || !!pseudoItem(id)),
+    };
   return s;
 }
 
@@ -154,14 +159,14 @@ export const useStore = create<State>()(
             ...input,
             champion,
             ranks: autoRanks(input.level, maxOrder, kit),
-            items: input.items.filter((id) => buyableBy(id, melee)),
+            items: input.items.filter((id) => buyableBy(id, melee, champion)),
             runes: recommendedRunes(champion) ?? input.runes,
             scenario: { ...input.scenario, combo: [...kit.defaultCombo], priority: [...kit.defaultPriority] },
           },
           optimizer: {
             ...optimizer,
             pool: recommendedPool(champion, melee),
-            locked: optimizer.locked.filter((id) => buyableBy(id, melee)),
+            locked: optimizer.locked.filter((id) => buyableBy(id, melee, champion)),
             runeLocks: noRuneLocks(),
           },
           ...NO_RESULTS,
@@ -224,7 +229,7 @@ export const useStore = create<State>()(
             metric,
             // Another champion: its Recommended pool, as when picking it.
             pool: sameChampion ? optimizer.pool : recommendedPool(input.champion, melee),
-            locked: optimizer.locked.filter((id) => buyableBy(id, melee)),
+            locked: optimizer.locked.filter((id) => buyableBy(id, melee, input.champion)),
             runeLocks: noRuneLocks(),
           },
           tab: 'simulate',
@@ -242,7 +247,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 11,
+      version: 12,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -268,6 +273,9 @@ export const useStore = create<State>()(
           if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
           if (s.optimizer) s.optimizer = { ...s.optimizer, pool: (s.optimizer.pool ?? []).filter(known), locked: (s.optimizer.locked ?? []).filter(known) };
         }
+        // v12: "any boots" is locked unless real boots are.
+        if (version < 12 && s.optimizer && !(s.optimizer.locked ?? []).some((id) => id === ANY_BOOTS || itemInfo.get(id)?.isBoots))
+          s.optimizer = { ...s.optimizer, locked: [...(s.optimizer.locked ?? []), ANY_BOOTS] };
         // v11: incoming physical damage has basic-attack and crit shares.
         if (version < 11 && s.input?.scenario?.ehp) s.input.scenario.ehp = { ...{ basicPct: 50, critPct: 50 }, ...(s.input.scenario.ehp as Partial<typeof s.input.scenario.ehp>) } as typeof s.input.scenario.ehp;
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;

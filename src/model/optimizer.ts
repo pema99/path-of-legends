@@ -1,5 +1,5 @@
 import { isMeleeAt } from '../content/champions';
-import { buyableBy, itemInfo } from '../content/items';
+import { buyableBy, canBuyBoots, itemInfo, pseudoItem } from '../content/items';
 import { getItem } from '../data';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
@@ -205,7 +205,7 @@ function* planSteps(req: Omit<OptimizeRequest, 'topK'>, screen: boolean): PlanSt
   const lockedGroups = new Set(locked.flatMap(groupsFor));
   const isMelee = isMeleeAt(req.input.champion, req.input.level);
   let ids = [...new Set(req.pool)].filter(
-    (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
+    (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee, req.input.champion),
   );
   // A pool too small (or too grouped: one boots, one Lifeline...) to fill every free slot fills
   // as many as it can: the most items any valid build can take from it.
@@ -338,7 +338,10 @@ function* screenCandidates(locked: number[], candidates: number[], k: number): G
   return keep;
 }
 
-export function countSearchSpace(req: Omit<OptimizeRequest, 'topK'>) {
+export function countSearchSpace(req: Omit<OptimizeRequest, 'topK'>): { total: number; pruned: number; screened: number } {
+  const expanded = expandPseudo(req);
+  if (expanded)
+    return expanded.requests.map((r) => countSearchSpace(r)).reduce((a, b) => ({ total: a.total + b.total, pruned: a.pruned + b.pruned, screened: a.screened + b.screened }), { total: 0, pruned: 0, screened: 0 });
   const plan = planSearch(req, false);
   return { total: plan.total, pruned: plan.pruned, screened: plan.screened };
 }
@@ -349,13 +352,73 @@ export interface Shard {
   count: number;
 }
 
+/**
+ * Locked pseudo-items ("any boots", "any support item") replaced by each real item of their group
+ * the pool offers, one request per combination; the group's other items leave the pool. A group
+ * already held by a locked real item needs nothing, and so do boots for a champion who can't buy
+ * them. `null` when no pseudo-item is locked.
+ */
+export function expandPseudo<R extends Omit<OptimizeRequest, 'topK'>>(req: R): { requests: R[]; error?: string } | null {
+  const pseudos = req.locked.map(pseudoItem).filter((p) => !!p);
+  if (!pseudos.length) return null;
+  const isMelee = isMeleeAt(req.input.champion, req.input.level);
+  let requests: R[] = [{ ...req, locked: req.locked.filter((id) => !pseudoItem(id)) }];
+  for (const p of pseudos) {
+    const inGroup = (id: number) => groupsFor(id).includes(p.group);
+    const next: R[] = [];
+    for (const r of requests) {
+      if (r.locked.some(inGroup) || (p.group === 'boots' && !canBuyBoots(req.input.champion))) {
+        next.push(r);
+        continue;
+      }
+      const taken = new Set(r.locked.flatMap(groupsFor));
+      const options = [...new Set(r.pool)].filter(
+        (id) => inGroup(id) && itemInfo.has(id) && buyableBy(id, isMelee, req.input.champion) && !groupsFor(id).some((g) => taken.has(g)),
+      );
+      if (!options.length) return { requests: [], error: `${p.label}: none in the pool.` };
+      const pool = r.pool.filter((id) => !inGroup(id));
+      for (const id of options) next.push({ ...r, locked: [...r.locked, id], pool });
+    }
+    requests = next;
+  }
+  return { requests };
+}
+
+/** Merge results of searches over disjoint parts of the build space: best first, top k. */
+export function mergeResults(parts: OptimizeResponse[], k: number): OptimizeResponse {
+  return {
+    results: parts
+      .flatMap((p) => p.results)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, k),
+    evaluated: parts.reduce((s, p) => s + p.evaluated, 0),
+    method: parts.some((p) => p.method === 'beam') ? 'beam' : (parts[0]?.method ?? 'exhaustive'),
+    error: parts.find((p) => p.error)?.error,
+  };
+}
+
 export function optimize(
   req: OptimizeRequest,
   onProgress?: (done: number, total: number) => void,
   shard: Shard = { index: 0, count: 1 },
   /** The plan, when already made (by optimizeParallel, once for every shard). */
-  plan: SearchPlan = planSearch(req),
+  plan?: SearchPlan,
 ): OptimizeResponse {
+  if (!plan) {
+    const expanded = expandPseudo(req);
+    if (expanded) {
+      if (expanded.error) return { results: [], evaluated: 0, method: 'exhaustive', error: expanded.error };
+      const n = expanded.requests.length;
+      return mergeResults(
+        expanded.requests.map((r, i) => optimize(r, (d, t) => onProgress?.(i * t + d, n * t), shard)),
+        req.topK,
+      );
+    }
+  }
+  return optimizeOne(req, onProgress, shard, plan ?? planSearch(req));
+}
+
+function optimizeOne(req: OptimizeRequest, onProgress: ((done: number, total: number) => void) | undefined, shard: Shard, plan: SearchPlan): OptimizeResponse {
   if (plan.error) return { results: [], evaluated: 0, method: 'exhaustive', error: plan.error };
   const { locked, candidates, dominators, k, total } = plan;
 

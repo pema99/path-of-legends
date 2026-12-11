@@ -1,13 +1,14 @@
 import { isMeleeAt } from '../../content/champions';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
+import { buildableItems, buyableBy, canBuyBoots, defaultPool, matchesItemQuery, PSEUDO_ITEMS, recommendedPool } from '../../content/items';
+import { icons } from '../../data';
 import { groupLabel } from '../../content/items/groups';
 import { metricDef, RESULT_VAR_IDS, type MetricId } from '../../model/metrics';
 import { MetricPicker } from './MetricPicker';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeItemsAndRunes, optimizeParallel, pool, runeSearchParallel } from '../../model/workerPool';
 import { useStore } from '../store';
-import { Gold, NumberInput, Seg, useWidth } from './common';
+import { Gold, Icon, NumberInput, Seg, Tip, useWidth } from './common';
 import { ItemIcon } from './items';
 import { sortBootsFirst, StepChart } from './StepChart';
 import { MetricConfig } from './MetricConfig';
@@ -487,7 +488,7 @@ function PoolEditor() {
   const level = useStore((s) => s.input.level);
   const isMelee = isMeleeAt(champion, level);
   const visible = buildableItems.filter(
-    (i) => i.behavior && buyableBy(i.id, isMelee) && matchesItemQuery(i, q),
+    (i) => i.behavior && buyableBy(i.id, isMelee, champion) && matchesItemQuery(i, q),
   );
   const conflict = groupConflict(locked);
 
@@ -509,6 +510,21 @@ function PoolEditor() {
         <input type="search" placeholder="Filter: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
         {conflict && <div className="bad small">⚠ Two locked items share the “{groupLabel(conflict)}” unique group.</div>}
         <div className="item-grid" title="Click: include → lock → exclude">
+          {PSEUDO_ITEMS.filter((p) => p.group !== 'boots' || canBuyBoots(champion)).map((p) => {
+            const isLocked = locked.includes(p.id);
+            return (
+              <Tip key={p.id} tip={p.label}>
+                <Icon
+                  src={icons.item(p.icon)}
+                  size={46}
+                  badge="?"
+                  className={'pseudo ' + (isLocked ? 'teal' : 'off')}
+                  lock={isLocked}
+                  onClick={() => setOptimizer({ locked: isLocked ? locked.filter((x) => x !== p.id) : [...locked, p.id] })}
+                />
+              </Tip>
+            );
+          })}
           {visible.map((i) => {
             const isLocked = locked.includes(i.id);
             const on = isLocked || inPool.includes(i.id);

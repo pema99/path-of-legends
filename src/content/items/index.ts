@@ -143,8 +143,39 @@ export function matchesItemQuery(info: ItemInfo, query: string) {
   return typed.every((q) => words.some((w) => w.startsWith(q)));
 }
 
-/** Can this champion buy the item at all (ranged-only items for melee champions)? */
-export const buyableBy = (id: number, isMelee: boolean) => !(isMelee && itemInfo.get(id)?.rangedOnly);
+/** Champions who can't buy boots (Cassiopeia's Serpentine Ascension). */
+const NO_BOOTS = new Set(['Cassiopeia']);
+export const canBuyBoots = (champion: string) => !NO_BOOTS.has(champion);
+
+/**
+ * Can this champion buy the item at all (ranged-only items for melee champions; no boots for
+ * Cassiopeia)? Without a champion, only the melee rule applies.
+ */
+export const buyableBy = (id: number, isMelee: boolean, champion?: string) => {
+  const info = itemInfo.get(id);
+  if (champion && info?.isBoots && !canBuyBoots(champion)) return false;
+  return !(isMelee && info?.rangedOnly);
+};
+
+/**
+ * Pseudo-items for the optimizer: locked, one stands for "some item of this unique group", and the
+ * optimizer picks which one from the pool. Never a candidate themselves.
+ */
+export interface PseudoItem {
+  id: number;
+  /** Unique group (see groups.ts) the real item comes from. */
+  group: string;
+  /** Item whose icon stands for it. */
+  icon: number;
+  label: string;
+}
+export const ANY_BOOTS = -1;
+export const ANY_SUPPORT = -2;
+export const PSEUDO_ITEMS: PseudoItem[] = [
+  { id: ANY_BOOTS, group: 'boots', icon: 1001, label: 'Any boots' },
+  { id: ANY_SUPPORT, group: 'starter', icon: 3867, label: 'Any support item' },
+];
+export const pseudoItem = (id: number) => PSEUDO_ITEMS.find((p) => p.id === id);
 
 /** Items with a behavior module (passive modeled or irrelevant): the default optimizer pool. */
 export const defaultPool = buildableItems.filter((i) => i.behavior).map((i) => i.id);
@@ -166,7 +197,7 @@ const MIN_BUILD_SHARE = 2;
 export function recommendedPool(champion: string, isMelee: boolean): number[] {
   const stats = popularItems.champions[champion];
   const eligible = (id: number) =>
-    buyableBy(id, isMelee) && ((itemInfo.get(id)?.data.tier ?? 0) > 1 || SPECIAL_BUILDABLE.has(id));
+    buyableBy(id, isMelee, champion) && ((itemInfo.get(id)?.data.tier ?? 0) > 1 || SPECIAL_BUILDABLE.has(id));
   if (!stats) return defaultPool.filter(eligible);
   const totalGames = Object.values(stats.games).reduce((a, b) => a + b, 0) || 1;
   const recommended = (byLane: Record<string, number>) => {
