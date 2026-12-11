@@ -18,8 +18,10 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
   const { input, setItems } = useStore();
   const mode = useStore((s) => s.optimizer.mode);
   const [components, setComponents] = useState(false);
+  const [byLevel, setByLevel] = useState(false);
+  const maxOrder = useStore((s) => s.maxOrder);
   const m = metricDef(metric);
-  const job = input.items.length >= 2 ? ({ kind: 'order', req: { input, items: input.items, metric, mode, components } } as const) : null;
+  const job = input.items.length >= 2 ? ({ kind: 'order', req: { input, items: input.items, metric, mode, components, byLevel, maxOrder } } as const) : null;
   const { data, loading } = useQuickJob<OrderResponse>(job);
 
   if (input.items.length < 2 || !data || data.error) return null;
@@ -71,7 +73,9 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
                   <div className="order-step">
                     <span className="order-n">{i + 1}</span>
                     <ItemIcon id={g.item.item} size={52} />
-                    <span className="num small dim">{fmt(g.item.gold / 1000, 1)}k</span>
+                    <span className="num small dim">
+                      {fmt(g.item.gold / 1000, 1)}k{g.item.level ? ` · L${g.item.level}` : ''}
+                    </span>
                   </div>
                 </Tip>
               </div>
@@ -87,6 +91,10 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
         <label className="order-toggle small">
           <input type="checkbox" checked={components} onChange={(e) => setComponents(e.target.checked)} />
           Components
+        </label>
+        <label className="order-toggle small">
+          <input type="checkbox" checked={byLevel} onChange={(e) => setByLevel(e.target.checked)} />
+          By level
         </label>
         <button className="btn small" disabled={inOrder} onClick={() => setItems(order)}>
           {inOrder ? 'Applied ✓' : 'Apply order'}

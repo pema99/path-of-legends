@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { itemCost } from '../content/items';
 import { runeTrees } from '../data';
-import { bestBuildOrder } from './buildOrder';
+import { kits } from '../content/champions';
+import { bestBuildOrder, levelAtGold } from './buildOrder';
+import { autoRanks } from './ranks';
 import { defaultInput } from './defaults';
 import { makeEvaluator } from './evaluate';
 import { metricDef, metricValue } from './metrics';
@@ -208,4 +210,33 @@ describe('nearby enemies', () => {
       expect(two.team).toBeGreaterThan(two.combo * 1.2);
       expect(two.teamDps).toBeGreaterThan(two.dps * 1.1);
     });
+});
+
+describe('level-aware build order', () => {
+  it('values each step at the level its gold implies (brute force check)', () => {
+    const input = defaultInput();
+    const items = [3047, 3084, 3068, 4633];
+    const res = bestBuildOrder({ input, items, metric: 'combo', byLevel: true });
+    const kit = kits[input.champion];
+    const evalAt = (level: number) =>
+      makeEvaluator({ ...input, level, ranks: autoRanks(level, kit.defaultMaxOrder, kit), enemy: { ...input.enemy, level } });
+    const value = (set: number[], level: number) => metricValue(evalAt(level)(set, metricDef('combo').want), 'combo', false);
+    const perms = (a: number[]): number[][] => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    const total = items.reduce((s, id) => s + itemCost(id), 0);
+    let best = -Infinity;
+    for (const p of perms(items)) {
+      let area = 0;
+      let spent = 0;
+      for (let i = 0; i < p.length; i++) {
+        const c = itemCost(p[i]);
+        area += value(p.slice(0, i), levelAtGold(spent + c / 2)) * c;
+        spent += c;
+      }
+      best = Math.max(best, area / total);
+    }
+    expect(res.average).toBeCloseTo(best, 6);
+    expect(res.steps.map((s) => s.level)).toEqual(res.steps.map((s) => levelAtGold(s.gold)));
+    expect(levelAtGold(0)).toBe(2);
+    expect(levelAtGold(20000)).toBe(18);
+  });
 });

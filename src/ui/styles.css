@@ -344,7 +344,7 @@ table.t.fixed td { overflow: hidden; }
 .btn.on { border-color: var(--gold); color: var(--gold-2); }
 .build-order { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); transition: opacity 0.15s; }
 .order-steps { display: flex; flex-wrap: wrap; gap: 8px 10px; }
-.order-step { position: relative; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.order-step { position: relative; min-width: 64px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 /* Steps line up with the item slots above (52 px, 10 px apart); text and button centered on the icons. */
 .build-order > .row { align-items: flex-start; }
 .build-order .order-note { line-height: 52px; }

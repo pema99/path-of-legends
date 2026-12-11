@@ -1,7 +1,10 @@
+import { kits } from '../content/champions';
 import { itemCost } from '../content/items';
+import type { AbilitySlot } from '../engine/types';
 import { items as itemData } from '../data';
 import { makeEvaluator, type EvalMode } from './evaluate';
 import { metricDef, metricValue, type MetricId } from './metrics';
+import { autoRanks } from './ranks';
 import type { CalcInput } from './types';
 
 export interface OrderRequest {
@@ -12,6 +15,26 @@ export interface OrderRequest {
   mode?: EvalMode;
   /** Buy items through their components (their stats count while held). */
   components?: boolean;
+  /**
+   * Value each step at the level you'd have when holding it (see `levelAtGold`), with ranks
+   * auto-leveled in this order and the enemy at the same level. Off: the input's level throughout.
+   */
+  byLevel?: boolean;
+  maxOrder?: AbilitySlot[];
+}
+
+/** Gold earned per minute once income starts (farm, passive gold and some kills), and when it starts. */
+const GOLD_PER_MINUTE = 450;
+const INCOME_START = 1.5;
+/** Typical solo-lane level by game minute (levels 1–18). */
+const LEVEL_MINUTES = [0, 1.5, 3, 4, 5.5, 6.5, 8, 9.5, 11, 12.5, 14, 16, 18, 20, 22, 25, 28, 31];
+
+/** Level after spending this much gold on the build (game time from gold, level from time). */
+export function levelAtGold(gold: number) {
+  const minute = INCOME_START + gold / GOLD_PER_MINUTE;
+  let level = 1;
+  while (level < 18 && LEVEL_MINUTES[level] <= minute) level++;
+  return level;
 }
 
 export interface OrderStep {
@@ -21,6 +44,8 @@ export interface OrderStep {
   cost: number;
   /** Gold spent once this purchase is made. */
   gold: number;
+  /** Level when this purchase is made (level-aware orders only). */
+  level?: number;
   /** Metric with everything owned after this purchase. */
   value: number;
   /** A component (not one of the build's items). */
@@ -98,18 +123,34 @@ const popcount = (x: number) => {
 export function bestBuildOrder(req: OrderRequest): OrderResponse {
   const items = [...new Set(req.items)].slice(0, SLOTS);
   const n = items.length;
-  const evaluator = makeEvaluator(req.input);
   const want = { ...metricDef(req.metric).want, mode: req.mode };
   const costs = items.map(itemCost);
   const total = costs.reduce((a, b) => a + b, 0);
 
+  // One evaluator per level (level-aware orders: ranks auto-leveled, the enemy at the same level).
+  const kit = kits[req.input.champion];
+  const evaluators = new Map<number, ReturnType<typeof makeEvaluator>>();
+  const evaluatorAt = (level: number) => {
+    let e = evaluators.get(level);
+    if (!e) {
+      const input = req.byLevel
+        ? { ...req.input, level, ranks: autoRanks(level, req.maxOrder ?? kit.defaultMaxOrder, kit), enemy: { ...req.input.enemy, level } }
+        : req.input;
+      evaluators.set(level, (e = makeEvaluator(input)));
+    }
+    return e;
+  };
+  /** Level while holding a set: halfway through saving the next `cost` after `spent`. */
+  const levelFor = (spent: number, cost: number) => (req.byLevel ? levelAtGold(spent + cost / 2) : req.input.level);
+
   const cache = new Map<string, number>();
-  const valueOf = (owned: number[]) => {
-    const key = [...owned].sort((a, b) => a - b).join(',');
+  const valueOf = (owned: number[], level = req.input.level) => {
+    const key = level + ':' + [...owned].sort((a, b) => a - b).join(',');
     let v = cache.get(key);
-    if (v === undefined) cache.set(key, (v = metricValue(evaluator(owned, want), req.metric, false)));
+    if (v === undefined) cache.set(key, (v = metricValue(evaluatorAt(level)(owned, want), req.metric, false)));
     return v;
   };
+  const spentOn = (mask: number) => items.reduce((s, _, i) => (mask & (1 << i) ? s + costs[i] : s), 0);
   const finished = (mask: number) => items.filter((_, i) => mask & (1 << i));
 
   const trees = req.components ? items.map(recipeTree) : [];
@@ -128,7 +169,8 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   };
   const stepUncached = (mask: number, i: number): { area: number; path: Purchase[] } => {
     const owned = finished(mask);
-    if (!req.components) return { area: valueOf(owned) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0, held: [items[i]] }] };
+    const before = spentOn(mask);
+    if (!req.components) return { area: valueOf(owned, levelFor(before, costs[i])) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0, held: [items[i]] }] };
     const t = trees[i];
     const m = t.ids.length;
     const full = (1 << m) - 1;
@@ -141,9 +183,10 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
     for (const d of order) {
       const cur = best.get(d);
       if (!cur || d === full) continue;
-      const v = valueOf([...owned, ...held(d)]);
+      const holding = [...owned, ...held(d)];
+      const heldGold = before + held(d).reduce((s, id) => s + itemCost(id), 0);
       const relax = (next: number, node: number, cost: number) => {
-        const area = cur.area + v * cost;
+        const area = cur.area + valueOf(holding, levelFor(heldGold, cost)) * cost;
         const prev = best.get(next);
         if (!prev || area > prev.area + 1e-9) best.set(next, { area, prev: d, node, cost });
       };
@@ -199,7 +242,8 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   for (const group of groups) {
     for (const { held, ...p } of group) {
       gold += p.cost;
-      steps.push({ ...p, gold, value: valueOf([...done, ...held]) });
+      const level = req.byLevel ? levelAtGold(gold) : undefined;
+      steps.push({ ...p, gold, value: valueOf([...done, ...held], level), ...(level ? { level } : {}) });
     }
     done.push(...group[group.length - 1].held);
   }
