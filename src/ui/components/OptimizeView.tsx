@@ -2,7 +2,7 @@ import { isMeleeAt } from '../../content/champions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
 import { groupLabel } from '../../content/items/groups';
-import { BASE_METRICS, metricDef, type MetricId } from '../../model/metrics';
+import { metricDef, RESULT_VAR_IDS, type MetricId } from '../../model/metrics';
 import { MetricPicker } from './MetricPicker';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeItemsAndRunes, optimizeParallel, pool, runeSearchParallel } from '../../model/workerPool';
@@ -247,7 +247,7 @@ function BothResults() {
 
 /** Context columns: the base values the metric is built from, else two others (combo, DPS, eHP). */
 function contextFor(metric: MetricId): MetricId[] {
-  const used = metricDef(metric).vars.filter((v) => (BASE_METRICS as readonly string[]).includes(v));
+  const used = metricDef(metric).vars.filter((v) => RESULT_VAR_IDS.includes(v));
   if (used.length >= 2) return used.slice(0, 2);
   return ['combo', 'dps', 'ehp'].filter((v) => v !== metricDef(metric).id).slice(0, 2);
 }

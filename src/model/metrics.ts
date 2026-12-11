@@ -252,6 +252,8 @@ export function metricValue(e: Evaluation, id: MetricId, perGold: boolean) {
 }
 
 /** The base values of a build (shown next to whatever was ranked). */
-export const baseMetrics = (e: Evaluation): Record<string, number> => Object.fromEntries(BASE_METRICS.map((id) => [id, metricDef(id).get(e)]));
+/** Result variables (not stats): stored with each result for its context columns. */
+export const RESULT_VAR_IDS = METRIC_VAR_IDS.filter((v) => !STAT_VAR_IDS.includes(v));
+export const baseMetrics = (e: Evaluation): Record<string, number> => Object.fromEntries(RESULT_VAR_IDS.map((id) => [id, metricDef(id).get(e)]));
 
 export const ALL_METRICS_WANT: Want = { combo: true, dps: true, ehp: true };
