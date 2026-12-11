@@ -56,4 +56,11 @@ describe("Rek'Sai kit", () => {
     const again = run(input(['W', 'W', 'W'], { reburrow: true }));
     expect(row(again, 'W · Unburrow')!.count).toBe(1);
   });
+
+  it("Burrow's 4 s cooldown starts when Rek'Sai surfaces (wiki)", () => {
+    const ev = run(input(['W', 'W'], { reburrow: true }));
+    const ws = ev.combo!.timeline.filter((x) => x.action === 'W').map((x) => x.t);
+    expect(ws).toHaveLength(2);
+    expect(ws[1] - ws[0]).toBeCloseTo(4, 6);
+  });
 });

@@ -59,8 +59,6 @@ const rekState = simState((sim) => ({
   fury: Math.min(FURY_MAX, Math.max(0, sim.opt<number>(ID, 'startFury'))),
   /** Absolute times the inactive form's Q/E come off cooldown. */
   readyAt: { up: { Q: 0, E: 0 }, burrowed: { Q: 0, E: 0 } } as Record<Form, Record<'Q' | 'E', number>>,
-  /** When Burrow (W) itself is ready again; W's slot shows Unburrow's 1 s cooldown meanwhile. */
-  burrowReadyAt: 0,
   qLeft: 0,
   qUntil: -1,
   qCastId: 0,
@@ -83,10 +81,13 @@ function setForm(sim: SimApi, st: St, to: Form) {
   st.form = to;
 }
 
+/** Burrow's cooldown (4 s, after haste): it starts when Rek'Sai surfaces (wiki). */
+const burrowCooldown = (sim: SimApi) => (W_CD * 100) / (100 + sim.sheet.total.abilityHaste + sim.sheet.total.basicAbilityHaste);
+
 /** Surface. With effects (W, or an attack command while Burrowed): knock-up and damage. */
 function unburrow(sim: SimApi, st: St, rank: number, effects: boolean) {
   setForm(sim, st, 'up');
-  sim.setCooldownRemaining('W', effects ? Math.max(0, st.burrowReadyAt - sim.t) : UNBURROW_CD);
+  sim.setCooldownRemaining('W', burrowCooldown(sim));
   if (!effects || !sim.target.targetable || sim.t < st.knockupImmuneUntil) return;
   st.knockupImmuneUntil = sim.t + rankValue(UW_IMMUNITY, rank);
   sim.deal(hit(ID, 'W', 'W · Unburrow', 'magic', uwDamage(rank, sim.sheet)));
@@ -306,7 +307,6 @@ export const rekSai: ChampionKit = {
           return;
         }
         endQ(sim, st);
-        st.burrowReadyAt = sim.t + sim.cooldownRemaining('W');
         setForm(sim, st, 'burrowed');
         sim.setCooldownRemaining('W', UNBURROW_CD);
       },
