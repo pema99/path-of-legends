@@ -52,4 +52,16 @@ describe('Zaahen kit', () => {
     expect(row(ev, 'R · Grim Deliverance')!.raw).toBeCloseTo(550, 6);
     expect(ev.sheet.total.armorPenPct).toBeCloseTo(30, 6);
   });
+
+  it('heals: the Glaive attack 9% max health, Grim Deliverance 33% of its damage number', () => {
+    const heal = (combo: string[]) => {
+      const ev = run(input(combo));
+      return { ev, rows: ev.combo!.breakdown.filter((b) => b.type === 'heal') };
+    };
+    const q = heal(['Q', 'AA']);
+    expect(q.rows.map((b) => b.count)).toEqual([1]);
+    expect(q.rows[0].total).toBeCloseTo(0.09 * q.ev.sheet.total.health, 6);
+    expect(heal(['Q']).rows[0].total).toBeCloseTo(0.09 * q.ev.sheet.total.health, 6);
+    expect(heal(['R']).rows[0].total).toBeCloseTo(0.33 * 550, 6);
+  });
 });

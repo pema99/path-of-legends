@@ -4,7 +4,7 @@
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Zaahen';
 
@@ -79,6 +79,10 @@ function addStacks(sim: SimApi, n: number) {
   sim.setBuff(P_BUFF, [{ stat: 'ad', op: 'mul', value: mult, kind: 'buff', source: 'Determination' }], P_DURATION);
 }
 
+/** The first-cast attack heals 5–9% of Zaahen's max health (on-attack). */
+const qHeal = (sim: SimApi, rank: number) =>
+  heal(sim, 'Zaahen', 'Q', 'Q · The Darkin Glaive', [0.05, 0.06, 0.07, 0.08, 0.09][rank - 1] * sim.sheet.total.health);
+
 /** Second strike of the first-cast attack: 50% AD (crits) + half the bonus, applies on-hit. */
 function secondStrike(sim: SimApi, rank: number) {
   sim.schedule(0, () => {
@@ -98,6 +102,7 @@ function fallback(sim: SimApi, rank: number, kind: 'q1' | 'q2') {
     if (!sim.target.targetable) return;
     if (kind === 'q1') {
       sim.deal(hit(ID, 'Q', 'Q · The Darkin Glaive', 'physical', q1Bonus(rank, sim.sheet), ['basic', 'ability']));
+      qHeal(sim, rank);
       addStacks(sim, 1);
       s.q2From = sim.t + Q_RECAST_DELAY;
       s.q2Until = s.q2From + Q_WINDOW;
@@ -170,6 +175,7 @@ const effect: Effect = {
         h.basic.flat += q1Bonus(rank, sim.sheet) / 2;
         h.basic.source = 'Q · The Darkin Glaive';
         secondStrike(sim, rank);
+        qHeal(sim, rank);
         addStacks(sim, 2);
         s.q2From = sim.t + Q_RECAST_DELAY;
         s.q2Until = s.q2From + Q_WINDOW;
@@ -236,8 +242,10 @@ export const zaahen: ChampionKit = {
         cast(sim, rank) {
           const s = sim.state(st);
           // Analytical mode recasts right away: the first cast's bonus still counts.
-          if (s.pending === 'q1' && sim.target.targetable)
+          if (s.pending === 'q1' && sim.target.targetable) {
             sim.deal(hit(ID, 'Q', 'Q · The Darkin Glaive', 'physical', q1Bonus(rank, sim.sheet), ['basic', 'ability']));
+            qHeal(sim, rank);
+          }
           s.pending = 'q2';
           s.pendingAt = sim.t;
           s.q2From = Infinity;
@@ -327,7 +335,10 @@ export const zaahen: ChampionKit = {
         sim.schedule(0.5, () => sim.dash());
         sim.schedule(R_LOCKOUT, () => {
           if (!sim.target.targetable) return;
-          sim.deal(hit(ID, 'R', 'R · Grim Deliverance', 'physical', rDamage(rank, sim.sheet), ['ability', 'aoe']));
+          const raw = rDamage(rank, sim.sheet);
+          sim.deal(hit(ID, 'R', 'R · Grim Deliverance', 'physical', raw, ['ability', 'aoe']));
+          // Heals 33% of the damage numbers (not the damage dealt) per champion hit.
+          heal(sim, 'Zaahen', 'R', 'R · Grim Deliverance', 0.33 * raw);
           addStacks(sim, 1);
         });
       },
