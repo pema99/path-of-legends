@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { defaultInput } from '../../model/defaults';
+import { evaluate } from '../../model/evaluate';
+import type { CalcInput } from '../../model/types';
+
+/** Level 18 Yuumi, max ranks (Q has 6), no items/runes/shards: no AP. */
+function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
+  const i = defaultInput();
+  i.champion = 'Yuumi';
+  i.level = 18;
+  i.enemy = { ...i.enemy, level: 18 };
+  i.ranks = { Q: 6, W: 1, E: 5, R: 3 };
+  i.items = [];
+  i.runes = { ...i.runes, keystone: 0, primary: [], secondary: [], shards: [] };
+  i.scenario.combo = combo as never;
+  i.options = { 'kit:Yuumi': opts as never };
+  return i;
+}
+const run = (i: CalcInput) => evaluate(i, { combo: true, ehp: true });
+const row = (ev: ReturnType<typeof run>, source: string) => ev.combo!.breakdown.find((b) => b.source === source);
+
+describe('Yuumi kit', () => {
+  it('Prowling Projectile rank 6: 355 enhanced while attached, 235 otherwise', () => {
+    expect(row(run(input(['Q'])), 'Q · Prowling Projectile')!.raw).toBeCloseTo(355, 6);
+    expect(row(run(input(['Q'], { qEnhanced: false })), 'Q · Prowling Projectile')!.raw).toBeCloseTo(235, 6);
+    expect(row(run(input(['Q'], { attached: false })), 'Q · Prowling Projectile')!.raw).toBeCloseTo(235, 6);
+  });
+
+  it('Final Chapter rank 3: 175 first wave, 25% after (350 for 5 waves)', () => {
+    const r = row(run(input(['R'])), 'R · Final Chapter')!;
+    expect(r.count).toBe(5);
+    expect(r.raw).toBeCloseTo(175 * 2, 6);
+    expect(row(run(input(['R'], { rWaves: 1 })), 'R · Final Chapter')!.raw).toBeCloseTo(175, 6);
+  });
+
+  it('attached: no basic attacks and no Zoomies shield; detached: both', () => {
+    expect(row(run(input(['AA'])), 'Basic Attack')).toBeUndefined();
+    expect(row(run(input(['AA'], { attached: false })), 'Basic Attack')).toBeDefined();
+    expect(run(input([])).ehp!.shield).toBeCloseTo(0, 6);
+    expect(run(input([], { attached: false })).ehp!.shield).toBeCloseTo(165, 6);
+  });
+});
