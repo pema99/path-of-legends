@@ -1,6 +1,7 @@
 import { kits, isMeleeAt } from '../content/champions';
 import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
+import { allyEffects } from '../content/allies';
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
@@ -151,12 +152,13 @@ export function makeEvaluator(input: CalcInput) {
 
   const shardEffects = input.runes.shards.map((sh) => SHARDS[sh]?.effect).filter((e): e is Effect => !!e);
   const runeEffects = runeIds(input.runes).map(runeEffect);
-  for (const e of [kit.effect, ...runeEffects, ...shardEffects]) byId.set(e.id, e);
+  const allyFx = allyEffects(input.scenario.allyItems);
+  for (const e of [kit.effect, ...runeEffects, ...shardEffects, ...allyFx]) byId.set(e.id, e);
 
   // Modifiers that never depend on the item set.
   const noItems = new Set<string>();
   const fixedMods: Modifier[] = [];
-  for (const e of [kit.effect, ...shardEffects]) if (e.modifiers) fixedMods.push(...e.modifiers(ctxFor(e, [], noItems)));
+  for (const e of [kit.effect, ...shardEffects, ...allyFx]) if (e.modifiers) fixedMods.push(...e.modifiers(ctxFor(e, [], noItems)));
   // Item modifiers depend only on the item's own options and level: cache per item.
   const itemModCache = new Map<number, Modifier[]>();
   const itemMods = (id: number) => {
@@ -173,7 +175,7 @@ export function makeEvaluator(input: CalcInput) {
   function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
     const itemEffects = items.map(itemEffect);
     for (const e of itemEffects) byId.set(e.id, e);
-    const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects];
+    const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects, ...allyFx];
 
     const itemStatKeys = new Set<string>();
     for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);

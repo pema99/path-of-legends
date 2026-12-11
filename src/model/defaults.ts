@@ -84,6 +84,7 @@ export function defaultInput(): CalcInput {
         basicPct: 50,
         critPct: 50,
       },
+      allyItems: [],
     },
     options: {},
     settings: {},

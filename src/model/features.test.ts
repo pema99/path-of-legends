@@ -155,3 +155,23 @@ describe('defensive items', () => {
     expect(ap([3170])).toBeGreaterThan(ap([3009]));
   });
 });
+
+describe('ally items', () => {
+  const run = (allyItems: number[]) => {
+    const input = defaultInput();
+    input.scenario.allyItems = allyItems;
+    const ev = makeEvaluator(input)(input.items, { combo: true, ehp: true });
+    return { combo: metricValue(ev, 'combo', false), ehp: metricValue(ev, 'ehp', false), ap: ev.sheet.total.ap };
+  };
+  const none = run([]);
+
+  it('allied buffs and shred raise your damage', () => {
+    expect(run([3071]).combo).toBeGreaterThan(none.combo); // Black Cleaver: −30% armor
+    expect(run([8020]).combo).toBeGreaterThan(none.combo); // Abyssal Mask: +12% magic damage
+    expect(run([6616]).ap).toBeCloseTo(none.ap + 40, 6); // Staff of Flowing Water
+  });
+
+  it('allied shields, heals and redirection raise your eHP', () => {
+    for (const id of [3190, 3222, 3109]) expect(run([id]).ehp).toBeGreaterThan(none.ehp);
+  });
+});

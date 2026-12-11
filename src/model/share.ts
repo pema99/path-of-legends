@@ -5,6 +5,7 @@
  * Format: `#b=<payload>`, payload = 'z' + base64url(deflate-raw(JSON)), or 'j' + base64url(JSON)
  * where CompressionStream is unavailable.
  */
+import { ALLY_ITEMS } from '../content/allies';
 import { kits } from '../content/champions';
 import { itemInfo } from '../content/items';
 import { SHARDS } from '../content/runes';
@@ -93,6 +94,7 @@ function sanitize(raw: Partial<SharedSetup> & { v?: number }, fallback: SharedSe
       combo: actions(r.scenario?.combo, kit.defaultCombo) as CalcInput['scenario']['combo'],
       priority: actions(r.scenario?.priority, kit.defaultPriority) as CalcInput['scenario']['priority'],
       ehp: { ...f.scenario.ehp, ...(r.scenario?.ehp ?? {}) },
+      allyItems: Array.isArray(r.scenario?.allyItems) ? r.scenario.allyItems.filter((id: number) => ALLY_ITEMS.some((a) => a.id === id)) : [],
     },
     options: r.options && typeof r.options === 'object' ? r.options : {},
     settings: r.settings && typeof r.settings === 'object' ? r.settings : {},

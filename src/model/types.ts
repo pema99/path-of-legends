@@ -28,6 +28,8 @@ export interface Scenario {
   /** DPS rotation: cast the first ready action, in this order. */
   priority: ActionId[];
   ehp: EhpSettings;
+  /** Allies' items acting on you or your target (ids from ALLY_ITEMS). */
+  allyItems?: number[];
 }
 
 /** Everything needed to evaluate one build. Serializable (sent to workers). */

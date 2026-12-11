@@ -88,12 +88,12 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
           <MetricConfig metric={metric} combo={ev.combo} />
           {uses('combo') && ev.combo && <Breakdown sim={ev.combo} />}
           {uses('dps') && ev.dps && <Breakdown sim={ev.dps} perSecond />}
-          {uses('ehp', 'sehp') && <EhpCard ev={ev} />}
           {uses('hps', 'selfHps', 'allyHps', 'sehp') && ev.dps && <HealingCard sim={ev.dps} perSecond />}
           {uses('comboHeal') && ev.combo && <HealingCard sim={ev.combo} />}
         </div>
         <div className="stack">
           <StatSheetCard ev={ev} metric={metric} />
+          {uses('ehp', 'sehp') && <EhpCard ev={ev} />}
         </div>
       </div>
     </>

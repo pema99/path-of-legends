@@ -461,3 +461,4 @@ table.t.fixed td { overflow: hidden; }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
 .pen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-top: 4px; }
 .pen-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ally-items { display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 6px; }

@@ -6,7 +6,7 @@ import { Seg, TooltipProvider } from './components/common';
 import { OptimizeView } from './components/OptimizeView';
 import { SettingsView } from './components/SettingsView';
 import { ShareButton, useSharedLink } from './components/Share';
-import { ChampionPanel, EnemyPanel } from './components/Sidebar';
+import { AlliesPanel, ChampionPanel, EnemyPanel } from './components/Sidebar';
 import { SimulateView } from './components/SimulateView';
 import { useStore, type Tab } from './store';
 
@@ -74,6 +74,7 @@ export function App() {
             <aside className="sidebar">
               <ChampionPanel ev={ev.ok} />
               <EnemyPanel ev={ev.ok} />
+              <AlliesPanel />
             </aside>
             <main className="content">
               {tab === 'simulate' && <SimulateView ev={ev.ok} />}

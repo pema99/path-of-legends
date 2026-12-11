@@ -7,7 +7,9 @@ import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
 import { recommendedRunes } from '../../model/defaults';
 import { maxRank, rankIssues } from '../../model/ranks';
+import { ALLY_ITEMS } from '../../content/allies';
 import { useStore } from '../store';
+import { ItemIcon } from './items';
 import { Icon, Modal, NumberInput, Tip } from './common';
 
 const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d });
@@ -467,3 +469,31 @@ function TreePicker({ value, onChange, disabled }: { value: number; onChange: (i
   );
 }
 
+
+/** Allies' items acting on you or your target: click an icon to count it. */
+export function AlliesPanel() {
+  const allyItems = useStore((s) => s.input.scenario.allyItems ?? []);
+  const setScenario = useStore((s) => s.setScenario);
+  return (
+    <section className="card">
+      <header>Allies</header>
+      <div className="body">
+        <div className="ally-items">
+          {ALLY_ITEMS.map(({ id, effect }) => {
+            const on = allyItems.includes(id);
+            return (
+              <Tip key={id} tip={effect.name.replace(/^Ally /, '')}>
+                <ItemIcon
+                  id={id}
+                  size={34}
+                  className={on ? 'gold' : 'off'}
+                  onClick={() => setScenario({ allyItems: on ? allyItems.filter((x) => x !== id) : [...allyItems, id] })}
+                />
+              </Tip>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
