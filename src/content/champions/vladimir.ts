@@ -174,7 +174,8 @@ export const vladimir: ChampionKit = {
           const raw = qDamage(rank, sim.sheet) * (empowered ? Q_EMPOWER : 1);
           sim.deal(hit(ID, 'Q', empowered ? 'Q · Transfusion (empowered)' : 'Q · Transfusion', 'magic', raw));
           const ap = sim.sheet.total.ap;
-          const extra = empowered ? ((5 + 0.04 * ap) / 100) * missingHealth(sim) : 0;
+          // Empowered: an additional 30–200 (by level) (+5% (+4% per 100 AP) of missing health).
+          const extra = empowered ? 30 + 10 * (Math.min(18, sim.level) - 1) + ((5 + 0.04 * ap) / 100) * missingHealth(sim) : 0;
           heal(sim, 'Vladimir', 'Q', 'Q · Transfusion', [20, 25, 30, 35, 40][rank - 1] + 0.35 * ap + extra);
         });
       },

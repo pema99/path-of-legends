@@ -39,6 +39,8 @@ describe('Vladimir kit', () => {
     expect(row(ev, 'Q · Transfusion (empowered)')!.count).toBe(1);
     expect(row(run(input(['Q'], { rushStart: '2' })), 'Q · Transfusion (empowered)')!.count).toBe(1);
     expect(row(run(input(['Q', 'Q'], { rushStart: '0' })), 'Q · Transfusion (empowered)')).toBeUndefined();
+    // Heals 40 per cast, the empowered one +200 at level 18 (full health: no missing-health part).
+    expect(ev.combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'Q · Transfusion')!.total).toBeCloseTo(3 * 40 + 200, 6);
   });
 
   it('Tides of Blood rank 5 charged: 180 + 6% max health; Sanguine Pool 300 + 15% bonus health', () => {
