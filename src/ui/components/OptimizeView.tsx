@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
+import { groupLabel } from '../../content/items/groups';
 import { champions } from '../../data';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
@@ -413,7 +414,7 @@ function PoolEditor() {
       </header>
       <div className="body">
         <input type="search" placeholder="Filter: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
-        {conflict && <div className="bad small">⚠ Two locked items share the “{conflict}” unique group.</div>}
+        {conflict && <div className="bad small">⚠ Two locked items share the “{groupLabel(conflict)}” unique group.</div>}
         <div className="item-grid" title="Click: include → lock → exclude">
           {visible.map((i) => {
             const isLocked = locked.includes(i.id);

@@ -52,6 +52,30 @@ const isAbilitySlot = (s: string | undefined): s is AbilitySlot => s === 'Q' || 
 // "Lifeline: If you would take damage that would reduce you below 30% of your maximum health, you first
 //  gain a shield for 3 seconds that absorbs damage equal to 18% maximum mana."
 // Seraph's Embrace is not a buildable item in the data, so the transformed form is modeled here.
+// Manamune. Awe: "Grants bonus attack damage equal to 2% maximum mana." Manaflow: up to 360 bonus mana,
+// then it transforms into Muramana (1000 mana instead of 500), whose Shock adds "1.2% maximum mana bonus
+// physical damage" to basic attacks on-hit against champions.
+const MANAMUNE = 'item:3004';
+export const manamune: ItemBehavior = {
+  id: 3004,
+  options: [manaflowOption('Muramana', ['damage'])],
+  notes: ['Transformed (360 Manaflow mana): Muramana, 1000 mana; the Manaflow mana is replaced, not kept.'],
+  modifiers(ctx) {
+    const flow = ctx.opt<number>('manaflow');
+    const transformed = flow >= MANAFLOW_MAX;
+    return [
+      { stat: 'mana', op: 'add', value: transformed ? 1000 - 500 : flow, kind: 'item' },
+      { stat: 'ad', op: 'add', stage: MANA_CONVERSION_STAGE, kind: 'item', value: (s) => 0.02 * s.total.mana },
+    ];
+  },
+  hooks: {
+    onAttack(sim, hit) {
+      if (!hit.basic || sim.opt<number>(MANAMUNE, 'manaflow') < MANAFLOW_MAX) return;
+      hit.addOnHit({ source: 'Muramana', effectId: MANAMUNE, type: 'physical', raw: 0.012 * sim.sheet.total.mana, tags: ['onHit', 'item'] });
+    },
+  },
+};
+
 export const archangelsStaff: ItemBehavior = {
   id: 3003,
   options: [

@@ -12,6 +12,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -29,6 +30,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "mage",
    "support"
@@ -49,6 +51,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -70,6 +73,7 @@
   "recipe": [
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "mage",
@@ -91,6 +95,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -110,6 +115,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "mage",
    "support"
@@ -130,6 +136,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "mage",
    "tank"
@@ -152,6 +159,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -178,6 +186,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -204,6 +213,7 @@
   "recipe": [
    "Cloth Armor"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -226,6 +236,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -250,6 +261,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -271,6 +283,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -292,6 +305,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -315,6 +329,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -345,6 +360,7 @@
   "recipe": [
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -366,6 +382,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "mage",
    "support"
@@ -392,6 +409,7 @@
   "recipe": [
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -427,6 +445,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -455,6 +476,9 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -493,6 +517,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "mage",
    "mana and reg",
@@ -518,6 +545,7 @@
   "recipe": [
    "Null-Magic Mantle"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "tank",
@@ -539,6 +567,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -568,6 +597,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Glory"
+  ],
   "categories": [
    "mage"
   ],
@@ -597,6 +629,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -624,6 +657,9 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "marksman"
   ],
@@ -655,6 +691,9 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -697,6 +736,9 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -739,6 +781,9 @@
   ],
   "recipe": [],
   "limit": "Role Binding: Must purchase a Jungle item in order to unlock purchasing any non-consumable item in the shop. Cannot be resold to the shop.",
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -778,6 +823,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "tank"
   ],
@@ -810,6 +858,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -838,6 +887,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -860,6 +910,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -894,6 +945,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -916,6 +968,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -944,6 +997,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -972,6 +1026,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1000,6 +1055,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1022,6 +1078,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1044,6 +1101,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1066,6 +1124,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1088,6 +1147,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1104,6 +1164,7 @@
   "effects": [],
   "recipe": [],
   "limit": "Limited to 5 at a time.",
+  "itemLimit": [],
   "categories": [
    "health and reg"
   ],
@@ -1124,6 +1185,7 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "kleptomancy"
@@ -1148,6 +1210,7 @@
    "Long Sword",
    "Cloth Armor"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -1174,6 +1237,7 @@
    "Glowing Mote",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -1199,6 +1263,7 @@
    "Long Sword",
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -1220,6 +1285,7 @@
   },
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -1251,6 +1317,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [
    "health and reg"
   ],
@@ -1272,6 +1339,7 @@
   "effects": [],
   "recipe": [],
   "limit": "Can only carry up to 2 Control Wards in the inventory. Limited to 1 Control Ward placed on the map per player.",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "consumable",
@@ -1307,6 +1375,7 @@
    "Aether Wisp",
    "Bandleglass Mirror"
   ],
+  "itemLimit": [],
   "categories": [
    "support",
    "movement"
@@ -1328,6 +1397,9 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [
+   "Elixir"
+  ],
   "categories": [
    "health and reg",
    "movement"
@@ -1350,6 +1422,9 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [
+   "Elixir"
+  ],
   "categories": [
    "ability power",
    "mana and reg",
@@ -1372,6 +1447,9 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [
+   "Elixir"
+  ],
   "categories": [
    "attack damage",
    "lifesteal vamp"
@@ -1394,6 +1472,7 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1410,6 +1489,7 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1426,6 +1506,7 @@
   "stats": {},
   "effects": [],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1456,6 +1537,9 @@
    "Amplifying Tome"
   ],
   "limit": "Transforms into Shattered Armguard when activated, which cannot be activated again. Once shattered, all future purchases are also shattered.",
+  "itemLimit": [
+   "Stasis"
+  ],
   "categories": [
    "mage"
   ],
@@ -1471,7 +1555,7 @@
   "name": "Shattered Armguard",
   "tier": 2,
   "types": [
-   "=>Seeker's Armguard"
+   "Epic"
   ],
   "cost": 1600,
   "stats": {
@@ -1485,6 +1569,9 @@
    "Amplifying Tome"
   ],
   "limit": "Seeker's Armguard transforms into this item upon activation of its Time Stop effect. After breaking the Seeker's Armguard, the shopkeeper will only sell you the Shattered Armguard which has the same recipe and stats but does not include the active effect.",
+  "itemLimit": [
+   "Stasis"
+  ],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1511,6 +1598,7 @@
   ],
   "recipe": [],
   "limit": "Only available with Magical Footwear. Replaces Boots and is gained automatically at no cost after some time. Cannot be purchased beforehand.",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -1545,6 +1633,7 @@
    "Tunneler",
    "Tunneler"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "tank"
@@ -1578,6 +1667,7 @@
    "Kindlegem",
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -1615,6 +1705,7 @@
    "Lost Chapter",
    "Fated Ashes"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -1648,6 +1739,7 @@
    "Spectre's Cowl",
    "Negatron Cloak"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -1676,6 +1768,7 @@
   "recipe": [
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -1709,6 +1802,9 @@
    "Blasting Wand",
    "Kindlegem",
    "Dagger"
+  ],
+  "itemLimit": [
+   "Spellblade"
   ],
   "categories": [
    "mage",
@@ -1751,6 +1847,7 @@
    "Zeal",
    "Scout's Slingshot"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "movement"
@@ -1790,6 +1887,7 @@
    "Pickaxe",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -1828,6 +1926,7 @@
    "The Brutalizer",
    "Serrated Dirk"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -1862,6 +1961,7 @@
    "Lost Chapter",
    "Blasting Wand"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -1899,6 +1999,7 @@
    "Noonquiver",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -1932,6 +2033,7 @@
    "Cloth Armor",
    "Null-Magic Mantle"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -1962,6 +2064,9 @@
   "recipe": [
    "Kindlegem",
    "Giant's Belt"
+  ],
+  "itemLimit": [
+   "Lifeline"
   ],
   "categories": [
    "tank"
@@ -2008,6 +2113,9 @@
    "Ruby Crystal",
    "Tear of the Goddess"
   ],
+  "itemLimit": [
+   "Manaflow"
+  ],
   "categories": [
    "mage",
    "support"
@@ -2022,7 +2130,7 @@
   "name": "Diadem of Songs",
   "tier": 4,
   "types": [
-   "=>Whispering Circlet"
+   "Legendary"
   ],
   "cost": 2250,
   "stats": {
@@ -2049,6 +2157,7 @@
    "Whispering Circlet"
   ],
   "limit": "Limited to 1 Whispering Circlet.",
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -2093,6 +2202,9 @@
    "Lost Chapter",
    "Fiendish Codex"
   ],
+  "itemLimit": [
+   "Manaflow"
+  ],
   "categories": [
    "mage"
   ],
@@ -2108,7 +2220,7 @@
   "name": "Manamune",
   "tier": 3,
   "types": [
-   "=>Muramana"
+   "Legendary"
   ],
   "cost": 2900,
   "stats": {
@@ -2141,6 +2253,9 @@
    "Caulfield's Warhammer",
    "Long Sword"
   ],
+  "itemLimit": [
+   "Manaflow"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -2171,6 +2286,7 @@
    "Dagger",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots",
@@ -2201,6 +2317,7 @@
   "recipe": [
    "Boots"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -2229,6 +2346,7 @@
   "recipe": [
    "Boots"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "swifties"
@@ -2251,6 +2369,7 @@
   "recipe": [
    "Boots"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots",
@@ -2277,6 +2396,7 @@
    "Sapphire Crystal",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -2308,6 +2428,7 @@
    "Steel Sigil",
    "B. F. Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -2337,6 +2458,7 @@
    "Pickaxe",
    "Cloak of Agility"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -2377,6 +2499,7 @@
    "Scout's Slingshot",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -2412,6 +2535,9 @@
    "Last Whisper",
    "Cloak of Agility"
   ],
+  "itemLimit": [
+   "Fatality"
+  ],
   "categories": [
    "marksman"
   ],
@@ -2437,6 +2563,9 @@
   "recipe": [
    "Long Sword",
    "Long Sword"
+  ],
+  "itemLimit": [
+   "Fatality"
   ],
   "categories": [
    "fighter",
@@ -2473,6 +2602,9 @@
    "Last Whisper",
    "Noonquiver"
   ],
+  "itemLimit": [
+   "Fatality"
+  ],
   "categories": [
    "marksman"
   ],
@@ -2488,7 +2620,7 @@
   "name": "Seraph's Embrace",
   "tier": 4,
   "types": [
-   "=>Archangel's Staff"
+   "Legendary"
   ],
   "cost": 2900,
   "stats": {
@@ -2513,6 +2645,9 @@
   ],
   "recipe": [
    "Archangel's Staff"
+  ],
+  "itemLimit": [
+   "Lifeline"
   ],
   "categories": [
    "mage"
@@ -2543,6 +2678,9 @@
   "recipe": [
    "Dark Seal"
   ],
+  "itemLimit": [
+   "Glory"
+  ],
   "categories": [
    "mage",
    "movement"
@@ -2550,6 +2688,47 @@
   "nicknames": [
    "book"
   ],
+  "hasIcon": true
+ },
+ "3042": {
+  "id": 3042,
+  "name": "Muramana",
+  "tier": 4,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2900,
+  "stats": {
+   "ad": 35,
+   "ah": 15,
+   "mana": 1000
+  },
+  "effects": [
+   {
+    "slot": "pass2",
+    "name": "Shock",
+    "unique": true,
+    "text": "Basic attacks on-hit against champions deal 1.2% maximum mana bonus physical damage."
+   }
+  ],
+  "recipe": [
+   "Manamune"
+  ],
+  "limit": "Limited to 1 Manamune.",
+  "itemLimit": [],
+  "categories": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3044": {
@@ -2576,6 +2755,7 @@
    "Ruby Crystal",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "tank"
@@ -2611,6 +2791,7 @@
    "Zeal",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "movement"
@@ -2644,6 +2825,7 @@
    "Boots",
    "Cloth Armor"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots",
@@ -2684,6 +2866,7 @@
    "Cloth Armor",
    "Null-Magic Mantle"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -2711,6 +2894,7 @@
    "Dagger",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "movement",
@@ -2753,6 +2937,9 @@
    "Tunneler",
    "Ruby Crystal"
   ],
+  "itemLimit": [
+   "Lifeline"
+  ],
   "categories": [
    "fighter",
    "attack damage"
@@ -2786,6 +2973,9 @@
   ],
   "recipe": [
    "Glowing Mote"
+  ],
+  "itemLimit": [
+   "Spellblade"
   ],
   "categories": [
    "fighter",
@@ -2824,6 +3014,7 @@
    "Spectre's Cowl",
    "Kindlegem"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -2848,6 +3039,7 @@
   "recipe": [
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "movement"
@@ -2877,6 +3069,7 @@
    "Ruby Crystal",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -2914,6 +3107,9 @@
    "Chain Vest",
    "Ruby Crystal"
   ],
+  "itemLimit": [
+   "Immolate"
+  ],
   "categories": [
    "tank"
   ],
@@ -2950,6 +3146,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Manaflow"
+  ],
   "categories": [
    "marksman",
    "mage"
@@ -2996,6 +3195,9 @@
    "Kindlegem",
    "Pickaxe"
   ],
+  "itemLimit": [
+   "Fatality"
+  ],
   "categories": [
    "fighter",
    "onhit effects",
@@ -3032,6 +3234,7 @@
    "Pickaxe",
    "Vampiric Scepter"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -3073,6 +3276,7 @@
    "Phage",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "ability haste",
@@ -3114,6 +3318,9 @@
    "Vampiric Scepter",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [
+   "Hydra"
+  ],
   "categories": [
    "fighter"
   ],
@@ -3147,6 +3354,7 @@
    "Chain Vest",
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -3178,6 +3386,7 @@
    "Cloth Armor",
    "Cloth Armor"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -3215,6 +3424,9 @@
   "recipe": [
    "Long Sword",
    "Long Sword"
+  ],
+  "itemLimit": [
+   "Hydra"
   ],
   "categories": [
    "fighter",
@@ -3257,6 +3469,9 @@
    "Phage",
    "Hearthbound Axe"
   ],
+  "itemLimit": [
+   "Spellblade"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -3293,6 +3508,7 @@
    "Cloth Armor",
    "Cloth Armor"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -3336,6 +3552,7 @@
    "Giant's Belt",
    "Crystalline Bracer"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -3373,6 +3590,7 @@
    "Crystalline Bracer",
    "Giant's Belt"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -3410,6 +3628,7 @@
    "Scout's Slingshot"
   ],
   "limit": "Can only be purchased on ranged champions.",
+  "itemLimit": [],
   "categories": [
    "marksman",
    "onhit effects",
@@ -3436,6 +3655,7 @@
    "Cloak of Agility",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "movement"
@@ -3482,6 +3702,7 @@
    "Pickaxe",
    "Aether Wisp"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "onhit effects"
@@ -3512,6 +3733,7 @@
    "Needlessly Large Rod",
    "Needlessly Large Rod"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -3551,6 +3773,7 @@
    "Negatron Cloak",
    "Recurve Bow"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -3590,6 +3813,7 @@
    "Zeal",
    "Scout's Slingshot"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "movement"
@@ -3634,6 +3858,7 @@
    "Cloak of Agility",
    "Scout's Slingshot"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "onhit effects"
@@ -3670,6 +3895,9 @@
    "Aether Wisp",
    "Blasting Wand"
   ],
+  "itemLimit": [
+   "Spellblade"
+  ],
   "categories": [
    "mage",
    "onhit effects"
@@ -3702,6 +3930,9 @@
   "recipe": [
    "Needlessly Large Rod",
    "Verdant Barrier"
+  ],
+  "itemLimit": [
+   "Annul"
   ],
   "categories": [
    "mage"
@@ -3741,6 +3972,7 @@
    "Forbidden Idol"
   ],
   "limit": "Intervention's effects are reduced by 50% if the target was affected by another Intervention in the last 12 seconds.",
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -3766,6 +3998,7 @@
    "Amplifying Tome",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -3808,6 +4041,7 @@
    "Chain Vest",
    "Rejuvenation Bead"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -3842,6 +4076,7 @@
    "Warden's Mail",
    "Glacial Buckler"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -3869,6 +4104,7 @@
    "Boots",
    "Null-Magic Mantle"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots",
@@ -3892,6 +4128,7 @@
   "recipe": [
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "movement"
@@ -3917,6 +4154,7 @@
   "recipe": [
    "Faerie Charm"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -3949,6 +4187,7 @@
    "Blasting Wand",
    "Fiendish Codex"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "mage",
@@ -3984,6 +4223,7 @@
    "Giant's Belt",
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -4023,6 +4263,7 @@
    "Lost Chapter",
    "Blasting Wand"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "ability haste"
@@ -4070,6 +4311,9 @@
    "Giant's Belt",
    "Kindlegem"
   ],
+  "itemLimit": [
+   "Manaflow"
+  ],
   "categories": [
    "tank"
   ],
@@ -4077,6 +4321,56 @@
    "Fimbulwinter",
    "tear"
   ],
+  "hasIcon": true
+ },
+ "3121": {
+  "id": 3121,
+  "name": "Fimbulwinter",
+  "tier": 4,
+  "types": [
+   "Legendary"
+  ],
+  "cost": 2400,
+  "stats": {
+   "hp": 550,
+   "ah": 15,
+   "mana": 1000
+  },
+  "effects": [
+   {
+    "slot": "pass2",
+    "name": "Everlasting",
+    "unique": true,
+    "text": "Immobilizing, or slowing if you are melee, an enemy champion grants a 100 (+ 4.5% current mana) shield for 3 seconds (8 second cooldown). The shield's strength is increasedby 80%if there is more than one enemy champion within cr 1200 units."
+   }
+  ],
+  "recipe": [
+   "Winter's Approach"
+  ],
+  "limit": "Limited to 1 Winter's Approach.",
+  "itemLimit": [],
+  "categories": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18"
+  ],
+  "nicknames": [],
   "hasIcon": true
  },
  "3123": {
@@ -4101,6 +4395,7 @@
   "recipe": [
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -4144,6 +4439,7 @@
    "Recurve Bow",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -4170,6 +4466,7 @@
    "Glowing Mote",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -4194,6 +4491,9 @@
   "recipe": [
    "Long Sword",
    "Long Sword"
+  ],
+  "itemLimit": [
+   "Dirk"
   ],
   "categories": [
    "assassin",
@@ -4220,6 +4520,9 @@
   "recipe": [
    "Blighting Jewel",
    "Blasting Wand"
+  ],
+  "itemLimit": [
+   "Blight"
   ],
   "categories": [
    "mage"
@@ -4254,6 +4557,9 @@
    "Fiendish Codex",
    "Fiendish Codex"
   ],
+  "itemLimit": [
+   "Blight"
+  ],
   "categories": [
    "mage"
   ],
@@ -4286,6 +4592,9 @@
    "Quicksilver Sash",
    "Pickaxe",
    "Vampiric Scepter"
+  ],
+  "itemLimit": [
+   "Quicksilver"
   ],
   "categories": [
    "fighter",
@@ -4322,6 +4631,9 @@
   ],
   "recipe": [
    "Null-Magic Mantle"
+  ],
+  "itemLimit": [
+   "Quicksilver"
   ],
   "categories": [
    "fighter",
@@ -4368,6 +4680,7 @@
    "Rectrix",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin",
    "movement"
@@ -4409,6 +4722,7 @@
    "Warden's Mail",
    "Giant's Belt"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -4438,6 +4752,7 @@
    "Dagger",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "onhit effects"
@@ -4469,6 +4784,7 @@
    "Amplifying Tome",
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -4505,6 +4821,7 @@
    "Hextech Alternator",
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -4536,6 +4853,7 @@
    "Ruby Crystal"
   ],
   "limit": "Limited to 1 Haunting Guise.",
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -4571,6 +4889,7 @@
    "Kindlegem",
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "movement"
@@ -4614,6 +4933,7 @@
    "Recurve Bow",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "marksman",
@@ -4653,6 +4973,9 @@
    "Null-Magic Mantle",
    "Long Sword"
   ],
+  "itemLimit": [
+   "Lifeline"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -4687,6 +5010,9 @@
    "Hexdrinker",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [
+   "Lifeline"
+  ],
   "categories": [
    "fighter",
    "marksman",
@@ -4719,6 +5045,9 @@
   "recipe": [
    "Needlessly Large Rod",
    "Seeker's Armguard"
+  ],
+  "itemLimit": [
+   "Stasis"
   ],
   "categories": [
    "mage"
@@ -4756,6 +5085,7 @@
    "Boots",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -4791,6 +5121,7 @@
    "Tunneler",
    "Ruby Crystal"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "ability haste"
@@ -4824,6 +5155,7 @@
    "Blasting Wand",
    "Kindlegem"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "support"
@@ -4860,6 +5192,7 @@
   "recipe": [
    "Gluttonous Greaves"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -4894,6 +5227,7 @@
   "recipe": [
    "Boots of Swiftness"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -4929,6 +5263,7 @@
   "recipe": [
    "Ionian Boots of Lucidity"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -4952,6 +5287,7 @@
   "recipe": [
    "Berserker's Greaves"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -4983,6 +5319,7 @@
   "recipe": [
    "Mercury's Treads"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -5013,6 +5350,7 @@
   "recipe": [
    "Plated Steelcaps"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -5036,6 +5374,7 @@
   "recipe": [
    "Sorcerer's Shoes"
   ],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "boots"
@@ -5080,6 +5419,7 @@
    "Serrated Dirk",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -5120,6 +5460,7 @@
    "Winged Moonplate",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -5160,6 +5501,7 @@
    "Null-Magic Mantle"
   ],
   "limit": "Devotion's shield strength is reduced by 75% if the target was affected by another Devotion in the last 20 seconds.",
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -5186,6 +5528,7 @@
    "Null-Magic Mantle",
    "Rejuvenation Bead"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -5222,6 +5565,7 @@
    "Kindlegem",
    "Forbidden Idol"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -5249,7 +5593,7 @@
     "slot": "pass",
     "name": "Shadow",
     "unique": true,
-    "text": "Basic attacks deal 30 (+10% bonus AD) (+ 10% AP) bonus magic damage on-hit."
+    "text": "Basic attacks deal 30 (+ 10% bonus AD) (+ 10% AP) bonus magic damage on-hit."
    },
    {
     "slot": "pass2",
@@ -5261,6 +5605,9 @@
   "recipe": [
    "Hearthbound Axe",
    "Recurve Bow"
+  ],
+  "itemLimit": [
+   "Fatality"
   ],
   "categories": [
    "fighter",
@@ -5294,6 +5641,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "yellow",
@@ -5322,6 +5670,7 @@
   ],
   "recipe": [],
   "limit": "trinket,warding",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "yellow",
@@ -5351,6 +5700,7 @@
   ],
   "recipe": [],
   "limit": "trinket",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "blue",
@@ -5379,6 +5729,7 @@
   ],
   "recipe": [],
   "limit": "trinket",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "red",
@@ -5402,6 +5753,7 @@
   "effects": [],
   "recipe": [],
   "limit": "Only granted by Death from Below.",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -5432,6 +5784,7 @@
    "Aether Wisp",
    "Forbidden Idol"
   ],
+  "itemLimit": [],
   "categories": [
    "support",
    "attack speed"
@@ -5467,6 +5820,9 @@
    "Caulfield's Warhammer",
    "Cloak of Agility"
   ],
+  "itemLimit": [
+   "Spellblade"
+  ],
   "categories": [
    "marksman",
    "mana and reg",
@@ -5491,6 +5847,7 @@
   "effects": [],
   "recipe": [],
   "limit": "The Eye of the Herald will be removed from the inventory if not used within 240 seconds.",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "Herald's Eye"
@@ -5516,6 +5873,7 @@
   ],
   "recipe": [],
   "limit": "Limited to 1 Black Spear.",
+  "itemLimit": [],
   "categories": [],
   "nicknames": [
    "spear"
@@ -5553,6 +5911,9 @@
    "Winged Moonplate",
    "Ruby Crystal",
    "Chain Vest"
+  ],
+  "itemLimit": [
+   "Momentum"
   ],
   "categories": [
    "fighter",
@@ -5597,6 +5958,9 @@
    "Tunneler",
    "Giant's Belt"
   ],
+  "itemLimit": [
+   "Hydra"
+  ],
   "categories": [
    "fighter",
    "tank",
@@ -5625,6 +5989,7 @@
    "Ruby Crystal",
    "Rejuvenation Bead"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"
@@ -5658,6 +6023,7 @@
    "Sapphire Crystal",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -5691,6 +6057,9 @@
    "Ruby Crystal",
    "Sapphire Crystal"
   ],
+  "itemLimit": [
+   "Eternity"
+  ],
   "categories": [
    "mage"
   ],
@@ -5723,6 +6092,9 @@
   "recipe": [
    "Serrated Dirk",
    "Tunneler"
+  ],
+  "itemLimit": [
+   "Annul"
   ],
   "categories": [
    "assassin"
@@ -5763,6 +6135,9 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support",
    "mage"
@@ -5810,6 +6185,9 @@
   "recipe": [
    "World Atlas"
   ],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support"
   ],
@@ -5847,6 +6225,9 @@
   ],
   "recipe": [
    "Runic Compass"
+  ],
+  "itemLimit": [
+   "Starter"
   ],
   "categories": [
    "support"
@@ -5886,6 +6267,9 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support"
   ],
@@ -5923,6 +6307,9 @@
   ],
   "recipe": [
    "Bounty of Worlds"
+  ],
+  "itemLimit": [
+   "Starter"
   ],
   "categories": [
    "support"
@@ -5966,6 +6353,9 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support"
   ],
@@ -6006,6 +6396,9 @@
    "Bounty of Worlds"
   ],
   "limit": "A nearby ally is required to trigger Going Sledding.",
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support"
   ],
@@ -6044,6 +6437,9 @@
   "recipe": [
    "Bounty of Worlds"
   ],
+  "itemLimit": [
+   "Starter"
+  ],
   "categories": [
    "support"
   ],
@@ -6068,6 +6464,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -6088,6 +6485,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -6108,6 +6506,7 @@
    }
   ],
   "recipe": [],
+  "itemLimit": [],
   "categories": [],
   "nicknames": [],
   "hasIcon": true
@@ -6134,6 +6533,7 @@
   "recipe": [
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "support"
@@ -6176,6 +6576,7 @@
    "Bandleglass Mirror",
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6211,6 +6612,7 @@
    "Ruby Crystal",
    "Winged Moonplate"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -6251,6 +6653,7 @@
    "Fiendish Codex",
    "Amplifying Tome"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -6287,6 +6690,7 @@
    "Aether Wisp",
    "Fiendish Codex"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "movement"
@@ -6311,6 +6715,9 @@
   "effects": [],
   "recipe": [
    "Amplifying Tome"
+  ],
+  "itemLimit": [
+   "Blight"
   ],
   "categories": [
    "mage"
@@ -6345,6 +6752,9 @@
    "Amplifying Tome",
    "Null-Magic Mantle",
    "Amplifying Tome"
+  ],
+  "itemLimit": [
+   "Annul"
   ],
   "categories": [
    "mage"
@@ -6385,6 +6795,7 @@
    "Haunting Guise",
    "Fiendish Codex"
   ],
+  "itemLimit": [],
   "categories": [
    "mage",
    "lifesteal vamp"
@@ -6413,6 +6824,7 @@
    "Amplifying Tome",
    "Glowing Mote"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6445,6 +6857,7 @@
    "Hextech Alternator",
    "Needlessly Large Rod"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -6482,6 +6895,7 @@
    "Hextech Alternator",
    "Aether Wisp"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -6520,6 +6934,7 @@
    "Caulfield's Warhammer",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -6554,6 +6969,7 @@
    "Giant's Belt",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter",
    "assassin"
@@ -6589,6 +7005,7 @@
    "Tunneler",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -6621,6 +7038,7 @@
    "Fiendish Codex",
    "Forbidden Idol"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6655,6 +7073,7 @@
    "Kindlegem",
    "Bandleglass Mirror"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6689,6 +7108,7 @@
    "Kindlegem",
    "Bandleglass Mirror"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6723,6 +7143,7 @@
    "Forbidden Idol",
    "Forbidden Idol"
   ],
+  "itemLimit": [],
   "categories": [
    "support"
   ],
@@ -6764,6 +7185,9 @@
    "Phage",
    "Dagger"
   ],
+  "itemLimit": [
+   "Hydra"
+  ],
   "categories": [
    "fighter",
    "movement"
@@ -6804,6 +7228,7 @@
    "Haunting Guise",
    "Fated Ashes"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -6840,6 +7265,7 @@
    "Lost Chapter",
    "Hextech Alternator"
   ],
+  "itemLimit": [],
   "categories": [
    "mage"
   ],
@@ -6877,6 +7303,9 @@
    "Blasting Wand",
    "Catalyst of Aeons"
   ],
+  "itemLimit": [
+   "Eternity"
+  ],
   "categories": [
    "mage"
   ],
@@ -6908,6 +7337,9 @@
   "recipe": [
    "Ruby Crystal",
    "Glowing Mote"
+  ],
+  "itemLimit": [
+   "Immolate"
   ],
   "categories": [
    "tank"
@@ -6942,6 +7374,9 @@
    "Sheen",
    "Ruby Crystal",
    "Chain Vest"
+  ],
+  "itemLimit": [
+   "Spellblade"
   ],
   "categories": [
    "fighter",
@@ -6989,6 +7424,9 @@
    "Bami's Cinder",
    "Spectre's Cowl"
   ],
+  "itemLimit": [
+   "Immolate"
+  ],
   "categories": [
    "tank"
   ],
@@ -7023,6 +7461,7 @@
    "Chain Vest",
    "Negatron Cloak"
   ],
+  "itemLimit": [],
   "categories": [
    "tank"
   ],
@@ -7048,6 +7487,7 @@
    "Long Sword",
    "Cloak of Agility"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "onhit effects"
@@ -7081,6 +7521,7 @@
    "Hearthbound Axe",
    "Recurve Bow"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -7113,6 +7554,9 @@
   "recipe": [
    "Pickaxe",
    "Noonquiver"
+  ],
+  "itemLimit": [
+   "Lifeline"
   ],
   "categories": [
    "marksman",
@@ -7147,6 +7591,7 @@
    "Zeal",
    "Dagger"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman"
   ],
@@ -7187,6 +7632,7 @@
    "Serrated Dirk",
    "Cloak of Agility"
   ],
+  "itemLimit": [],
   "categories": [
    "marksman",
    "assassin"
@@ -7214,6 +7660,7 @@
   "recipe": [
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin",
    "fighter"
@@ -7247,6 +7694,7 @@
    "Pickaxe",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "fighter"
   ],
@@ -7280,6 +7728,9 @@
    "Caulfield's Warhammer",
    "Last Whisper"
   ],
+  "itemLimit": [
+   "Fatality"
+  ],
   "categories": [
    "assassin"
   ],
@@ -7312,6 +7763,7 @@
    "Serrated Dirk",
    "Pickaxe"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -7345,6 +7797,7 @@
    "The Brutalizer",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -7376,6 +7829,7 @@
    "Serrated Dirk",
    "Caulfield's Warhammer"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -7415,6 +7869,9 @@
   "recipe": [
    "Tiamat",
    "The Brutalizer"
+  ],
+  "itemLimit": [
+   "Hydra"
   ],
   "categories": [
    "assassin"
@@ -7462,6 +7919,7 @@
    "Long Sword",
    "Long Sword"
   ],
+  "itemLimit": [],
   "categories": [
    "assassin"
   ],
@@ -7495,6 +7953,9 @@
    "Haunting Guise",
    "Fiendish Codex"
   ],
+  "itemLimit": [
+   "Blight"
+  ],
   "categories": [
    "mage"
   ],
@@ -7526,6 +7987,7 @@
    "Kindlegem",
    "Negatron Cloak"
   ],
+  "itemLimit": [],
   "categories": [
    "tank",
    "support"

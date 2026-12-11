@@ -48,3 +48,27 @@ describe('Dark Seal', () => {
     expect(ap(10) - ap(0)).toBeCloseTo(40, 6);
   });
 });
+
+describe('item data (audit)', () => {
+  it('Edge of Night and Banshee\'s Veil share the Annul group; Zhonya\'s is Stasis', () => {
+    expect(itemInfo.get(3814)?.groups).toContain('annul');
+    expect(itemInfo.get(3102)?.groups).toContain('annul');
+    expect(itemInfo.get(3157)?.groups).toContain('stasis');
+  });
+
+  it('Manamune is buildable; Muramana and other transform-only items are not', () => {
+    const ids = new Set(buildableItems.map((i) => i.id));
+    expect(ids.has(3004)).toBe(true);
+    for (const id of [3042, 3040, 3121, 2530]) expect(ids.has(id), String(id)).toBe(false);
+  });
+
+  it('Manamune: AD from 2% max mana; transformed (Muramana) adds Shock on-hit', () => {
+    const input = defaultInput();
+    input.items = [3004];
+    const ev = evaluate(input, {});
+    expect(ev.sheet.total.mana).toBeCloseTo(ev.sheet.base.mana + 1000, 6); // Muramana's 1000 mana
+    input.scenario.combo = ['AA'];
+    const rows = evaluate(input, { combo: true }).combo!.breakdown;
+    expect(rows.find((r) => r.source === 'Muramana')!.raw).toBeCloseTo(0.012 * ev.sheet.total.mana, 6);
+  });
+});

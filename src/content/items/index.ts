@@ -6,7 +6,7 @@ import * as fighter from './fighter';
 import * as mage from './mage';
 import * as marksman from './marksman';
 import * as support from './support';
-import { groupsOf, UNIQUE_GROUPS } from './groups';
+import { groupLabel, groupsOf } from './groups';
 import * as offense from './offense';
 import type { ItemBehavior } from './types';
 
@@ -39,10 +39,17 @@ const isBoots = (d: ItemData) => d.types.includes('Boots');
  */
 export const SPECIAL_BUILDABLE = new Set([1082]);
 
+/**
+ * Items you only get by transforming another (Manaflow at 360 mana): modeled by the base item's
+ * Manaflow setting, never bought directly. Seraph's Embrace, Muramana, Fimbulwinter, Diadem of Songs.
+ */
+const TRANSFORM_ONLY = new Set([3040, 3042, 3121, 2530]);
+
 /** Items that can appear in builds: SR legendaries, boots and support upgrades. */
 export const buildableItems: ItemInfo[] = Object.values(itemData)
   .filter((d) => {
     if (SPECIAL_BUILDABLE.has(d.id)) return true;
+    if (TRANSFORM_ONLY.has(d.id)) return false;
     if (d.cost <= 0 && !d.types.includes('Boots')) return false;
     // Only real boots: un-upgraded Boots (tier 1) aren't interesting to build or compare.
     if (isBoots(d)) return d.tier === 2;
@@ -59,7 +66,7 @@ export const buildableItems: ItemInfo[] = Object.values(itemData)
         ? 'unmodeled'
         : 'stats';
     const rangedOnly = !!d.limit?.toLowerCase().includes('ranged champions');
-    return { id: d.id, data: d, behavior, status, groups: groupsOf(d.id, isBoots(d)), isBoots: isBoots(d), rangedOnly };
+    return { id: d.id, data: d, behavior, status, groups: groupsOf(d.id, isBoots(d), d.itemLimit), isBoots: isBoots(d), rangedOnly };
   })
   .sort((a, b) => a.data.name.localeCompare(b.data.name));
 
@@ -110,7 +117,7 @@ function searchWordsOf(info: ItemInfo) {
       d.name,
       ...(d.nicknames ?? []),
       ...(d.categories ?? []),
-      ...info.groups.map((g) => (g === 'boots' ? 'boots' : `${g} ${UNIQUE_GROUPS[g]?.label ?? ''}`)),
+      ...info.groups.map((g) => (g === 'boots' ? 'boots' : `${g} ${groupLabel(g)}`)),
       ...d.effects.map((e) => e.name),
       info.isBoots ? 'boots' : '',
       info.data.categories?.includes('onhit effects') ? 'on-hit onhit' : '',

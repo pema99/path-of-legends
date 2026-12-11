@@ -7,7 +7,7 @@ import { attacksPerSecond, bonus, type AbilitySlot, type StatKey } from '../../e
 import type { Evaluation } from '../../model/evaluate';
 import { METRIC_LIST } from '../../model/metrics';
 import { useStore } from '../store';
-import { UNIQUE_GROUPS } from '../../content/items/groups';
+import { groupLabel } from '../../content/items/groups';
 import { groupConflict } from '../../model/optimizer';
 import { getItem } from '../../data';
 import { Gold, Icon } from './common';
@@ -35,7 +35,7 @@ export function SimulateView({ ev }: { ev: Evaluation }) {
         <div className="body">
           {conflict && (
             <div className="warn small">
-              ⚠ Only one {UNIQUE_GROUPS[conflict]?.label ?? conflict} item can be built: {conflictNames(input.items, conflict)}.
+              ⚠ Only one {groupLabel(conflict)} item can be built: {conflictNames(input.items, conflict)}.
             </div>
           )}
           <div className="build-row">

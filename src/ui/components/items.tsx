@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildableItems, buyableBy, itemInfo, matchesItemQuery, recommendedPool, type ItemInfo } from '../../content/items';
 import { useStore } from '../store';
-import { UNIQUE_GROUPS } from '../../content/items/groups';
+import { groupLabel } from '../../content/items/groups';
 import { champions, icons } from '../../data';
 import { STAT_LABELS, statsToBlock } from '../../engine/stats';
 import type { StatKey } from '../../engine/types';
@@ -45,7 +45,7 @@ export function ItemTooltip({ info }: { info: ItemInfo }) {
         ))}
       {info.groups.length > 0 && (
         <div className="tip-sub tip-section">
-          Unique group: {info.groups.map((g) => (g === 'boots' ? 'Boots' : UNIQUE_GROUPS[g]?.label ?? g)).join(', ')}
+          Unique group: {info.groups.map((g) => groupLabel(g)).join(', ')}
         </div>
       )}
     </div>

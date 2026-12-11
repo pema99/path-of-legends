@@ -35,6 +35,8 @@ export interface ItemData {
   effects: ItemEffectText[];
   recipe: string[];
   limit?: string;
+  /** One-per-build groups from the wiki (`itemlimit`). */
+  itemLimit?: string[];
   /** Shop categories (tank, mage, marksman, fighter, assassin, support, onhit effects, …). */
   categories?: string[];
   nicknames?: string[];

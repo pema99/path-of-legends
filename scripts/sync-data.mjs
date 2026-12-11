@@ -90,8 +90,12 @@ const deref = (value, field, statKey, depth = 0) => {
 
 const items = {};
 for (const [name, it] of Object.entries(itemLua)) {
-  if (!it.modes?.['classic sr 5v5']) continue;
-  const types = Array.isArray(it.type) ? it.type : it.type ? [it.type] : [];
+  // "=>Other Item" can stand for any field (Manamune's type, Muramana's modes), not just stats.
+  const modes = deref(it.modes, 'modes');
+  if (!modes?.['classic sr 5v5']) continue;
+  const type = deref(it.type, 'type');
+  const types = Array.isArray(type) ? type : type ? [type] : [];
+  const itemLimit = deref(it.itemlimit, 'itemlimit');
   const effects = [];
   for (const [slot, e] of Object.entries(it.effects ?? {})) {
     if (!e || typeof e !== 'object') continue;
@@ -106,13 +110,15 @@ for (const [name, it] of Object.entries(itemLua)) {
   items[it.id] = {
     id: it.id,
     name,
-    tier: it.tier ?? 0,
+    tier: deref(it.tier, 'tier') ?? 0,
     types,
     cost: deref(it.buy ?? 0, 'buy'),
     stats: Object.fromEntries(Object.entries(it.stats ?? {}).map(([k, v]) => [k, deref(v, 'stats', k)])),
     effects,
     recipe: it.recipe ?? [],
     limit: it.limit ? wikiToText(it.limit) : undefined,
+    /** One-per-build groups (wiki `itemlimit`: Annul, Blight, Stasis, Quicksilver...). */
+    itemLimit: Array.isArray(itemLimit) ? itemLimit : itemLimit ? [itemLimit] : [],
     /** Shop categories (tank, mage, marksman, …), used for search. */
     categories: Object.keys(it.menu ?? {}),
     nicknames: Array.isArray(it.nickname) ? it.nickname : it.nickname ? [it.nickname] : [],
