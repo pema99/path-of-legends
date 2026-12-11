@@ -195,7 +195,7 @@ describe('nearby enemies', () => {
     input.champion = 'Lux';
     input.scenario.combo = ['Q', 'E', 'R', 'AA'];
     input.scenario.priority = ['R', 'E', 'Q', 'AA'];
-    input.enemy.nearby = nearby;
+    input.settings = { ...input.settings, nearbyEnemies: nearby };
     const ev = makeEvaluator(input)(input.items, { combo: true, dps: true, mode });
     return { combo: metricValue(ev, 'combo', false), team: metricValue(ev, 'teamCombo', false), dps: metricValue(ev, 'dps', false), teamDps: metricValue(ev, 'teamDps', false) };
   };
@@ -238,5 +238,22 @@ describe('level-aware build order', () => {
     expect(res.steps.map((s) => s.level)).toEqual(res.steps.map((s) => levelAtGold(s.gold)));
     expect(levelAtGold(0)).toBe(2);
     expect(levelAtGold(20000)).toBe(18);
+  });
+});
+
+describe('ally buffs', () => {
+  const run = (allyBuffs: string[]) => {
+    const input = defaultInput();
+    input.scenario.allyBuffs = allyBuffs;
+    const ev = makeEvaluator(input)(input.items, { dps: true });
+    return { dps: metricValue(ev, 'dps', false), as: ev.sheet.total.attackSpeed, ad: ev.sheet.total.ad };
+  };
+  const none = run([]);
+  it('stat buffs add their stats, empowered attacks add damage', () => {
+    expect(run(['Lulu:W']).as).toBeCloseTo(none.as + 30, 6);
+    // +30 AD (the adaptive shard can switch to AD on top).
+    expect(run(['Janna:E']).ad).toBeGreaterThanOrEqual(none.ad + 30 - 1e-9);
+    expect(run(['Nami:E']).dps).toBeGreaterThan(none.dps);
+    expect(run(['Sona:Q']).dps).toBeGreaterThan(none.dps);
   });
 });

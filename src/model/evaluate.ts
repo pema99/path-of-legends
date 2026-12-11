@@ -1,7 +1,7 @@
 import { kits, isMeleeAt } from '../content/champions';
 import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
-import { allyEffects } from '../content/allies';
+import { allyBuffEffects, allyEffects } from '../content/allies';
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
 import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
@@ -152,7 +152,7 @@ export function makeEvaluator(input: CalcInput) {
 
   const shardEffects = input.runes.shards.map((sh) => SHARDS[sh]?.effect).filter((e): e is Effect => !!e);
   const runeEffects = runeIds(input.runes).map(runeEffect);
-  const allyFx = allyEffects(input.scenario.allyItems);
+  const allyFx = [...allyEffects(input.scenario.allyItems), ...allyBuffEffects(input.scenario.allyBuffs)];
   for (const e of [kit.effect, ...runeEffects, ...shardEffects, ...allyFx]) byId.set(e.id, e);
 
   // Modifiers that never depend on the item set.
@@ -205,7 +205,7 @@ export function makeEvaluator(input: CalcInput) {
       attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
       setting: (id: string) => setting(id),
-      nearbyEnemies: Math.max(0, Math.round(input.enemy.nearby ?? 0)),
+      nearbyEnemies: Math.max(0, Math.round(Number(setting('nearbyEnemies')) || 0)),
     });
 
     const expr = want.mode === 'expr';

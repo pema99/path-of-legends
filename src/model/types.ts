@@ -21,8 +21,6 @@ export interface EnemyConfig {
   bonusHealth: number;
   /** Starting health in percent. */
   startHealthPct: number;
-  /** Other enemies near the target, hit by area damage. */
-  nearby?: number;
 }
 
 export interface Scenario {
@@ -32,6 +30,8 @@ export interface Scenario {
   ehp: EhpSettings;
   /** Allies' items acting on you or your target (ids from ALLY_ITEMS). */
   allyItems?: number[];
+  /** Allied champions' buffs on you (ids from ALLY_BUFFS, 'Champion:Slot'). */
+  allyBuffs?: string[];
 }
 
 /** Everything needed to evaluate one build. Serializable (sent to workers). */

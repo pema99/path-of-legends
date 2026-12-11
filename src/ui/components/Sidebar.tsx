@@ -7,7 +7,7 @@ import type { AbilitySlot } from '../../engine/types';
 import type { Evaluation } from '../../model/evaluate';
 import { recommendedRunes } from '../../model/defaults';
 import { maxRank, rankIssues } from '../../model/ranks';
-import { ALLY_ITEMS } from '../../content/allies';
+import { ALLY_BUFFS, ALLY_ITEMS } from '../../content/allies';
 import { useStore } from '../store';
 import { ItemIcon } from './items';
 import { Icon, Modal, NumberInput, Tip } from './common';
@@ -204,10 +204,6 @@ export function EnemyPanel({ ev }: { ev: Evaluation }) {
           <label className="col small">
             <span className="muted">HP %</span>
             <NumberInput value={e.startHealthPct} min={1} max={100} onChange={(startHealthPct) => setEnemy({ startHealthPct })} />
-          </label>
-          <label className="col small">
-            <span className="muted">Nearby</span>
-            <NumberInput value={e.nearby ?? 0} min={0} max={4} onChange={(nearby) => setEnemy({ nearby })} />
           </label>
         </div>
       </div>
@@ -474,28 +470,50 @@ function TreePicker({ value, onChange, disabled }: { value: number; onChange: (i
 }
 
 
-/** Allies' items acting on you or your target: click an icon to count it. */
+/** Allied champions' buffs and allies' items acting on you or your target: click an icon to count it. */
 export function AlliesPanel() {
   const allyItems = useStore((s) => s.input.scenario.allyItems ?? []);
+  const allyBuffs = useStore((s) => s.input.scenario.allyBuffs ?? []);
   const setScenario = useStore((s) => s.setScenario);
   return (
     <section className="card">
       <header>Allies</header>
       <div className="body">
-        <div className="ally-items">
-          {ALLY_ITEMS.map(({ id, effect }) => {
-            const on = allyItems.includes(id);
-            return (
-              <Tip key={id} tip={effect.name.replace(/^Ally /, '')}>
-                <ItemIcon
-                  id={id}
-                  size={34}
-                  className={on ? 'gold' : 'off'}
-                  onClick={() => setScenario({ allyItems: on ? allyItems.filter((x) => x !== id) : [...allyItems, id] })}
-                />
-              </Tip>
-            );
-          })}
+        <div className="ally-group">
+          <span className="muted small">Buffs</span>
+          <div className="ally-icons">
+            {ALLY_BUFFS.map((b) => {
+              const on = allyBuffs.includes(b.id);
+              return (
+                <Tip key={b.id} tip={`${champions[b.champion]?.name ?? b.champion} ${b.slot} · ${b.name}`}>
+                  <Icon
+                    src={icons.kit(b.icon)}
+                    size={40}
+                    className={'clickable ' + (on ? 'gold' : 'off')}
+                    onClick={() => setScenario({ allyBuffs: on ? allyBuffs.filter((x) => x !== b.id) : [...allyBuffs, b.id] })}
+                  />
+                </Tip>
+              );
+            })}
+          </div>
+        </div>
+        <div className="ally-group">
+          <span className="muted small">Items</span>
+          <div className="ally-icons">
+            {ALLY_ITEMS.map(({ id, effect }) => {
+              const on = allyItems.includes(id);
+              return (
+                <Tip key={id} tip={effect.name.replace(/^Ally /, '')}>
+                  <ItemIcon
+                    id={id}
+                    size={40}
+                    className={on ? 'gold' : 'off'}
+                    onClick={() => setScenario({ allyItems: on ? allyItems.filter((x) => x !== id) : [...allyItems, id] })}
+                  />
+                </Tip>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

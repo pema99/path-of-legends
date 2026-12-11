@@ -461,4 +461,5 @@ table.t.fixed td { overflow: hidden; }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
 .pen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-top: 4px; }
 .pen-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ally-items { display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 6px; }
+.ally-group { display: flex; flex-direction: column; gap: 6px; }
+.ally-icons { display: grid; grid-template-columns: repeat(8, 40px); justify-content: space-between; row-gap: 6px; }

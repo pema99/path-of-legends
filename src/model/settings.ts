@@ -16,6 +16,16 @@ export const GLOBAL_SETTINGS: OptionDef[] = [
     help: 'eHP+ (with sustain) counts your own healing and shielding over this long.',
   },
   {
+    id: 'nearbyEnemies',
+    label: 'Nearby enemies hit by area damage',
+    type: 'number',
+    default: 0,
+    min: 0,
+    max: 4,
+    step: 1,
+    affects: ['damage'],
+  },
+  {
     id: 'gameMinute',
     label: 'Game time (minutes)',
     type: 'number',

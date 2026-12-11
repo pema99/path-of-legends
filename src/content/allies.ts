@@ -3,7 +3,8 @@
  * built them and kept them on you (buffs at full uptime, shred at full stacks, shields and heals
  * once per fight in eHP).
  */
-import type { Effect } from '../engine/types';
+import { simState, type Effect } from '../engine/types';
+import { kitIcon } from './champions/shared';
 import { byLevel, fmt } from './util';
 
 export interface AllyItem {
@@ -69,3 +70,83 @@ export const ALLY_ITEMS: AllyItem[] = [
 
 export const allyEffects = (ids: readonly number[] = []): Effect[] =>
   ALLY_ITEMS.filter((a) => ids.includes(a.id)).map((a) => a.effect);
+
+// ------------------------------------------------------------ allied champions' buffs
+
+export interface AllyBuff {
+  /** `Champion:Slot`, e.g. `Lulu:W`. */
+  id: string;
+  champion: string;
+  slot: 'Q' | 'W' | 'E' | 'R';
+  /** Ability name. */
+  name: string;
+  icon: string;
+  effect: Effect;
+}
+
+const buffId = (champion: string, slot: string) => `allybuff:${champion}:${slot}`;
+const statBuff = (champion: string, slot: AllyBuff['slot'], name: string, stat: 'attackSpeed' | 'ad', value: number): AllyBuff => ({
+  id: `${champion}:${slot}`,
+  champion,
+  slot,
+  name,
+  icon: kitIcon(champion, slot),
+  effect: {
+    id: buffId(champion, slot),
+    name: `Ally ${name}`,
+    kind: 'buff',
+    modifiers: () => [{ stat, op: 'add', value, kind: 'buff', source: `Ally ${name}` }],
+  },
+});
+
+/** Empowered attacks granted every `interval` seconds (`charges` of them), each dealing `damage` magic on-hit. */
+const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, charges: number, interval: number, damage: number): AllyBuff => {
+  const id = buffId(champion, slot);
+  const st = simState(() => ({ left: 0, refillAt: 0 }));
+  return {
+    id: `${champion}:${slot}`,
+    champion,
+    slot,
+    name,
+    icon: kitIcon(champion, slot),
+    effect: {
+      id,
+      name: `Ally ${name}`,
+      kind: 'buff',
+      hooks: {
+        onAttack(sim, h) {
+          if (!h.basic) return;
+          const s = sim.state(st);
+          if (sim.t >= s.refillAt) {
+            s.left = charges;
+            s.refillAt = sim.t + interval;
+          }
+          if (s.left <= 0) return;
+          s.left--;
+          h.addOnHit({ source: `Ally ${name}`, effectId: id, type: 'magic', raw: damage, tags: ['onHit'] });
+        },
+      },
+    },
+  };
+};
+
+/** Rank 5 (rank 3 for ultimates) values, without the ally's AP. Stat buffs count as always up. */
+export const ALLY_BUFFS: AllyBuff[] = [
+  // Whimsy on an ally: "25% bonus movement speed and 20–30% bonus attack speed".
+  statBuff('Lulu', 'W', 'Whimsy', 'attackSpeed', 30),
+  // Zoomies while attached: 25–35% (+8% per 100 AP) bonus attack speed.
+  statBuff('Yuumi', 'E', 'Zoomies', 'attackSpeed', 35),
+  // Eye of the Storm: the shielded ally gains 10–30 (+10% AP) bonus attack damage.
+  statBuff('Janna', 'E', 'Eye of the Storm', 'ad', 30),
+  // Bailout: 10–30% (+1% per 100 AP) bonus attack speed.
+  statBuff('Renata', 'W', 'Bailout', 'attackSpeed', 30),
+  // Demacian Standard: allies near the standard gain 20–30% attack speed.
+  statBuff('JarvanIV', 'E', 'Demacian Standard', 'attackSpeed', 30),
+  // Tidecaller's Blessing: the ally's next 3 attacks deal 20–80 (+20% AP) bonus magic damage (11 s cooldown).
+  chargeBuff('Nami', 'E', "Tidecaller's Blessing", 3, 11, 80),
+  // Hymn of Valor: allies in the aura empower their next attack for 10–30 (+10% AP) magic damage (8 s cooldown).
+  chargeBuff('Sona', 'Q', 'Hymn of Valor', 1, 8, 30),
+];
+
+export const allyBuffEffects = (ids: readonly string[] = []): Effect[] =>
+  ALLY_BUFFS.filter((b) => ids.includes(b.id)).map((b) => b.effect);
