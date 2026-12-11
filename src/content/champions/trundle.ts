@@ -2,9 +2,9 @@
  * Trundle — numbers from CommunityDragon game data (reference/kits/Trundle.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, simState, type ChampionKit, type DamageTag, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Trundle';
 
@@ -198,17 +198,19 @@ export const trundle: ChampionKit = {
           // Max health is snapshotted when the cast completes.
           const total = rPct(rank, sim.sheet) * sim.target.maxHp;
           sim.state(st).rCastAt = sim.t;
-          sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', total / 2));
+          // Trundle heals for the damage dealt.
+          const drain = (raw: number, tags?: DamageTag[]) => heal(sim, 'Trundle', 'R', 'R · Subjugate', sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', raw, tags)));
+          drain(total / 2);
           for (let i = 1; i <= R_TICKS; i++)
             sim.schedule(i, () => {
-              if (sim.target.targetable) sim.deal(hit(ID, 'R', 'R · Subjugate', 'magic', total / 2 / R_TICKS, ['ability', 'dot']));
+              if (sim.target.targetable) drain(total / 2 / R_TICKS, ['ability', 'dot']);
             }, 'dot');
         });
       },
       describe(rank, sheet, target) {
         const p = rPct(rank, sheet);
         return [
-          `Magic damage: ${fmt(p * 100, 2)}% max health (${fmt(p * target.maxHealth)}), half on cast, half over 4 s`,
+          `Magic damage: ${fmt(p * 100, 2)}% max health (${fmt(p * target.maxHealth)}), half on cast, half over 4 s; heals the damage dealt`,
           `Steals 40% armor and MR (20% on cast, the rest over 4 s) for 8 s`,
         ];
       },
