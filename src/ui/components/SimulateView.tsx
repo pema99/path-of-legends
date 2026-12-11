@@ -326,7 +326,7 @@ function EhpCard({ ev }: { ev: Evaluation }) {
   if (!e) return null;
   return (
     <section className="card">
-      <header>Effective HP</header>
+      <header>eHP</header>
       <div className="body">
         <table className="t">
           <tbody>

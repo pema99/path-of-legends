@@ -47,7 +47,7 @@ const perSecond = (e: Evaluation) => {
 export const METRIC_VARS: MetricVar[] = [
   { id: 'combo', label: 'Combo damage', short: 'Combo', digits: 0, want: { combo: true }, get: (e) => e.combo?.total ?? 0, sim: true, defense: false, heal: false, comboTiming: true },
   { id: 'dps', label: 'DPS', short: 'DPS', digits: 1, want: { dps: true }, get: (e) => e.dps?.dps ?? 0, sim: true, defense: false, heal: false, comboTiming: false },
-  { id: 'ehp', label: 'Effective HP', short: 'eHP', digits: 0, want: { ehp: true }, get: (e) => e.ehp?.ehp ?? 0, sim: false, defense: true, heal: false, comboTiming: false },
+  { id: 'ehp', label: 'eHP', short: 'eHP', digits: 0, want: { ehp: true }, get: (e) => e.ehp?.ehp ?? 0, sim: false, defense: true, heal: false, comboTiming: false },
   {
     // eHP with the health pool raised by your own healing and shielding over the fight length
     // (rotation rate × seconds): each restored point of health is worth eHP / pool.
@@ -122,7 +122,7 @@ export const BASE_METRICS = ['combo', 'dps', 'ehp', 'sehp', 'hps'] as const;
 export const PRESETS: { id: MetricId; label: string; short: string }[] = [
   { id: 'combo', label: 'Combo damage', short: 'Combo' },
   { id: 'dps', label: 'DPS', short: 'DPS' },
-  { id: 'ehp', label: 'Effective HP', short: 'eHP' },
+  { id: 'ehp', label: 'eHP', short: 'eHP' },
   { id: 'sehp', label: 'eHP + sustain', short: 'eHP+' },
   { id: 'hps', label: 'Healing & shielding / s', short: 'HPS' },
   { id: 'dps * ehp', label: 'DPS × eHP', short: 'DPS × eHP' },
