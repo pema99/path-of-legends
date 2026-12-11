@@ -4,7 +4,7 @@ import { runeEffect, SHARDS } from '../content/runes';
 import { allyBuffEffects, allyEffects } from '../content/allies';
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
 import { computeEhp, type EhpResult } from '../engine/ehp';
-import { Simulator, type SimConfig, type SimResult } from '../engine/sim';
+import { Simulator, type SheetMemo, type SimConfig, type SimResult } from '../engine/sim';
 import { baseSheet, resolveSheet, statAtLevel, statsToBlock } from '../engine/stats';
 import type {
   AbilitySlot,
@@ -196,9 +196,11 @@ export function makeEvaluator(input: CalcInput) {
     for (const id of items) cost += itemCost(id);
     const out: Evaluation = { sheet, kit, effects, target, cost, fightLength: setting<number>('fightLength') };
 
+    const sheetMemo: SheetMemo = [];
     const simConfig = (): SimConfig => ({
       startSheet: start,
       staticMods: mods,
+      sheetMemo,
       sheet,
       kit,
       ranks: input.ranks,

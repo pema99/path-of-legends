@@ -65,6 +65,11 @@ export interface SimConfig {
    * model's saturation probe to find how often item and rune effects can proc at most.
    */
   ignoreCooldowns?: boolean;
+  /**
+   * Buffed sheets remembered across simulations with the same start sheet and static
+   * modifiers (one build: the Analytical model runs many short simulations).
+   */
+  sheetMemo?: SheetMemo;
   /** Enemies near the target: area damage (tagged `aoe`) hits each of them too (rows marked `nearby`). */
   nearbyEnemies?: number;
   /** Mana for `runUntilOom`: the pool, regeneration per second, and ability costs by rank. */
@@ -460,8 +465,10 @@ const sameModifiers = (a: Modifier[], b: Modifier[]) =>
   });
 
 const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
-/** Buffed sheets remembered per simulation (see Simulator.buffedSheet). */
+/** Buffed sheets remembered per build (see Simulator.buffedSheet). */
 const SHEET_MEMO_SIZE = 32;
+/** Buffed sheets already resolved (see SimConfig.sheetMemo). */
+export type SheetMemo = { start: StatSheet; lists: Modifier[][]; sheet: StatSheet }[];
 
 /**
  * A combo/rotation step (an ability, or the basic attack) with its readiness bookkeeping.
@@ -523,7 +530,7 @@ export class Simulator implements SimApi {
   private buffs = new Map<string, Buff>();
   private sheetCache: StatSheet;
   private sheetDirty = false;
-  private sheetMemo: { lists: Modifier[][]; sheet: StatSheet }[] = [];
+  private sheetMemo: SheetMemo;
   private nextBuffExpiry = Infinity;
   private abilities: Record<AbilitySlot, AbilityAction>;
   /** Item actives in the build, by effect id. */
@@ -537,13 +544,13 @@ export class Simulator implements SimApi {
   private actionLog = new ActionLog();
   readonly notes: string[] = [];
   // Hooks indexed by type, so hot paths don't scan every effect.
-  private ampHooks: NonNullable<SimHooks['amp']>[];
-  private resistHooks: NonNullable<SimHooks['resistReduction']>[];
-  private damageHooks: NonNullable<SimHooks['onDamage']>[];
-  private attackHooks: NonNullable<SimHooks['onAttack']>[];
-  private castHooks: NonNullable<SimHooks['onCast']>[];
-  private ccHooks: NonNullable<SimHooks['onCC']>[];
-  private dashHooks: NonNullable<SimHooks['onDash']>[];
+  private ampHooks: NonNullable<SimHooks['amp']>[] = [];
+  private resistHooks: NonNullable<SimHooks['resistReduction']>[] = [];
+  private damageHooks: NonNullable<SimHooks['onDamage']>[] = [];
+  private attackHooks: NonNullable<SimHooks['onAttack']>[] = [];
+  private castHooks: NonNullable<SimHooks['onCast']>[] = [];
+  private ccHooks: NonNullable<SimHooks['onCC']>[] = [];
+  private dashHooks: NonNullable<SimHooks['onDash']>[] = [];
   // Last resist multiplier per damage type, reused while our sheet and the target's reductions are unchanged.
   private physicalMitigation = new MitigationCache();
   private magicMitigation = new MitigationCache();
@@ -554,6 +561,7 @@ export class Simulator implements SimApi {
     this.lockoutUntil = this.t;
     this.isMelee = cfg.isMelee;
     this.sheetCache = cfg.sheet;
+    this.sheetMemo = cfg.sheetMemo ?? [];
     this.target = new Target(cfg.target, this);
     const ability = (slot: AbilitySlot) =>
       new Action(
@@ -568,14 +576,17 @@ export class Simulator implements SimApi {
       if (e.active) this.itemActions.set(e.id, new Action(e.id as ItemActionId, activeAsAbility(e.active), 1, 'item', false));
     this.attack = new Action('AA', undefined, 1);
     this.attack.readyAt = this.t;
-    const hooks = cfg.effects.map((e) => e.hooks).filter((h): h is SimHooks => !!h);
-    this.ampHooks = hooks.flatMap((h) => (h.amp ? [h.amp] : []));
-    this.resistHooks = hooks.flatMap((h) => (h.resistReduction ? [h.resistReduction] : []));
-    this.damageHooks = hooks.flatMap((h) => (h.onDamage ? [h.onDamage] : []));
-    this.attackHooks = hooks.flatMap((h) => (h.onAttack ? [h.onAttack] : []));
-    this.castHooks = hooks.flatMap((h) => (h.onCast ? [h.onCast] : []));
-    this.ccHooks = hooks.flatMap((h) => (h.onCC ? [h.onCC] : []));
-    this.dashHooks = hooks.flatMap((h) => (h.onDash ? [h.onDash] : []));
+    for (const e of cfg.effects) {
+      const h = e.hooks;
+      if (!h) continue;
+      if (h.amp) this.ampHooks.push(h.amp);
+      if (h.resistReduction) this.resistHooks.push(h.resistReduction);
+      if (h.onDamage) this.damageHooks.push(h.onDamage);
+      if (h.onAttack) this.attackHooks.push(h.onAttack);
+      if (h.onCast) this.castHooks.push(h.onCast);
+      if (h.onCC) this.ccHooks.push(h.onCC);
+      if (h.onDash) this.dashHooks.push(h.onDash);
+    }
     for (const e of cfg.effects) e.hooks?.init?.(this);
     for (const e of cfg.noPeriodic ? [] : cfg.effects) {
       const p = e.hooks?.periodic;
@@ -615,12 +626,13 @@ export class Simulator implements SimApi {
   private buffedSheet(): StatSheet {
     const lists: Modifier[][] = [];
     for (const b of this.buffs.values()) lists.push(b.mods);
+    const start = this.cfg.startSheet;
     for (const m of this.sheetMemo)
-      if (m.lists.length === lists.length && m.lists.every((l, i) => l === lists[i] || sameModifiers(l, lists[i]))) return m.sheet;
+      if (m.start === start && m.lists.length === lists.length && m.lists.every((l, i) => l === lists[i] || sameModifiers(l, lists[i]))) return m.sheet;
     const mods = [...this.cfg.staticMods];
     for (const l of lists) mods.push(...l);
-    const sheet = resolveSheet(this.cfg.startSheet, mods);
-    if (this.sheetMemo.length < SHEET_MEMO_SIZE) this.sheetMemo.push({ lists, sheet });
+    const sheet = resolveSheet(start, mods);
+    if (this.sheetMemo.length < SHEET_MEMO_SIZE) this.sheetMemo.push({ start, lists, sheet });
     return sheet;
   }
 
@@ -1088,7 +1100,10 @@ export class Simulator implements SimApi {
       this.dropDots = true;
       this.queue.clear();
     }
-    return { ...this.result(Math.max(end, 1e-6)), steps };
+    // Not spread into a new object: that would read (and so build) the timeline.
+    const result = this.result(Math.max(end, 1e-6));
+    result.steps = steps;
+    return result;
   }
 
   /**

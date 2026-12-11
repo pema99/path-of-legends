@@ -125,11 +125,12 @@ function minus(a: Rows, ...others: Rows[]): Rows {
   const map = new Map<string, BreakdownRow>(a.map((r) => [rowKey(r), { ...r }]));
   for (const rows of others)
     for (const r of rows) {
-      const m = map.get(rowKey(r)) ?? { ...r, total: 0, raw: 0, count: 0 };
+      const key = rowKey(r);
+      let m = map.get(key);
+      if (!m) map.set(key, (m = { ...r, total: 0, raw: 0, count: 0 }));
       m.total -= r.total;
       m.raw -= r.raw;
       m.count -= r.count;
-      map.set(rowKey(r), m);
     }
   return [...map.values()];
 }
@@ -177,11 +178,12 @@ function merge(parts: { rows: Rows; scale: number }[]): Rows {
   const map = new Map<string, BreakdownRow>();
   for (const { rows, scale } of parts)
     for (const r of rows) {
-      const m = map.get(rowKey(r)) ?? { ...r, total: 0, raw: 0, count: 0 };
+      const key = rowKey(r);
+      let m = map.get(key);
+      if (!m) map.set(key, (m = { ...r, total: 0, raw: 0, count: 0 }));
       m.total += r.total * scale;
       m.raw += r.raw * scale;
       m.count += r.count * scale;
-      map.set(rowKey(r), m);
     }
   return [...map.values()];
 }
