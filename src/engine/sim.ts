@@ -135,6 +135,8 @@ export interface SimResult {
   steps?: (number | null)[];
   /** Combo runs: an action's cooldown after its last cast (haste and refunds applied), 0 if never cast. */
   cooldownOf?(action: ActionId): number;
+  /** Steady-state runs with `flatWindows`: unweighted totals over each. */
+  flat?: { total: number; breakdown: BreakdownRow[] }[];
 }
 
 // ------------------------------------------------------------ event queue
@@ -337,13 +339,18 @@ class TaperedWindow {
   // Weight of the most recent hit time (an attack and its on-hits land together).
   private lastTime = NaN;
   private lastWeight = 0;
+  /** Extra, unweighted windows recorded alongside (`runSteadyState`'s `flatWindows`). */
+  flat: TaperedWindow[] | null = null;
   constructor(
     readonly from: number,
     readonly to: number,
+    /** Every hit weighs 1 (a hard-edged window). */
+    private readonly unweighted = false,
   ) {
     this.span = to - from;
   }
   add(inst: DamageInstance, final: number, time: number) {
+    if (this.flat) for (const f of this.flat) f.add(inst, final, time);
     if (time <= this.from || time >= this.to) return;
     const w = this.weight(time);
     this.total += w * final;
@@ -351,17 +358,20 @@ class TaperedWindow {
   }
   /** Area damage to nearby enemies: same weighting, not part of the damage total. */
   addNearby(inst: DamageInstance, amount: number, raw: number, n: number, time: number) {
+    if (this.flat) for (const f of this.flat) f.addNearby(inst, amount, raw, n, time);
     if (time <= this.from || time >= this.to) return;
     const w = this.weight(time);
     this.breakdown.addNearby(inst, w * amount, w * raw, w * n);
   }
   /** A heal or shield: same weighting, not part of the damage total. */
   addRestore(type: 'heal' | 'shield', r: RestoreOpts, amount: number, time: number) {
+    if (this.flat) for (const f of this.flat) f.addRestore(type, r, amount, time);
     if (time <= this.from || time >= this.to) return;
     const w = this.weight(time);
     this.breakdown.addRestore(type, r, w * amount, w);
   }
   private weight(time: number) {
+    if (this.unweighted) return 1;
     if (time !== this.lastTime) {
       const s = Math.sin((Math.PI * (time - this.from)) / this.span);
       this.lastWeight = s * s;
@@ -371,7 +381,7 @@ class TaperedWindow {
   }
   /** ∫ sin² over the span = span / 2: the window's effective duration. */
   get duration() {
-    return this.span / 2;
+    return this.unweighted ? this.span : this.span / 2;
   }
 }
 
@@ -1124,7 +1134,10 @@ export class Simulator implements SimApi {
    * cooldowns (auto attacks fill gaps, so their rate drifts over ~200 s). Checked against
    * 3000 s runs: within ~1% (usually < 0.2%).
    */
-  runSteadyState(priority: ActionId[], opts: { warmup?: number; minWindow?: number; maxHorizon?: number } = {}): SimResult {
+  runSteadyState(
+    priority: ActionId[],
+    opts: { warmup?: number; minWindow?: number; maxHorizon?: number; flatWindows?: { from: number; to: number }[] } = {},
+  ): SimResult {
     const warmup = opts.warmup ?? 5;
     const rotation = priority.map((a) => this.action(a)).filter((a): a is Action => !!a);
     // Item actives: used on cooldown (highest priority) unless the global setting ignores them.
@@ -1139,6 +1152,8 @@ export class Simulator implements SimApi {
     this.horizon = horizon;
     this.combatEnd = horizon;
     const window = (this.window = new TaperedWindow(warmup, horizon));
+    // Also unweighted totals over sub-intervals (Analytical mode's long-cooldown term).
+    const flat = opts.flatWindows ? (window.flat = opts.flatWindows.map((w) => new TaperedWindow(w.from, w.to, true))) : null;
     this.target.healthMode = this.cfg.setting('dpsTargetHealth') === 'frozen' ? 'frozen' : 'respawn';
 
     let guard = 0;
@@ -1167,6 +1182,7 @@ export class Simulator implements SimApi {
       duration: window.duration,
       dps: window.total / window.duration,
       breakdown: window.breakdown.sorted(),
+      flat: flat?.map((f) => ({ total: f.total, breakdown: f.breakdown.sorted() })),
       get timeline() {
         return actions.toArray();
       },

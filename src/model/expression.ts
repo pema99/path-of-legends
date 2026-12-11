@@ -7,7 +7,8 @@
  *
  * DPS: the priority rotation simulated over a short steady-state window (60 s, against 240+
  * for Simulated), so every interaction is kept. Abilities with cooldowns too long to recur in
- * the window (ultimates) are added at their isolated damage ÷ effective cooldown. This replaced
+ * the window (ultimates) are cast once in a second run: what they add counts once per cooldown
+ * (see `expressionDps`). This replaced
  * a closed-form per-action model that missed interactions between actions (buffs over several
  * attacks, kit passives with internal cooldowns) and was off by over 15% for a third of the
  * champions; the short run is within 5% of the full simulation for nearly all, and faster.
@@ -92,12 +93,16 @@ function merge(parts: { rows: Rows; scale: number }[]): Rows {
 const SHORT_WINDOW = 60;
 const WARMUP = 5;
 const LONG_COOLDOWN = 30;
+/** Blocks at the end of the long-cooldown run that tell a persisting effect, and the share of base damage it adds. */
+const TAIL = 10;
+const PERSIST_SHARE = 0.05;
 
 /**
  * Long-run DPS, fast: the priority rotation simulated over a short steady-state window (60 s
  * instead of 240+), so every interaction between actions is kept. Abilities whose cooldown is
- * too long to recur inside the window (ultimates) are left out of the run and added at their
- * isolated damage ÷ effective cooldown instead.
+ * too long to recur inside the window (ultimates) are left out of that run; a second run casts
+ * them once at the start of the window, and the damage it adds over the first counts once per
+ * cooldown.
  */
 export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
   const longOnes: { slot: AbilitySlot; cooldown: number }[] = [];
@@ -108,18 +113,37 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     longOnes.push({ slot: a, cooldown });
     return false;
   });
-  const opts = { warmup: WARMUP, minWindow: SHORT_WINDOW, maxHorizon: SHORT_WINDOW };
+  // The long-cooldown abilities: cast once, together, right at the start of the window. What they
+  // add over the base run (their own damage, buffs on the attacks and spells after them),
+  // unweighted from the cast until the shortest of their cooldowns (at most the window), counts
+  // once per cooldown. An effect still going at the end of a window shorter than the cooldown
+  // (Ragnarok kept up by attacks, Dragon Form by Fury) runs on at its rate over the last 20 s.
+  const cooldown = longOnes.length ? longOnes.length / longOnes.reduce((s, l) => s + 1 / l.cooldown, 0) : 0;
+  const span = Math.min(SHORT_WINDOW, ...longOnes.map((l) => l.cooldown));
+  const end = WARMUP + span;
+  const flatWindows = [
+    { from: WARMUP - 1e-6, to: end },
+    { from: end - 2 * TAIL, to: end - TAIL },
+    { from: end - TAIL, to: end },
+  ];
+  const opts = { warmup: WARMUP, minWindow: SHORT_WINDOW, maxHorizon: SHORT_WINDOW, flatWindows: longOnes.length ? flatWindows : undefined };
   const base = new Simulator(cfg).runSteadyState(rotation, opts);
   const parts: { rows: Rows; scale: number }[] = [{ rows: base.breakdown, scale: 1 / base.duration }];
   if (longOnes.length) {
-    // The long-cooldown abilities cast once, in the middle of the window, in rotation order: what
-    // they add over the base run (their own damage, buffs on the attacks and spells after them)
-    // counts once per cooldown.
     const sim = new Simulator(cfg);
-    for (const l of longOnes) sim.setCooldownRemaining(l.slot, WARMUP + SHORT_WINDOW / 2);
+    for (const l of longOnes) sim.setCooldownRemaining(l.slot, WARMUP);
     const withLong = sim.runSteadyState(priority, opts);
-    const cooldown = longOnes.reduce((s, l) => s + l.cooldown, 0) / longOnes.length;
-    parts.push({ rows: withLong.breakdown, scale: 1 / cooldown }, { rows: base.breakdown, scale: -1 / cooldown });
+    const [all, tail1, tail2] = withLong.flat!;
+    const [baseAll, baseTail1, baseTail2] = base.flat!;
+    parts.push({ rows: all.breakdown, scale: 1 / cooldown }, { rows: baseAll.breakdown, scale: -1 / cooldown });
+    // Persisting: both of the last two 10 s blocks gain a clear share of the base damage. A phase
+    // shift between the two runs moves damage from one block to the other, so it can't pass both.
+    const gain = Math.min(tail1.total - baseTail1.total, tail2.total - baseTail2.total);
+    if (cooldown > span && gain > PERSIST_SHARE * base.dps * TAIL) {
+      const scale = (cooldown - span) / (2 * TAIL) / cooldown;
+      for (const [w, b] of [[tail1, baseTail1], [tail2, baseTail2]])
+        parts.push({ rows: w.breakdown, scale }, { rows: b.breakdown, scale: -scale });
+    }
   }
   const rows = merge(parts);
   const rank = (r: BreakdownRow) => (isRestore(r) ? 2 : r.nearby ? 1 : 0);

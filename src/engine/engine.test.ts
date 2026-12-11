@@ -156,6 +156,22 @@ describe('expression mode', () => {
       expect(Math.abs(marginal(id, 'expr') - sim) / sim).toBeLessThan(0.25);
     });
 
+  // Ultimates whose effect outlasts the short window: Ragnarok kept up by attacks, Dragon Form
+  // kept up by Fury. Before the long-cooldown term followed a persisting effect, these were
+  // 17-20% low.
+  for (const champion of ['Olaf', 'Shyvana'])
+    it(`ultimate kept up for the whole fight: ${champion}`, () => {
+      const kit = kits[champion];
+      const input = defaultInput();
+      input.champion = champion;
+      input.level = 18;
+      input.ranks = autoRanks(18, kit.defaultMaxOrder, kit);
+      input.items = [];
+      input.scenario.priority = [...kit.defaultPriority];
+      const sim = evaluate(input, { dps: true }).dps!.dps;
+      expect(Math.abs(evaluate(input, { dps: true, mode: 'expr' }).dps!.dps / sim - 1)).toBeLessThan(0.05);
+    });
+
   it('abilities that can never be cast alone deal nothing in DPS, Analytical included', () => {
     const input = defaultInput();
     input.items = []; // no periodic items: only R can deal damage

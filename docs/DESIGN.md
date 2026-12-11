@@ -240,13 +240,17 @@ metric by build cost (× 1000).
   - **DPS** simulates the priority rotation over a short steady-state window (60 s after a
     5 s warmup, against 240 s or more for Simulated), so every interaction between actions is
     kept. Abilities with a cooldown over 30 s (ultimates) would only be cast in the warmup: the
-    window is run once without them, and once with them coming off cooldown mid-window; what
-    they add counts once per cooldown. Cast conditions are honored (unlike Analytical combos).
+    window is run once without them, and once with them cast at its start; what they add,
+    unweighted from the cast to the shorter of their cooldown and the window, counts once per
+    cooldown. An effect still adding damage in both of the window's last two 10 s blocks (over
+    5% of the base damage each) is taken to persist, and its rate there is extended to the full
+    cooldown (Ragnarok kept up by attacks, Dragon Form by Fury). Cast conditions are honored
+    (unlike Analytical combos).
   - This replaced a closed-form per-action model (isolated casts ÷ cooldown, autos, one auto
     after each cast, proc caps from a saturation probe) that missed buffs over several attacks
     and kit passives with internal cooldowns: a third of the champions were off by over 15%.
-    The short window is within 5% of the full simulation for all but two (Shyvana, Olaf:
-    ultimates lasting longer than half the window), and faster (about 0.38 ms against 0.57 ms
+    The short window is within 5% of the full simulation for every champion without items, and
+    for all but three with four popular items (Ryze, Sona, Ekko at 6%), and faster (about 0.38 ms against 0.57 ms
     per DPS evaluation). The cost: a 60 s window samples the beat between the attack timer and
     cooldowns, a few % noise per DPS, more on the difference between two builds (item values
     within ~25% of the simulation's).
@@ -575,9 +579,8 @@ as settings.
     one target, and it starts charged.
 48. **Imperial Mandate**: re-immobilizing refreshes Vulnerable to 4 s (the wiki's
     "extend" is ambiguous).
-49. **Analytical mode** (DPS) caps item and rune procs at the rate a back-to-back probe of
-    the rotation reaches, and models one interaction pattern, an auto right after a cast.
-    Interactions that need several different actions (see §5) are approximate.
+49. **Analytical mode** (DPS) is a 60 s simulation (§4.5): a few % noise from the beat between
+    the attack timer and cooldowns, and ultimates counted from one cast per cooldown (fixed).
 50. **% penetration from several sources** combines multiplicatively, as in the game:
     1 − (1 − a)(1 − b), e.g. 40% + 40% = 64% (fixed).
 51. **Dark Harvest** checks the target's health *after* the triggering hit, using simulated
