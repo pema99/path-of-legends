@@ -1,23 +1,58 @@
-import { isMeleeAt } from '../../content/champions';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
-import { groupLabel } from '../../content/items/groups';
-import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
-import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
-import { itemCountSweep, levelSweep, optimizeParallel, pool } from '../../model/workerPool';
-import { useStore } from '../store';
-import { Gold, NumberInput, Seg } from './common';
-import { ItemIcon } from './items';
-import { sortBootsFirst, StepChart } from './StepChart';
-import { MetricConfig } from './MetricConfig';
+import { isMeleeAt } from "../../content/champions";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  buildableItems,
+  buyableBy,
+  defaultPool,
+  matchesItemQuery,
+  recommendedPool,
+} from "../../content/items";
+import { groupLabel } from "../../content/items/groups";
+import { METRIC_LIST, METRICS, type MetricId } from "../../model/metrics";
+import {
+  countSearchSpace,
+  EXHAUSTIVE_LIMIT,
+  groupConflict,
+  type BuildResult,
+} from "../../model/optimizer";
+import {
+  itemCountSweep,
+  levelSweep,
+  optimizeParallel,
+  pool,
+} from "../../model/workerPool";
+import { useStore } from "../store";
+import { Gold, NumberInput, Seg } from "./common";
+import { ItemIcon } from "./items";
+import { sortBootsFirst, StepChart } from "./StepChart";
+import { MetricConfig } from "./MetricConfig";
 
 const fmt = (n: number, d = 0) =>
-  Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '∞';
+  Number.isFinite(n)
+    ? n.toLocaleString("en-US", {
+        maximumFractionDigits: d,
+        minimumFractionDigits: d,
+      })
+    : "∞";
 
 export function OptimizeView() {
   const s = useStore();
-  const { input, optimizer, setOptimizer, optimizeMode, setOptimizeMode, sweep, setSweep, running, set, maxOrder } = s;
-  const space = useMemo(() => countSearchSpace({ input, ...optimizer }), [input, optimizer]);
+  const {
+    input,
+    optimizer,
+    setOptimizer,
+    optimizeMode,
+    setOptimizeMode,
+    sweep,
+    setSweep,
+    running,
+    set,
+    maxOrder,
+  } = s;
+  const space = useMemo(
+    () => countSearchSpace({ input, ...optimizer }),
+    [input, optimizer],
+  );
   // Approximate when the pool is screened to the top items or the search falls back to beam search.
   const exhaustive = space.total <= EXHAUSTIVE_LIMIT && space.screened === 0;
 
@@ -28,9 +63,11 @@ export function OptimizeView() {
     const { items: _items, ...rest } = input;
     // The level sweep sets level and ranks per row (and the enemy level if it follows ours).
     const { level: _level, ranks: _ranks, ...swept } = rest;
-    const sweptInput = sweep.enemyFollows ? { ...swept, enemy: { ...swept.enemy, level: 0 } } : swept;
+    const sweptInput = sweep.enemyFollows
+      ? { ...swept, enemy: { ...swept.enemy, level: 0 } }
+      : swept;
     return JSON.stringify(
-      optimizeMode === 'levels'
+      optimizeMode === "levels"
         ? { optimizeMode, input: sweptInput, optimizer, sweep, maxOrder }
         : { optimizeMode, input: rest, optimizer },
     );
@@ -38,7 +75,11 @@ export function OptimizeView() {
   const generation = useRef(0);
   useEffect(() => {
     const st = useStore.getState();
-    const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult }[optimizeMode]?.key;
+    const current = {
+      builds: st.optResult,
+      levels: st.sweepResult,
+      order: st.orderResult,
+    }[optimizeMode]?.key;
     if (current === key) return;
     const gen = ++generation.current;
     if (st.running) {
@@ -48,21 +89,57 @@ export function OptimizeView() {
     const stale = () => gen !== generation.current;
     const timer = setTimeout(async () => {
       if (stale()) return;
-      const kind = ({ builds: 'optimize', levels: 'sweep', order: 'order' } as const)[optimizeMode];
-      const progress = (p: number) => !stale() && set({ running: { kind, progress: p } });
+      const kind = (
+        { builds: "optimize", levels: "sweep", order: "order" } as const
+      )[optimizeMode];
+      const progress = (p: number) =>
+        !stale() && set({ running: { kind, progress: p } });
       progress(0);
       const started = performance.now();
-      if (optimizeMode === 'builds') {
+      if (optimizeMode === "builds") {
         const config = { ...optimizer };
         const res = await optimizeParallel({ input, ...config }, progress);
-        if (!stale()) set({ running: null, optResult: { ...res, config, ms: performance.now() - started, key } });
-      } else if (optimizeMode === 'order') {
-        const counts = await itemCountSweep({ input, ...optimizer, topK: 3 }, progress);
-        if (!stale()) set({ running: null, orderResult: { counts, metric: optimizer.metric, perGold: optimizer.perGold, key } });
+        if (!stale())
+          set({
+            running: null,
+            optResult: { ...res, config, ms: performance.now() - started, key },
+          });
+      } else if (optimizeMode === "order") {
+        const counts = await itemCountSweep(
+          { input, ...optimizer, topK: 3 },
+          progress,
+        );
+        if (!stale())
+          set({
+            running: null,
+            orderResult: {
+              counts,
+              metric: optimizer.metric,
+              perGold: optimizer.perGold,
+              key,
+            },
+          });
       } else {
-        const levels = Array.from({ length: sweep.to - sweep.from + 1 }, (_, i) => sweep.from + i);
-        const res = await levelSweep({ input, ...optimizer, topK: 3 }, levels, { maxOrder, enemyFollows: sweep.enemyFollows }, progress);
-        if (!stale()) set({ running: null, sweepResult: { levels: res, metric: optimizer.metric, perGold: optimizer.perGold, key } });
+        const levels = Array.from(
+          { length: sweep.to - sweep.from + 1 },
+          (_, i) => sweep.from + i,
+        );
+        const res = await levelSweep(
+          { input, ...optimizer, topK: 3 },
+          levels,
+          { maxOrder, enemyFollows: sweep.enemyFollows },
+          progress,
+        );
+        if (!stale())
+          set({
+            running: null,
+            sweepResult: {
+              levels: res,
+              metric: optimizer.metric,
+              perGold: optimizer.perGold,
+              key,
+            },
+          });
       }
     }, 300);
     return () => clearTimeout(timer);
@@ -78,52 +155,87 @@ export function OptimizeView() {
               value={optimizeMode}
               onChange={setOptimizeMode}
               options={[
-                { value: 'builds', label: 'Best overall' },
-                { value: 'levels', label: 'By level' },
-                { value: 'order', label: 'By item count' },
+                { value: "builds", label: "Best overall" },
+                { value: "levels", label: "By level" },
+                { value: "order", label: "By item count" },
               ]}
             />
-            <select value={optimizer.metric} onChange={(e) => setOptimizer({ metric: e.target.value as MetricId })}>
-                {METRIC_LIST.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-              <Seg
-                value={optimizer.perGold ? 'gold' : 'raw'}
-                onChange={(v) => setOptimizer({ perGold: v === 'gold' })}
-                options={[
-                  { value: 'raw', label: 'Total' },
-                  { value: 'gold', label: 'Per gold' },
-                ]}
-              />
+            <select
+              value={optimizer.metric}
+              onChange={(e) =>
+                setOptimizer({ metric: e.target.value as MetricId })
+              }
+            >
+              {METRIC_LIST.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            <Seg
+              value={optimizer.perGold ? "gold" : "raw"}
+              onChange={(v) => setOptimizer({ perGold: v === "gold" })}
+              options={[
+                { value: "raw", label: "Total" },
+                { value: "gold", label: "Per gold" },
+              ]}
+            />
             <label className="group">
               <span className="muted">Items</span>
-              <NumberInput value={optimizer.slots} min={1} max={6} width={60} onChange={(slots) => setOptimizer({ slots })} />
+              <NumberInput
+                value={optimizer.slots}
+                min={1}
+                max={6}
+                width={60}
+                onChange={(slots) => setOptimizer({ slots })}
+              />
             </label>
-            {optimizeMode === 'levels' && (
+            {optimizeMode === "levels" && (
               <>
                 <label className="group">
                   <span className="muted">Levels</span>
-                  <NumberInput value={sweep.from} min={1} max={sweep.to} width={60} onChange={(from) => setSweep({ from })} />
+                  <NumberInput
+                    value={sweep.from}
+                    min={1}
+                    max={sweep.to}
+                    width={60}
+                    onChange={(from) => setSweep({ from })}
+                  />
                   <span className="muted">–</span>
-                  <NumberInput value={sweep.to} min={sweep.from} max={18} width={60} onChange={(to) => setSweep({ to })} />
+                  <NumberInput
+                    value={sweep.to}
+                    min={sweep.from}
+                    max={18}
+                    width={60}
+                    onChange={(to) => setSweep({ to })}
+                  />
                 </label>
                 <label className="group">
-                  <input type="checkbox" checked={sweep.enemyFollows} onChange={(e) => setSweep({ enemyFollows: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={sweep.enemyFollows}
+                    onChange={(e) =>
+                      setSweep({ enemyFollows: e.target.checked })
+                    }
+                  />
                   <span className="muted">Enemy same level</span>
                 </label>
               </>
             )}
-            <div className="group grow" style={{ justifyContent: 'flex-end', minWidth: 220 }}>
+            <div
+              className="group grow"
+              style={{ justifyContent: "flex-end", minWidth: 220 }}
+            >
               {!exhaustive && <span className="warn small">approximate</span>}
               {running && (
                 <>
                   <div className="progress grow" style={{ maxWidth: 260 }}>
                     <div style={{ width: `${running.progress * 100}%` }} />
                   </div>
-                  <span className="num small" style={{ width: 36, textAlign: 'right' }}>
+                  <span
+                    className="num small"
+                    style={{ width: 36, textAlign: "right" }}
+                  >
                     {fmt(running.progress * 100)}%
                   </span>
                 </>
@@ -134,8 +246,17 @@ export function OptimizeView() {
       </section>
 
       <div className="layout opt">
-        <div className="stack" style={{ opacity: running ? 0.55 : 1, transition: 'opacity 0.15s' }}>
-          {optimizeMode === 'builds' ? <BuildResults /> : optimizeMode === 'levels' ? <LevelResults /> : <OrderResults />}
+        <div
+          className="stack"
+          style={{ opacity: running ? 0.55 : 1, transition: "opacity 0.15s" }}
+        >
+          {optimizeMode === "builds" ? (
+            <BuildResults />
+          ) : optimizeMode === "levels" ? (
+            <LevelResults />
+          ) : (
+            <OrderResults />
+          )}
         </div>
         <div className="stack">
           <MetricConfig metric={optimizer.metric} />
@@ -168,7 +289,7 @@ function BuildResults() {
       current={input.items}
       onLoad={(items) => {
         setItems(items);
-        setTab('simulate');
+        setTab("simulate");
       }}
     />
   );
@@ -176,11 +297,11 @@ function BuildResults() {
 
 /** Context columns per ranked metric: the other base metrics, or a product's two factors. */
 const CONTEXT_METRICS: Record<MetricId, MetricId[]> = {
-  combo: ['dps', 'ehp'],
-  dps: ['combo', 'ehp'],
-  ehp: ['combo', 'dps'],
-  dpsEhp: ['dps', 'ehp'],
-  comboEhp: ['combo', 'ehp'],
+  combo: ["dps", "ehp"],
+  dps: ["combo", "ehp"],
+  ehp: ["combo", "dps"],
+  dpsEhp: ["dps", "ehp"],
+  comboEhp: ["combo", "ehp"],
 };
 
 function ResultsTable({
@@ -201,7 +322,8 @@ function ResultsTable({
   current: number[];
 }) {
   const best = results[0]?.value ?? 1;
-  const same = (a: number[]) => a.length === current.length && a.every((x) => current.includes(x));
+  const same = (a: number[]) =>
+    a.length === current.length && a.every((x) => current.includes(x));
   const context = CONTEXT_METRICS[metric].map((id) => METRICS[id]);
   // Infinite scroll: render a page of rows, add another when the sentinel scrolls into view.
   const PAGE = 50;
@@ -211,21 +333,28 @@ function ResultsTable({
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShown((n) => Math.min(results.length, n + PAGE)), {
-      rootMargin: '400px',
-    });
+    const io = new IntersectionObserver(
+      ([e]) =>
+        e.isIntersecting && setShown((n) => Math.min(results.length, n + PAGE)),
+      {
+        rootMargin: "400px",
+      },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [results, shown]);
   return (
     <section className="card">
       <header>
-        Results<span className="spacer" />
+        Results
+        <span className="spacer" />
         <span className="meta num">{footer}</span>
       </header>
       <div className="body">
         {error && <div className="bad">⚠ {error}</div>}
-        {!error && results.length === 0 && <div className="empty">No valid builds.</div>}
+        {!error && results.length === 0 && (
+          <div className="empty">No valid builds.</div>
+        )}
         {results.length > 0 && (
           // Fixed layout and column widths, so switching metric / per gold doesn't reflow the table.
           <table className="t fixed">
@@ -243,7 +372,11 @@ function ResultsTable({
               <tr>
                 <th>#</th>
                 <th>Build</th>
-                <th>{perGold ? `${METRICS[metric].short} / 1000 g` : METRICS[metric].short}</th>
+                <th>
+                  {perGold
+                    ? `${METRICS[metric].short} / 1000 g`
+                    : METRICS[metric].short}
+                </th>
                 <th className="r">Cost</th>
                 {context.map((m) => (
                   <th key={m.id} className="r">
@@ -255,7 +388,10 @@ function ResultsTable({
             </thead>
             <tbody>
               {results.slice(0, shown).map((r, i) => (
-                <tr key={r.items.join(',')} className={same(r.items) ? 'sel' : ''}>
+                <tr
+                  key={r.items.join(",")}
+                  className={same(r.items) ? "sel" : ""}
+                >
                   <td className="dim num">{i + 1}</td>
                   <td>
                     <div className="result-items">
@@ -265,9 +401,20 @@ function ResultsTable({
                     </div>
                   </td>
                   <td className="valbar">
-                    <div className="bar" style={{ width: `${Math.max(0, (r.value / best) * 100)}%` }} />
-                    <span className="v num">{fmt(r.value, perGold ? 2 : METRICS[metric].digits)}</span>
-                    {i > 0 && <span className="vs num">{fmt(((r.value - best) / best) * 100, 1)}%</span>}
+                    <div
+                      className="bar"
+                      style={{
+                        width: `${Math.max(0, (r.value / best) * 100)}%`,
+                      }}
+                    />
+                    <span className="v num">
+                      {fmt(r.value, perGold ? 2 : METRICS[metric].digits)}
+                    </span>
+                    {i > 0 && (
+                      <span className="vs num">
+                        {fmt(((r.value - best) / best) * 100, 1)}%
+                      </span>
+                    )}
                   </td>
                   <td className="r">
                     <Gold amount={r.cost} />
@@ -278,7 +425,10 @@ function ResultsTable({
                     </td>
                   ))}
                   <td>
-                    <button className="btn small" onClick={() => onLoad(r.items)}>
+                    <button
+                      className="btn small"
+                      onClick={() => onLoad(r.items)}
+                    >
                       Load
                     </button>
                   </td>
@@ -294,18 +444,23 @@ function ResultsTable({
 }
 
 function LevelResults() {
-  const { sweepResult, sweep, setItems, setLevel, setInput, setEnemy, setTab } = useStore();
+  const { sweepResult, sweep, setItems, setLevel, setInput, setEnemy, setTab } =
+    useStore();
   if (!sweepResult) return <EmptyResults />;
   const digits = sweepResult.perGold ? 2 : METRICS[sweepResult.metric].digits;
   return (
     <section className="card">
       <header>
         {METRICS[sweepResult.metric].label}
-        {sweepResult.perGold ? ' / 1000 g' : ''} by level
+        {sweepResult.perGold ? " / 1000 g" : ""} by level
       </header>
       <div className="body">
         <StepChart
-          points={sweepResult.levels.map((l) => ({ x: l.level, value: l.response.results[0]?.value ?? 0, items: l.response.results[0]?.items ?? [] }))}
+          points={sweepResult.levels.map((l) => ({
+            x: l.level,
+            value: l.response.results[0]?.value ?? 0,
+            items: l.response.results[0]?.items ?? [],
+          }))}
           digits={digits}
           xLabel="Champion level"
         />
@@ -341,20 +496,39 @@ function LevelResults() {
                   </td>
                   <td>
                     <div className="result-items">
-                      {best ? sortBootsFirst(best.items).map((id) => <ItemIcon key={id} id={id} size={28} />) : <span className="bad">{l.response.error}</span>}
+                      {best ? (
+                        sortBootsFirst(best.items).map((id) => (
+                          <ItemIcon key={id} id={id} size={28} />
+                        ))
+                      ) : (
+                        <span className="bad">{l.response.error}</span>
+                      )}
                     </div>
                   </td>
-                  <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
+                  <td className="r num">
+                    {best ? fmt(best.value, digits) : ""}
+                  </td>
                   <td className="r">{best && <Gold amount={best.cost} />}</td>
                   <td>
                     <div className="col" style={{ gap: 2 }}>
                       {l.response.results.slice(1).map((r) => (
-                        <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                        <div
+                          key={r.items.join()}
+                          className="row"
+                          style={{ gap: 2 }}
+                        >
                           {sortBootsFirst(r.items).map((id) => (
                             <ItemIcon key={id} id={id} size={18} />
                           ))}
-                          <span className="dim small num" style={{ marginLeft: 4 }}>
-                            {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                          <span
+                            className="dim small num"
+                            style={{ marginLeft: 4 }}
+                          >
+                            {fmt(
+                              ((r.value - best.value) / best.value) * 100,
+                              1,
+                            )}
+                            %
                           </span>
                         </div>
                       ))}
@@ -370,7 +544,7 @@ function LevelResults() {
                           setLevel(l.level);
                           setInput({ ranks: l.ranks });
                           if (sweep.enemyFollows) setEnemy({ level: l.level });
-                          setTab('simulate');
+                          setTab("simulate");
                         }}
                       >
                         Load
@@ -389,12 +563,16 @@ function LevelResults() {
 
 function PoolEditor() {
   const { optimizer, setOptimizer } = useStore();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState("");
   const { pool: inPool, locked } = optimizer;
 
   const cycle = (id: number) => {
     // excluded → candidate → locked → excluded
-    if (locked.includes(id)) setOptimizer({ locked: locked.filter((x) => x !== id), pool: inPool.filter((x) => x !== id) });
+    if (locked.includes(id))
+      setOptimizer({
+        locked: locked.filter((x) => x !== id),
+        pool: inPool.filter((x) => x !== id),
+      });
     else if (inPool.includes(id)) setOptimizer({ locked: [...locked, id] });
     else setOptimizer({ pool: [...inPool, id] });
   };
@@ -410,20 +588,41 @@ function PoolEditor() {
   return (
     <section className="card">
       <header>
-        Item pool<span className="spacer" />
-        <button className="btn small" onClick={() => setOptimizer({ pool: recommendedPool(champion, isMelee) })}>
+        Item pool
+        <span className="spacer" />
+        <button
+          className="btn small"
+          onClick={() =>
+            setOptimizer({ pool: recommendedPool(champion, isMelee) })
+          }
+        >
           Recommended
         </button>
-        <button className="btn small" onClick={() => setOptimizer({ pool: [...defaultPool] })}>
+        <button
+          className="btn small"
+          onClick={() => setOptimizer({ pool: [...defaultPool] })}
+        >
           All
         </button>
-        <button className="btn small" onClick={() => setOptimizer({ pool: [...locked] })}>
+        <button
+          className="btn small"
+          onClick={() => setOptimizer({ pool: [...locked] })}
+        >
           None
         </button>
       </header>
       <div className="body">
-        <input type="search" placeholder="Filter: name, mage, tank, lifeline…" value={q} onChange={(e) => setQ(e.target.value)} />
-        {conflict && <div className="bad small">⚠ Two locked items share the “{groupLabel(conflict)}” unique group.</div>}
+        <input
+          type="search"
+          placeholder="Filter: name, mage, tank, lifeline…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        {conflict && (
+          <div className="bad small">
+            ⚠ Two locked items share the “{groupLabel(conflict)}” unique group.
+          </div>
+        )}
         <div className="item-grid" title="Click: include → lock → exclude">
           {visible.map((i) => {
             const isLocked = locked.includes(i.id);
@@ -433,7 +632,7 @@ function PoolEditor() {
                 key={i.id}
                 id={i.id}
                 size={46}
-                className={isLocked ? 'teal' : on ? 'gold' : 'off'}
+                className={isLocked ? "teal" : on ? "gold" : "off"}
                 lock={isLocked}
                 onClick={() => cycle(i.id)}
               />
@@ -453,11 +652,15 @@ function OrderResults() {
     <section className="card">
       <header>
         {METRICS[orderResult.metric].label}
-        {orderResult.perGold ? ' / 1000 g' : ''} by item count
+        {orderResult.perGold ? " / 1000 g" : ""} by item count
       </header>
       <div className="body">
         <StepChart
-          points={orderResult.counts.map((c) => ({ x: c.count, value: c.response.results[0]?.value ?? 0, items: c.response.results[0]?.items ?? [] }))}
+          points={orderResult.counts.map((c) => ({
+            x: c.count,
+            value: c.response.results[0]?.value ?? 0,
+            items: c.response.results[0]?.items ?? [],
+          }))}
           digits={digits}
           xLabel="Items"
         />
@@ -483,7 +686,11 @@ function OrderResults() {
           <tbody>
             {orderResult.counts.map((c, idx) => {
               const best = c.response.results[0];
-              const prev = idx > 0 ? (orderResult.counts[idx - 1].response.results[0]?.items ?? []) : [];
+              const prev =
+                idx > 0
+                  ? (orderResult.counts[idx - 1].response.results[0]?.items ??
+                    [])
+                  : [];
               return (
                 <tr key={c.count}>
                   <td className="num">{c.count}</td>
@@ -492,24 +699,42 @@ function OrderResults() {
                       {best ? (
                         sortBootsFirst(best.items).map((id) => (
                           // Items new at this count are highlighted.
-                          <ItemIcon key={id} id={id} size={30} className={prev.includes(id) ? '' : 'gold'} />
+                          <ItemIcon
+                            key={id}
+                            id={id}
+                            size={30}
+                            className={prev.includes(id) ? "" : "gold"}
+                          />
                         ))
                       ) : (
                         <span className="bad">{c.response.error}</span>
                       )}
                     </div>
                   </td>
-                  <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
+                  <td className="r num">
+                    {best ? fmt(best.value, digits) : ""}
+                  </td>
                   <td className="r">{best && <Gold amount={best.cost} />}</td>
                   <td>
                     <div className="col" style={{ gap: 2 }}>
                       {c.response.results.slice(1).map((r) => (
-                        <div key={r.items.join()} className="row" style={{ gap: 2 }}>
+                        <div
+                          key={r.items.join()}
+                          className="row"
+                          style={{ gap: 2 }}
+                        >
                           {sortBootsFirst(r.items).map((id) => (
                             <ItemIcon key={id} id={id} size={18} />
                           ))}
-                          <span className="dim small num" style={{ marginLeft: 4 }}>
-                            {fmt(((r.value - best.value) / best.value) * 100, 1)}%
+                          <span
+                            className="dim small num"
+                            style={{ marginLeft: 4 }}
+                          >
+                            {fmt(
+                              ((r.value - best.value) / best.value) * 100,
+                              1,
+                            )}
+                            %
                           </span>
                         </div>
                       ))}
@@ -521,7 +746,7 @@ function OrderResults() {
                         className="btn small"
                         onClick={() => {
                           setItems(best.items);
-                          setTab('simulate');
+                          setTab("simulate");
                         }}
                       >
                         Load

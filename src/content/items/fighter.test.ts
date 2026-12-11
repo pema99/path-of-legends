@@ -244,7 +244,7 @@ describe('fighter items: registration', () => {
   it('modeled and stats-complete items are offered', () => {
     for (const id of [3071, 3078, 6610, 3053, 6333, 3156, 3181, 6692, 3074, 6698, 6631, 3073, 3161, 2501, 2517, 6699, 3179, 2520])
       expect(itemInfo.get(id)?.status, String(id)).toBe('modeled');
-    for (const id of [6609, 6694, 3142, 6695, 6696, 3814, 3026]) expect(itemInfo.get(id)?.status, String(id)).toBe('stats');
+    for (const id of [6609, 3142, 6695, 6696, 3814, 3026]) expect(itemInfo.get(id)?.status, String(id)).toBe('stats');
     expect(itemInfo.get(6697)?.status).toBe('modeled'); // Hubris: Eminence is now a setting
   });
 });

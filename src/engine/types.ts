@@ -220,7 +220,7 @@ export interface SimApi {
    * rates count the effect's duration. Typically paired with holding the ability at cast
    * (`setCooldownRemaining(slot, window)`) so it can't be recast during the effect.
    */
-  restartCooldown(slot: AbilitySlot): void;
+  restartCooldown(slot: AbilitySlot | ItemActionId): void;
   /** Reset the basic-attack timer: the next attack can start immediately. */
   resetAttack(): void;
   /**

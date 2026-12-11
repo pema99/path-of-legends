@@ -2,50 +2,65 @@
  * Items whose passives deal or amplify damage.
  * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
  */
-import { bonus, simState, type SimApi, type SimHooks } from '../../engine/types';
-import type { ItemBehavior } from './types';
+import {
+  bonus,
+  simState,
+  type SimApi,
+  type SimHooks,
+} from "../../engine/types";
+import type { ItemBehavior } from "./types";
 
 const eid = (id: number) => `item:${id}`;
 
-
 // "Colossal Consumption: ... deal 70 (+6% maximum health) bonus physical damage on-hit
 //  and grant permanent bonus health equal to 10% of that amount (30 s cooldown per target)."
-const heartsteelState = simState((sim) => ({ readyAt: sim.opt<boolean>(eid(3084), 'charged') ? 0 : 3 }));
+const heartsteelState = simState((sim) => ({
+  readyAt: sim.opt<boolean>(eid(3084), "charged") ? 0 : 3,
+}));
 export const heartsteel: ItemBehavior = {
   id: 3084,
   options: [
     {
-      id: 'stackHp',
-      label: 'Bonus health already gained from stacks',
-      type: 'number',
+      id: "stackHp",
+      label: "Bonus health already gained from stacks",
+      type: "number",
       default: 300,
       min: 0,
       max: 3000,
       step: 25,
-      affects: ['damage', 'ehp'],
+      affects: ["damage", "ehp"],
     },
     {
-      id: 'charged',
-      label: 'Charged at fight start',
-      type: 'boolean',
+      id: "charged",
+      label: "Charged at fight start",
+      type: "boolean",
       default: true,
-      affects: ['damage'],
-      help: 'Heartsteel needs 3 s near the target to charge. Off: first proc available at 3 s.',
+      affects: ["damage"],
+      help: "Heartsteel needs 3 s near the target to charge. Off: first proc available at 3 s.",
     },
   ],
-  notes: ['Health gained from a proc during the fight is not added until the next fight.'],
-  modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stackHp'), kind: 'item' }],
+  notes: [
+    "Health gained from a proc during the fight is not added until the next fight.",
+  ],
+  modifiers: (ctx) => [
+    {
+      stat: "health",
+      op: "add",
+      value: ctx.opt<number>("stackHp"),
+      kind: "item",
+    },
+  ],
   hooks: {
     onAttack(sim, hit) {
       const st = sim.state(heartsteelState);
       if (sim.t < st.readyAt) return;
       st.readyAt = sim.t + 30;
       hit.addOnHit({
-        source: 'Heartsteel',
+        source: "Heartsteel",
         effectId: eid(3084),
-        type: 'physical',
+        type: "physical",
         raw: 70 + 0.06 * sim.sheet.total.health,
-        tags: ['onHit', 'item', 'proc'],
+        tags: ["onHit", "item", "proc"],
       });
     },
   },
@@ -53,13 +68,13 @@ export const heartsteel: ItemBehavior = {
 
 // Immolate (shared by Sunfire Aegis and Hollow Radiance).
 const immolate = (id: number, base: number, ratio: number): ItemBehavior => {
-  const source = id === 3068 ? 'Sunfire Aegis' : 'Hollow Radiance';
+  const source = id === 3068 ? "Sunfire Aegis" : "Hollow Radiance";
   const effectId = eid(id);
   return {
     id,
     notes: [
-      'Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.',
-      'Ticks are skipped while the target is untargetable (e.g. Devoured).',
+      "Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.",
+      "Ticks are skipped while the target is untargetable (e.g. Devoured).",
     ],
     hooks: {
       periodic: {
@@ -69,9 +84,9 @@ const immolate = (id: number, base: number, ratio: number): ItemBehavior => {
           sim.deal({
             source,
             effectId,
-            type: 'magic',
-            raw: base + ratio * bonus(sim.sheet, 'health'),
-            tags: ['item', 'aoe', 'dot'],
+            type: "magic",
+            raw: base + ratio * bonus(sim.sheet, "health"),
+            tags: ["item", "aoe", "dot"],
           });
         },
       },
@@ -86,25 +101,27 @@ export const hollowRadiance: ItemBehavior = {
   ...immolate(6664, 15, 0.01),
   notes: [
     ...(immolate(6664, 15, 0.01).notes ?? []),
-    'Desolate (eruption on takedown) is not modeled: kills are outside the scope of a single-target fight.',
+    "Desolate (eruption on takedown) is not modeled: kills are outside the scope of a single-target fight.",
   ],
 };
 
 // "Every 4 seconds after entering combat with champions ... deal magic damage equal to 3% of your bonus health"
 export const unendingDespair: ItemBehavior = {
   id: 2502,
-  notes: ['First drain at 4 s into combat. The heal is not part of any metric yet.'],
+  notes: [
+    "First drain at 4 s into combat. The heal is not part of any metric yet.",
+  ],
   hooks: {
     periodic: {
       interval: 4,
       fn(sim) {
         if (!sim.target.targetable) return;
         sim.deal({
-          source: 'Unending Despair',
+          source: "Unending Despair",
           effectId: eid(2502),
-          type: 'magic',
-          raw: 0.03 * bonus(sim.sheet, 'health'),
-          tags: ['item', 'aoe'],
+          type: "magic",
+          raw: 0.03 * bonus(sim.sheet, "health"),
+          tags: ["item", "aoe"],
         });
       },
     },
@@ -113,30 +130,35 @@ export const unendingDespair: ItemBehavior = {
 
 // "Dealing magic damage to an enemy champion with a champion ability applies a stack of Vile Decay
 //  for 6 s, stacking up to 4 times. Each stack inflicts 7.5% magic resistance reduction."
-const bloodletterState = simState((sim) => ({ preApplied: sim.opt<string>(eid(8010), 'mode') === 'pre' }));
+const bloodletterState = simState((sim) => ({
+  preApplied: sim.opt<string>(eid(8010), "mode") === "pre",
+}));
 export const bloodlettersCurse: ItemBehavior = {
   id: 8010,
   options: [
     {
-      id: 'mode',
-      label: 'Vile Decay stacks',
-      type: 'select',
-      default: 'pre',
+      id: "mode",
+      label: "Vile Decay stacks",
+      type: "select",
+      default: "pre",
       choices: [
-        { value: 'pre', label: 'Pre-applied (4 stacks, −30% MR)' },
-        { value: 'sim', label: 'Simulated from 0' },
+        { value: "pre", label: "Pre-applied (4 stacks, −30% MR)" },
+        { value: "sim", label: "Simulated from 0" },
       ],
-      affects: ['damage'],
+      affects: ["damage"],
     },
   ],
   hooks: {
     resistReduction(sim, type) {
-      if (type !== 'magic') return undefined;
-      const stacks = sim.state(bloodletterState).preApplied ? 4 : sim.target.getStacks('vileDecay');
+      if (type !== "magic") return undefined;
+      const stacks = sim.state(bloodletterState).preApplied
+        ? 4
+        : sim.target.getStacks("vileDecay");
       return { pct: 0.075 * stacks };
     },
     onDamage(sim, d) {
-      if (d.type === 'magic' && d.tags.includes('ability')) sim.target.addStacks('vileDecay', 1, 4, 6);
+      if (d.type === "magic" && d.tags.includes("ability"))
+        sim.target.addStacks("vileDecay", 1, 4, 6);
     },
   },
 };
@@ -146,19 +168,51 @@ export const bloodlettersCurse: ItemBehavior = {
 export const darkSeal: ItemBehavior = {
   id: 1082,
   options: [
-    { id: 'stacks', label: 'Glory stacks', type: 'number', default: 10, min: 0, max: 10, step: 1, affects: ['damage'] },
+    {
+      id: "stacks",
+      label: "Glory stacks",
+      type: "number",
+      default: 10,
+      min: 0,
+      max: 10,
+      step: 1,
+      affects: ["damage"],
+    },
   ],
-  modifiers: (ctx) => [{ stat: 'ap', op: 'add', value: 4 * ctx.opt<number>('stacks'), kind: 'item' }],
+  modifiers: (ctx) => [
+    {
+      stat: "ap",
+      op: "add",
+      value: 4 * ctx.opt<number>("stacks"),
+      kind: "item",
+    },
+  ],
 };
 
 // "For every stack, gain 5 ability power, up to 125 at maximum stacks."
 export const mejais: ItemBehavior = {
   id: 3041,
   options: [
-    { id: 'stacks', label: 'Glory stacks', type: 'number', default: 10, min: 0, max: 25, step: 1, affects: ['damage'] },
+    {
+      id: "stacks",
+      label: "Glory stacks",
+      type: "number",
+      default: 10,
+      min: 0,
+      max: 25,
+      step: 1,
+      affects: ["damage"],
+    },
   ],
-  notes: ['Movement speed at 10+ stacks is not part of any metric.'],
-  modifiers: (ctx) => [{ stat: 'ap', op: 'add', value: 5 * ctx.opt<number>('stacks'), kind: 'item' }],
+  notes: ["Movement speed at 10+ stacks is not part of any metric."],
+  modifiers: (ctx) => [
+    {
+      stat: "ap",
+      op: "add",
+      value: 5 * ctx.opt<number>("stacks"),
+      kind: "item",
+    },
+  ],
 };
 
 // Torment: ability damage burns for 1% max health magic damage every 0.5 s over 3 s.
@@ -167,22 +221,31 @@ const LIANDRYS = eid(6653);
 const liandryState = simState(() => ({ until: -1, ticking: false }));
 export const liandrys: ItemBehavior = {
   id: 6653,
-  options: [{
-      id: 'startStacks',
-      label: 'Suffering stacks at fight start',
-      type: 'number',
+  options: [
+    {
+      id: "startStacks",
+      label: "Suffering stacks at fight start",
+      type: "number",
       default: 0,
       min: 0,
       max: 3,
       step: 1,
-      affects: ['damage'],
-      help: 'Seconds of combat already built up before the combo (one stack each); one more each second in combat.',
-    }],
-  notes: ['Burn refreshes on re-application (no stacking), matching in-game behavior.'],
+      affects: ["damage"],
+      help: "Seconds of combat already built up before the combo (one stack each); one more each second in combat.",
+    },
+  ],
+  notes: [
+    "Burn refreshes on re-application (no stacking), matching in-game behavior.",
+  ],
   hooks: {
-    amp: (sim) => 0.02 * Math.min(3, sim.opt<number>(LIANDRYS, 'startStacks') + Math.floor(sim.combatTime)),
+    amp: (sim) =>
+      0.02 *
+      Math.min(
+        3,
+        sim.opt<number>(LIANDRYS, "startStacks") + Math.floor(sim.combatTime),
+      ),
     onDamage(sim, d) {
-      if (!d.tags.includes('ability') || d.effectId === LIANDRYS) return;
+      if (!d.tags.includes("ability") || d.effectId === LIANDRYS) return;
       const st = sim.state(liandryState);
       st.until = sim.t + 3;
       if (st.ticking) return;
@@ -191,14 +254,14 @@ export const liandrys: ItemBehavior = {
         sim.deal({
           source: "Liandry's Torment",
           effectId: LIANDRYS,
-          type: 'magic',
+          type: "magic",
           raw: 0.01 * sim.target.maxHp,
-          tags: ['item', 'dot'],
+          tags: ["item", "dot"],
         });
-        if (sim.t + 0.5 <= st.until + 1e-9) sim.schedule(0.5, tick, 'dot');
+        if (sim.t + 0.5 <= st.until + 1e-9) sim.schedule(0.5, tick, "dot");
         else st.ticking = false;
       };
-      sim.schedule(0.5, tick, 'dot');
+      sim.schedule(0.5, tick, "dot");
     },
   },
 };
@@ -210,57 +273,83 @@ export const riftmaker: ItemBehavior = {
   id: 4633,
   options: [
     {
-      id: 'startStacks',
-      label: 'Void Corruption stacks at fight start',
-      type: 'number',
+      id: "startStacks",
+      label: "Void Corruption stacks at fight start",
+      type: "number",
       default: 0,
       min: 0,
       max: 4,
       step: 1,
-      affects: ['damage'],
-      help: 'Stacks already built before the combo (e.g. from trading); one more each second in combat.',
+      affects: ["damage"],
+      help: "Stacks already built before the combo (e.g. from trading); one more each second in combat.",
     },
   ],
-  notes: ['Omnivamp at max stacks is not part of any metric yet.'],
-  modifiers: () => [{ stat: 'ap', op: 'add', stage: 3, kind: 'item', value: (s) => 0.02 * bonus(s, 'health') }],
+  notes: ["Omnivamp at max stacks is not part of any metric yet."],
+  modifiers: () => [
+    {
+      stat: "ap",
+      op: "add",
+      stage: 3,
+      kind: "item",
+      value: (s) => 0.02 * bonus(s, "health"),
+    },
+  ],
   hooks: {
-    amp: (sim) => 0.02 * Math.min(4, sim.opt<number>(RIFTMAKER, 'startStacks') + Math.floor(sim.combatTime)),
+    amp: (sim) =>
+      0.02 *
+      Math.min(
+        4,
+        sim.opt<number>(RIFTMAKER, "startStacks") + Math.floor(sim.combatTime),
+      ),
   },
 };
 
 // "Increase your ability power by 30%."
 export const rabadons: ItemBehavior = {
   id: 3089,
-  modifiers: () => [{ stat: 'ap', op: 'mul', value: 1.3, stage: 4 }],
+  modifiers: () => [{ stat: "ap", op: "mul", value: 1.3, stage: 4 }],
 };
 
 // "Enemy champions within 700 units become cursed, receiving 12% increased magic damage post-mitigation."
 export const abyssalMask: ItemBehavior = {
   id: 8020,
-  notes: ['Target assumed within 700 units.'],
+  notes: ["Target assumed within 700 units."],
   hooks: {
-    amp: (_sim, inst) => (inst.type === 'magic' ? 0.12 : 0),
+    amp: (_sim, inst) => (inst.type === "magic" ? 0.12 : 0),
   },
 };
 
 // Cleave: 1% (melee) max health bonus physical on-hit; active empowers to 4% (10 s cooldown).
 const TITANIC = eid(3748);
-const titanicState = simState(() => ({ readyAt: 0 }));
+const titanicState = simState(() => ({ armedUntil: -1 }));
 export const titanicHydra: ItemBehavior = {
   id: 3748,
-  notes: ['Titanic Crescent (active) is used on cooldown. Cleave splash to other enemies is ignored.'],
+  notes: [
+    "Titanic Crescent (active) empowers the next attack within 10 s; its cooldown starts after that attack. Cleave splash to other enemies is ignored.",
+  ],
+  active: {
+    name: "Titanic Crescent",
+    cooldown: 10,
+    targetsEnemy: true,
+    cast(sim) {
+      sim.state(titanicState).armedUntil = sim.t + 10;
+    },
+  },
   hooks: {
     onAttack(sim, hit) {
       const st = sim.state(titanicState);
-      const empowered = sim.t >= st.readyAt;
-      if (empowered) st.readyAt = sim.t + 10;
+      const empowered = sim.t <= st.armedUntil;
+      if (empowered) {
+        st.armedUntil = -1;
+        sim.restartCooldown(`item:${3748}`); // "starts after using the empowered attack"
+      }
       const pct = (empowered ? 0.04 : 0.01) * (sim.isMelee ? 1 : 0.5);
       hit.addOnHit({
-        source: empowered ? 'Titanic Hydra (Crescent)' : 'Titanic Hydra',
+        source: empowered ? "Titanic Hydra (Crescent)" : "Titanic Hydra",
         effectId: TITANIC,
-        type: 'physical',
+        type: "physical",
         raw: pct * sim.sheet.total.health,
-        tags: ['onHit', 'item'],
+        tags: ["onHit", "item"],
       });
     },
   },
@@ -275,9 +364,9 @@ export const nashors: ItemBehavior = {
       hit.addOnHit({
         source: "Nashor's Tooth",
         effectId: NASHORS,
-        type: 'magic',
+        type: "magic",
         raw: 15 + 0.15 * sim.sheet.total.ap,
-        tags: ['onHit', 'item'],
+        tags: ["onHit", "item"],
       });
     },
   },
@@ -289,7 +378,7 @@ function spellblade(
   name: string,
   baseAdRatio: number,
   onProc?: (sim: SimApi) => void,
-): Pick<SimHooks, 'onCast' | 'onAttack'> {
+): Pick<SimHooks, "onCast" | "onAttack"> {
   const effectId = eid(id);
   const state = simState(() => ({ armedUntil: -1, readyAt: 0 }));
   return {
@@ -305,9 +394,9 @@ function spellblade(
       hit.addOnHit({
         source: name,
         effectId,
-        type: 'physical',
+        type: "physical",
         raw: baseAdRatio * sim.sheet.base.ad,
-        tags: ['onHit', 'item', 'proc'],
+        tags: ["onHit", "item", "proc"],
       });
       onProc?.(sim);
     },
@@ -317,16 +406,24 @@ function spellblade(
 // "After using an ability, your next basic attack within 10 s deals 150% base AD bonus physical damage on-hit"
 export const icebornGauntlet: ItemBehavior = {
   id: 6662,
-  notes: ['The frost field slow is not part of any metric.'],
-  hooks: spellblade(6662, 'Iceborn Gauntlet', 1.5),
+  notes: [
+    "The frost field slow is not part of any metric, but counts as a slow for slow-triggered effects.",
+  ],
+  hooks: spellblade(6662, "Iceborn Gauntlet", 1.5, (sim) =>
+    sim.applyCC("slow", 2),
+  ),
 };
 
 // Bloodsong: Spellblade 100% base AD; inflicts Expose Weakness (8% melee / 5% ranged increased damage) for 4 s.
 export const bloodsong: ItemBehavior = {
   id: 3877,
   hooks: {
-    ...spellblade(3877, 'Bloodsong', 1.0, (sim) => sim.target.setDebuff('exposeWeakness', 4)),
-    amp: (sim) => (sim.target.hasDebuff('exposeWeakness') ? (sim.isMelee ? 0.08 : 0.05) : 0),
+    // Expose Weakness is inflicted by the hit, so it amplifies later damage, not the hit itself.
+    ...spellblade(3877, "Bloodsong", 1.0, (sim) =>
+      sim.schedule(0, () => sim.target.setDebuff("exposeWeakness", 4)),
+    ),
+    amp: (sim) =>
+      sim.target.hasDebuff("exposeWeakness") ? (sim.isMelee ? 0.08 : 0.05) : 0,
   },
 };
 
@@ -335,27 +432,29 @@ export const deadMansPlate: ItemBehavior = {
   id: 3742,
   options: [
     {
-      id: 'momentum',
-      label: 'Momentum at fight start',
-      type: 'number',
+      id: "momentum",
+      label: "Momentum at fight start",
+      type: "number",
       default: 100,
       min: 0,
       max: 100,
       step: 5,
-      affects: ['damage'],
+      affects: ["damage"],
     },
   ],
-  notes: ['Only the first attack uses Momentum; it does not rebuild during the fight.'],
+  notes: [
+    "Only the first attack uses Momentum; it does not rebuild during the fight.",
+  ],
   hooks: {
     onAttack(sim, hit) {
       if (!hit.isFirstAttack) return;
-      const m = sim.opt<number>(eid(3742), 'momentum') / 100;
+      const m = sim.opt<number>(eid(3742), "momentum") / 100;
       hit.addOnHit({
         source: "Dead Man's Plate",
         effectId: eid(3742),
-        type: 'physical',
+        type: "physical",
         raw: m * (40 + sim.sheet.base.ad),
-        tags: ['onHit', 'item'],
+        tags: ["onHit", "item"],
       });
     },
   },
@@ -365,10 +464,22 @@ export const deadMansPlate: ItemBehavior = {
 // for 8 (melee) / 4 (ranged) seconds.
 export const bandlepipes: ItemBehavior = {
   id: 2524,
-  notes: ['Ally attack speed and the movement speed bonus are not modeled.'],
+  notes: ["Ally attack speed and the movement speed bonus are not modeled."],
   hooks: {
-    onCC(sim) {
-      sim.setBuff('bandlepipes', [{ stat: 'attackSpeed', op: 'add', value: sim.isMelee ? 30 : 20, kind: 'buff' }], sim.isMelee ? 8 : 4);
+    onCC(sim, kind) {
+      if (kind === "silence") return; // "slowing or immobilizing"
+      sim.setBuff(
+        "bandlepipes",
+        [
+          {
+            stat: "attackSpeed",
+            op: "add",
+            value: sim.isMelee ? 30 : 20,
+            kind: "buff",
+          },
+        ],
+        sim.isMelee ? 8 : 4,
+      );
     },
   },
 };

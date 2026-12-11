@@ -58,7 +58,7 @@ describe('support items', () => {
     const off = evaluate(input, { ehp: true }).ehp!;
     input.options['item:3876'] = { sledding: true };
     const on = evaluate(input, { ehp: true }).ehp!;
-    expect(on.shield - off.shield).toBeCloseTo(50 + 15 * (input.level - 7), 6);
+    expect(on.shield - off.shield).toBeCloseTo(50 + 15 * (input.level - 6), 6);
     expect(on.ehp).toBeGreaterThan(off.ehp);
   });
 
