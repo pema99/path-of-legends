@@ -2,11 +2,19 @@
  * Graves — numbers from CommunityDragon game data (reference/kits/Graves.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Graves';
+
+/**
+ * Double Barrel: Graves fires 2 shells, then reloads. His stat panel's "attack speed" is really the
+ * 2-shell reload rate (wiki), so the attack timer models the reload and the second shell follows
+ * the first after this short gap (his true attack timer; the wiki gives no value).
+ */
+const SHELL_GAP = 0.25;
+const shellState = simState(() => ({ fired: 0 }));
 
 /**
  * New Destiny: the first pellet deals this × AD, by level (CDragon SingleBulletDamage,
@@ -118,11 +126,17 @@ const effect: Effect = {
     },
   ],
   notes: [
-    'Shells and reloading are not modelled: each attack fires on the usual attack timer.',
+    'Two shells per reload: the second fires 0.25 s after the first, then the reload takes the attack timer (his displayed attack speed is the reload rate). The reload slowdown at 150–200% bonus attack speed is not modelled.',
     'On a crit, 6 pellets hit only when all 4 would; otherwise the same number as usual.',
   ],
   hooks: {
     onAttack(sim, h) {
+      if (h.basic) {
+        // First shell of the clip: the second is ready after SHELL_GAP; after the second, reload.
+        const shells = sim.state(shellState);
+        shells.fired = (shells.fired + 1) % 2;
+        if (shells.fired === 1) sim.schedule(SHELL_GAP, () => sim.resetAttack());
+      }
       const pellets = Math.round(sim.opt<number>(ID, 'pellets'));
       if (h.basic) {
         // Crits are folded into the multiplier: crit pellets follow their own rule.
