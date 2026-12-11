@@ -214,7 +214,7 @@ export const volibear: ChampionKit = {
           if (!sim.target.targetable) return;
           const wounded = sim.target.hasDebuff(W_MARK);
           const raw = wDamage(rank, sim.sheet) * (wounded ? wWoundMult(sim.sheet) : 1);
-          sim.strike(hit(ID, 'W', wounded ? 'W · Frenzied Maul (bite)' : 'W · Frenzied Maul', 'physical', raw));
+          sim.strike(hit(ID, 'W', wounded ? 'W · Frenzied Maul (bite)' : 'W · Frenzied Maul', 'physical', raw), { isAttack: false }); // applies on-hit; not a basic attack
           sim.target.setDebuff(W_MARK, W_MARK_DURATION);
         });
       },

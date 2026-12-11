@@ -225,7 +225,9 @@ export const yone: ChampionKit = {
         sim.schedule(castTime(Q_CAST, sim.sheet) + (q3 ? Q3_DASH : 0), () => {
           if (!sim.target.targetable) return;
           // The first target takes basic damage and on-hit effects (wiki).
-          sim.strike(hit(ID, 'Q', q3 ? 'Q · Mortal Steel (dash)' : 'Q · Mortal Steel', 'physical', qDamage(rank, sim), ['basic']));
+          sim.strike(hit(ID, 'Q', q3 ? 'Q · Mortal Steel (dash)' : 'Q · Mortal Steel', 'physical', qDamage(rank, sim), ['basic']), {
+            isAttack: false, // applies on-hit, not a basic attack
+          });
           if (q3) sim.applyCC('knockup', Q3_KNOCKUP);
           else {
             if (sim.t > s.qStacksUntil) s.qStacks = 0;

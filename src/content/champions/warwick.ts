@@ -127,7 +127,9 @@ export const warwick: ChampionKit = {
         sim.dash();
         sim.schedule(Q_DELAY, () => {
           if (!sim.target.targetable) return;
-          sim.strike(hit(ID, 'Q', 'Q · Jaws of the Beast', 'magic', qDamage(rank, sim.sheet, sim.target.maxHp)));
+          sim.strike(hit(ID, 'Q', 'Q · Jaws of the Beast', 'magic', qDamage(rank, sim.sheet, sim.target.maxHp)), {
+            isAttack: false,
+          });
         });
       },
       describe(rank, sheet, target) {
@@ -218,7 +220,7 @@ export const warwick: ChampionKit = {
               if (!sim.target.targetable) return;
               const total = rTotal(rank, sim.sheet);
               const inst = hit(ID, 'R', 'R · Infinite Duress', 'magic', i % 2 === 1 ? (2 / 9) * total : total / 9);
-              if (i % 2 === 1) sim.strike(inst);
+              if (i % 2 === 1) sim.strike(inst, { isAttack: false });
               else sim.deal(inst);
             });
         });

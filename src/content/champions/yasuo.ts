@@ -240,7 +240,9 @@ export const yasuo: ChampionKit = {
         sim.schedule(qCastTime(sim.sheet, whirlwind), () => {
           if (!sim.target.targetable) return;
           // Wiki: the first target takes basic damage (no spell effects), so tag it as basic.
-          sim.strike(hit(ID, 'Q', whirlwind ? 'Q · Whirlwind' : 'Q · Steel Tempest', 'physical', qDamage(rank, sim), ['basic']));
+          sim.strike(hit(ID, 'Q', whirlwind ? 'Q · Whirlwind' : 'Q · Steel Tempest', 'physical', qDamage(rank, sim), ['basic']), {
+            isAttack: false, // applies on-hit, not a basic attack
+          });
           if (whirlwind) sim.applyCC('knockup', Q3_KNOCKUP);
           else {
             const now = sim.state(st);
