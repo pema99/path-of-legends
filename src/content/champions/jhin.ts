@@ -153,7 +153,7 @@ const effect: Effect = {
       kind: 'kit',
       source: 'Every Moment Matters',
     },
-    // Crits deal 25% less damage: total crit damage (the engine's 175% base + bonus) × 0.75.
+    // Crits deal 25% less damage: total crit damage (the engine's 200% base + bonus) × 0.75.
     {
       stat: 'critDamage',
       op: 'add',

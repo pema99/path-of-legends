@@ -72,7 +72,7 @@ const effect: Effect = {
   kind: 'kit',
   notes: [
     'Zeal stacks start at 0 each fight (permanent from level 16).',
-    'Kayle counts as melee for items and runes at every level (ranged in the simulation from 6).',
+    'Kayle is ranged from level 6: items, runes and the simulation all use her range at the chosen level.',
     'If no attack follows Starfire Spellblade, its on-hit damage is still counted (as if the attack landed).',
   ],
   modifiers(ctx) {

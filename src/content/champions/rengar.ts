@@ -133,7 +133,7 @@ const effect: Effect = {
       max: FEROCITY_MAX,
       step: 1,
       affects: ['damage'],
-      help: 'Out of combat Ferocity expires after 1 s, so fights usually start at 0.',
+      help: 'Ferocity starts decaying after 10 s out of combat, so a fight can start with stacks built beforehand.',
     },
   ],
   notes: [

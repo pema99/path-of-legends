@@ -210,7 +210,8 @@ export const belveth: ChampionKit = {
     },
   },
   defaultMaxOrder: ['Q', 'E', 'W'],
-  defaultCombo: ['Q', 'AA', 'W', 'AA', 'Q', 'AA', 'E', 'AA', 'R', 'AA'],
+  // No R: Endless Banquet needs a Void Coral (a takedown), off by default.
+  defaultCombo: ['Q', 'AA', 'W', 'AA', 'Q', 'AA', 'E', 'AA'],
   defaultPriority: ['R', 'Q', 'W', 'E', 'AA'],
   abilities: {
     // "Dashes in a direction, dealing 12–20 (+105% AD) physical damage to enemies passed through,

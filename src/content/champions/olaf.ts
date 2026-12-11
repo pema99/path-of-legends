@@ -60,10 +60,9 @@ const eCast = (sheet?: StatSheet) =>
 export const wShield = (rank: number, maxHealth: number, selfHealthPct: number) =>
   rankValue(W_SHIELD, rank) + W_SHIELD_MISSING * Math.min(P_MISSING_CAP, Math.max(0, 1 - selfHealthPct / 100)) * maxHealth;
 
-/** Ragnarok: +10–30 AD, then all AD ×1.25 (the 25% also amplifies the flat bonus). */
+/** Ragnarok: +10–30 (+25% AD) bonus AD; the 25% is of his AD before the buff (it doesn't amplify the flat part). */
 const rMods = (rank: number): Modifier[] => [
-  { stat: 'ad', op: 'add', value: rankValue(R_AD, rank), kind: 'buff', source: 'Ragnarok' },
-  { stat: 'ad', op: 'mul', value: 1 + R_AD_AMP, kind: 'buff', source: 'Ragnarok' },
+  { stat: 'ad', op: 'add', stage: 3, value: (s: StatSheet) => rankValue(R_AD, rank) + R_AD_AMP * s.total.ad, kind: 'buff', source: 'Ragnarok' },
 ];
 const rState = simState(() => ({ until: -1 }));
 

@@ -80,7 +80,7 @@ const effect: Effect = {
   ],
   notes: [
     'Blunt Force Trauma scales with your health setting (Dr. Mundo’s missing health).',
-    'Maximum Dosage only heals and grants movement speed: it changes no metric.',
+    'Maximum Dosage (bonus base health from missing health, healing, movement speed) is not modeled.',
   ],
   modifiers(ctx) {
     const rank = ctx.rank('E');

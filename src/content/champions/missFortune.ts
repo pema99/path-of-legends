@@ -168,7 +168,7 @@ export const missFortune: ChampionKit = {
         if (mode === 'direct') {
           sim.schedule(Q_CAST + Q_TRAVEL, () => {
             if (!sim.target.targetable) return;
-            sim.strike(hit(ID, 'Q', 'Q · Double Up', 'physical', qDamage(rank, sim.sheet)));
+            sim.strike(hit(ID, 'Q', 'Q · Double Up', 'physical', qDamage(rank, sim.sheet)), { isAttack: false });
           });
           return;
         }

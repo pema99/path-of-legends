@@ -257,7 +257,7 @@ export const shaco: ChampionKit = {
     // location. His next basic attack within 0.25 s of stealth ending deals 25–65 (+60% bonus AD)
     // bonus physical damage, affected by crit modifiers. Backstab: the attack critically strikes."
     // Cooldown starts when the effect ends. Wiki: the Backstab crit deals 160%; game data:
-    // 1 + 60% × (crit damage − 1), i.e. 145% at 175% crit damage. Game data used.
+    // 1 + 60% × (crit damage − 1), i.e. 160% at 200% crit damage. Game data used.
     Q: {
       slot: 'Q',
       name: 'Deceive',

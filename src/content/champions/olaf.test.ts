@@ -36,13 +36,13 @@ describe('Olaf kit', () => {
     expect(run(input([], {}, 65)).sheet.total.attackSpeed - full).toBeCloseTo(50, 6);
   });
 
-  it('Undertow shreds 20% armor; Ragnarok adds (30 + AD) × 25% bonus AD; attacks lower E cooldown', () => {
+  it('Undertow shreds 20% armor; Ragnarok adds 30 + 25% AD bonus AD (game data: FlatAD + 0.25 × AD); attacks lower E cooldown', () => {
     const after = row(run(input(['Q', 'AA', 'AA'])), 'Basic Attack')!.total;
     const plain = row(run(input(['AA', 'AA'])), 'Basic Attack')!.total;
     expect(after).toBeGreaterThan(plain);
     const base = run(input(['AA']));
     const r = run(input(['R', 'AA']));
-    expect(row(r, 'Basic Attack')!.raw).toBeCloseTo((base.sheet.total.ad + 30) * 1.25, 6);
+    expect(row(r, 'Basic Attack')!.raw).toBeCloseTo(base.sheet.total.ad * 1.25 + 30, 6);
     // E (7 s) then two attacks: the second E comes earlier than 7 s.
     const e = run(input(['E', 'AA', 'AA', 'AA', 'E']));
     const ts = e.combo!.timeline.filter((x) => x.action === 'E').map((x) => x.t);

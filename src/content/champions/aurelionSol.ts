@@ -168,7 +168,7 @@ export const aurelionSol: ChampionKit = {
           sim.schedule(s, () => {
             if (!sim.target.targetable) return;
             const raw = qBurst(rank, sim.sheet) + Q_HP_PER_STACK * stardust(sim) * sim.target.maxHp;
-            sim.deal(hit(ID, 'Q', 'Q · Burst', 'magic', raw * amp));
+            sim.deal(hit(ID, 'Q', 'Q · Burst', 'magic', raw)); // Astral Flight amplifies the beam, not the bursts
           });
       },
       describe(rank, sheet) {
