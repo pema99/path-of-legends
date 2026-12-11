@@ -23,6 +23,8 @@ export interface ChampionStats {
   attackCastTime: number | null;
   /** Windup fraction = 0.3 + this, when cast/total times are missing (most champions on the wiki). */
   attackDelayOffset?: number | null;
+  /** How much the windup shrinks with attack speed (1 / missing = in proportion; Senna 0.6). */
+  windupModifier?: number | null;
   /** Basic attack projectile speed (ranged champions). */
   missileSpeed?: number | null;
   attackTotalTime: number | null;

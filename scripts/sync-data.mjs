@@ -71,6 +71,8 @@ for (const [name, c] of Object.entries(champLua)) {
       attackTotalTime: s.attack_total_time ?? null,
       /** Windup = 0.3 + offset (as a fraction of the attack time), for champions without cast/total times. */
       attackDelayOffset: s.attack_delay_offset ?? null,
+      /** How much the windup shrinks with attack speed (1 = in proportion; Senna 0.6). */
+      windupModifier: s.windup_modifier ?? null,
       /** Basic attack projectile speed (ranged champions). */
       missileSpeed: s.missile_speed ?? null,
     },

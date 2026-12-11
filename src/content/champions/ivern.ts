@@ -64,7 +64,7 @@ function summonDaisy(sim: SimApi, rank: number) {
     let next = interval;
     if (sim.target.targetable) {
       // Her attacks apply Ivern's on-hit effects (and Brushmaker bolts); damage is Ivern's.
-      sim.strike(hit(ID, 'R', 'R · Daisy attacks', 'physical', daisyAttack(rank, sim.sheet)), { isAttack: false });
+      sim.strike(hit(ID, 'R', 'R · Daisy attacks', 'physical', daisyAttack(rank, sim.sheet), ['ability', 'aoe']), { isAttack: false });
       hits++;
       // Daisy Smash: the third consecutive hit on a champion sends a shockwave (3 s cooldown).
       if (hits >= SMASH_HITS && sim.t >= smashReadyAt - 1e-9) {

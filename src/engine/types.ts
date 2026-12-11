@@ -203,6 +203,8 @@ export interface SimApi {
   setMelee(melee: boolean): void;
   /** No basic attacks for this long (abilities can still be cast): Garen's spin, Thresh's Shackled. */
   blockAttacks(seconds: number): void;
+  /** Current basic attack windup in seconds (attack speed and the champion's windup modifier). */
+  attackWindup(): number;
   /** Is the ability's recast available right now (within its window)? */
   recastReady(slot: AbilitySlot): boolean;
   cooldownRemaining(slot: AbilitySlot): number;
@@ -481,6 +483,11 @@ export interface RankRules {
    * haste): Udyr. Auto-leveling puts it after the max order unless the order includes it.
    */
   ultIsBasic?: boolean;
+  /**
+   * Basic ranks also unlock at levels 2 and 3 (one per level up to 3, then one per two levels):
+   * Aphelios, whose stat points have no R rank competing for them (wiki: rank 6 at level 9).
+   */
+  fastBasicRanks?: boolean;
 }
 
 export interface ChampionKit {

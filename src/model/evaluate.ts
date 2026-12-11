@@ -194,6 +194,8 @@ export function makeEvaluator(input: CalcInput) {
       target,
       isMelee,
       windupFraction,
+      windupModifier: st.windupModifier ?? undefined,
+      baseWindup: st.windupModifier != null ? windupFraction / st.as[0] : undefined,
       attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
       setting: (id: string) => setting(id),

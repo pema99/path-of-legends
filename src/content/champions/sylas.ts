@@ -2,7 +2,7 @@
  * Sylas — numbers from CommunityDragon game data (reference/kits/Sylas.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Sylas/*).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -113,9 +113,12 @@ const effect: Effect = {
     onAttack(sim, h) {
       const s = sim.state(st);
       if (!h.basic || s.charges <= 0 || sim.t > s.until) return;
-      // The empowered attack is converted: 130% AD (+30% AP) magic damage, can crit.
-      h.basic.multiplier = P_AD;
-      h.basic.flat += P_AP * sim.sheet.total.ap;
+      // The empowered attack is converted: 130% AD (+30% AP) magic damage. It crits for only
+      // 175% (+ bonus crit damage) instead of 200% (wiki: known bug), AP part included.
+      const crit = sim.critMultiplier(totalCritDamage(sim.sheet) - 0.25);
+      h.basic.canCrit = false;
+      h.basic.multiplier = P_AD * crit;
+      h.basic.flat += P_AP * sim.sheet.total.ap * crit;
       h.basic.type = 'magic';
       h.basic.source = 'P · Petricite Burst';
       if (--s.charges === 0) sim.clearBuff(P_BUFF);

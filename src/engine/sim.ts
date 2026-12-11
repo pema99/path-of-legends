@@ -39,6 +39,13 @@ export interface SimConfig {
   /** Fraction of the attack timer spent winding up (attack cast time / total time). */
   windupFraction: number;
   /**
+   * Windup modifier (wiki ChampionData, 8 champions): windup = base + (fraction / AS − base) ×
+   * modifier, base being the windup at base attack speed. Missing: the windup scales fully.
+   */
+  windupModifier?: number;
+  /** Windup at base attack speed (s), for windupModifier. */
+  baseWindup?: number;
+  /**
    * Ranged basic attacks: projectile flight time (attack range / missile speed, attacking at
    * max range), added after the windup while the champion is ranged.
    */
@@ -566,6 +573,9 @@ export class Simulator implements SimApi {
   setMelee(melee: boolean) {
     this.isMelee = melee;
   }
+  attackWindup() {
+    return windupTime(this.cfg, this.aps());
+  }
   blockAttacks(seconds: number) {
     this.attack.readyAt = Math.max(this.attack.readyAt, this.t + seconds);
   }
@@ -787,7 +797,7 @@ export class Simulator implements SimApi {
     const ability = a.ability;
     if (!ability) {
       const aps = this.aps();
-      const windup = this.cfg.windupFraction / aps;
+      const windup = windupTime(this.cfg, aps);
       a.readyAt = this.t + 1 / aps;
       const land = windup + (this.isMelee ? 0 : (this.cfg.attackTravel ?? 0));
       // A written combo step "AA" means the attack lands before the next step; in a rotation the
@@ -1004,6 +1014,12 @@ export class Simulator implements SimApi {
       notes: this.notes,
     };
   }
+}
+
+/** Basic attack windup (s) at an attack speed, with the champion's windup modifier. */
+export function windupTime(c: Pick<SimConfig, 'windupFraction' | 'windupModifier' | 'baseWindup'>, aps: number) {
+  const w = c.windupFraction / aps;
+  return c.windupModifier == null || c.baseWindup == null ? w : c.baseWindup + (w - c.baseWindup) * c.windupModifier;
 }
 
 const BASIC_TAGS: DamageInstance['tags'] = ['basic'];

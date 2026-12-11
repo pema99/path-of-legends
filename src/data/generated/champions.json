@@ -46,6 +46,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.51999998092651,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -96,6 +97,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1750
   }
  },
@@ -146,6 +148,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.160999998450279,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -196,6 +199,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1667,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -246,6 +250,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -296,6 +301,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.6,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -346,6 +352,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0661564618349075,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -396,6 +403,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -446,6 +454,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.10420524328947,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -496,6 +505,7 @@
    "attackCastTime": 0.23000000417232513,
    "attackTotalTime": 1.5,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -546,6 +556,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0807017534971237,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -596,6 +607,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": 4000
   }
  },
@@ -646,6 +658,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.099465,
+   "windupModifier": null,
    "missileSpeed": 1750
   }
  },
@@ -696,6 +709,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": 0
   }
  },
@@ -746,6 +760,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -796,6 +811,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0525,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -846,6 +862,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0299999993294477,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -896,6 +913,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112499997019767,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -946,6 +964,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0700000002980232,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -996,6 +1015,7 @@
    "attackCastTime": 0.3,
    "attackTotalTime": 1.553,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1046,6 +1066,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.122916668653488,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -1096,6 +1117,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.55200004577636,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1146,6 +1168,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.108000002801418,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -1196,6 +1219,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0810000002384185,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1246,6 +1270,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0299999993294477,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -1296,6 +1321,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": 0.5,
    "missileSpeed": null
   }
  },
@@ -1346,6 +1372,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0916666686534881,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1396,6 +1423,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.139687493443489,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1446,6 +1474,7 @@
    "attackCastTime": 0.230000004172325,
    "attackTotalTime": 1.47300004959106,
    "attackDelayOffset": -0.118840597569942,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -1496,6 +1525,7 @@
    "attackCastTime": 0.259999990463256,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1546,6 +1576,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112499997019767,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -1596,6 +1627,7 @@
    "attackCastTime": 0.230000004172325,
    "attackTotalTime": 1.5,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1646,6 +1678,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.111613474786281,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -1696,6 +1729,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0,
+   "windupModifier": null,
    "missileSpeed": 1750
   }
  },
@@ -1746,6 +1780,7 @@
    "attackCastTime": 0.200000002980232,
    "attackTotalTime": 1.45000004768371,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1796,6 +1831,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0970000028610229,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1846,6 +1882,7 @@
    "attackCastTime": 0.330000013113021,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1896,6 +1933,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.51999998092651,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -1946,6 +1984,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.11999999731779,
+   "windupModifier": 0.5,
    "missileSpeed": null
   }
  },
@@ -1996,6 +2035,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.153999999165534,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -2046,6 +2086,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.050000000745058,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2096,6 +2137,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.294999986886978,
+   "windupModifier": 0.100000001490116,
    "missileSpeed": 3800
   }
  },
@@ -2146,6 +2188,7 @@
    "attackCastTime": 0.300000012,
    "attackTotalTime": 1.52499998,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2196,6 +2239,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.050000000745058,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2246,6 +2290,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -2296,6 +2341,7 @@
    "attackCastTime": 0.28,
    "attackTotalTime": 1.495,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2800
   }
  },
@@ -2346,6 +2392,7 @@
    "attackCastTime": 0.375,
    "attackTotalTime": 1.75,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2396,6 +2443,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.52499997615814,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2446,6 +2494,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -2496,6 +2545,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -2546,6 +2596,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.124559998512268,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2596,6 +2647,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0918904393911361,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2646,6 +2698,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.20499999821186,
+   "windupModifier": 0.00499999988824129,
    "missileSpeed": null
   }
  },
@@ -2696,6 +2749,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2600
   }
  },
@@ -2746,6 +2800,7 @@
    "attackCastTime": 0.270000010728836,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2796,6 +2851,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1046875,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -2846,6 +2902,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.55200004577636,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -2896,6 +2953,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0.0599999986588954,
+   "windupModifier": 0.75,
    "missileSpeed": 2600
   }
  },
@@ -2946,6 +3004,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.138541668653488,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -2996,6 +3055,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0.0437499992549419,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -3046,6 +3106,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3096,6 +3157,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3146,6 +3208,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.54999995231628,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 5000
   }
  },
@@ -3196,6 +3259,7 @@
    "attackCastTime": 0.280000001192092,
    "attackTotalTime": 1.49500000476837,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3246,6 +3310,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": 1700
   }
  },
@@ -3296,6 +3361,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0994652435183525,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3346,6 +3412,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.12456139922142,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -3396,6 +3463,7 @@
    "attackCastTime": 0.280000001192092,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3446,6 +3514,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.13377659022808,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -3496,6 +3565,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.133333340287208,
+   "windupModifier": null,
    "missileSpeed": 1700
   }
  },
@@ -3546,6 +3616,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.104687497019767,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3596,6 +3667,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0708333328366279,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3646,6 +3718,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1529411765,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3696,6 +3769,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112499997019767,
+   "windupModifier": null,
    "missileSpeed": 2200
   }
  },
@@ -3746,6 +3820,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3796,6 +3871,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": 2800
   }
  },
@@ -3846,6 +3922,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112499997019767,
+   "windupModifier": null,
    "missileSpeed": 1450
   }
  },
@@ -3896,6 +3973,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.143749997019767,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -3946,6 +4024,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0503188781440258,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -3996,6 +4075,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.109999999403953,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -4046,6 +4126,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4096,6 +4177,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0562499985098838,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4146,6 +4228,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.143999993801117,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -4196,6 +4279,7 @@
    "attackCastTime": 0.270000010728836,
    "attackTotalTime": 1.57500004768372,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 1900
   }
  },
@@ -4246,6 +4330,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.151993364095687,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -4296,6 +4381,7 @@
    "attackCastTime": 0.5,
    "attackTotalTime": 2.36599993705749,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4346,6 +4432,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.159999996423721,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -4396,6 +4483,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.125,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4446,6 +4534,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.11999999731779,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -4496,6 +4585,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0986036509275436,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4546,6 +4636,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0.00637254910543561,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4596,6 +4687,7 @@
    "attackCastTime": 0.3100000023841858,
    "attackTotalTime": 1.54999995231628,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -4646,6 +4738,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -4696,6 +4789,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.08,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4746,6 +4840,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0994652435183525,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4796,6 +4891,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.106413997709751,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4846,6 +4942,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0656249970197677,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4896,6 +4993,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.124561406672,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -4946,6 +5044,7 @@
    "attackCastTime": 0.349999994039535,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -4996,6 +5095,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.109687499701976,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5046,6 +5146,7 @@
    "attackCastTime": 0.375,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5096,6 +5197,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.5,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5146,6 +5248,7 @@
    "attackCastTime": 0.230000004172325,
    "attackTotalTime": 1.5,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5196,6 +5299,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.12456139922142,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -5246,6 +5350,7 @@
    "attackCastTime": 0.270000010728836,
    "attackTotalTime": 1.57500004768371,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5296,6 +5401,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0708333328366279,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5346,6 +5452,7 @@
    "attackCastTime": 0.400000005960464,
    "attackTotalTime": 1.5,
    "attackDelayOffset": -0.0916666686534881,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5396,6 +5503,7 @@
    "attackCastTime": 0.42,
    "attackTotalTime": 2,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5446,6 +5554,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -5496,6 +5605,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.122695036232471,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5546,6 +5656,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.5,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5596,6 +5707,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.133333340287208,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5646,6 +5758,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5696,6 +5809,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": 2400
   }
  },
@@ -5746,6 +5860,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000006,
+   "windupModifier": null,
    "missileSpeed": 2800
   }
  },
@@ -5796,6 +5911,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5846,6 +5962,7 @@
    "attackCastTime": 0.5,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": 0.600000023841857,
    "missileSpeed": 0
   }
  },
@@ -5896,6 +6013,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112999998,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -5946,6 +6064,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0857142857,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -5996,6 +6115,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0784961655735969,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6046,6 +6166,7 @@
    "attackCastTime": 0.266660004854202,
    "attackTotalTime": 1.53600001335144,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6096,6 +6217,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.102631576359272,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6146,6 +6268,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6196,6 +6319,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0509057976305484,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6246,6 +6370,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.180000007152557,
+   "windupModifier": null,
    "missileSpeed": 1750
   }
  },
@@ -6296,6 +6421,7 @@
    "attackCastTime": 0.3,
    "attackTotalTime": 1.6,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6346,6 +6472,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.13377659,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -6396,6 +6523,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.12817870080471,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -6446,6 +6574,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112999998033046,
+   "windupModifier": null,
    "missileSpeed": 1000
   }
  },
@@ -6496,6 +6625,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.159999996423721,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -6546,6 +6676,7 @@
    "attackCastTime": 0.259999990463256,
    "attackTotalTime": 1.54999995231628,
    "attackDelayOffset": -0.0994649976491928,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6596,6 +6727,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.112499997019767,
+   "windupModifier": null,
    "missileSpeed": 1800
   }
  },
@@ -6646,6 +6778,7 @@
    "attackCastTime": 0.379999995231628,
    "attackTotalTime": 1.51900005340576,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6696,6 +6829,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.138541668653488,
+   "windupModifier": null,
    "missileSpeed": 2100
   }
  },
@@ -6746,6 +6880,7 @@
    "attackCastTime": 0.197999998927116,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -6796,6 +6931,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.11999999731779,
+   "windupModifier": 0.25,
    "missileSpeed": null
   }
  },
@@ -6846,6 +6982,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -6896,6 +7033,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0604166686534881,
+   "windupModifier": 0.25,
    "missileSpeed": 0
   }
  },
@@ -6946,6 +7084,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.151993364095687,
+   "windupModifier": null,
    "missileSpeed": 2250
   }
  },
@@ -6996,6 +7135,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0916666686534881,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7046,6 +7186,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.109999999403953,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7096,6 +7237,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -7146,6 +7288,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0980840176343917,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -7196,6 +7339,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.10199999809265137,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7246,6 +7390,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.150000005960464,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -7296,6 +7441,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.124561406672,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -7346,6 +7492,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.124561406672,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -7396,6 +7543,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.109062500298023,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -7446,6 +7594,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.100000001490116,
+   "windupModifier": null,
    "missileSpeed": 0
   }
  },
@@ -7496,6 +7645,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.14375,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -7546,6 +7696,7 @@
    "attackCastTime": 0.360000014305114,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7596,6 +7747,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.13553,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7646,6 +7798,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.11999999731779,
+   "windupModifier": null,
    "missileSpeed": 2300
   }
  },
@@ -7696,6 +7849,7 @@
    "attackCastTime": 0.300000011920928,
    "attackTotalTime": 1.51999998092651,
    "attackDelayOffset": -0.0721089988946914,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -7746,6 +7900,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": 0,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7796,6 +7951,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.125,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7846,6 +8002,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0916666686534881,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -7896,6 +8053,7 @@
    "attackCastTime": 0.282999992370605,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -7946,6 +8104,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 2000
   }
  },
@@ -7996,6 +8155,7 @@
    "attackCastTime": 0.289999991655349,
    "attackTotalTime": 1.54999995231628,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8046,6 +8206,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0799999982118606,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8096,6 +8257,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.0799999982118606,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8146,6 +8308,7 @@
    "attackCastTime": 0.330000013113021,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8196,6 +8359,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.538,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 2500
   }
  },
@@ -8246,6 +8410,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.60000002384185,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -8296,6 +8461,7 @@
    "attackCastTime": 0.25,
    "attackTotalTime": 1.6,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8346,6 +8512,7 @@
    "attackCastTime": 0.363000005483627,
    "attackTotalTime": 1.567999958992,
    "attackDelayOffset": null,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8396,6 +8563,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.102405503392219,
+   "windupModifier": null,
    "missileSpeed": null
   }
  },
@@ -8446,6 +8614,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.14375,
+   "windupModifier": null,
    "missileSpeed": 0
   }
  },
@@ -8496,6 +8665,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.1,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -8546,6 +8716,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.11999999731779,
+   "windupModifier": null,
    "missileSpeed": 1500
   }
  },
@@ -8596,6 +8767,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.138541668653488,
+   "windupModifier": null,
    "missileSpeed": 1600
   }
  },
@@ -8646,6 +8818,7 @@
    "attackCastTime": null,
    "attackTotalTime": null,
    "attackDelayOffset": -0.154166668653488,
+   "windupModifier": null,
    "missileSpeed": 1700
   }
  }

@@ -9,6 +9,7 @@ import { defaultInput } from '../model/defaults';
 import { evaluate } from '../model/evaluate';
 import { autoRanks, maxRank, rankIssues } from '../model/ranks';
 import { attacksPerSecond as attacksPerSecondOf, isImmobilize, type AbilityDef, type ChampionKit, type Effect } from './types';
+import { windupTime } from './sim';
 
 const tahm = kits.TahmKench;
 afterEach(() => {
@@ -204,6 +205,14 @@ describe('kit API: forms, recasts and cast rules', () => {
     });
     combo(['AA']);
     expect(tags).toEqual([['basic', 'ability']]);
+  });
+
+  it('windupTime: a windup modifier makes the windup shrink less with attack speed (Senna 0.6)', () => {
+    const senna = { windupFraction: 0.3125, windupModifier: 0.6, baseWindup: 0.5 };
+    expect(windupTime(senna, 0.625)).toBeCloseTo(0.5, 9);
+    // At 1.25 attacks/s: 0.5 + (0.25 − 0.5) × 0.6 = 0.35 (0.25 without the modifier).
+    expect(windupTime(senna, 1.25)).toBeCloseTo(0.35, 9);
+    expect(windupTime({ windupFraction: 0.3125 }, 1.25)).toBeCloseTo(0.25, 9);
   });
 
   it('attackSpeedCap lifts the 3.003 attacks/s cap', () => {

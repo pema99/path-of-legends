@@ -6,14 +6,18 @@ type RankKit = Pick<ChampionKit, 'ranks' | 'abilities'> | undefined;
 const DEFAULT_ULT_LEVELS = [6, 11, 16];
 const maxRankOf = (kit: RankKit, slot: AbilitySlot) => kit?.abilities[slot].maxRank ?? (slot === 'R' ? 3 : 5);
 
-/** Highest rank a basic ability can have at a level: one rank per two levels, up to its max. */
-export const maxBasicRank = (level: number, maxRank = 5) => Math.min(maxRank, Math.floor((level + 1) / 2));
+/**
+ * Highest rank a basic ability can have at a level: one rank per two levels, up to its max.
+ * Kits with no R to rank (Aphelios) may also rank one up at levels 2 and 3: rank 6 at level 9.
+ */
+export const maxBasicRank = (level: number, maxRank = 5, kit?: RankKit) =>
+  Math.min(maxRank, kit?.ranks?.fastBasicRanks && level <= 3 ? level : Math.floor((level + (kit?.ranks?.fastBasicRanks ? 3 : 1)) / 2));
 export const maxUltRank = (level: number, kit?: RankKit) =>
   kit?.ranks?.ultIsBasic
-    ? maxBasicRank(level, maxRankOf(kit, 'R'))
+    ? maxBasicRank(level, maxRankOf(kit, 'R'), kit)
     : Math.min(maxRankOf(kit, 'R'), (kit?.ranks?.ultLevels ?? DEFAULT_ULT_LEVELS).filter((l) => level >= l).length);
 export const maxRank = (level: number, slot: AbilitySlot, kit?: RankKit) =>
-  slot === 'R' ? maxUltRank(level, kit) : maxBasicRank(level, maxRankOf(kit, slot));
+  slot === 'R' ? maxUltRank(level, kit) : maxBasicRank(level, maxRankOf(kit, slot), kit);
 
 /** Skill points spent (R ranks are free for some kits, or only the first few). */
 const points = (ranks: Record<AbilitySlot, number>, kit: RankKit) =>
@@ -46,7 +50,7 @@ export function autoRanks(level: number, maxOrder: AbilitySlot[], kit?: RankKit)
       r[maxOrder[l - 1]]++;
       continue;
     }
-    const s = maxOrder.find((s) => r[s] < maxBasicRank(l, maxRankOf(kit, s)));
+    const s = maxOrder.find((s) => r[s] < maxBasicRank(l, maxRankOf(kit, s), kit));
     if (s) r[s]++;
   }
   return r;

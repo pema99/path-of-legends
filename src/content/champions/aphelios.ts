@@ -379,7 +379,7 @@ const qLine = (s: StatSheet) => [
 export const aphelios: ChampionKit = {
   key: 'Aphelios',
   // No ability points: Q/W/E ranks are the stat points; R ranks up by itself at 6/11/16.
-  ranks: { freeUlt: true },
+  ranks: { freeUlt: true, fastBasicRanks: true },
   effect,
   passive: {
     name: 'The Hitman and the Seer',

@@ -1,3 +1,5 @@
+import { kits } from '.';
+import { maxRank, rankIssues } from '../../model/ranks';
 import { describe, expect, it } from 'vitest';
 import { bonus } from '../../engine/types';
 import { defaultInput } from '../../model/defaults';
@@ -61,5 +63,15 @@ describe('Aphelios kit', () => {
     // The first attack lands before the R attack (0.3 s after the blast); the second has 6 chakrams.
     const ev = run(input(['R', 'AA', 'AA'], { mainWeapon: 'crescendum' }));
     expect(row(ev, 'Basic Attack')!.raw).toBeCloseTo(ev.sheet.total.ad * (1 + 1.735), 6);
+  });
+});
+
+describe("Aphelios stat points", () => {
+  it('a stat can reach rank 6 at level 9 (points at 1, 2, 3, 5, 7, 9; wiki)', () => {
+    const kit = kits.Aphelios;
+    expect([1, 2, 3, 4, 5, 7, 9, 11].map((l) => maxRank(l, 'Q', kit))).toEqual([1, 2, 3, 3, 4, 5, 6, 6]);
+    expect(rankIssues(9, { Q: 6, W: 2, E: 1, R: 1 }, kit)).toEqual([]);
+    // Other champions: rank 5 at level 9.
+    expect(maxRank(9, 'Q', kits.Annie)).toBe(5);
   });
 });

@@ -21,6 +21,8 @@ const Q_BASE = [30, 55, 80, 105, 130];
 const Q_BONUS_AD = 0.6;
 const Q_CD = 15;
 const Q_CAST = 0.4; // 80% of the attack windup (0.4 s at base attack speed)
+/** Piercing Darkness cast time: 80% of Senna's current windup (wiki; her windup modifier is 0.6). */
+const qCast = (sim?: SimApi) => (sim ? 0.8 * sim.attackWindup() : Q_CAST);
 const Q_CDR_PER_ATTACK = 1;
 
 const W_BASE = [70, 110, 150, 190, 230];
@@ -175,10 +177,11 @@ export const senna: ChampionKit = {
       maxRank: 5,
       targetsEnemy: true,
       cooldown: () => Q_CD,
-      lockout: () => Q_CAST,
+      lockout: (_rank, _sheet, sim) => qCast(sim),
       cast(sim, rank) {
-        sim.schedule(Q_CAST, () => {
-          sim.strike(hit(ID, 'Q', 'Q · Piercing Darkness', 'physical', qDamage(rank, sim.sheet), ['ability', 'aoe']), { isAttack: false });
+        sim.schedule(qCast(sim), () => {
+          // Applies on-attack and on-hit effects to its target (wiki), so it counts as an attack.
+          sim.strike(hit(ID, 'Q', 'Q · Piercing Darkness', 'physical', qDamage(rank, sim.sheet), ['ability', 'aoe']));
         });
       },
       describe(rank, sheet) {

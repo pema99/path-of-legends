@@ -25,7 +25,7 @@
  * Per-action damage comes from the simulator, so every item/rune behavior is respected
  * without a second hand-written formula per effect.
  */
-import { Simulator, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
+import { Simulator, windupTime, type BreakdownRow, type SimConfig, type SimResult } from '../engine/sim';
 import { isItemAction, type AbilitySlot, type ActionId, type ItemActionId } from '../engine/types';
 
 /** Mid-combat start time: well past every in-combat ramp. */
@@ -192,7 +192,7 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     // a cast starting u seconds into an attack cycle of period P (after the windup w) delays
     // the next attack by max(0, u + L − P). Averaged over u uniform in [w, P].
     const period = 1 / auto.aps;
-    const span = Math.max(1e-6, period * (1 - cfg.windupFraction));
+    const span = Math.max(1e-6, period - windupTime(cfg, auto.aps));
     const lost = (L: number) => (L >= span ? L - span / 2 : (L * L) / (2 * span));
     let busy = 0;
     for (const a of casts) if (rates.has(a)) busy += lost(lockoutOf(cfg, a)) * rates.get(a)!;
