@@ -296,7 +296,7 @@ function eclipseStack(sim: SimApi) {
     raw: (sim.isMelee ? 0.08 : 0.05) * sim.target.maxHp,
     tags: ITEM_PROC,
   });
-  // The shield; with the eHP option on it's already part of eHP, so eHP + sustain skips it.
+  // The shield; with the eHP option on it's already part of eHP, so eHP+ skips it.
   const ad = bonus(sim.sheet, 'ad');
   sim.shield(sim.isMelee ? 150 + 0.4 * ad : 75 + 0.2 * ad, { source: 'Eclipse', effectId: ECLIPSE, inEhp: sim.opt<boolean>(ECLIPSE, 'shield') });
 }

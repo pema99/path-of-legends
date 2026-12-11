@@ -174,10 +174,10 @@ so Liandry's never needs to know about Tahm Kench.
 A metric is an **expression** over metric variables (`model/metrics.ts`,
 `model/metricExpr.ts`): `combo`, `dps * ehp`, `pow(combo, 0.6) * pow(ehp, 0.4)`,
 `sehp + 2 * allyHps`, `armor + mr`. Presets are just named expressions (Combo, DPS, eHP,
-eHP + sustain, Healing & shielding / s, DPS × eHP, Combo × eHP). **Per gold** divides any
+eHP+ (with sustain), Healing & shielding / s, DPS × eHP, Combo × eHP). **Per gold** divides any
 metric by build cost (× 1000).
 
-- **Variables.** Results: `combo`, `dps`, `ehp`, `sehp` (eHP + sustain), `hps` /
+- **Variables.** Results: `combo`, `dps`, `ehp`, `sehp` (eHP+ with sustain), `hps` /
   `selfHps` / `allyHps` (healing and shielding per second in the DPS rotation),
   `comboHeal` (healing and shielding in the combo). Stats: every stat-sheet key (`ap`,
   `armor`, `mr`, `moveSpeed`…), `aps` (attacks per second) and `ms` (final movement speed
@@ -203,7 +203,7 @@ metric by build cost (× 1000).
   Conqueror, Fleet Footwork, Taste of Blood, Font of Life (self and ally), Sundered Sky, Dusk and
   Dawn, Eclipse, Redemption (ally), Tahm Kench's Tongue Lash and Devour on an ally. Other kits'
   heals are not wired yet.
-- **eHP + sustain** = eHP with the health pool raised by your own healing and shielding per
+- **eHP+ (with sustain)** = eHP with the health pool raised by your own healing and shielding per
   second (DPS rotation) × the fight length setting: each restored point of health is worth
   eHP / pool. Shields already counted as eHP defense contributions (Eclipse with its eHP
   option on) are marked `inEhp` and left out, so they aren't counted twice.

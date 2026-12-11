@@ -25,7 +25,7 @@ export interface Evaluation {
   effects: Effect[];
   target: TargetProfile;
   cost: number;
-  /** Seconds of healing and shielding that count toward eHP + sustain (setting). */
+  /** Seconds of healing and shielding that count toward eHP+ (setting). */
   fightLength: number;
   combo?: SimResult;
   /** Long-run DPS of the priority rotation. */

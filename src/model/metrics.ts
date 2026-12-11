@@ -52,7 +52,7 @@ export const METRIC_VARS: MetricVar[] = [
     // eHP with the health pool raised by your own healing and shielding over the fight length
     // (rotation rate × seconds): each restored point of health is worth eHP / pool.
     id: 'sehp',
-    label: 'eHP + sustain',
+    label: 'eHP+ (with sustain)',
     short: 'eHP+',
     digits: 0,
     want: { ehp: true, dps: true },
@@ -123,7 +123,7 @@ export const PRESETS: { id: MetricId; label: string; short: string }[] = [
   { id: 'combo', label: 'Combo damage', short: 'Combo' },
   { id: 'dps', label: 'DPS', short: 'DPS' },
   { id: 'ehp', label: 'eHP', short: 'eHP' },
-  { id: 'sehp', label: 'eHP + sustain', short: 'eHP+' },
+  { id: 'sehp', label: 'eHP+ (with sustain)', short: 'eHP+' },
   { id: 'hps', label: 'Healing & shielding / s', short: 'HPS' },
   { id: 'dps * ehp', label: 'DPS × eHP', short: 'DPS × eHP' },
   { id: 'combo * ehp', label: 'Combo × eHP', short: 'Combo × eHP' },
