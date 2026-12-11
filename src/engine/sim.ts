@@ -135,7 +135,7 @@ export interface SimResult {
   steps?: (number | null)[];
   /** Combo runs: an action's cooldown after its last cast (haste and refunds applied), 0 if never cast. */
   cooldownOf?(action: ActionId): number;
-  /** Steady-state runs with `flatWindows`: unweighted totals over each. */
+  /** Steady-state runs with `flatWindows`: totals over each (weight 1, fading out at the end). */
   flat?: { total: number; breakdown: BreakdownRow[] }[];
 }
 
@@ -339,13 +339,16 @@ class TaperedWindow {
   // Weight of the most recent hit time (an attack and its on-hits land together).
   private lastTime = NaN;
   private lastWeight = 0;
-  /** Extra, unweighted windows recorded alongside (`runSteadyState`'s `flatWindows`). */
+  /** Extra windows recorded alongside (`runSteadyState`'s `flatWindows`). */
   flat: TaperedWindow[] | null = null;
   constructor(
     readonly from: number,
     readonly to: number,
-    /** Every hit weighs 1 (a hard-edged window). */
-    private readonly unweighted = false,
+    /**
+     * A flat window instead of the Hann taper: every hit weighs 1, except over the last `fade`
+     * seconds, where the weight falls to 0 along cos² (no hard edge at the end).
+     */
+    private readonly flatFade?: number,
   ) {
     this.span = to - from;
   }
@@ -371,7 +374,12 @@ class TaperedWindow {
     this.breakdown.addRestore(type, r, w * amount, w);
   }
   private weight(time: number) {
-    if (this.unweighted) return 1;
+    if (this.flatFade !== undefined) {
+      const left = this.to - time;
+      if (left >= this.flatFade) return 1;
+      const s = Math.sin((Math.PI / 2) * (left / this.flatFade));
+      return s * s;
+    }
     if (time !== this.lastTime) {
       const s = Math.sin((Math.PI * (time - this.from)) / this.span);
       this.lastWeight = s * s;
@@ -381,7 +389,7 @@ class TaperedWindow {
   }
   /** ∫ sin² over the span = span / 2: the window's effective duration. */
   get duration() {
-    return this.unweighted ? this.span : this.span / 2;
+    return this.flatFade !== undefined ? this.span - this.flatFade / 2 : this.span / 2;
   }
 }
 
@@ -1140,7 +1148,7 @@ export class Simulator implements SimApi {
    */
   runSteadyState(
     priority: ActionId[],
-    opts: { warmup?: number; minWindow?: number; maxHorizon?: number; flatWindows?: { from: number; to: number }[] } = {},
+    opts: { warmup?: number; minWindow?: number; maxHorizon?: number; flatWindows?: { from: number; to: number; fade?: number }[] } = {},
   ): SimResult {
     const warmup = opts.warmup ?? 5;
     const rotation = priority.map((a) => this.action(a)).filter((a): a is Action => !!a);
@@ -1157,7 +1165,7 @@ export class Simulator implements SimApi {
     this.combatEnd = horizon;
     const window = (this.window = new TaperedWindow(warmup, horizon));
     // Also unweighted totals over sub-intervals (Analytical mode's long-cooldown term).
-    const flat = opts.flatWindows ? (window.flat = opts.flatWindows.map((w) => new TaperedWindow(w.from, w.to, true))) : null;
+    const flat = opts.flatWindows ? (window.flat = opts.flatWindows.map((w) => new TaperedWindow(w.from, w.to, w.fade ?? 0))) : null;
     this.target.healthMode = this.cfg.setting('dpsTargetHealth') === 'frozen' ? 'frozen' : 'respawn';
 
     let guard = 0;

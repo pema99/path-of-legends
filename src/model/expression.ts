@@ -96,6 +96,8 @@ const LONG_COOLDOWN = 30;
 /** Blocks at the end of the long-cooldown run that tell a persisting effect, and the share of base damage it adds. */
 const TAIL = 10;
 const PERSIST_SHARE = 0.05;
+/** The long-cooldown term's window fades out over its last seconds (see `expressionDps`). */
+const FADE = 10;
 /** A cooldown that doesn't end within the run. */
 const NEVER = 1e9;
 
@@ -123,15 +125,16 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     return false;
   });
   // Each long-cooldown action: cast once, alone, right at the start of the window. What it adds
-  // over the base run (its own damage, buffs on the attacks and spells after it), unweighted from
-  // the cast until its cooldown (at most the window), counts once per cooldown. An effect still
-  // going at the end of a window shorter than the cooldown (Ragnarok kept up by attacks, Dragon
-  // Form by Fury) runs on at its rate over the last 20 s.
+  // over the base run (its own damage, buffs on the attacks and spells after it), weighted 1 from
+  // the cast until its cooldown (at most the window) and fading out over the last 10 s (the cast
+  // shifts the rotation; a hard edge would count whichever hits the shift pushes across it),
+  // counts once per cooldown. An effect still going at the end (Ragnarok kept up by attacks,
+  // Dragon Form by Fury) runs on at its rate over the last 20 s, to the cooldown.
   const plans = longOnes.map((l) => {
     const span = Math.min(SHORT_WINDOW, l.cooldown);
     const end = WARMUP + span;
     const windows = [
-      { from: WARMUP - 1e-6, to: end },
+      { from: WARMUP - 1e-6, to: end, fade: FADE },
       { from: end - 2 * TAIL, to: end - TAIL },
       { from: end - TAIL, to: end },
     ];
@@ -149,8 +152,8 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
     // Persisting: both of the last two 10 s blocks gain a clear share of the base damage. A phase
     // shift between the two runs moves damage from one block to the other, so it can't pass both.
     const gain = Math.min(tail1.total - baseTail1.total, tail2.total - baseTail2.total);
-    if (p.cooldown > p.span && gain > PERSIST_SHARE * base.dps * TAIL) {
-      const scale = (p.cooldown - p.span) / (2 * TAIL) / p.cooldown;
+    if (gain > PERSIST_SHARE * base.dps * TAIL) {
+      const scale = (p.cooldown - p.span + FADE / 2) / (2 * TAIL) / p.cooldown;
       for (const [w, b] of [[tail1, baseTail1], [tail2, baseTail2]])
         parts.push({ rows: w.breakdown, scale }, { rows: b.breakdown, scale: -scale });
     }
