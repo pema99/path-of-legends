@@ -34,6 +34,9 @@ describe('Kayn', () => {
     const hp = ev.target.maxHealth;
     expect(row(ev, 'Q · Reaping Slash (dash)')!.raw).toBeCloseTo(0.65 * ev.sheet.total.ad + (0.06 + 0.035 * 0.25) * hp, 6);
     expect(row(ev, 'R · Umbral Trespass')!.raw).toBeCloseTo((0.15 + 0.1 * 0.25) * hp, 6);
+    // Umbral Trespass heals 75% of its raw damage, on top of the passive's 25% of damage dealt.
+    const r = ev.combo!.breakdown.find((b) => b.type === 'heal' && b.slot === 'R')!;
+    expect(r.total).toBeCloseTo(0.75 * (0.15 + 0.1 * 0.25) * hp, 6);
   });
 
   it('Umbral Trespass needs a recent hit on the target', () => {

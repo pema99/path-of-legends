@@ -44,6 +44,7 @@ const R_BAD = 1.5;
 const R_CD = [120, 100, 80];
 const R_DARKIN_PCT = 0.15;
 const R_DARKIN_PCT_BAD = 0.001; // game data: 0.1% per bonus AD (10% per 100)
+const R_DARKIN_HEAL = 0.75; // SlayerHealPercent
 const R_MARK = 3.15; // castable on champions Kayn damaged in the last 3.15 s
 // 0.1 s cast + 0.25 s dash + 0.5 s before the channel + earliest recast + ~0.5 s emerge delay.
 const R_TOTAL = 1.5;
@@ -233,13 +234,15 @@ export const kayn: ChampionKit = {
           if (f === 'assassin') sim.state(kaynState).assReady = true;
           const raw = f === 'darkin' ? rDarkinPct(sim.sheet) * sim.target.maxHp : rBase(rank, sim.sheet);
           sim.deal(hit(ID, 'R', 'R · Umbral Trespass', 'physical', raw));
+          // Darkin: also heals 75% of that max-health damage (before mitigation).
+          if (f === 'darkin') heal(sim, 'Kayn', 'R', 'R · Umbral Trespass', R_DARKIN_HEAL * raw);
         });
       },
       describe(rank, sheet, target) {
         const pct = rDarkinPct(sheet);
         return [
           `Physical damage: ${fmt(rBase(rank, sheet))}`,
-          `Rhaast: ${fmt(pct * 100, 1)}% max HP = ${fmt(pct * target.maxHealth)} physical`,
+          `Rhaast: ${fmt(pct * 100, 1)}% max HP = ${fmt(pct * target.maxHealth)} physical; heals ${fmt(R_DARKIN_HEAL * pct * target.maxHealth)}`,
           'Needs a champion Kayn damaged in the last 3.15 s.',
         ];
       },
