@@ -29,7 +29,7 @@ const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + 0.75 *
 const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + 0.8 * s.total.ap;
 const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + 1.2 * s.total.ap;
 const wShield = (rank: number, s: StatSheet) =>
-  (rankValue(W_SHIELD, rank) + 0.4 * s.total.ap) * (1 + s.total.healShieldPower / 100);
+  (rankValue(W_SHIELD, rank) + 0.4 * s.total.ap);
 
 /** A damaging spell hit: mark the target with Illumination (refreshing it). */
 const illuminate = (sim: SimApi) => sim.target.setStacks(ILLUM, 1, ILLUM_DURATION);

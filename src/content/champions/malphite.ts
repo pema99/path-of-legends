@@ -28,7 +28,7 @@ const R_DASH = 0.4;
 
 /** Granite Shield recharge: 8 / 7 / 6 s at levels 1 / 7 / 13. */
 const shieldCooldown = (level: number) => 8 - (level >= 7 ? 1 : 0) - (level >= 13 ? 1 : 0);
-const graniteShield = (s: StatSheet) => SHIELD_PCT * s.total.health * (1 + s.total.healShieldPower / 100);
+const graniteShield = (s: StatSheet) => SHIELD_PCT * s.total.health;
 
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + 0.6 * s.total.ap;
 const wBonus = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + 0.2 * s.total.ap + 0.15 * s.total.armor;

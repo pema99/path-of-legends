@@ -76,7 +76,7 @@ export const resolve: Record<number, RuneBehavior> = {
       if (!ctx.opt<boolean>('inEhp')) return undefined;
       const s = ctx.sheet;
       const shield =
-        (byLevel(40, 150, s.level) + 0.2 * s.total.ap + 0.06 * bonus(s, 'health')) * (1 + s.total.healShieldPower / 100);
+        (byLevel(40, 150, s.level) + 0.2 * s.total.ap + 0.06 * bonus(s, 'health'));
       return { shield, describe: () => [`Guardian: ${fmt(shield)} shield`] };
     },
   },

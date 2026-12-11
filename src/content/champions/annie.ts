@@ -166,7 +166,7 @@ const effect: Effect = {
   defense(ctx) {
     const rank = ctx.rank('E');
     if (!ctx.opt<boolean>('eShield') || rank <= 0) return undefined;
-    const shield = eShield(rank, ctx.sheet) * (1 + ctx.sheet.total.healShieldPower / 100);
+    const shield = eShield(rank, ctx.sheet);
     return { shield, describe: () => [`Molten Shield: ${fmt(shield)} shield`] };
   },
 };
@@ -255,7 +255,7 @@ export const annie: ChampionKit = {
       },
       describe(rank, sheet) {
         return [
-          `Shield: ${fmt(eShield(rank, sheet) * (1 + sheet.total.healShieldPower / 100))} for 3 s`,
+          `Shield: ${fmt(eShield(rank, sheet))} for 3 s`,
           `Damage to attackers: ${fmt(eReflect(rank, sheet))} magic`,
           'Adds a Pyromania stack.',
         ];

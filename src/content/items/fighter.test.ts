@@ -248,3 +248,4 @@ describe('fighter items: registration', () => {
     expect(itemInfo.get(6697)?.status).toBe('modeled'); // Hubris: Eminence is now a setting
   });
 });
+

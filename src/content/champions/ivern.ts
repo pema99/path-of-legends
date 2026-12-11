@@ -36,7 +36,7 @@ const SMASH_CD = 3;
 
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + 0.8 * s.total.ap;
 const wBolt = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + 0.3 * s.total.ap;
-const eShield = (rank: number, s: StatSheet) => (rankValue(E_SHIELD, rank) + 0.6 * s.total.ap) * (1 + s.total.healShieldPower / 100);
+const eShield = (rank: number, s: StatSheet) => (rankValue(E_SHIELD, rank) + 0.6 * s.total.ap);
 const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + 0.8 * s.total.ap;
 export const daisyAttack = (rank: number, s: StatSheet) => rankValue(DAISY_AD, rank) + 0.15 * s.total.ap;
 export const daisySmash = (rank: number, s: StatSheet) => rankValue(SMASH_BASE, rank) + 0.5 * s.total.ap;

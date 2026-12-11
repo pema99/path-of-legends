@@ -40,7 +40,7 @@ export const tailwind = (s: StatSheet) => TAILWIND_RATIO * Math.max(0, bonusMove
 export const qDamage = (rank: number, s: StatSheet, charge: number) =>
   rankValue(Q_MIN, rank) + 0.5 * s.total.ap + Math.min(Q_MAX_CHARGE, Math.max(0, charge)) * (rankValue(Q_PER_SECOND, rank) + 0.1 * s.total.ap);
 const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + 0.5 * s.total.ap + tailwind(s);
-const eShield = (rank: number, s: StatSheet) => (rankValue(E_SHIELD, rank) + 0.55 * s.total.ap) * (1 + s.total.healShieldPower / 100);
+const eShield = (rank: number, s: StatSheet) => (rankValue(E_SHIELD, rank) + 0.55 * s.total.ap);
 const eAD = (rank: number, s: StatSheet) => rankValue(E_AD, rank) + 0.1 * s.total.ap;
 
 const qCharge = (sim: SimApi) => Math.min(Q_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'qCharge')));

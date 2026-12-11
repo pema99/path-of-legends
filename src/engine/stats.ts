@@ -152,6 +152,7 @@ export const STAT_LABELS: Record<StatKey, string> = {
   omnivamp: 'Omnivamp %',
   tenacity: 'Tenacity %',
   healShieldPower: 'Heal & Shield Power %',
+  shieldReceived: 'Shielding Received %',
   itemHaste: 'Item Haste',
   goldPer10: 'Gold / 10s',
   adaptiveForce: 'Adaptive Force',

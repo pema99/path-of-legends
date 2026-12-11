@@ -17,6 +17,13 @@ export const warmogs: ItemBehavior = {
   ],
 };
 
+// Spirit Visage. Boundless Vitality: "Increases all healing and shielding received by 25%."
+export const spiritVisage: ItemBehavior = {
+  id: 3065,
+  notes: ['The healing part is not part of any metric; the shielding part strengthens every self-shield in eHP.'],
+  modifiers: () => [{ stat: 'shieldReceived', op: 'add', value: 25, kind: 'item' }],
+};
+
 // Magebane: "gain a shield that absorbs magic damage equal to 15% of maximum health"
 export const kaenicRookern: ItemBehavior = {
   id: 2504,
@@ -105,7 +112,6 @@ const statsComplete = (id: number, note?: string): ItemBehavior => ({
 
 export const statsCompleteItems: ItemBehavior[] = [
   statsComplete(3075, 'Thorns reflect damage is not part of any metric (it needs incoming attacks).'),
-  statsComplete(3065, 'Healing/shielding amplification is not part of any metric yet.'),
   statsComplete(3143, 'Critical strike damage reduction and the active slow are not modeled.'),
   statsComplete(3110, 'Attack speed slow aura is not modeled.'),
   statsComplete(3135),

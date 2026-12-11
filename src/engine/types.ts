@@ -30,6 +30,7 @@ export const STAT_KEYS = [
   'omnivamp',
   'tenacity',
   'healShieldPower',
+  'shieldReceived', // % more shielding received (Spirit Visage)
   'itemHaste',
   'goldPer10',
   'attackSpeedCap', // attacks per second allowed above the 2.5 cap (Jinx passive, Kalista...)

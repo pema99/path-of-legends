@@ -70,10 +70,13 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
   let extraArmor = 0;
   let extraMr = 0;
   const keep = { physical: 1, magic: 1, true: 1, all: 1 };
+  // Every self-shield (kit, item, rune) is strengthened by heal and shield power and by
+  // "shielding received" (Spirit Visage), applied once here rather than per effect.
+  const shieldMult = (1 + sheet.total.healShieldPower / 100) * (1 + sheet.total.shieldReceived / 100);
   for (const c of contributions) {
-    shield += c.shield ?? 0;
-    magicShield += c.magicShield ?? 0;
-    physicalShield += c.physicalShield ?? 0;
+    shield += (c.shield ?? 0) * shieldMult;
+    magicShield += (c.magicShield ?? 0) * shieldMult;
+    physicalShield += (c.physicalShield ?? 0) * shieldMult;
     extraArmor += c.armor ?? 0;
     extraMr += c.mr ?? 0;
     if (c.healthPoolMultiplier) poolMult *= 1 + c.healthPoolMultiplier;

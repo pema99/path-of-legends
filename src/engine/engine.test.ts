@@ -275,3 +275,20 @@ describe('target dummy', () => {
     expect(basic.total).toBeGreaterThanOrEqual(basic.raw - 1e-6); // no mitigation (amps from items still apply)
   });
 });
+
+describe('shield strength (audit)', () => {
+  it('every self-shield is multiplied by heal & shield power and shielding received (Spirit Visage)', () => {
+    const s = baseSheet(tahm.stats, 11, 'ap');
+    const settings = { physicalPct: 50, magicPct: 50, truePct: 0, enemyLethality: 0, enemyArmorPenPct: 0, enemyMagicPenFlat: 0, enemyMagicPenPct: 0 };
+    expect(computeEhp(s, [{ shield: 100 }], settings).shield).toBeCloseTo(100, 6);
+    s.total.shieldReceived = 25;
+    s.total.healShieldPower = 20;
+    expect(computeEhp(s, [{ shield: 100, magicShield: 10 }], settings).shield).toBeCloseTo(100 * 1.25 * 1.2, 6);
+  });
+
+  it('Spirit Visage adds 25% shielding received', () => {
+    const input = defaultInput();
+    input.items = [3065];
+    expect(evaluate(input, {}).sheet.total.shieldReceived).toBe(25);
+  });
+});
