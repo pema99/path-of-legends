@@ -3,7 +3,7 @@
  * the League Wiki (V26.23).
  */
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
-import { byLevel, fmt, rankValue } from '../util';
+import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Vi';
@@ -71,12 +71,17 @@ function updateCharges(sim: SimApi, rank: number) {
 
 /** Add a Denting Blows stack; the third consumes them all. Returns the proc's damage, if any. */
 const blastState = simState(() => ({ readyAt: 0 }));
+/** Blast Shield cooldown: 16 s at level 1, −0.5 s per level to 12 s at 9 (wiki). */
+export const blastCooldown = (level: number) => 16.5 - 0.5 * Math.min(9, level);
+const P_SHIELD_REFUND = 4;
 
 function dent(sim: SimApi) {
   const rank = sim.rank('W');
   if (rank <= 0) return undefined;
   if (sim.target.addStacks(W_STACKS, 1, 3, W_DURATION) < 3) return undefined;
   sim.target.clearStacks(W_STACKS);
+  // Consuming the stacks takes 4 s off Blast Shield's cooldown.
+  sim.state(blastState).readyAt -= P_SHIELD_REFUND;
   // The armor reduction applies after the triggering damage.
   sim.schedule(0, () => sim.target.setDebuff(W_SHRED_DEBUFF, W_DURATION));
   sim.setBuff(W_AS_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Denting Blows' }], W_DURATION);
@@ -106,7 +111,7 @@ const effect: Effect = {
       type: 'boolean',
       default: true,
       affects: ['ehp'],
-      help: 'Hitting an ability grants a shield of 10% max health (16–12 s cooldown).',
+      help: 'Hitting an ability grants a shield of 10% max health (16–12 s cooldown, −4 s per Denting Blows proc).',
     },
   ],
   notes: ['Vault Breaker’s cooldown is counted from the start of the charge; the charge blocks attacks and abilities.'],
@@ -115,7 +120,7 @@ const effect: Effect = {
       if (d.effectId !== ID || !d.tags.includes('ability')) return;
       const s = sim.state(blastState);
       if (sim.t < s.readyAt) return;
-      s.readyAt = sim.t + byLevel(16, 12, sim.level);
+      s.readyAt = sim.t + blastCooldown(sim.level);
       shield(sim, 'Vi', 'P', 'P · Blast Shield', P_SHIELD * sim.sheet.total.health, { inEhp: sim.opt<boolean>(ID, 'blastShield') });
     },
     onAttack(sim, h) {

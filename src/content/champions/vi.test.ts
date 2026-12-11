@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultInput } from '../../model/defaults';
 import { evaluate } from '../../model/evaluate';
 import type { CalcInput } from '../../model/types';
+import { blastCooldown } from './vi';
 
 /** Level 18 Vi, max ranks, no items/runes/shards: no bonus AD, no crit. */
 function input(combo: string[], opts: Record<string, unknown> = {}): CalcInput {
@@ -46,6 +47,13 @@ describe('Vi kit', () => {
     const casts = ch.combo!.timeline.filter((x) => x.action === 'E').map((x) => x.t);
     expect(casts[1]).toBeLessThan(3);
     expect(casts[2]).toBeGreaterThanOrEqual(8 - 1e-9);
+  });
+
+  it('Blast Shield cooldown: 16 s at level 1, 12 s from level 9', () => {
+    expect(blastCooldown(1)).toBe(16);
+    expect(blastCooldown(5)).toBe(14);
+    expect(blastCooldown(9)).toBe(12);
+    expect(blastCooldown(18)).toBe(12);
   });
 
   it('Blast Shield: 10% max health shield in eHP', () => {
