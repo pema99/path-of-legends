@@ -12,6 +12,8 @@ interface Job {
   task: WorkerTask;
   onProgress: (done: number, total: number) => void;
   resolve: (r: unknown) => void;
+  /** Already re-run once after its worker failed. */
+  retried?: boolean;
 }
 
 const CANCELLED = { results: [], evaluated: 0, method: 'exhaustive', error: 'Cancelled' } as const;
@@ -21,6 +23,8 @@ class WorkerPool {
   private workers: { w: Worker; busy: Job | null }[] = [];
   private queue: Job[] = [];
   private nextId = 1;
+  /** Workers lost to errors; past a few, stop replacing them (the script itself is broken). */
+  private failures = 0;
   constructor(readonly size: number) {}
 
   private ensure() {
@@ -38,6 +42,26 @@ class WorkerPool {
           this.pump();
         }
       };
+      // A worker that fails to load or crashes would otherwise leave its job waiting forever:
+      // replace it and re-run the job once.
+      const fail = (reason: string) => {
+        console.warn(`[workerPool] worker failed: ${reason}`);
+        w.terminate();
+        this.workers = this.workers.filter((s) => s !== slot);
+        const job = slot.busy;
+        slot.busy = null;
+        if (job && !job.retried && this.failures < 5) {
+          job.retried = true;
+          this.queue.unshift(job);
+        } else job?.resolve({ ...CANCELLED, error: `Worker failed: ${reason}` });
+        if (++this.failures <= 5) this.ensure();
+        this.pump();
+      };
+      w.onerror = (e) => {
+        e.preventDefault();
+        fail(e.message || 'could not start');
+      };
+      w.onmessageerror = () => fail('unreadable message');
       this.workers.push(slot);
     }
   }

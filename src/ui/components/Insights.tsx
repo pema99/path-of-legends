@@ -46,7 +46,7 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
               >
                 <div className="order-step">
                   <span className="order-n">{i + 1}</span>
-                  <ItemIcon id={s.item} size={40} />
+                  <ItemIcon id={s.item} size={52} />
                   <span className="num small dim">{fmt(s.gold / 1000, 1)}k</span>
                 </div>
               </Tip>
@@ -54,7 +54,7 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
           })}
         </div>
         {!inOrder && gain > 0.05 && (
-          <span className="small">
+          <span className="small order-note">
             <span className="num" style={{ color: 'var(--teal)' }}>{fmt(gain, 1)}%</span> better than current order
           </span>
         )}

@@ -342,10 +342,13 @@ table.t.fixed td { overflow: hidden; }
 /* ------------------------------------------------------------ build order, rune search */
 .btn.on { border-color: var(--gold); color: var(--gold-2); }
 .build-order { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); transition: opacity 0.15s; }
-.order-steps { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.order-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.order-step:not(:last-child)::after { content: '›'; position: absolute; right: -15px; top: 10px; color: var(--ink-3); font-size: 18px; }
-.order-n { position: absolute; left: -6px; top: -6px; z-index: 1; min-width: 17px; height: 17px; border-radius: 9px; background: var(--gold); color: #10151d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.order-steps { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.order-step { position: relative; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+/* Steps line up with the item slots above (52 px, 10 px apart); text and button centered on the icons. */
+.build-order > .row { align-items: flex-start; }
+.build-order .order-note { line-height: 52px; }
+.build-order .btn { margin-top: 13px; }
+.order-n { position: absolute; left: 9px; top: 3px; z-index: 1; min-width: 17px; height: 17px; border-radius: 9px; background: var(--gold); color: #10151d; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 .rune-line { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rune-line img { display: block; }
 .rune-sep { width: 1px; height: 18px; background: var(--line-2); margin: 0 4px; }
@@ -364,3 +367,8 @@ table.t.fixed td { overflow: hidden; }
 }
 .share-btn:hover { color: var(--gold-2); border-color: var(--line-2); }
 .share-btn.done { color: var(--teal); }
+/* Narrow windows: the rune editor's primary / secondary / shards sections stack. */
+@media (max-width: 860px) {
+  .rune-editor { flex-direction: column; align-items: center; width: 100%; }
+  .rune-editor > .rune-divider { border-left: none; border-top: 1px solid var(--line); align-self: stretch; }
+}
