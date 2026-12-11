@@ -184,22 +184,27 @@ function EhpConfig({ sustain }: { sustain?: boolean }) {
           />
         )}
         <div className="pen-grid small">
-          <span className="dmg-physical">Armor pen</span>
-          <NumberInput value={ehp.enemyLethality} min={0} max={200} width={52} onChange={(v) => setEhp({ enemyLethality: v })} />
-          <span className="dim">lethality</span>
-          <NumberInput value={ehp.enemyArmorPenPct} min={0} max={100} width={52} onChange={(v) => setEhp({ enemyArmorPenPct: v })} />
-          <span className="dim">%</span>
-          <span className="dmg-magic">Magic pen</span>
-          <NumberInput value={ehp.enemyMagicPenFlat} min={0} max={200} width={52} onChange={(v) => setEhp({ enemyMagicPenFlat: v })} />
-          <span className="dim">flat</span>
-          <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={52} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
-          <span className="dim">%</span>
+          <label className="pen-cell">
+            <span className="dmg-physical">Lethality</span>
+            <NumberInput value={ehp.enemyLethality} min={0} max={200} width={56} onChange={(v) => setEhp({ enemyLethality: v })} />
+          </label>
+          <label className="pen-cell">
+            <span className="dmg-physical">Armor pen %</span>
+            <NumberInput value={ehp.enemyArmorPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyArmorPenPct: v })} />
+          </label>
+          <label className="pen-cell">
+            <span className="dmg-magic">Magic pen</span>
+            <NumberInput value={ehp.enemyMagicPenFlat} min={0} max={200} width={56} onChange={(v) => setEhp({ enemyMagicPenFlat: v })} />
+          </label>
+          <label className="pen-cell">
+            <span className="dmg-magic">Magic pen %</span>
+            <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
+          </label>
           {sustain && (
-            <>
-              <span>Fight length</span>
-              <NumberInput value={Number(settingValue(input, 'fightLength'))} min={1} max={60} width={52} onChange={(v) => setSetting('fightLength', v)} />
-              <span className="dim">s</span>
-            </>
+            <label className="pen-cell">
+              <span>Fight length (s)</span>
+              <NumberInput value={Number(settingValue(input, 'fightLength'))} min={1} max={60} width={56} onChange={(v) => setSetting('fightLength', v)} />
+            </label>
           )}
         </div>
       </div>

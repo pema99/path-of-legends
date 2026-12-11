@@ -30,7 +30,7 @@ export function Options({ effect, icon }: { effect: Effect; icon: ReactNode }) {
 }
 
 export function SettingsView() {
-  const { input, setSetting, reset } = useStore();
+  const { input, setSetting } = useStore();
   const kit = kits[input.champion];
   const items = buildableItems.filter((i) => i.behavior?.options?.length);
   const runes = runeTrees
@@ -43,7 +43,10 @@ export function SettingsView() {
     <>
       <div className="grid2">
         <section className="card">
-          <header>General</header>
+          <header>
+            General<span className="spacer" />
+            <ResetButton onReset={wipeSavedState} />
+          </header>
           <div className="body">
             {GLOBAL_SETTINGS.map((s) => (
               <OptionControl key={s.id} def={s} value={settingValue(input, s.id)} onChange={(v) => setSetting(s.id, v)} />
@@ -100,26 +103,28 @@ export function SettingsView() {
         </div>
       </section>
 
-      <ResetButton onReset={reset} />
     </>
   );
+}
+
+/** Forget everything saved (builds, settings, optimizer, tabs) and start fresh, without a share link. */
+function wipeSavedState() {
+  useStore.persist.clearStorage();
+  window.location.replace(window.location.pathname);
 }
 
 function ResetButton({ onReset }: { onReset: () => void }) {
   const [armed, setArmed] = useState(false);
   return (
-    <div className="row">
-      <span className="grow" />
-      <button
-        className="btn small ghost"
-        onClick={() => {
-          if (armed) onReset();
-          setArmed(!armed);
-        }}
-        onBlur={() => setArmed(false)}
-      >
-        {armed ? 'Click again to reset everything' : 'Reset to defaults'}
-      </button>
-    </div>
+    <button
+      className={'btn small' + (armed ? ' danger' : '')}
+      onClick={() => {
+        if (armed) onReset();
+        setArmed(!armed);
+      }}
+      onBlur={() => setArmed(false)}
+    >
+      {armed ? 'Click again to reset everything' : 'Reset all settings'}
+    </button>
   );
 }

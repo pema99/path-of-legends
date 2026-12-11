@@ -82,7 +82,7 @@ export function defaultInput(): CalcInput {
         enemyMagicPenFlat: 0,
         enemyMagicPenPct: 0,
         basicPct: 50,
-        critPct: 25,
+        critPct: 50,
       },
     },
     options: {},
