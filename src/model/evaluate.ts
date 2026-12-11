@@ -125,9 +125,11 @@ export function makeEvaluator(input: CalcInput) {
   // Settings and per-effect options, resolved once.
   const settings = new Map<string, OptionValue>();
   const setting = <T extends OptionValue>(id: string) => {
-    if (!settings.has(id)) settings.set(id, settingValue(input, id));
-    return settings.get(id) as T;
+    let v = settings.get(id);
+    if (v === undefined && !settings.has(id)) settings.set(id, (v = settingValue(input, id)));
+    return v as T;
   };
+  const settingOf = (id: string) => setting(id);
   const optionCache = new Map<string, Map<string, OptionValue>>();
   const optOf = (e: Effect) => {
     let m = optionCache.get(e.id);
@@ -180,6 +182,29 @@ export function makeEvaluator(input: CalcInput) {
     return m;
   };
 
+  // Rune modifiers may depend on the items (Jack of All Trades). Those that never read the items
+  // (and have no function values, which could read them later) are kept from the first build.
+  const runeModCache = new Map<Effect, Modifier[]>();
+  const runeMods = (e: Effect, items: number[], itemStatKeys: Set<string>) => {
+    const cached = runeModCache.get(e);
+    if (cached) return cached;
+    let readsItems = false;
+    const ctx: EffectContext = {
+      ...ctxFor(e, items, itemStatKeys),
+      get itemIds() {
+        readsItems = true;
+        return items;
+      },
+      get itemStatKeys() {
+        readsItems = true;
+        return itemStatKeys;
+      },
+    };
+    const mods = e.modifiers!(ctx);
+    if (!readsItems && mods.every((m) => typeof m.value !== 'function')) runeModCache.set(e, mods);
+    return mods;
+  };
+
   /** `extraMods`: modifiers added on top of the build (stat values: "+1000 gold of AP"). */
   function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
     const itemEffects = items.map(itemEffect);
@@ -197,8 +222,7 @@ export function makeEvaluator(input: CalcInput) {
     for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
 
     for (const id of items) mods.push(...itemMods(id));
-    // Rune modifiers may depend on the items (Jack of All Trades), so they're per build.
-    for (const e of runeEffects) if (e.modifiers) mods.push(...e.modifiers(ctxFor(e, items, itemStatKeys)));
+    for (const e of runeEffects) if (e.modifiers) mods.push(...runeMods(e, items, itemStatKeys));
     if (extraMods) mods.push(...extraMods);
     const resolver = new SheetResolver(start, mods);
     const sheet = resolver.resolve([]);
@@ -223,7 +247,7 @@ export function makeEvaluator(input: CalcInput) {
       baseWindup: st.windupModifier != null ? windupFraction / st.as[0] : undefined,
       attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
-      setting: (id: string) => setting(id),
+      setting: settingOf,
       nearbyEnemies: Math.max(0, Math.round(Number(setting('nearbyEnemies')) || 0)),
     });
 

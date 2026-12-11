@@ -466,6 +466,30 @@ class ActionLog {
   }
 }
 
+/**
+ * A run's result, its timeline expanded from the action log when first read. A class rather
+ * than an object literal with a getter, which is several times slower to create.
+ */
+class RunResult implements SimResult {
+  steps?: (number | null)[];
+  cooldownOf?: (action: ActionId) => number;
+  flat?: { total: number; breakdown: BreakdownRow[] }[];
+  readonly #actions: ActionLog;
+  constructor(
+    public total: number,
+    public duration: number,
+    public dps: number,
+    public breakdown: BreakdownRow[],
+    public notes: string[],
+    actions: ActionLog,
+  ) {
+    this.#actions = actions;
+  }
+  get timeline() {
+    return this.#actions.toArray();
+  }
+}
+
 class MitigationCache {
   sheet: StatSheet | null = null;
   flatRed = 0;
@@ -1079,19 +1103,9 @@ export class Simulator implements SimApi {
   }
 
   private result(duration: number): SimResult {
-    const actions = this.actionLog;
-    const breakdown = this.breakdown.sorted();
-    return {
-      total: this.totalDamage,
-      duration,
-      dps: duration > 0 ? this.totalDamage / duration : 0,
-      breakdown,
-      get timeline() {
-        return actions.toArray();
-      },
-      notes: this.notes,
-      cooldownOf: (action) => this.effectiveCooldown(action),
-    };
+    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown.sorted(), this.notes, this.actionLog);
+    result.cooldownOf = (action) => this.effectiveCooldown(action);
+    return result;
   }
 
   // ------------------------------------------------------------ modes
@@ -1212,18 +1226,9 @@ export class Simulator implements SimApi {
     }
     this.advanceTo(horizon);
 
-    const actions = this.actionLog;
-    return {
-      total: window.total,
-      duration: window.duration,
-      dps: window.total / window.duration,
-      breakdown: window.breakdown.sorted(),
-      flat: flat?.map((f) => ({ total: f.total, breakdown: f.breakdown.sorted() })),
-      get timeline() {
-        return actions.toArray();
-      },
-      notes: this.notes,
-    };
+    const result = new RunResult(window.total, window.duration, window.total / window.duration, window.breakdown.sorted(), this.notes, this.actionLog);
+    result.flat = flat?.map((f) => ({ total: f.total, breakdown: f.breakdown.sorted() }));
+    return result;
   }
 
   /**
@@ -1276,18 +1281,8 @@ export class Simulator implements SimApi {
     }
     if (outAt === Infinity) this.advanceTo(end);
     const duration = Math.min(outAt, end) - start;
-    const actions = this.actionLog;
-    return {
-      total: this.totalDamage,
-      duration,
-      dps: duration > 0 ? this.totalDamage / duration : 0,
-      breakdown: this.breakdown.sorted(),
-      get timeline() {
-        return actions.toArray();
-      },
-      notes: this.notes,
-      outOfMana: outAt < Infinity,
-    };
+    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown.sorted(), this.notes, this.actionLog);
+    return Object.assign(result, { outOfMana: outAt < Infinity });
   }
 }
 

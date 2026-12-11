@@ -150,6 +150,9 @@ const NONE: Modifier[] = [];
  */
 export class SheetResolver {
   private readonly byStage: Map<number, Modifier[]>;
+  /** Its stages, ascending, and those with function values. */
+  private readonly stages: number[];
+  private readonly withFunctions: Set<number>;
   /** The lowest stage of `mods`, whose additions are applied up front. */
   private readonly first: number;
   /** The sheet after them. */
@@ -160,29 +163,34 @@ export class SheetResolver {
     readonly mods: Modifier[],
   ) {
     this.byStage = groupByStage(mods);
-    this.first = Math.min(...this.byStage.keys());
+    this.stages = [...this.byStage.keys()].sort((a, b) => a - b);
+    this.first = this.stages[0];
+    this.withFunctions = new Set(this.stages.filter((st) => hasFunction(this.byStage.get(st)!)));
     const sheet = cloneSheet(start);
     sheet.flatByKind = {};
-    const inStage = this.byStage.get(this.first)!;
-    if (this.first !== ADAPTIVE_STAGE) applyAdds(sheet, inStage, hasFunction(inStage) ? cloneSheet(sheet) : sheet);
+    if (this.first !== ADAPTIVE_STAGE)
+      applyAdds(sheet, this.byStage.get(this.first)!, this.withFunctions.has(this.first) ? cloneSheet(sheet) : sheet);
     this.prepared = sheet;
   }
 
   resolve(extra: Modifier[]): StatSheet {
     const extraByStage = new Map<number, Modifier[]>();
+    let stages = this.stages;
     for (const m of extra) {
       const st = defaultStage(m);
       // Below the prepared stage: it would change what was applied up front.
       if (st < this.first) return resolveSheet(this.start, [...this.mods, ...extra]);
       let list = extraByStage.get(st);
-      if (!list) extraByStage.set(st, (list = []));
+      if (!list) {
+        extraByStage.set(st, (list = []));
+        if (!this.byStage.has(st)) stages = [...stages, st].sort((a, b) => a - b);
+      }
       list.push(m);
     }
     const p = this.prepared;
     const flatByKind: StatSheet['flatByKind'] = {};
     for (const k in p.flatByKind) flatByKind[k as SourceKind] = { ...p.flatByKind[k as SourceKind] };
     const sheet: StatSheet = { ...p, base: { ...p.base }, total: { ...p.total }, flatByKind };
-    const stages = [...new Set([...this.byStage.keys(), ...extraByStage.keys()])].sort((a, b) => a - b);
 
     for (const stage of stages) {
       if (stage === ADAPTIVE_STAGE) {
@@ -193,7 +201,7 @@ export class SheetResolver {
       const more = extraByStage.get(stage) ?? NONE;
       const prepared = stage === this.first;
       let snapshot = sheet;
-      if (hasFunction(own) || hasFunction(more)) {
+      if (this.withFunctions.has(stage) || hasFunction(more)) {
         // Function values read the sheet as of the end of the previous stage: for the prepared
         // stage, the start (with the flat sums so far, which the snapshot shares).
         snapshot = cloneSheet(prepared ? this.start : sheet);
