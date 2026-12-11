@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Lulu';
 
@@ -42,6 +42,17 @@ const effect: Effect = {
   name: 'Lulu',
   kind: 'kit',
   options: [
+    {
+      id: 'eTarget',
+      label: 'Help, Pix! target',
+      type: 'select',
+      default: 'enemy',
+      choices: [
+        { value: 'enemy', label: 'Enemy (damage)' },
+        { value: 'ally', label: 'Ally (shield)' },
+      ],
+      affects: ['damage'],
+    },
     {
       id: 'qBothBolts',
       label: 'Both Glitterlance bolts hit (Pix’s deals 50%)',
@@ -180,7 +191,8 @@ export const lulu: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
       cast(sim, rank) {
-        sim.deal(hit(ID, 'E', 'E · Help, Pix!', 'magic', eValue(rank, sim.sheet)));
+        if (sim.opt<string>(ID, 'eTarget') === 'ally') shield(sim, 'Lulu', 'E', 'E · Help, Pix!', eValue(rank, sim.sheet), { ally: true });
+        else sim.deal(hit(ID, 'E', 'E · Help, Pix!', 'magic', eValue(rank, sim.sheet)));
       },
       describe(rank, sheet) {
         return [`Enemy: ${fmt(eValue(rank, sheet))} magic damage; self: ${fmt(eValue(rank, sheet))} shield`];

@@ -79,3 +79,17 @@ describe('recommended runes', () => {
     expect(recommendedRunes('NotAChampion')).toBeUndefined();
   });
 });
+
+describe('small pools', () => {
+  it('fill as many slots as the pool and unique groups allow', () => {
+    const input = defaultInput();
+    // One candidate beside a locked item, six slots: the two-item build.
+    const two = optimize({ input, pool: [3068], locked: [3084], slots: 6, metric: 'combo', perGold: false, topK: 5 });
+    expect(two.error).toBeUndefined();
+    expect(two.results[0].items.sort()).toEqual([3068, 3084].sort());
+    // Only boots in the pool: one of them.
+    const boots = optimize({ input, pool: [3047, 3111, 3006], locked: [], slots: 3, metric: 'ehp', perGold: false, topK: 5 });
+    expect(boots.results.length).toBe(3);
+    for (const r of boots.results) expect(r.items.length).toBe(1);
+  });
+});

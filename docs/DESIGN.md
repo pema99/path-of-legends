@@ -594,8 +594,8 @@ as settings.
     Plating assumes each of its 3 hits deals at least its reduction.
 53. **Sudden Impact** is triggered by simulated dashes and blinks by default. Kits report
     them with `sim.dash()`; Tahm Kench's Abyssal Dive is a blink. Alternatives for dashes
-    outside the rotation: once at the opener, on cooldown, or never. **Shield Bash** assumes you're shielded at
-    fight start, with no recurring shield (options).
+    outside the rotation: once at the opener, on cooldown, or never. **Shield Bash** arms on every shield the
+    simulation gives you (kit, items, runes), sized by that shield; an option adds a shield at fight start from another source.
 54. **First Strike** applies only from fight start, so it is effectively combo-only;
     Analytical mode starts mid-combat. Its 7% bonus is amplified again by damage amps.
 55. **Glacial Augment**: the target stays in the zone. Its slow is visible to Cheap Shot

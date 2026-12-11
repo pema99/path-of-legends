@@ -241,6 +241,9 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
   // The mixed probe attacks less often than pure autos: effects without an internal cooldown
   // (on-hit items) can reach at least their autos-only rate.
   if (autoProcRate) for (const [id, rate] of autoProcRate) if (caps.has(id)) caps.set(id, Math.max(caps.get(id)!, rate));
+  // Damage before the caps: life steal and omnivamp heal from damage, so they shrink with it.
+  const damageOf = () => rows.reduce((s, r) => s + (isSideRow(r) ? 0 : r.total), 0);
+  const uncapped = damageOf();
   const procRate = new Map<string, number>();
   for (const r of rows) if (caps.has(r.effectId)) procRate.set(r.effectId, (procRate.get(r.effectId) ?? 0) + r.count);
   for (const r of rows) {
@@ -253,6 +256,13 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
       r.count *= k;
     }
   }
+  const capped = damageOf();
+  if (uncapped > 0 && capped < uncapped)
+    for (const r of rows)
+      if (r.effectId === 'stat:lifeSteal' || r.effectId === 'stat:omnivamp') {
+        r.total *= capped / uncapped;
+        r.raw *= capped / uncapped;
+      }
   const rank = (r: BreakdownRow) => (isRestore(r) ? 2 : r.nearby ? 1 : 0);
   const breakdown = rows.filter((r) => r.total > 1e-9).sort((a, b) => rank(a) - rank(b) || b.total - a.total);
   const dps = breakdown.reduce((s, r) => s + (isSideRow(r) ? 0 : r.total), 0);

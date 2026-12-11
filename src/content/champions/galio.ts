@@ -257,6 +257,12 @@ export const galio: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CHANNEL,
       cast(sim, rank) {
+        const wRank = sim.rank('W');
+        if (wRank > 0) {
+          const s = rankValue(W_SHIELD, wRank) * sim.sheet.total.health;
+          shield(sim, 'Galio', 'R', "R · Hero's Entrance", s, { inEhp: sim.opt<boolean>(ID, 'wShield') });
+          shield(sim, 'Galio', 'R', "R · Hero's Entrance", s, { ally: true });
+        }
         sim.schedule(R_CHANNEL, () => {
           sim.dash();
           if (!sim.target.targetable) return;

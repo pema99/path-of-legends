@@ -179,13 +179,27 @@ export async function planSearchWith(req: Omit<OptimizeRequest, 'topK'>, scoreBa
   }
 }
 
+/** The most items of a pool one build can hold together (at most one per unique group). */
+function maxFillable(ids: number[]) {
+  const taken = new Set<string>();
+  let n = 0;
+  // Items in fewer groups first: they block less.
+  for (const id of [...ids].sort((a, b) => groupsFor(a).length - groupsFor(b).length)) {
+    const gs = groupsFor(id);
+    if (gs.some((g) => taken.has(g))) continue;
+    for (const g of gs) taken.add(g);
+    n++;
+  }
+  return n;
+}
+
 function* planSteps(req: Omit<OptimizeRequest, 'topK'>, screen: boolean): PlanSteps {
   // Ignore ids that aren't buildable items (e.g. from older saved settings).
   const locked = [...new Set(req.locked)].filter((id) => itemInfo.has(id));
   const empty = { locked, candidates: [], dominators: [], k: 0, total: 0, pruned: 0, screened: 0 };
   const conflict = groupConflict(locked);
   if (conflict) return { ...empty, error: `Locked items conflict (${conflict}).` };
-  const k = req.slots - locked.length;
+  let k = req.slots - locked.length;
   if (k < 0) return { ...empty, error: 'More locked items than slots.' };
 
   const lockedGroups = new Set(locked.flatMap(groupsFor));
@@ -193,6 +207,9 @@ function* planSteps(req: Omit<OptimizeRequest, 'topK'>, screen: boolean): PlanSt
   let ids = [...new Set(req.pool)].filter(
     (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
   );
+  // A pool too small (or too grouped: one boots, one Lifeline...) to fill every free slot fills
+  // as many as it can: the most items any valid build can take from it.
+  k = Math.min(k, maxFillable(ids));
 
   const metric = metricDef(req.metric);
   if (metric.error) return { ...empty, error: `Metric: ${metric.error}` };

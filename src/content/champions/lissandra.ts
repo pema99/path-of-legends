@@ -4,7 +4,7 @@
  */
 import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Lissandra';
 
@@ -42,6 +42,7 @@ const effect: Effect = {
   id: ID,
   name: 'Lissandra',
   kind: 'kit',
+  options: [{ id: 'rSelf', label: 'Frozen Tomb on herself (heals, no damage)', type: 'boolean', default: false, affects: ['damage'] }],
   notes: ['Glacial Path’s claw always passes through the target (0.4 s after the cast), even if recast early.'],
 };
 
@@ -136,6 +137,12 @@ export const lissandra: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
       cast(sim, rank) {
+        if (sim.opt<boolean>(ID, 'rSelf')) {
+          sim.blockAttacks(2.5);
+          const missing = 1 - sim.setting<number>('selfHealthPct') / 100;
+          heal(sim, 'Lissandra', 'R', 'R · Frozen Tomb', ([100, 150, 200][rank - 1] + 0.55 * sim.sheet.total.ap) * (1 + missing));
+          return;
+        }
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
           sim.applyCC('stun', R_STUN);

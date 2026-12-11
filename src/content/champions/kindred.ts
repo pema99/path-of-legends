@@ -7,6 +7,8 @@ import { add, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Kindred';
+/** Hunter's Vigor stacks (full at fight start) and when they were last counted. */
+const vigorState = simState(() => ({ stacks: 100, at: 0 }));
 
 const Q_BASE = [40, 65, 90, 115, 140];
 const Q_BONUS_AD = 0.75;
@@ -90,6 +92,19 @@ const effect: Effect = {
   ],
   hooks: {
     onAttack(sim, h) {
+      if (h.basic) {
+        const v = sim.state(vigorState);
+        if (sim.setting('movement') === 'moving') {
+          const ms = sim.sheet.total.moveSpeed * (1 + sim.sheet.total.moveSpeedPct / 100);
+          v.stacks += (Math.max(0, sim.t - v.at) * ms) / 27;
+        }
+        v.at = sim.t;
+        if (v.stacks >= 100) {
+          v.stacks = 0;
+          const missing = Math.min(80, 100 - sim.setting<number>('selfHealthPct'));
+          heal(sim, 'Kindred', 'W', "W · Hunter's Vigor", (47 + 2 * (Math.min(18, sim.level) - 1)) * (1 + (1.25 * missing) / 100));
+        } else v.stacks += 5;
+      }
       const s = sim.state(st);
       if (!h.basic || s.eUntil < sim.t) return;
       s.eAttacks++;

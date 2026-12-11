@@ -286,3 +286,21 @@ describe('damage until out of mana', () => {
     expect(r.time).toBeCloseTo(180, 6);
   });
 });
+
+describe('Shield Bash', () => {
+  const rows = (combo: ('E' | 'AA')[]) => {
+    const input = defaultInput();
+    input.champion = 'Annie';
+    input.ranks = autoRanks(18, kits.Annie.defaultMaxOrder, kits.Annie);
+    input.level = 18;
+    input.runes = { ...input.runes, keystone: 8437, primary: [8401, 8429, 8451] };
+    input.scenario.combo = combo;
+    return makeEvaluator(input)([], { combo: true }).combo!.breakdown.filter((r) => r.source === 'Shield Bash' && r.type !== 'heal' && r.type !== 'shield');
+  };
+  it('arms on a simulated shield (Molten Shield), not without one', () => {
+    expect(rows(['AA'])).toHaveLength(0);
+    const bash = rows(['E', 'AA']);
+    expect(bash).toHaveLength(1);
+    expect(bash[0].count).toBe(1);
+  });
+});

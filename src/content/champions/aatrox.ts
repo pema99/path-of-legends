@@ -124,7 +124,8 @@ const effect: Effect = {
       if (d.source === 'P · Deathbringer Stance') heal(sim, 'Aatrox', 'P', 'P · Deathbringer Stance', P_HEAL_RATIO * d.final * amp);
       if (sim.rank('E') > 0) {
         const vamp = E_VAMP + E_VAMP_PER_HP * (sim.sheet.total.health - sim.sheet.base.health);
-        heal(sim, 'Aatrox', 'E', 'E · Umbral Dash', vamp * d.final * amp);
+        // Physical vamp: not scaled by heal and shield power (like life steal).
+        heal(sim, 'Aatrox', 'E', 'E · Umbral Dash', vamp * d.final * amp, { power: false });
       }
     },
     onAttack(sim, h) {

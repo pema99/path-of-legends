@@ -3,8 +3,8 @@
  * the League Wiki (Template:Data_Zac/*).
  */
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
-import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { byLevel, fmt, rankValue } from '../util';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Zac';
 
@@ -49,6 +49,7 @@ const effect: Effect = {
   name: 'Zac',
   kind: 'kit',
   options: [
+    { id: 'chunks', label: 'Goo chunks picked up per ability hit', type: 'number', default: 0.5, min: 0, max: 2, step: 0.5, affects: ['damage'] },
     {
       id: 'qSecond',
       label: 'Second Stretching Strike hits the target too',
@@ -73,6 +74,13 @@ const effect: Effect = {
     'The second Stretching Strike follows the first immediately (it replaces Zac’s next attack).',
     'Elastic Slingshot is charged to full range, plus an estimated 0.6 s flight.',
   ],
+  hooks: {
+    onDamage(sim, d) {
+      if (d.effectId !== ID || !d.tags.includes('ability')) return;
+      const n = sim.opt<number>(ID, 'chunks');
+      if (n > 0) heal(sim, 'Zac', 'P', 'P · Goo', n * byLevel(0.04, 0.08, sim.level) * sim.sheet.total.health);
+    },
+  },
 };
 
 export const zac: ChampionKit = {

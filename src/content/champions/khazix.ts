@@ -8,7 +8,7 @@
  */
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
-import { hit, kitIcon } from './shared';
+import { heal, hit, kitIcon } from './shared';
 
 const ID = 'kit:Khazix';
 
@@ -63,6 +63,7 @@ const effect: Effect = {
   name: "Kha'Zix",
   kind: 'kit',
   options: [
+    { id: 'wInExplosion', label: 'Void Spike explodes on Kha’Zix too (heals him)', type: 'boolean', default: true, affects: ['damage'] },
     {
       id: 'isolated',
       label: 'Target is Isolated (no allies nearby)',
@@ -160,6 +161,8 @@ export const khazix: ChampionKit = {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'W', 'W · Void Spike', 'physical', wDamage(rank, sim.sheet), ['ability', 'aoe']));
+          if (sim.opt<boolean>(ID, 'wInExplosion'))
+            heal(sim, 'Khazix', 'W', 'W · Void Spike', [55, 75, 95, 115, 135][rank - 1] + 0.5 * sim.sheet.total.ap);
         });
       },
       describe(rank, sheet) {

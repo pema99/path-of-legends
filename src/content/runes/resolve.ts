@@ -8,7 +8,11 @@ const SHIELD_BASH = rid(8401);
 const graspState = simState((sim) => ({ readyAt: sim.opt<boolean>(rid(8437), 'charged') ? 0 : 4 }));
 const aftershockState = simState(() => ({ readyAt: 0 }));
 const fontState = simState(() => ({ readyAt: 0 }));
-const shieldBashState = simState((sim) => ({ readyAt: sim.opt<boolean>(SHIELD_BASH, 'charged') ? 0 : Infinity }));
+/** Armed by a shield on you (its size counts), or by the fight-start shield option. */
+const shieldBashState = simState((sim) => ({
+  armed: sim.opt<boolean>(SHIELD_BASH, 'charged'),
+  amount: sim.opt<number>(SHIELD_BASH, 'shieldAmount'),
+}));
 
 export const resolve: Record<number, RuneBehavior> = {
   // Grasp: 3.5% (melee) / 1.4% (ranged) max health magic on-hit; +5 / +2 permanent health per proc.
@@ -103,33 +107,27 @@ export const resolve: Record<number, RuneBehavior> = {
   // empowered to deal 5–30 (+2.5% bonus health) (+15% shield amount) bonus adaptive damage on-hit."
   8401: {
     options: [
-      { id: 'charged', label: 'Shielded at fight start', type: 'boolean', default: true, affects: ['damage'] },
-      {
-        id: 'interval',
-        label: 'Gain a shield every (s)',
-        type: 'number',
-        default: 0,
-        min: 0,
-        max: 120,
-        step: 1,
-        affects: ['damage'],
-        help: '0 = only the shield at fight start. Shields are not simulated: set how often your kit or items shield you.',
-      },
-      { id: 'shieldAmount', label: 'Shield amount', type: 'number', default: 0, min: 0, max: 2000, step: 10, affects: ['damage'] },
+      { id: 'charged', label: 'Shielded at fight start (another source)', type: 'boolean', default: false, affects: ['damage'] },
+      { id: 'shieldAmount', label: 'That shield', type: 'number', default: 0, min: 0, max: 2000, step: 10, affects: ['damage'] },
     ],
-    notes: ['Shields are not simulated: the empowered attacks follow the options.'],
+    notes: ['Arms on every shield the simulation gives you (kit, items, runes), with that shield\'s size.'],
     hooks: {
+      onRestore(sim, type, amount, ally) {
+        if (type !== 'shield' || ally) return;
+        const st = sim.state(shieldBashState);
+        st.armed = true;
+        st.amount = amount;
+      },
       onAttack(sim, hit) {
         const st = sim.state(shieldBashState);
-        if (sim.t < st.readyAt) return;
-        const interval = sim.opt<number>(SHIELD_BASH, 'interval');
-        st.readyAt = interval > 0 ? sim.t + interval : Infinity;
+        if (!st.armed) return;
+        st.armed = false;
         hit.addOnHit({
           source: 'Shield Bash',
           effectId: SHIELD_BASH,
           type: adaptiveType(sim),
           raw:
-            byLevel(5, 30, sim.level) + 0.025 * bonus(sim.sheet, 'health') + 0.15 * sim.opt<number>(SHIELD_BASH, 'shieldAmount'),
+            byLevel(5, 30, sim.level) + 0.025 * bonus(sim.sheet, 'health') + 0.15 * st.amount,
           tags: ['onHit', 'rune', 'proc'],
         });
       },

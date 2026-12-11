@@ -126,7 +126,8 @@ const effect: Effect = {
     onDamage(sim, d) {
       if (sim.rank('R') <= 0 || d.effectId !== ID || !d.tags.includes('ability')) return;
       const pct = rankValue(R_HEAL, sim.rank('R')) + (0.5 * sim.sheet.total.lifeSteal) / 100;
-      heal(sim, 'Ambessa', 'R', 'R · Public Execution (passive)', pct * d.final);
+      // Omnivamp: not scaled by heal and shield power.
+      heal(sim, 'Ambessa', 'R', 'R · Public Execution (passive)', pct * d.final, { power: false });
     },
     onCast(sim) {
       const st = sim.state(maxim);

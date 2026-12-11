@@ -83,12 +83,17 @@ const rPulse = (s: StatSheet) => byLevel(10, 40, s.level) + 0.35 * s.total.ap;
 /** Awakened storm: (8–14% + 3.5% per 100 AP) of max health over its 8 ticks. */
 export const stormRatio = (s: StatSheet) => byLevel(0.08, 0.14, s.level) + 0.00035 * s.total.ap;
 
+/** How long Mantle Stance's Awakened bonus lasts (the shield's duration). */
+const W_DURATION_STANCE = 4;
+
 const udyrState = simState(() => ({
   stance: null as AbilitySlot | null,
   stanceAt: -1,
   stanceAttacks: 0,
   /** Q Awakened at this time (its stance attacks gain extra damage for 4 s). */
   qAwakenAt: -Infinity,
+  /** W Awakened at this time (its stance attacks heal and life steal double). */
+  wAwakenAt: -Infinity,
   qOnHitUntil: -1,
   lightning: 0,
   lightningUntil: -1,
@@ -229,6 +234,13 @@ const effect: Effect = {
         st.stanceAttacks--;
         const awakened = t <= st.qAwakenAt + Q_DURATION;
         h.addOnHit(hit(ID, 'Q', 'Q · Claw attack', 'physical', qStanceRatio(sim.rank('Q'), sim.sheet, awakened) * maxHp, ['onHit']));
+      } else if (st.stance === 'W' && st.stanceAttacks > 0) {
+        st.stanceAttacks--;
+        const mult = t <= st.wAwakenAt + W_DURATION_STANCE ? 2 : 1;
+        // Life steal on this attack only (it lands right after the on-attack hooks).
+        const ls = [15, 16, 17, 18, 19, 20][Math.max(0, sim.rank('W') - 1)] * mult;
+        sim.setBuff('udyr.mantleLifeSteal', [{ stat: 'lifeSteal', op: 'add', value: ls, kind: 'buff', source: 'Iron Mantle' }], 0.01);
+        heal(sim, 'Udyr', 'W', 'W · Iron Mantle attack', mult * (0.012 * sim.sheet.total.health + 0.08 * sim.sheet.total.ap));
       } else if (st.stance === 'R' && st.stanceAttacks > 0) {
         st.stanceAttacks--;
         h.addOnHit(hit(ID, 'R', 'R · Storm attack', 'magic', rPulse(sim.sheet), ['ability', 'aoe']));
@@ -324,7 +336,8 @@ export const udyr: ChampionKit = {
         enterStance(sim, 'W');
         shield(sim, 'Udyr', 'W', 'W · Iron Mantle', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
       },
-      recast: awaken('W', (sim, rank) => {
+      recast: awaken('W', (sim, rank, st) => {
+        st.wAwakenAt = sim.t;
         const amount = wAwakenShield(rank, sim.sheet);
         shield(sim, 'Udyr', 'W', 'W · Iron Mantle (Awakened)', amount);
         heal(sim, 'Udyr', 'W', 'W · Iron Mantle (Awakened)', 0.5 * amount);
