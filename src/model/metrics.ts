@@ -123,10 +123,10 @@ export const PRESETS: { id: MetricId; label: string; short: string }[] = [
   { id: 'combo', label: 'Combo damage', short: 'Combo' },
   { id: 'dps', label: 'DPS', short: 'DPS' },
   { id: 'ehp', label: 'eHP', short: 'eHP' },
+  { id: 'combo * ehp', label: 'Combo × eHP', short: 'Combo × eHP' },
+  { id: 'dps * ehp', label: 'DPS × eHP', short: 'DPS × eHP' },
   { id: 'sehp', label: 'eHP+ (with sustain)', short: 'eHP+' },
   { id: 'hps', label: 'Healing & shielding / s', short: 'HPS' },
-  { id: 'dps * ehp', label: 'DPS × eHP', short: 'DPS × eHP' },
-  { id: 'combo * ehp', label: 'Combo × eHP', short: 'Combo × eHP' },
 ];
 
 /** Metric ids from before metrics were expressions. */
