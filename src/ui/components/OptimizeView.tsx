@@ -51,13 +51,15 @@ export function OptimizeView() {
   }, [view, input, optimizer, sweep, maxOrder]);
   useEffect(() => {
     const st = useStore.getState();
-    const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult, runes: st.runeResult, both: st.bothResult }[view]?.key;
-    if (current === key) return;
+    // Any change invalidates the run in flight first, even when the results on screen already match
+    // (switching A → B → A while B runs must not let B finish and overwrite A).
     const gen = ++generation;
     if (st.running) {
       pool.cancel();
       set({ running: null });
     }
+    const current = { builds: st.optResult, levels: st.sweepResult, order: st.orderResult, runes: st.runeResult, both: st.bothResult }[view]?.key;
+    if (current === key) return;
     const stale = () => gen !== generation;
     const timer = setTimeout(async () => {
       if (stale()) return;
