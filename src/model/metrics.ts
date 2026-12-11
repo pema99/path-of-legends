@@ -127,6 +127,8 @@ export const PRESETS: { id: MetricId; label: string; short: string }[] = [
   { id: 'dps * ehp', label: 'DPS × eHP', short: 'DPS × eHP' },
   { id: 'sehp', label: 'eHP+ (with sustain)', short: 'eHP+' },
   { id: 'hps', label: 'Healing & shielding / s', short: 'HPS' },
+  { id: 'allyHps', label: 'Ally healing & shielding / s', short: 'Ally HPS' },
+  { id: 'allyHps * ehp', label: 'Ally HPS × eHP', short: 'Ally HPS × eHP' },
 ];
 
 /** Metric ids from before metrics were expressions. */
