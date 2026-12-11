@@ -2,13 +2,13 @@
  * Bel'Veth — numbers from CommunityDragon game data (reference/kits/Belveth.json, 16.24),
  * mechanics from the League Wiki (V26.16).
  */
-import { bonus, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { ATTACK_SPEED_CAP, bonus, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
 const ID = 'kit:Belveth';
 
-const NO_AS_CAP = 9999 - 2.5; // "no attack speed cap" (game: 9999)
+const NO_AS_CAP = 9999 - ATTACK_SPEED_CAP; // "no attack speed cap" (game: 9999)
 const DECREE_AS = 20; // Empress's Decree: +20% bonus AS for 3 s after any ability cast
 const DECREE_DURATION = 3;
 

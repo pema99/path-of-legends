@@ -190,12 +190,12 @@ describe('kit API: forms, recasts and cast rules', () => {
     expect(seen).toEqual([true, false]);
   });
 
-  it('attackSpeedCap lifts the 2.5 attacks/s cap', () => {
+  it('attackSpeedCap lifts the 3.003 attacks/s cap', () => {
     const fast = { modifiers: () => [{ stat: 'attackSpeed' as const, op: 'add' as const, value: 1000 }] };
     useKit({}, fast);
-    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBe(2.5);
+    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBe(3.003);
     useKit({}, { modifiers: () => [...fast.modifiers(), { stat: 'attackSpeedCap' as const, op: 'add' as const, value: 0.5 }] });
-    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBeCloseTo(3, 6);
+    expect(attacksPerSecondOf(evaluate(input(), {}).sheet)).toBeCloseTo(3.503, 6);
   });
 
   it('modifiers can read ability ranks', () => {

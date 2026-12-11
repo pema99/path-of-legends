@@ -33,7 +33,7 @@ export const STAT_KEYS = [
   'shieldReceived', // % more shielding received (Spirit Visage)
   'itemHaste',
   'goldPer10',
-  'attackSpeedCap', // attacks per second allowed above the 2.5 cap (Jinx passive, Kalista...)
+  'attackSpeedCap', // attacks per second allowed above the cap (Jinx passive, Kalista...)
   'adaptiveForce', // pseudo-stat: resolved into AD or AP before stage 3
 ] as const;
 
@@ -64,9 +64,11 @@ export const BASE_CRIT_DAMAGE = 2;
 /** Total critical strike damage as a multiplier (2.3 = 230% with Infinity Edge's bonus). */
 export const totalCritDamage = (s: StatSheet) => BASE_CRIT_DAMAGE + s.total.critDamage / 100;
 
-/** Attacks per second, capped at 2.5 (plus any attackSpeedCap a kit grants). */
+/** The attack speed cap in attacks per second (3.003 since V25.S1.1; it was 2.5 before). */
+export const ATTACK_SPEED_CAP = 3.003;
+/** Attacks per second, capped at ATTACK_SPEED_CAP (plus any attackSpeedCap a kit grants). */
 export const attacksPerSecond = (s: StatSheet) =>
-  Math.min(2.5 + s.total.attackSpeedCap, s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100));
+  Math.min(ATTACK_SPEED_CAP + s.total.attackSpeedCap, s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100));
 
 // --------------------------------------------------------------- modifiers
 

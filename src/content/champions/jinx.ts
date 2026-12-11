@@ -2,7 +2,7 @@
  * Jinx — values from CommunityDragon jinx.bin.json (reference/kits/Jinx.json), mechanics from
  * the League Wiki (Template:Data_Jinx/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type Modifier, type StatSheet } from '../../engine/types';
+import { ATTACK_SPEED_CAP, bonus, simState, type ChampionKit, type Effect, type Modifier, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -123,7 +123,7 @@ const effect: Effect = {
         value: (s) => (P_AS_PER_STACK * n * 100 * (s.baseAttackSpeed + s.attackSpeedRatio * (s.total.attackSpeed / 100))) / s.attackSpeedRatio,
       });
       // Wiki: the attack-speed cap is raised to 90 attacks/s while Get Excited! is active.
-      mods.push({ stat: 'attackSpeedCap', op: 'add', value: P_AS_CAP - 2.5, kind: 'kit', source: 'Get Excited!' });
+      mods.push({ stat: 'attackSpeedCap', op: 'add', value: P_AS_CAP - ATTACK_SPEED_CAP, kind: 'kit', source: 'Get Excited!' });
     }
     return mods;
   },

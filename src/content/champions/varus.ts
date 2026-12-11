@@ -2,7 +2,7 @@
  * Varus — numbers from CommunityDragon game data (reference/kits/Varus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { ATTACK_SPEED_CAP, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -130,7 +130,7 @@ const effect: Effect = {
       { stat: 'ad', op: 'add', stage: 3, value: scaled, kind: 'kit', source: 'Living Vengeance' },
       { stat: 'ap', op: 'add', stage: 3, value: scaled, kind: 'kit', source: 'Living Vengeance' },
     ];
-    if (champ) mods.push({ stat: 'attackSpeedCap', op: 'add', value: P_CHAMP_AS_CAP - 2.5, kind: 'kit', source: 'Living Vengeance' });
+    if (champ) mods.push({ stat: 'attackSpeedCap', op: 'add', value: P_CHAMP_AS_CAP - ATTACK_SPEED_CAP, kind: 'kit', source: 'Living Vengeance' });
     return mods;
   },
   hooks: {

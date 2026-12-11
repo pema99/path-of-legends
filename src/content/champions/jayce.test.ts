@@ -69,7 +69,7 @@ describe('Jayce', () => {
     expect(hc.raw / 3).toBeCloseTo(1.1 * ev.sheet.total.ad, 6);
     expect(row(ev, 'Basic Attack').count).toBe(1);
     const aa = ev.combo!.timeline.filter((x) => x.action === 'AA').map((x) => x.t);
-    expect(aa[1] - aa[0]).toBeCloseTo(0.4, 6); // 2.5 attacks per second cap
+    expect(aa[1] - aa[0]).toBeCloseTo(1 / 3.003, 6); // 3.003 attacks per second cap
     const early = setup(['W', 'R']);
     expect(early.combo!.notes.some((n) => n.startsWith('R skipped'))).toBe(true);
   });

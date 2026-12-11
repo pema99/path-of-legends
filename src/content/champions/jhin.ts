@@ -3,7 +3,7 @@
  * from the League Wiki.
  */
 import { growthFactor } from '../../engine/stats';
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
+import { ATTACK_SPEED_CAP, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -167,7 +167,7 @@ const effect: Effect = {
     {
       stat: 'attackSpeedCap',
       op: 'add',
-      value: (s) => jhinAttackSpeed(s.level) - 2.5,
+      value: (s) => jhinAttackSpeed(s.level) - ATTACK_SPEED_CAP,
       kind: 'kit',
       source: 'Whisper',
     },

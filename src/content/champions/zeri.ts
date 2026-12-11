@@ -7,6 +7,7 @@
  * the kit weaves the charged zap in automatically whenever the Sparkpack is full.
  */
 import {
+  ATTACK_SPEED_CAP,
   attacksPerSecond,
   simState,
   totalCritDamage,
@@ -181,7 +182,7 @@ const effect: Effect = {
   ],
   modifiers: () => [
     // Zeri's attack speed is capped at 1.5 (only Overcharged raises it).
-    { stat: 'attackSpeedCap', op: 'add', value: AS_CAP - 2.5, kind: 'kit', source: 'Burst Fire cap' },
+    { stat: 'attackSpeedCap', op: 'add', value: AS_CAP - ATTACK_SPEED_CAP, kind: 'kit', source: 'Burst Fire cap' },
     { stat: 'ad', op: 'add', value: excessAsAd, stage: 2.2, kind: 'kit', source: 'Burst Fire: excess attack speed' },
   ],
   hooks: {
