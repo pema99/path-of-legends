@@ -42,6 +42,16 @@ describe('Hecarim kit', () => {
     expect(row(run(input(['W'])), 'W · Spirit of Dread')!.raw).toBeCloseTo(240, 6);
   });
 
+  it('Spirit of Dread heals 25% of damage dealt, uncapped against champions', () => {
+    const i = input(['W', 'E', 'AA', 'Q', 'AA', 'Q', 'AA']);
+    i.items = [3031, 3036, 3072, 3153];
+    const ev = run(i);
+    const dealt = ev.combo!.breakdown.filter((b) => b.type !== 'heal' && b.type !== 'shield').reduce((s, b) => s + b.total, 0);
+    const healed = ev.combo!.breakdown.find((b) => b.type === 'heal' && b.source === 'W · Spirit of Dread')!.total;
+    expect(healed).toBeGreaterThan(240);
+    expect(healed).toBeLessThanOrEqual(0.25 * dealt + 1e-6);
+  });
+
   it('Devastating Charge at full distance: ×2 bonus damage, Warpath AD from 65% move speed (soft-capped)', () => {
     const ev = run(input(['E', 'AA']));
     const ad = ev.sheet.total.ad;

@@ -57,7 +57,7 @@ const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + 0.8 * 
 const eMin = (rank: number, s: StatSheet) => rankValue(E_MIN, rank) + E_BAD * bonus(s, 'ad');
 const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + s.total.ap;
 
-const wState = simState(() => ({ until: -1, healed: 0 }));
+const wState = simState(() => ({ until: -1 }));
 
 const st = simState((sim) => ({
   // Mid-combat (analytical) runs: Rampage stacks are kept up in a long fight.
@@ -123,11 +123,8 @@ const effect: Effect = {
     onDamage(sim, d) {
       const w = sim.state(wState);
       if (sim.t > w.until + 1e-9) return;
-      const cap = [120, 150, 180, 210, 240][sim.rank('W') - 1] - w.healed;
-      const amount = Math.min(cap, 0.25 * d.final);
-      if (amount <= 0) return;
-      w.healed += amount;
-      heal(sim, 'Hecarim', 'W', 'W · Spirit of Dread', amount);
+      // 25% of post-mitigation damage; the 120–240 cap is only against minions and monsters (wiki).
+      heal(sim, 'Hecarim', 'W', 'W · Spirit of Dread', 0.25 * d.final);
     },
     // Create the state at fight start, so mid-combat (analytical) runs are told apart.
     init(sim) {
@@ -205,7 +202,7 @@ export const hecarim: ChampionKit = {
       cooldown: () => W_CD,
       lockout: () => 0,
       cast(sim, rank) {
-        Object.assign(sim.state(wState), { until: sim.t + W_DURATION, healed: 0 });
+        sim.state(wState).until = sim.t + W_DURATION;
         const ticks = W_DURATION / W_TICK;
         dot(sim, { source: 'W · Spirit of Dread', effectId: ID, type: 'magic', raw: wDamage(rank, sim.sheet) / ticks, slot: 'W', tags: ['ability', 'aoe', 'dot'] }, ticks, W_TICK);
       },
