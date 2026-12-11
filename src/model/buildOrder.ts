@@ -48,6 +48,11 @@ export interface OrderStep {
   level?: number;
   /** Metric with everything owned after this purchase. */
   value: number;
+  /**
+   * Metric before this purchase, at the same level (level-aware orders change level between
+   * purchases): for a finished item, before the components bought for it.
+   */
+  before: number;
   /** A component (not one of the build's items). */
   component?: boolean;
 }
@@ -170,7 +175,7 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   const stepUncached = (mask: number, i: number): { area: number; path: Purchase[] } => {
     const owned = finished(mask);
     const before = spentOn(mask);
-    if (!req.components) return { area: valueOf(owned, levelFor(before, costs[i])) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0, held: [items[i]] }] };
+    if (!req.components) return { area: valueOf(owned, levelFor(before, costs[i])) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0, before: 0, held: [items[i]] }] };
     const t = trees[i];
     const m = t.ids.length;
     const full = (1 << m) - 1;
@@ -204,7 +209,7 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
     const path: Purchase[] = [];
     for (let d = full; d !== 0; ) {
       const b = best.get(d)!;
-      path.unshift({ item: t.ids[b.node], cost: b.cost, gold: 0, value: 0, component: b.node !== 0, held: held(d) });
+      path.unshift({ item: t.ids[b.node], cost: b.cost, gold: 0, value: 0, before: 0, component: b.node !== 0, held: held(d) });
       d = b.prev;
     }
     return { area: best.get(full)!.area, path };
@@ -240,10 +245,13 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   let gold = 0;
   const done: number[] = [];
   for (const group of groups) {
+    let heldBefore: number[] = [];
     for (const { held, ...p } of group) {
       gold += p.cost;
       const level = req.byLevel ? levelAtGold(gold) : undefined;
-      steps.push({ ...p, gold, value: valueOf([...done, ...held], level), ...(level ? { level } : {}) });
+      const before = valueOf(p.component ? [...done, ...heldBefore] : done, level);
+      steps.push({ ...p, gold, value: valueOf([...done, ...held], level), before, ...(level ? { level } : {}) });
+      heldBefore = held;
     }
     done.push(...group[group.length - 1].held);
   }

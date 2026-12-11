@@ -38,10 +38,10 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
       parts = [];
     }
   }
-  const stepTip = (s: OrderStep, before: number, title: string) => (
+  const stepTip = (s: OrderStep, title: string) => (
     <div>
       <div className="tip-title">
-        {title} +{fmt(s.value - before, m.digits)} {m.short}
+        {title} +{fmt(s.value - s.before, m.digits)} {m.short}
       </div>
       <div className="tip-sub">
         {fmt(s.value, m.digits)} {m.short} · {fmt(s.gold)} g
@@ -52,35 +52,28 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
     <div className="build-order" style={{ opacity: loading ? 0.6 : 1 }}>
       <div className="row wrap" style={{ gap: 16 }}>
         <div className="order-steps">
-          {groups.map((g, i) => {
-            const all = [...g.parts, g.item];
-            const valueBefore = (s: OrderStep) => {
-              const k = data.steps.indexOf(s);
-              return k > 0 ? data.steps[k - 1].value : data.base;
-            };
-            return (
-              <div key={g.item.item + ':' + i} className="order-group">
-                {g.parts.length > 0 && (
-                  <div className="order-parts">
-                    {g.parts.map((p, j) => (
-                      <Tip key={j} tip={stepTip(p, valueBefore(p), '')}>
-                        <ItemIcon id={p.item} size={26} />
-                      </Tip>
-                    ))}
-                  </div>
-                )}
-                <Tip tip={stepTip(g.item, valueBefore(all[0]), `${i + 1}.`)}>
-                  <div className="order-step">
-                    <span className="order-n">{i + 1}</span>
-                    <ItemIcon id={g.item.item} size={52} />
-                    <span className="num small dim">
-                      {fmt(g.item.gold / 1000, 1)}k{g.item.level ? ` · L${g.item.level}` : ''}
-                    </span>
-                  </div>
-                </Tip>
-              </div>
-            );
-          })}
+          {groups.map((g, i) => (
+            <div key={g.item.item + ':' + i} className="order-group">
+              {g.parts.length > 0 && (
+                <div className="order-parts">
+                  {g.parts.map((p, j) => (
+                    <Tip key={j} tip={stepTip(p, '')}>
+                      <ItemIcon id={p.item} size={26} />
+                    </Tip>
+                  ))}
+                </div>
+              )}
+              <Tip tip={stepTip(g.item, `${i + 1}.`)}>
+                <div className="order-step">
+                  <span className="order-n">{i + 1}</span>
+                  <ItemIcon id={g.item.item} size={52} />
+                  <span className="num small dim">
+                    {fmt(g.item.gold / 1000, 1)}k{g.item.level ? ` · L${g.item.level}` : ''}
+                  </span>
+                </div>
+              </Tip>
+            </div>
+          ))}
         </div>
         {!inOrder && gain > 0.05 && (
           <span className="small order-note">

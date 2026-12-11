@@ -260,6 +260,13 @@ describe('level-aware build order', () => {
     }
     expect(res.average).toBeCloseTo(best, 6);
     expect(res.steps.map((s) => s.level)).toEqual(res.steps.map((s) => levelAtGold(s.gold)));
+    // Each step's gain is measured at its own level (not against the previous step's level).
+    for (let i = 0; i < res.steps.length; i++) {
+      const s = res.steps[i];
+      const owned = res.steps.slice(0, i).map((x) => x.item);
+      expect(s.before).toBeCloseTo(value(owned, s.level!), 6);
+      expect(s.value).toBeCloseTo(value([...owned, s.item], s.level!), 6);
+    }
     expect(levelAtGold(0)).toBe(2);
     expect(levelAtGold(20000)).toBe(18);
   });
