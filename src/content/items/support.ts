@@ -78,7 +78,7 @@ export const solsticeSleigh: ItemBehavior = {
   defense(ctx) {
     if (!ctx.opt<boolean>('sledding')) return undefined;
     const hp = sleighHealth(ctx.sheet.level);
-    return { shield: hp, describe: () => [`Solstice Sleigh: +${fmt(hp)} temporary health`] };
+    return { health: hp, describe: () => [`Solstice Sleigh: +${fmt(hp)} temporary health`] };
   },
 };
 

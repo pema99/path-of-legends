@@ -307,7 +307,8 @@ const effect: Effect = {
     const shield = wr > 0 ? wShield(wr, bonus(ctx.sheet, 'health') + dragonHp, champs) : 0;
     if (!dragonHp && !shield) return undefined;
     return {
-      shield: dragonHp + shield,
+      shield,
+      health: dragonHp,
       describe: () => [
         ...(dragonHp ? [`Dragon Form: +${fmt(dragonHp)} health`] : []),
         ...(shield ? [`Inferno Aegis: ${fmt(shield)} shield`] : []),

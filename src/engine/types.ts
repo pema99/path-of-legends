@@ -366,8 +366,10 @@ export interface DefenseContext {
 }
 
 export interface DefenseContribution {
-  /** Generic shield / temporary health that absorbs any damage. */
+  /** Generic shield that absorbs any damage (or a heal counted once): scaled by heal and shield power. */
   shield?: number;
+  /** Bonus or temporary health (Mega Gnar, Dominus): like a shield, but heal and shield power don't scale it. */
+  health?: number;
   /** Shields restricted to one damage type. */
   magicShield?: number;
   physicalShield?: number;

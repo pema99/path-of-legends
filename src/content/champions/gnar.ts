@@ -252,7 +252,7 @@ const effect: Effect = {
     const armor = megaStat(MEGA_ARMOR, lvl);
     const mr = megaStat(MEGA_MR, lvl);
     return {
-      shield: hp,
+      health: hp,
       armor,
       mr,
       describe: () => [`Mega Gnar: +${fmt(hp)} health, +${fmt(armor, 1)} armor, +${fmt(mr, 1)} magic resist`],

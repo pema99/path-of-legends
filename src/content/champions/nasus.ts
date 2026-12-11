@@ -120,7 +120,7 @@ const effect: Effect = {
     const resists = rankValue(R_RESISTS, rank);
     return {
       // Bonus health counts like a shield for eHP (resists apply to both).
-      shield: health,
+      health,
       armor: resists,
       mr: resists,
       describe: () => [`Fury of the Sands: +${fmt(health)} health, +${fmt(resists)} armor and MR`],

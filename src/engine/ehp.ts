@@ -77,7 +77,7 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
   // "shielding received" (Spirit Visage), applied once here rather than per effect.
   const shieldMult = (1 + sheet.total.healShieldPower / 100) * (1 + sheet.total.shieldReceived / 100);
   for (const c of contributions) {
-    shield += (c.shield ?? 0) * shieldMult;
+    shield += (c.shield ?? 0) * shieldMult + (c.health ?? 0);
     magicShield += (c.magicShield ?? 0) * shieldMult;
     physicalShield += (c.physicalShield ?? 0) * shieldMult;
     extraArmor += c.armor ?? 0;

@@ -125,7 +125,7 @@ const effect: Effect = {
     const rank = ctx.rank('R');
     if (!ctx.opt<boolean>('dominusEhp') || rank <= 0) return undefined;
     const hp = rankValue(R_HEALTH, rank);
-    return { shield: hp, describe: () => [`Dominus: +${fmt(hp)} bonus health`] };
+    return { health: hp, describe: () => [`Dominus: +${fmt(hp)} bonus health`] };
   },
 };
 

@@ -311,6 +311,8 @@ describe('shield strength (audit)', () => {
     s.total.shieldReceived = 25;
     s.total.healShieldPower = 20;
     expect(computeEhp(s, [{ shield: 100, magicShield: 10 }], settings).shield).toBeCloseTo(100 * 1.25 * 1.2, 6);
+    // Bonus health (Mega Gnar, Dominus, Wild Growth) isn't a shield: neither scales it.
+    expect(computeEhp(s, [{ shield: 100, health: 300 }], settings).shield).toBeCloseTo(100 * 1.25 * 1.2 + 300, 6);
   });
 
   it('Spirit Visage adds 25% shielding received', () => {

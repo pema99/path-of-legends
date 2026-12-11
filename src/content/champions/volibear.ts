@@ -132,6 +132,7 @@ const effect: Effect = {
   },
   defense(ctx) {
     let shield = 0;
+    let health = 0;
     const lines: string[] = [];
     if (ctx.opt<boolean>('eShield') && ctx.rank('E') > 0) {
       const s = E_SHIELD_HP * ctx.sheet.total.health + E_SHIELD_AP * ctx.sheet.total.ap;
@@ -140,11 +141,11 @@ const effect: Effect = {
     }
     if (ctx.opt<boolean>('rHealth') && ctx.rank('R') > 0) {
       const h = rankValue(R_HEALTH, ctx.rank('R'));
-      shield += h;
+      health += h;
       lines.push(`Stormbringer bonus health: ${fmt(h)}`);
     }
-    if (!shield) return undefined;
-    return { shield, describe: () => lines };
+    if (!shield && !health) return undefined;
+    return { shield, health, describe: () => lines };
   },
 };
 

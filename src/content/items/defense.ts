@@ -102,7 +102,8 @@ export const protoplasmHarness: ItemBehavior = {
     // "heal yourself for 100 – 400 (based on level) (+ 175% bonus armor) (+ 175% bonus magic resistance)"
     const heal = byLevel(100, 400, s.level) + 1.75 * (s.total.armor - s.base.armor) + 1.75 * (s.total.mr - s.base.mr);
     return {
-      shield: hp + heal,
+      shield: heal,
+      health: hp,
       describe: () => [`Protoplasm Harness: +${fmt(hp)} temporary health, ${fmt(heal)} heal`],
     };
   },

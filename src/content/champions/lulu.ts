@@ -90,7 +90,8 @@ const effect: Effect = {
     const r = ctx.opt<boolean>('rSelf') && ctx.rank('R') > 0 ? rHealth(ctx.rank('R'), ctx.sheet) : 0;
     if (!e && !r) return undefined;
     return {
-      shield: e + r,
+      shield: e,
+      health: r,
       describe: () => [
         ...(e ? [`Help, Pix! shield: ${fmt(e)}`] : []),
         ...(r ? [`Wild Growth bonus health: ${fmt(r)}`] : []),
