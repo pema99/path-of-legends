@@ -259,7 +259,7 @@ metric by build cost (× 1000).
     after each cast, proc caps from a saturation probe) that missed buffs over several attacks
     and kit passives with internal cooldowns: a third of the champions were off by over 15%.
     The short window is within 5% of the full simulation for every champion without items, and
-    for all but three with four popular items (Ryze, Sona, Ekko at 6%), and faster (about 0.38 ms against 0.57 ms
+    for all but two with four popular items (Warwick, Sona at 6%), and faster (about 0.38 ms against 0.57 ms
     per DPS evaluation). The cost: a 60 s window samples the beat between the attack timer and
     cooldowns, a few % noise per DPS, more on the difference between two builds (item values
     within ~25% of the simulation's).
