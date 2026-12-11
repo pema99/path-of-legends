@@ -314,25 +314,47 @@ export function optimize(
     const chosen: number[] = [];
     const isChosen = new Array(candidates.length).fill(false);
     const usedGroups = new Set<string>();
-    const shardTotal = Math.ceil(total / shard.count);
-    const progressEvery = Math.max(1, Math.floor(shardTotal / 100));
+    // Progress: the share of the combination tree covered so far. Pruned branches count as
+    // covered at once (the builds evaluated alone would stop short of 100%). Every shard walks
+    // the same tree, so each reports the same fraction.
+    const n = candidates.length;
+    const treeSize = choose(n, k);
+    const progressStep = Math.max(1, treeSize / 100);
+    let covered = 0;
+    let nextReport = progressStep;
+    const cover = (amount: number) => {
+      covered += amount;
+      if (onProgress && covered >= nextReport) {
+        onProgress(covered, treeSize);
+        nextReport = covered + progressStep;
+      }
+    };
     let counter = 0;
     const rec = (start: number) => {
       if (chosen.length === k) {
-        if (counter++ % shard.count !== shard.index) return;
-        const ids = [...locked, ...chosen];
-        top.push(score(ids), ids);
-        if (onProgress && evaluated % progressEvery === 0) onProgress(evaluated, shardTotal);
+        if (counter++ % shard.count === shard.index) {
+          const ids = [...locked, ...chosen];
+          top.push(score(ids), ids);
+        }
+        cover(1);
         return;
       }
       const remaining = k - chosen.length;
-      for (let i = start; i <= candidates.length - remaining; i++) {
+      for (let i = start; i <= n - remaining; i++) {
+        // Builds completing this branch: the other remaining − 1 items come after i.
+        const branch = choose(n - 1 - i, remaining - 1);
         // Skipped a dominator of this item? Then any completion is matched by the
         // build that uses the dominator instead, which the search also visits.
-        if (dominators[i].some((d) => !isChosen[d])) continue;
+        if (dominators[i].some((d) => !isChosen[d])) {
+          cover(branch);
+          continue;
+        }
         const id = candidates[i];
         const gs = groupsFor(id);
-        if (gs.some((g) => usedGroups.has(g))) continue;
+        if (gs.some((g) => usedGroups.has(g))) {
+          cover(branch);
+          continue;
+        }
         for (const g of gs) usedGroups.add(g);
         chosen.push(id);
         isChosen[i] = true;
@@ -343,6 +365,7 @@ export function optimize(
       }
     };
     rec(0);
+    onProgress?.(treeSize, treeSize);
   } else {
     // Beam search: grow builds one item at a time, keeping the best partial builds.
     // Not sharded: only shard 0 runs it.

@@ -79,13 +79,21 @@ export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progre
   const shards = exhaustive ? pool.size : 1;
   const done = new Array(shards).fill(0);
   const totals = new Array(shards).fill(1);
+  const report = () => onProgress?.(done.reduce((a, b) => a + b, 0) / totals.reduce((a, b) => a + b, 0));
   const parts = await Promise.all(
     Array.from({ length: shards }, (_, index) =>
-      pool.run(req, { index, count: shards }, (d, t) => {
-        done[index] = d;
-        totals[index] = t;
-        onProgress?.(done.reduce((a, b) => a + b, 0) / totals.reduce((a, b) => a + b, 0));
-      }),
+      pool
+        .run(req, { index, count: shards }, (d, t) => {
+          done[index] = d;
+          totals[index] = t;
+          report();
+        })
+        .then((res) => {
+          // A finished shard counts as complete even if its last report was earlier.
+          done[index] = totals[index];
+          report();
+          return res;
+        }),
     ),
   );
   const error = parts.find((p) => p.error)?.error;

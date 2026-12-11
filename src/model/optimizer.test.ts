@@ -41,6 +41,20 @@ describe('screening', () => {
     }, 120_000);
 });
 
+describe('progress', () => {
+  it('rises steadily and ends at 100%, even when pruning skips most builds', () => {
+    const req = { input: defaultInput(), pool: defaultPool, locked: [3047], perGold: false, slots: 3, metric: 'combo' as const, topK: 1 };
+    const fractions: number[] = [];
+    const res = optimize(req, (done, total) => fractions.push(done / total));
+    expect(res.method).toBe('exhaustive');
+    // Pruning: far fewer builds evaluated than the tree holds, so evaluated / total alone would stop short.
+    expect(res.evaluated).toBeLessThan(planSearch(req).total);
+    expect(fractions.length).toBeGreaterThan(10);
+    for (let i = 1; i < fractions.length; i++) expect(fractions[i]).toBeGreaterThanOrEqual(fractions[i - 1]);
+    expect(fractions.at(-1)).toBe(1);
+  }, 60_000);
+});
+
 describe('recommended runes', () => {
   it("map Lolalytics' most-played page onto the rune trees", async () => {
     const { recommendedRunes, initialInput } = await import('./defaults');
