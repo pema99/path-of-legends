@@ -304,7 +304,9 @@ table.t tr.sel td { background: #c8aa6e14; }
 .icon.pickable:hover { border-color: var(--gold); }
 .progress { height: 8px; background: #1a2230; border-radius: 4px; overflow: hidden; }
 .progress > div { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width 0.15s; }
-.result-items { display: flex; gap: 4px; }
+.result-items { display: flex; gap: 4px; min-width: 0; }
+/* Pool-sized icons that shrink to fit a narrow build column. */
+.result-items .icon { flex: 0 1 46px; min-width: 20px; width: auto !important; height: auto !important; aspect-ratio: 1; }
 .valbar { position: relative; min-width: 130px; }
 .valbar .bar { position: absolute; inset: 3px 0 3px 6px; background: #c98f1e2e; border-radius: 4px; }
 .valbar .v { position: relative; padding: 0 8px 0 12px; font-weight: 600; }

@@ -337,7 +337,7 @@ function ResultsTable({
                     <td>
                       <div className="result-items">
                         {sortBootsFirst(r.items).map((id) => (
-                          <ItemIcon key={id} id={id} size={36} />
+                          <ItemIcon key={id} id={id} size={46} />
                         ))}
                       </div>
                     </td>
@@ -579,7 +579,7 @@ function OrderResults() {
                         {best ? (
                           sortBootsFirst(best.items).map((id) => (
                             // Items new at this count are highlighted.
-                            <ItemIcon key={id} id={id} size={36} className={prev.includes(id) ? '' : 'gold'} />
+                            <ItemIcon key={id} id={id} size={46} className={prev.includes(id) ? '' : 'gold'} />
                           ))
                         ) : (
                           <span className="bad">{c.response.error}</span>
