@@ -15,7 +15,7 @@ import {
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
-import { energizedAttack } from './energized';
+import { energizedAttack, onEnergizedConsume } from './energized';
 import type { ItemBehavior } from './types';
 
 const BOTRK = 'item:3153';
@@ -335,8 +335,11 @@ export const statikkShiv: ItemBehavior = {
   assumptions: ['movement'],
   notes: ['Chain lightning bounces to other targets are not part of a single-target fight.'],
   hooks: {
+    init(sim) {
+      onEnergizedConsume(sim, (s) => s.deal({ source: 'Statikk Shiv', effectId: STATIKK, type: 'magic', raw: 60, tags: ['item', 'proc'] }));
+    },
     onAttack(sim, hit) {
-      if (energizedAttack(sim, 9))
+      if (energizedAttack(sim, hit, 9))
         hit.addOnHit({ source: 'Statikk Shiv', effectId: STATIKK, type: 'magic', raw: 60, tags: ON_HIT_PROC });
     },
   },
@@ -349,8 +352,11 @@ export const rapidFirecannon: ItemBehavior = {
   assumptions: ['movement'],
   notes: ['The bonus range is not part of any metric.'],
   hooks: {
+    init(sim) {
+      onEnergizedConsume(sim, (s) => s.deal({ source: 'Rapid Firecannon', effectId: RFC, type: 'magic', raw: 40, tags: ['item', 'proc'] }));
+    },
     onAttack(sim, hit) {
-      if (energizedAttack(sim))
+      if (energizedAttack(sim, hit))
         hit.addOnHit({ source: 'Rapid Firecannon', effectId: RFC, type: 'magic', raw: 40, tags: ON_HIT_PROC });
     },
   },
@@ -363,8 +369,11 @@ export const stormrazor: ItemBehavior = {
   assumptions: ['movement'],
   notes: ['The movement speed burst is not modeled (it would only speed up Energize charging while moving).'],
   hooks: {
+    init(sim) {
+      onEnergizedConsume(sim, (s) => s.deal({ source: 'Stormrazor', effectId: STORMRAZOR, type: 'magic', raw: 100, tags: ['item', 'proc'] }));
+    },
     onAttack(sim, hit) {
-      if (energizedAttack(sim))
+      if (energizedAttack(sim, hit))
         hit.addOnHit({ source: 'Stormrazor', effectId: STORMRAZOR, type: 'magic', raw: 100, tags: ON_HIT_PROC });
     },
   },

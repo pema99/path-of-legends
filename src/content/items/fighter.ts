@@ -14,7 +14,7 @@ import {
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
-import { energizedAttack, energizedConsume } from './energized';
+import { energizedAttack, energizedConsume, onEnergizedConsume } from './energized';
 import type { ItemBehavior } from './types';
 
 const eid = (id: number) => `item:${id}`;
@@ -509,15 +509,20 @@ export const voltaicCyclosword: ItemBehavior = {
     'Galvanize: Firmament triggered by ability damage lands just after that hit (in game, just before).',
   ],
   hooks: {
+    init(sim) {
+      onEnergizedConsume(sim, (s) => {
+        firmamentBuff(s);
+        s.deal({ source: 'Voltaic Cyclosword', effectId: VOLTAIC, type: 'physical', raw: firmamentRaw(s), tags: ITEM_PROC });
+      });
+    },
     onAttack(sim, hit) {
-      if (!energizedAttack(sim)) return;
+      if (!energizedAttack(sim, hit)) return;
       firmamentBuff(sim);
       hit.addOnHit({ source: 'Voltaic Cyclosword', effectId: VOLTAIC, type: 'physical', raw: firmamentRaw(sim), tags: ONHIT_PROC });
     },
     onDamage(sim, d) {
-      if (!fromAbilityCast(d) || !energizedConsume(sim)) return;
-      firmamentBuff(sim);
-      sim.deal({ source: 'Voltaic Cyclosword', effectId: VOLTAIC, type: 'physical', raw: firmamentRaw(sim), tags: ITEM_PROC });
+      // Galvanize: ability damage spends a full charge on every Energized effect.
+      if (fromAbilityCast(d)) energizedConsume(sim);
     },
   },
 };

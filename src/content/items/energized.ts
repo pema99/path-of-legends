@@ -10,7 +10,7 @@
  * stacks under the global "movement" setting ('moving' = moving at full speed the whole
  * fight, which is optimistic; 'still' = attacks only).
  */
-import { simState, type SimApi } from '../../engine/types';
+import { simState, type AttackHit, type SimApi } from '../../engine/types';
 
 const MAX = 100;
 const PER_ATTACK = 6;
@@ -19,10 +19,12 @@ const UNITS_PER_STACK = 24;
 const energizedState = simState((sim) => ({
   stacks: MAX, // charged at fight start
   lastUpdate: sim.t,
-  /** Time of the attack already counted (several items see the same attack). */
-  countedAttack: -1,
-  /** Time of the attack that consumed a full charge. */
-  procAt: -1,
+  /** The attack already counted (several items see the same attack). */
+  counted: null as AttackHit | null,
+  /** The attack that consumed a full charge. */
+  procHit: null as AttackHit | null,
+  /** Each Energized item's effect, for charges spent outside an attack (Galvanize). */
+  effects: [] as ((sim: SimApi) => void)[],
 }));
 
 const moveSpeed = (sim: SimApi) => sim.sheet.total.moveSpeed * (1 + sim.sheet.total.moveSpeedPct / 100);
@@ -35,34 +37,44 @@ function chargeFromMovement(sim: SimApi, st: { stacks: number; lastUpdate: numbe
 }
 
 /**
- * Call from an Energized item's `onAttack`. Returns true if this attack consumes a full
- * charge (so the item adds its Energized on-hit effect). `bonusStacks` is the item's own
- * extra stacks per attack (Statikk Shiv: 9).
+ * Call from an Energized item's `onAttack` with the attack. Returns true if this attack
+ * consumes a full charge (so the item adds its Energized on-hit effect). One attack counts once,
+ * however many items or same-time strikes see it. `bonusStacks` is the item's own extra stacks
+ * per attack (Statikk Shiv: 9).
  */
-export function energizedAttack(sim: SimApi, bonusStacks = 0): boolean {
+export function energizedAttack(sim: SimApi, hit: AttackHit, bonusStacks = 0): boolean {
   const st = sim.state(energizedState);
-  if (st.countedAttack !== sim.t) {
-    st.countedAttack = sim.t;
+  if (st.counted !== hit) {
+    st.counted = hit;
     chargeFromMovement(sim, st);
     if (st.stacks >= MAX) {
-      st.procAt = sim.t;
+      st.procHit = hit;
       st.stacks = 0;
     }
     st.stacks = Math.min(MAX, st.stacks + PER_ATTACK);
   }
   if (bonusStacks) st.stacks = Math.min(MAX, st.stacks + bonusStacks);
-  return st.procAt === sim.t;
+  return st.procHit === hit;
 }
 
 /**
- * Consume a full charge outside a basic attack (Voltaic Cyclosword's Galvanize: ability
- * damage triggers Energized effects if ready). Returns true if it fired.
+ * Register an Energized item's effect (from its `init` hook), dealt when a full charge is spent
+ * outside a basic attack.
+ */
+export function onEnergizedConsume(sim: SimApi, effect: (sim: SimApi) => void) {
+  sim.state(energizedState).effects.push(effect);
+}
+
+/**
+ * Consume a full charge outside a basic attack (Voltaic Cyclosword's Galvanize: ability damage
+ * "triggers the effects of Energized attacks"): every registered Energized effect fires.
+ * Returns true if it fired.
  */
 export function energizedConsume(sim: SimApi): boolean {
   const st = sim.state(energizedState);
   chargeFromMovement(sim, st);
   if (st.stacks < MAX) return false;
   st.stacks = 0;
-  st.procAt = sim.t;
+  for (const effect of st.effects) effect(sim);
   return true;
 }

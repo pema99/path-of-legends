@@ -169,3 +169,26 @@ describe('marksman items', () => {
     expect(dps.breakdown.find((r) => r.source === 'Kraken Slayer')).toBeDefined();
   });
 });
+
+describe('Energized (audit)', () => {
+  it('several strikes at the same moment spend one charge, not one each (Renekton W)', async () => {
+    const { kits } = await import('../champions');
+    const { autoRanks } = await import('../../model/ranks');
+    const kit = kits.Renekton;
+    const input = defaultInput();
+    Object.assign(input, { champion: 'Renekton', items: [3095], ranks: autoRanks(11, kit.defaultMaxOrder, kit) });
+    input.options = { 'kit:Renekton': { startFury: 100 } };
+    input.scenario.combo = ['W'];
+    const r = evaluate(input, { combo: true }).combo!.breakdown.find((b) => b.source === 'Stormrazor');
+    expect(r?.count ?? 0).toBeLessThanOrEqual(1);
+  });
+
+  it("Galvanize spends the charge on every Energized item's effect", () => {
+    const input = defaultInput();
+    input.items = [6699, 3087]; // Voltaic Cyclosword + Statikk Shiv, charged at fight start
+    input.scenario.combo = ['Q'];
+    const rows = evaluate(input, { combo: true }).combo!.breakdown;
+    expect(rows.find((b) => b.source === 'Voltaic Cyclosword')?.count).toBe(1);
+    expect(rows.find((b) => b.source === 'Statikk Shiv')?.count).toBe(1);
+  });
+});

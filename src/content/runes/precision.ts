@@ -126,8 +126,8 @@ export const precision: Record<number, RuneBehavior> = {
   8021: {
     notes: ['Energized heal and movement speed are not part of any metric. Shares the Energized charge with items.'],
     hooks: {
-      onAttack(sim) {
-        energizedAttack(sim);
+      onAttack(sim, hit) {
+        energizedAttack(sim, hit);
       },
     },
   },
