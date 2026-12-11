@@ -185,9 +185,10 @@ export function makeEvaluator(input: CalcInput) {
   // Rune modifiers may depend on the items (Jack of All Trades). Those that never read the items
   // (and have no function values, which could read them later) are kept from the first build.
   const runeModCache = new Map<Effect, Modifier[]>();
-  const runeMods = (e: Effect, items: number[], itemStatKeys: Set<string>) => {
+  const runeMods = (e: Effect, items: number[], statKeys: () => Set<string>) => {
     const cached = runeModCache.get(e);
     if (cached) return cached;
+    const itemStatKeys = statKeys();
     let readsItems = false;
     const ctx: EffectContext = {
       ...ctxFor(e, items, itemStatKeys),
@@ -218,11 +219,18 @@ export function makeEvaluator(input: CalcInput) {
     });
     const effects = [kit.effect, ...itemEffects, ...runeEffects, ...shardEffects, ...allyFx];
 
-    const itemStatKeys = new Set<string>();
-    for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
+    // The stat keys of the items, made only if a rune's modifiers are computed for this build.
+    let itemStatKeys: Set<string> | undefined;
+    const statKeys = () => {
+      if (!itemStatKeys) {
+        itemStatKeys = new Set<string>();
+        for (const id of items) for (const k of statKeysOf(id)) itemStatKeys.add(k);
+      }
+      return itemStatKeys;
+    };
 
     for (const id of items) mods.push(...itemMods(id));
-    for (const e of runeEffects) if (e.modifiers) mods.push(...runeMods(e, items, itemStatKeys));
+    for (const e of runeEffects) if (e.modifiers) mods.push(...runeMods(e, items, statKeys));
     if (extraMods) mods.push(...extraMods);
     const resolver = new SheetResolver(start, mods);
     const sheet = resolver.resolve([]);
