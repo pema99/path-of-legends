@@ -172,6 +172,7 @@ export const darius: ChampionKit = {
       lockout: () => Q_WINDUP,
       cast(sim, rank) {
         sim.schedule(Q_WINDUP, () => {
+          sim.restartCooldown('Q'); // cooldown starts post-effect (wiki)
           if (!sim.target.targetable) return;
           const blade = sim.opt<boolean>(ID, 'qBlade');
           const raw = qBlade(rank, sim.sheet) * (blade ? 1 : Q_HANDLE);

@@ -204,6 +204,7 @@ export const fizz: ChampionKit = {
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_PLAYFUL, () => {
+          sim.restartCooldown('E'); // cooldown starts post-effect (wiki)
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'E', 'E · Playful', 'magic', eDamage(rank, sim.sheet), ['ability', 'aoe']));
           sim.applyCC('slow', 2);

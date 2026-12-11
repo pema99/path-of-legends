@@ -222,6 +222,7 @@ export const kennen: ChampionKit = {
           mark(sim);
         });
         sim.schedule(duration, () => {
+          sim.restartCooldown('E'); // cooldown starts post-effect (wiki)
           const as = rankValue(E_AS, rank);
           sim.setBuff(
             'kennen.eAS',

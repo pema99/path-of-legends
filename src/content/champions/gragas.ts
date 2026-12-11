@@ -148,6 +148,7 @@ export const gragas: ChampionKit = {
       lockout: () => W_CHANNEL,
       cast(sim, rank) {
         sim.schedule(W_CHANNEL, () => {
+          sim.restartCooldown('W'); // cooldown starts post-effect (wiki)
           const s = sim.state(st);
           const at = sim.t;
           s.wPendingAt = at;
