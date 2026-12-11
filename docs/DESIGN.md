@@ -24,8 +24,9 @@ The app then:
 3. Shows the **best build at each champion level** (1–18) for the selected metric.
 4. Supports **locked items** (always included) and a configurable **candidate pool**.
 
-Non-goals for now: laning and gold simulation, ally champions, minion and monster damage,
-and mana as a constraint. These are listed in §9.
+Non-goals for now: laning and gold simulation, simulated ally champions (allies only lend
+items and buffs, §4.5), minion and monster damage, and mana as a constraint on the combo and
+DPS rotation (only "Damage until out of mana" spends it). These are listed in §9.
 
 ## 2. Staging
 
@@ -526,7 +527,7 @@ as settings.
 16. **Unending Despair**: first drain at 4 s into combat; this only matters for combos (fixed).
 17. **Titanic Hydra active**: used on cooldown on the next auto (fixed).
 18. **Level sweep**: item count stays fixed across levels rather than following an expected gold curve (fixed for now; a candidate for gold-budget mode).
-19. Mana is not a constraint (fixed).
+19. Mana is not a constraint on combos and the DPS rotation; only the out-of-mana metrics spend it (fixed).
 20. Auto-attack resets and animation cancelling are perfect: abilities can be cast during the attack timer after windup (fixed).
 21. **Item actives** (Gunblade, Rocketbelt, Hydra actives, Stridebreaker…). In combos they are
     explicit actions the user adds, like AA/Q/W/R. In the DPS rotation, a global setting
@@ -625,6 +626,6 @@ as settings.
 
 ## 9. Known gaps (later stages)
 
-Enemy-side mechanics (enemy items' passives, enemy damage profiles), ally interactions
-(beyond heals and shields), tenacity/CC metrics,
+Enemy-side mechanics (enemy items' passives, enemy damage profiles), simulated allies (their
+attacks and damage: Knight's Vow's heal, Dream Maker's bubbles), tenacity/CC metrics,
 summoner spells (Ignite), elixirs, and Baron/Elder buffs.
