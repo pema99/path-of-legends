@@ -435,3 +435,5 @@ table.t.fixed td { overflow: hidden; }
 }
 .metric-advanced:hover { color: var(--gold-2); }
 .metric-advanced .caret { font-size: 12px; color: var(--ink-2); }
+/* Sits next to the view tabs: less than the top bar's usual 20 px gap (the tab has its own padding). */
+.topbar .share-btn { margin-left: -12px; }
