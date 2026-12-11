@@ -39,6 +39,11 @@ export interface SimConfig {
   /** Fraction of the attack timer spent winding up (attack cast time / total time). */
   windupFraction: number;
   /**
+   * Ranged basic attacks: projectile flight time (attack range / missile speed, attacking at
+   * max range), added after the windup while the champion is ranged.
+   */
+  attackTravel?: number;
+  /**
    * Start the clock mid-combat (seconds). In-combat ramps (Liandry's, Riftmaker) read
    * combat time, so a large value means "already fully ramped". Default 0.
    */
@@ -692,7 +697,8 @@ export class Simulator implements SimApi {
       const r = h(this, type);
       if (r) {
         flatRed += r.flat ?? 0;
-        pctRed += r.pct ?? 0;
+        // % resist reductions stack multiplicatively; flat reductions add.
+        pctRed = 1 - (1 - pctRed) * (1 - (r.pct ?? 0));
       }
     }
     const sheet = this.sheet;
@@ -777,8 +783,11 @@ export class Simulator implements SimApi {
       const aps = this.aps();
       const windup = this.cfg.windupFraction / aps;
       a.readyAt = this.t + 1 / aps;
-      this.lockoutUntil = this.t + windup;
-      this.push(windup, 'hit', this.landAttackFn);
+      const land = windup + (this.isMelee ? 0 : (this.cfg.attackTravel ?? 0));
+      // A written combo step "AA" means the attack lands before the next step; in a rotation the
+      // next cast can go off while the projectile flies.
+      this.lockoutUntil = this.t + (this.comboMode ? land : windup);
+      this.push(land, 'hit', this.landAttackFn);
       return;
     }
     const recast = ability.recast;
@@ -836,7 +845,8 @@ export class Simulator implements SimApi {
     // the target becomes targetable. Jump straight there instead of polling.
     const future = (x: number) => (x > this.t + 1e-9 ? x : Infinity);
     let next = Infinity;
-    for (const a of candidates) if (a.rank > 0) next = Math.min(next, future(a.readyAt));
+    for (const a of candidates)
+      if (a.rank > 0 || a.ability?.usableUnranked?.(this)) next = Math.min(next, future(a.readyAt));
     if (!this.target.targetable) next = Math.min(next, future(this.target.untargetableUntil));
     if (this.queue.size) next = Math.min(next, Math.max(this.t, this.queue.nextTime()));
     next = Math.min(next, future(this.lockoutUntil));
@@ -862,7 +872,12 @@ export class Simulator implements SimApi {
   // ------------------------------------------------------------ modes
 
   /** Execute a fixed sequence of actions once. */
-  runCombo(actions: ActionId[], opts: { dotTail: boolean; maxWait?: number }): SimResult {
+  /** Combo mode: each attack step lands before the next step starts. */
+  private comboMode = false;
+
+  runCombo(actions: ActionId[], opts: { dotTail: boolean; maxWait?: number; attacksLand?: boolean }): SimResult {
+    // attacksLand=false: rotation timing (the Analytical model's isolated runs).
+    this.comboMode = opts.attacksLand ?? true;
     const maxWait = opts.maxWait ?? 30;
     for (const id of actions) {
       const a = this.action(id);

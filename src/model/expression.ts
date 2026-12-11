@@ -46,7 +46,7 @@ function dpsSim(cfg: SimConfig, extra: Partial<SimConfig> = {}) {
 
 function isolated(cfg: SimConfig, actions: ActionId[]): { result: SimResult; sim: Simulator } {
   const sim = dpsSim(cfg, { ignoreCastConditions: true });
-  return { result: sim.runCombo(actions, { dotTail: true }), sim };
+  return { result: sim.runCombo(actions, { dotTail: true, attacksLand: false }), sim };
 }
 
 /** Does this action have a recast (pressing it twice is one full use)? */
@@ -138,7 +138,7 @@ function saturation(cfg: SimConfig, abilities: AbilitySlot[], autos: boolean): M
   const roundTime =
     abilities.reduce((s, a) => s + Math.max(0.25, lockoutOf(cfg, a)), 0) + (autos ? Math.max(1, abilities.length) / sim.attacksPerSecond() : 0);
   const rounds = Math.min(60, Math.max(4, Math.ceil(PROBE_WINDOW / Math.max(0.1, roundTime))));
-  const result = sim.runCombo(new Array(rounds).fill(round).flat(), { dotTail: false });
+  const result = sim.runCombo(new Array(rounds).fill(round).flat(), { dotTail: false, attacksLand: false });
   const duration = result.duration - MID_COMBAT;
   if (duration <= 0) return caps;
   for (const r of result.breakdown)
@@ -179,8 +179,12 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
   }
   const abilities = casts.filter((a): a is AbilitySlot => !isItemAction(a) && rates.has(a));
 
+  // Per-auto proc counts of item/rune effects in the autos-only run (for the proc caps below).
+  let autoProcRate: Map<string, number> | undefined;
   if (hasAutos) {
     const auto = autoTerm(cfg);
+    autoProcRate = new Map();
+    for (const r of auto.rows) if (r.effectId.startsWith('item:') || r.effectId.startsWith('rune:')) autoProcRate.set(r.effectId, (autoProcRate.get(r.effectId) ?? 0) + r.count * auto.aps);
     // Time casting costs autos only past the point the next attack would have been ready:
     // a cast starting u seconds into an attack cycle of period P (after the windup w) delays
     // the next attack by max(0, u + L − P). Averaged over u uniform in [w, P].
@@ -207,6 +211,9 @@ export function expressionDps(cfg: SimConfig, priority: ActionId[]): SimResult {
   // Cap each item/rune effect at the most it can proc (its internal cooldown).
   const rows = merge(parts);
   const caps = saturation(cfg, abilities, hasAutos);
+  // The mixed probe attacks less often than pure autos: effects without an internal cooldown
+  // (on-hit items) can reach at least their autos-only rate.
+  if (autoProcRate) for (const [id, rate] of autoProcRate) if (caps.has(id)) caps.set(id, Math.max(caps.get(id)!, rate));
   const procRate = new Map<string, number>();
   for (const r of rows) if (caps.has(r.effectId)) procRate.set(r.effectId, (procRate.get(r.effectId) ?? 0) + r.count);
   for (const r of rows) {

@@ -1,5 +1,6 @@
+import { isMeleeAt } from '../content/champions';
 import { buyableBy, itemInfo } from '../content/items';
-import { champions, getItem } from '../data';
+import { getItem } from '../data';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
 import { ALL_METRICS_WANT, METRIC_LIST, METRICS, metricValue, type MetricId } from './metrics';
@@ -150,7 +151,7 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
   if (k < 0) return { ...empty, error: 'More locked items than slots.' };
 
   const lockedGroups = new Set(locked.flatMap(groupsFor));
-  const isMelee = champions[req.input.champion]?.rangeType === 'Melee';
+  const isMelee = isMeleeAt(req.input.champion, req.input.level);
   let ids = [...new Set(req.pool)].filter(
     (id) => itemInfo.has(id) && !locked.includes(id) && !groupsFor(id).some((g) => lockedGroups.has(g)) && buyableBy(id, isMelee),
   );

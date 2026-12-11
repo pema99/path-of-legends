@@ -96,7 +96,7 @@ const effect: Effect = {
         stage: 3,
         kind: 'kit',
         source: 'Formless Blade',
-        value: (s: StatSheet) => (1 - Math.min(100, s.total.armorPenPct) / 100) * Q_ARPEN * Math.min(100, Math.max(0, s.total.critChance)),
+        value: (s: StatSheet) => Q_ARPEN * Math.min(100, Math.max(0, s.total.critChance)),
       },
     ];
   },

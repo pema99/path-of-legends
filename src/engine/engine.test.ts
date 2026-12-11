@@ -292,3 +292,13 @@ describe('shield strength (audit)', () => {
     expect(evaluate(input, {}).sheet.total.shieldReceived).toBe(25);
   });
 });
+
+describe('penetration stacking (audit)', () => {
+  it('percentage magic penetration stacks multiplicatively (Void Staff 40% + another 40% = 64%)', () => {
+    const input = defaultInput();
+    input.items = [3135];
+    expect(evaluate(input, {}).sheet.total.magicPenPct).toBeCloseTo(40, 6);
+    input.items = [3135, 3135];
+    expect(evaluate(input, {}).sheet.total.magicPenPct).toBeCloseTo(64, 6);
+  });
+});

@@ -1,4 +1,4 @@
-import { kits } from '../content/champions';
+import { kits, isMeleeAt } from '../content/champions';
 import { itemCost, itemEffect } from '../content/items';
 import { runeEffect, SHARDS } from '../content/runes';
 import { champions, DUMMY_STATS, getItem, TARGET_DUMMY } from '../data';
@@ -100,11 +100,18 @@ export function makeEvaluator(input: CalcInput) {
   const champ = champions[input.champion];
   const kit = kits[input.champion];
   if (!champ || !kit) throw new Error(`No kit for ${input.champion}`);
-  const isMelee = kit.isMelee?.(input.level) ?? champ.rangeType === 'Melee';
+  const isMelee = isMeleeAt(input.champion, input.level);
   const start = baseSheet(champ.stats, input.level, champ.adaptiveType === 'Physical' ? 'ad' : 'ap');
   const target = targetProfile(input);
+  // Attack windup as a fraction of the attack: cast/total time where the wiki has them, else
+  // 0.3 + attack delay offset (the game's formula), else 25%.
+  const st = champ.stats;
   const windupFraction =
-    champ.stats.attackCastTime && champ.stats.attackTotalTime ? champ.stats.attackCastTime / champ.stats.attackTotalTime : 0.25;
+    st.attackCastTime && st.attackTotalTime
+      ? st.attackCastTime / st.attackTotalTime
+      : st.attackDelayOffset != null
+        ? 0.3 + st.attackDelayOffset
+        : 0.25;
 
   // Settings and per-effect options, resolved once.
   const settings = new Map<string, OptionValue>();
@@ -187,6 +194,7 @@ export function makeEvaluator(input: CalcInput) {
       target,
       isMelee,
       windupFraction,
+      attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
       setting: (id: string) => setting(id),
     });

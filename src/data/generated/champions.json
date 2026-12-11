@@ -44,7 +44,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.51999998092651
+   "attackTotalTime": 1.51999998092651,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Ahri": {
@@ -92,7 +94,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1750
   }
  },
  "Akali": {
@@ -140,7 +144,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.160999998450279,
+   "missileSpeed": null
   }
  },
  "Akshan": {
@@ -188,7 +194,9 @@
    "range": 500,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1667,
+   "missileSpeed": 2000
   }
  },
  "Alistar": {
@@ -236,7 +244,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Ambessa": {
@@ -284,7 +294,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.6
+   "attackTotalTime": 1.6,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Amumu": {
@@ -332,7 +344,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0661564618349075,
+   "missileSpeed": null
   }
  },
  "Anivia": {
@@ -380,7 +394,9 @@
    "range": 600,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1600
   }
  },
  "Annie": {
@@ -428,7 +444,9 @@
    "range": 625,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.10420524328947,
+   "missileSpeed": 1500
   }
  },
  "Aphelios": {
@@ -476,7 +494,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": 0.23000000417232513,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Ashe": {
@@ -524,7 +544,9 @@
    "range": 600,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0807017534971237,
+   "missileSpeed": 2500
   }
  },
  "AurelionSol": {
@@ -572,7 +594,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": 4000
   }
  },
  "Aurora": {
@@ -620,7 +644,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.099465,
+   "missileSpeed": 1750
   }
  },
  "Azir": {
@@ -668,7 +694,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": 0
   }
  },
  "Bard": {
@@ -716,7 +744,9 @@
    "range": 500,
    "ms": 335,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": 2000
   }
  },
  "Belveth": {
@@ -764,7 +794,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0525,
+   "missileSpeed": null
   }
  },
  "Blitzcrank": {
@@ -812,7 +844,9 @@
    "range": 125,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0299999993294477,
+   "missileSpeed": null
   }
  },
  "Brand": {
@@ -860,7 +894,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112499997019767,
+   "missileSpeed": 2000
   }
  },
  "Braum": {
@@ -908,7 +944,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0700000002980232,
+   "missileSpeed": null
   }
  },
  "Briar": {
@@ -956,7 +994,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": 0.3,
-   "attackTotalTime": 1.553
+   "attackTotalTime": 1.553,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Caitlyn": {
@@ -1004,7 +1044,9 @@
    "range": 650,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.122916668653488,
+   "missileSpeed": 2500
   }
  },
  "Camille": {
@@ -1052,7 +1094,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.55200004577636
+   "attackTotalTime": 1.55200004577636,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Cassiopeia": {
@@ -1100,7 +1144,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.108000002801418,
+   "missileSpeed": 1500
   }
  },
  "Chogath": {
@@ -1148,7 +1194,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0810000002384185,
+   "missileSpeed": null
   }
  },
  "Corki": {
@@ -1196,7 +1244,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0299999993294477,
+   "missileSpeed": 2000
   }
  },
  "Darius": {
@@ -1244,7 +1294,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": null
   }
  },
  "Diana": {
@@ -1292,7 +1344,9 @@
    "range": 150,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0916666686534881,
+   "missileSpeed": null
   }
  },
  "DrMundo": {
@@ -1340,7 +1394,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.139687493443489,
+   "missileSpeed": null
   }
  },
  "Draven": {
@@ -1388,7 +1444,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": 0.230000004172325,
-   "attackTotalTime": 1.47300004959106
+   "attackTotalTime": 1.47300004959106,
+   "attackDelayOffset": -0.118840597569942,
+   "missileSpeed": 1600
   }
  },
  "Ekko": {
@@ -1436,7 +1494,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": 0.259999990463256,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Elise": {
@@ -1484,7 +1544,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112499997019767,
+   "missileSpeed": 1600
   }
  },
  "Evelynn": {
@@ -1532,7 +1594,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": 0.230000004172325,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Ezreal": {
@@ -1580,7 +1644,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.111613474786281,
+   "missileSpeed": 2000
   }
  },
  "Fiddlesticks": {
@@ -1628,7 +1694,9 @@
    "range": 480,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0,
+   "missileSpeed": 1750
   }
  },
  "Fiora": {
@@ -1676,7 +1744,9 @@
    "range": 150,
    "ms": 345,
    "attackCastTime": 0.200000002980232,
-   "attackTotalTime": 1.45000004768371
+   "attackTotalTime": 1.45000004768371,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Fizz": {
@@ -1724,7 +1794,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0970000028610229,
+   "missileSpeed": null
   }
  },
  "Galio": {
@@ -1772,7 +1844,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": 0.330000013113021,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Gangplank": {
@@ -1820,7 +1894,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.51999998092651
+   "attackTotalTime": 1.51999998092651,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Garen": {
@@ -1868,7 +1944,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.11999999731779,
+   "missileSpeed": null
   }
  },
  "Gnar": {
@@ -1916,7 +1994,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.153999999165534,
+   "missileSpeed": 1500
   }
  },
  "Gragas": {
@@ -1964,7 +2044,9 @@
    "range": 125,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.050000000745058,
+   "missileSpeed": null
   }
  },
  "Graves": {
@@ -2012,7 +2094,9 @@
    "range": 425,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.294999986886978,
+   "missileSpeed": 3800
   }
  },
  "Gwen": {
@@ -2060,7 +2144,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": 0.300000012,
-   "attackTotalTime": 1.52499998
+   "attackTotalTime": 1.52499998,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Hecarim": {
@@ -2108,7 +2194,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.050000000745058,
+   "missileSpeed": null
   }
  },
  "Heimerdinger": {
@@ -2156,7 +2244,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1500
   }
  },
  "Hwei": {
@@ -2204,7 +2294,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": 0.28,
-   "attackTotalTime": 1.495
+   "attackTotalTime": 1.495,
+   "attackDelayOffset": null,
+   "missileSpeed": 2800
   }
  },
  "Illaoi": {
@@ -2252,7 +2344,9 @@
    "range": 125,
    "ms": 350,
    "attackCastTime": 0.375,
-   "attackTotalTime": 1.75
+   "attackTotalTime": 1.75,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Irelia": {
@@ -2300,7 +2394,9 @@
    "range": 200,
    "ms": 335,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.52499997615814
+   "attackTotalTime": 1.52499997615814,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Ivern": {
@@ -2348,7 +2444,9 @@
    "range": 475,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 2000
   }
  },
  "Janna": {
@@ -2396,7 +2494,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1800
   }
  },
  "JarvanIV": {
@@ -2444,7 +2544,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.124559998512268,
+   "missileSpeed": null
   }
  },
  "Jax": {
@@ -2492,7 +2594,9 @@
    "range": 125,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0918904393911361,
+   "missileSpeed": null
   }
  },
  "Jayce": {
@@ -2540,7 +2644,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.20499999821186,
+   "missileSpeed": null
   }
  },
  "Jhin": {
@@ -2588,7 +2694,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": 2600
   }
  },
  "Jinx": {
@@ -2636,7 +2744,9 @@
    "range": 525,
    "ms": 325,
    "attackCastTime": 0.270000010728836,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "KSante": {
@@ -2684,7 +2794,9 @@
    "range": 150,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1046875,
+   "missileSpeed": null
   }
  },
  "Kaisa": {
@@ -2732,7 +2844,9 @@
    "range": 525,
    "ms": 335,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.55200004577636
+   "attackTotalTime": 1.55200004577636,
+   "attackDelayOffset": null,
+   "missileSpeed": 2000
   }
  },
  "Kalista": {
@@ -2780,7 +2894,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0.0599999986588954,
+   "missileSpeed": 2600
   }
  },
  "Karma": {
@@ -2828,7 +2944,9 @@
    "range": 525,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.138541668653488,
+   "missileSpeed": 1500
   }
  },
  "Karthus": {
@@ -2876,7 +2994,9 @@
    "range": 450,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0.0437499992549419,
+   "missileSpeed": 1500
   }
  },
  "Kassadin": {
@@ -2924,7 +3044,9 @@
    "range": 150,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": null
   }
  },
  "Katarina": {
@@ -2972,7 +3094,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": null
   }
  },
  "Kayle": {
@@ -3020,7 +3144,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.54999995231628
+   "attackTotalTime": 1.54999995231628,
+   "attackDelayOffset": null,
+   "missileSpeed": 5000
   }
  },
  "Kayn": {
@@ -3068,7 +3194,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": 0.280000001192092,
-   "attackTotalTime": 1.49500000476837
+   "attackTotalTime": 1.49500000476837,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": null
   }
  },
  "Kennen": {
@@ -3116,7 +3244,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": 1700
   }
  },
  "Khazix": {
@@ -3164,7 +3294,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0994652435183525,
+   "missileSpeed": null
   }
  },
  "Kindred": {
@@ -3212,7 +3344,9 @@
    "range": 500,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.12456139922142,
+   "missileSpeed": 2000
   }
  },
  "Kled": {
@@ -3260,7 +3394,9 @@
    "range": 250,
    "ms": 305,
    "attackCastTime": 0.280000001192092,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "KogMaw": {
@@ -3308,7 +3444,9 @@
    "range": 500,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.13377659022808,
+   "missileSpeed": 1800
   }
  },
  "Leblanc": {
@@ -3356,7 +3494,9 @@
    "range": 525,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.133333340287208,
+   "missileSpeed": 1700
   }
  },
  "LeeSin": {
@@ -3404,7 +3544,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.104687497019767,
+   "missileSpeed": null
   }
  },
  "Leona": {
@@ -3452,7 +3594,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0708333328366279,
+   "missileSpeed": null
   }
  },
  "Lillia": {
@@ -3500,7 +3644,9 @@
    "range": 325,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1529411765,
+   "missileSpeed": null
   }
  },
  "Lissandra": {
@@ -3548,7 +3694,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112499997019767,
+   "missileSpeed": 2200
   }
  },
  "Locke": {
@@ -3596,7 +3744,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Lucian": {
@@ -3644,7 +3794,9 @@
    "range": 500,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": 2800
   }
  },
  "Lulu": {
@@ -3692,7 +3844,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112499997019767,
+   "missileSpeed": 1450
   }
  },
  "Lux": {
@@ -3740,7 +3894,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.143749997019767,
+   "missileSpeed": 1600
   }
  },
  "Malphite": {
@@ -3788,7 +3944,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0503188781440258,
+   "missileSpeed": null
   }
  },
  "Malzahar": {
@@ -3836,7 +3994,9 @@
    "range": 500,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.109999999403953,
+   "missileSpeed": 2000
   }
  },
  "Maokai": {
@@ -3884,7 +4044,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0,
+   "missileSpeed": null
   }
  },
  "MasterYi": {
@@ -3932,7 +4094,9 @@
    "range": 175,
    "ms": 355,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0562499985098838,
+   "missileSpeed": null
   }
  },
  "Mel": {
@@ -3980,7 +4144,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.143999993801117,
+   "missileSpeed": 1600
   }
  },
  "Milio": {
@@ -4028,7 +4194,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": 0.270000010728836,
-   "attackTotalTime": 1.57500004768372
+   "attackTotalTime": 1.57500004768372,
+   "attackDelayOffset": null,
+   "missileSpeed": 1900
   }
  },
  "MissFortune": {
@@ -4076,7 +4244,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.151993364095687,
+   "missileSpeed": 2000
   }
  },
  "Mordekaiser": {
@@ -4124,7 +4294,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": 0.5,
-   "attackTotalTime": 2.36599993705749
+   "attackTotalTime": 2.36599993705749,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": null
   }
  },
  "Morgana": {
@@ -4172,7 +4344,9 @@
    "range": 450,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.159999996423721,
+   "missileSpeed": 1600
   }
  },
  "Naafiri": {
@@ -4220,7 +4394,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.125,
+   "missileSpeed": null
   }
  },
  "Nami": {
@@ -4268,7 +4444,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.11999999731779,
+   "missileSpeed": 1500
   }
  },
  "Nasus": {
@@ -4316,7 +4494,9 @@
    "range": 125,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0986036509275436,
+   "missileSpeed": null
   }
  },
  "Nautilus": {
@@ -4364,7 +4544,9 @@
    "range": 175,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0.00637254910543561,
+   "missileSpeed": null
   }
  },
  "Neeko": {
@@ -4412,7 +4594,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": 0.3100000023841858,
-   "attackTotalTime": 1.54999995231628
+   "attackTotalTime": 1.54999995231628,
+   "attackDelayOffset": null,
+   "missileSpeed": 2000
   }
  },
  "Nidalee": {
@@ -4460,7 +4644,9 @@
    "range": 525,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": 2500
   }
  },
  "Nilah": {
@@ -4508,7 +4694,9 @@
    "range": 225,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.08,
+   "missileSpeed": null
   }
  },
  "Nocturne": {
@@ -4556,7 +4744,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0994652435183525,
+   "missileSpeed": null
   }
  },
  "Nunu": {
@@ -4604,7 +4794,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.106413997709751,
+   "missileSpeed": null
   }
  },
  "Olaf": {
@@ -4652,7 +4844,9 @@
    "range": 125,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0656249970197677,
+   "missileSpeed": null
   }
  },
  "Orianna": {
@@ -4700,7 +4894,9 @@
    "range": 525,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.124561406672,
+   "missileSpeed": 1500
   }
  },
  "Ornn": {
@@ -4748,7 +4944,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": 0.349999994039535,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Pantheon": {
@@ -4796,7 +4994,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.109687499701976,
+   "missileSpeed": null
   }
  },
  "Poppy": {
@@ -4844,7 +5044,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": 0.375,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Pyke": {
@@ -4892,7 +5094,9 @@
    "range": 150,
    "ms": 330,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Qiyana": {
@@ -4940,7 +5144,9 @@
    "range": 150,
    "ms": 335,
    "attackCastTime": 0.230000004172325,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Quinn": {
@@ -4988,7 +5194,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.12456139922142,
+   "missileSpeed": 2000
   }
  },
  "Rakan": {
@@ -5036,7 +5244,9 @@
    "range": 300,
    "ms": 335,
    "attackCastTime": 0.270000010728836,
-   "attackTotalTime": 1.57500004768371
+   "attackTotalTime": 1.57500004768371,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Rammus": {
@@ -5084,7 +5294,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0708333328366279,
+   "missileSpeed": null
   }
  },
  "RekSai": {
@@ -5132,7 +5344,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": 0.400000005960464,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": -0.0916666686534881,
+   "missileSpeed": null
   }
  },
  "Rell": {
@@ -5180,7 +5394,9 @@
    "range": 175,
    "ms": 315,
    "attackCastTime": 0.42,
-   "attackTotalTime": 2
+   "attackTotalTime": 2,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Renata": {
@@ -5228,7 +5444,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112,
+   "missileSpeed": 1800
   }
  },
  "Renekton": {
@@ -5276,7 +5494,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.122695036232471,
+   "missileSpeed": null
   }
  },
  "Rengar": {
@@ -5324,7 +5544,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.5
+   "attackTotalTime": 1.5,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Riven": {
@@ -5372,7 +5594,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.133333340287208,
+   "missileSpeed": null
   }
  },
  "Rumble": {
@@ -5420,7 +5644,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": null
   }
  },
  "Ryze": {
@@ -5468,7 +5694,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": 2400
   }
  },
  "Samira": {
@@ -5516,7 +5744,9 @@
    "range": 500,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000006,
+   "missileSpeed": 2800
   }
  },
  "Sejuani": {
@@ -5564,7 +5794,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Senna": {
@@ -5612,7 +5844,9 @@
    "range": 600,
    "ms": 330,
    "attackCastTime": 0.5,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": 0
   }
  },
  "Seraphine": {
@@ -5660,7 +5894,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112999998,
+   "missileSpeed": 1800
   }
  },
  "Sett": {
@@ -5708,7 +5944,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0857142857,
+   "missileSpeed": null
   }
  },
  "Shaco": {
@@ -5756,7 +5994,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0784961655735969,
+   "missileSpeed": null
   }
  },
  "Shen": {
@@ -5804,7 +6044,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": 0.266660004854202,
-   "attackTotalTime": 1.53600001335144
+   "attackTotalTime": 1.53600001335144,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Shyvana": {
@@ -5852,7 +6094,9 @@
    "range": 150,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.102631576359272,
+   "missileSpeed": null
   }
  },
  "Singed": {
@@ -5900,7 +6144,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": null
   }
  },
  "Sion": {
@@ -5948,7 +6194,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0509057976305484,
+   "missileSpeed": null
   }
  },
  "Sivir": {
@@ -5996,7 +6244,9 @@
    "range": 500,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.180000007152557,
+   "missileSpeed": 1750
   }
  },
  "Skarner": {
@@ -6044,7 +6294,9 @@
    "range": 150,
    "ms": 335,
    "attackCastTime": 0.3,
-   "attackTotalTime": 1.6
+   "attackTotalTime": 1.6,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Smolder": {
@@ -6092,7 +6344,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.13377659,
+   "missileSpeed": 1800
   }
  },
  "Sona": {
@@ -6140,7 +6394,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.12817870080471,
+   "missileSpeed": 1500
   }
  },
  "Soraka": {
@@ -6188,7 +6444,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112999998033046,
+   "missileSpeed": 1000
   }
  },
  "Swain": {
@@ -6236,7 +6494,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.159999996423721,
+   "missileSpeed": 1800
   }
  },
  "Sylas": {
@@ -6284,7 +6544,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": 0.259999990463256,
-   "attackTotalTime": 1.54999995231628
+   "attackTotalTime": 1.54999995231628,
+   "attackDelayOffset": -0.0994649976491928,
+   "missileSpeed": null
   }
  },
  "Syndra": {
@@ -6332,7 +6594,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.112499997019767,
+   "missileSpeed": 1800
   }
  },
  "TahmKench": {
@@ -6380,7 +6644,9 @@
    "range": 175,
    "ms": 335,
    "attackCastTime": 0.379999995231628,
-   "attackTotalTime": 1.51900005340576
+   "attackTotalTime": 1.51900005340576,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Taliyah": {
@@ -6428,7 +6694,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.138541668653488,
+   "missileSpeed": 2100
   }
  },
  "Talon": {
@@ -6476,7 +6744,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": 0.197999998927116,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Taric": {
@@ -6524,7 +6794,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.11999999731779,
+   "missileSpeed": null
   }
  },
  "Teemo": {
@@ -6572,7 +6844,9 @@
    "range": 500,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1500
   }
  },
  "Thresh": {
@@ -6620,7 +6894,9 @@
    "range": 450,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0604166686534881,
+   "missileSpeed": 0
   }
  },
  "Tristana": {
@@ -6668,7 +6944,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.151993364095687,
+   "missileSpeed": 2250
   }
  },
  "Trundle": {
@@ -6716,7 +6994,9 @@
    "range": 175,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0916666686534881,
+   "missileSpeed": null
   }
  },
  "Tryndamere": {
@@ -6764,7 +7044,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.109999999403953,
+   "missileSpeed": null
   }
  },
  "TwistedFate": {
@@ -6812,7 +7094,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1500
   }
  },
  "Twitch": {
@@ -6860,7 +7144,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0980840176343917,
+   "missileSpeed": 2500
   }
  },
  "Udyr": {
@@ -6908,7 +7194,9 @@
    "range": 125,
    "ms": 350,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.10199999809265137,
+   "missileSpeed": null
   }
  },
  "Urgot": {
@@ -6956,7 +7244,9 @@
    "range": 350,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.150000005960464,
+   "missileSpeed": 2500
   }
  },
  "Varus": {
@@ -7004,7 +7294,9 @@
    "range": 575,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.124561406672,
+   "missileSpeed": 2000
   }
  },
  "Vayne": {
@@ -7052,7 +7344,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.124561406672,
+   "missileSpeed": 2000
   }
  },
  "Veigar": {
@@ -7100,7 +7394,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.109062500298023,
+   "missileSpeed": 1500
   }
  },
  "Velkoz": {
@@ -7148,7 +7444,9 @@
    "range": 525,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.100000001490116,
+   "missileSpeed": 0
   }
  },
  "Vex": {
@@ -7196,7 +7494,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.14375,
+   "missileSpeed": 2000
   }
  },
  "Vi": {
@@ -7244,7 +7544,9 @@
    "range": 125,
    "ms": 340,
    "attackCastTime": 0.360000014305114,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Viego": {
@@ -7292,7 +7594,9 @@
    "range": 200,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.13553,
+   "missileSpeed": null
   }
  },
  "Viktor": {
@@ -7340,7 +7644,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.11999999731779,
+   "missileSpeed": 2300
   }
  },
  "Vladimir": {
@@ -7388,7 +7694,9 @@
    "range": 450,
    "ms": 330,
    "attackCastTime": 0.300000011920928,
-   "attackTotalTime": 1.51999998092651
+   "attackTotalTime": 1.51999998092651,
+   "attackDelayOffset": -0.0721089988946914,
+   "missileSpeed": 1600
   }
  },
  "Volibear": {
@@ -7436,7 +7744,9 @@
    "range": 150,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": 0,
+   "missileSpeed": null
   }
  },
  "Warwick": {
@@ -7484,7 +7794,9 @@
    "range": 125,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.125,
+   "missileSpeed": null
   }
  },
  "MonkeyKing": {
@@ -7532,7 +7844,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0916666686534881,
+   "missileSpeed": null
   }
  },
  "Xayah": {
@@ -7580,7 +7894,9 @@
    "range": 525,
    "ms": 330,
    "attackCastTime": 0.282999992370605,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": 2500
   }
  },
  "Xerath": {
@@ -7628,7 +7944,9 @@
    "range": 525,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 2000
   }
  },
  "XinZhao": {
@@ -7676,7 +7994,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": 0.289999991655349,
-   "attackTotalTime": 1.54999995231628
+   "attackTotalTime": 1.54999995231628,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Yasuo": {
@@ -7724,7 +8044,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0799999982118606,
+   "missileSpeed": null
   }
  },
  "Yone": {
@@ -7772,7 +8094,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.0799999982118606,
+   "missileSpeed": null
   }
  },
  "Yorick": {
@@ -7820,7 +8144,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": 0.330000013113021,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Yunara": {
@@ -7868,7 +8194,9 @@
    "range": 575,
    "ms": 325,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.538
+   "attackTotalTime": 1.538,
+   "attackDelayOffset": null,
+   "missileSpeed": 2500
   }
  },
  "Yuumi": {
@@ -7916,7 +8244,9 @@
    "range": 425,
    "ms": 330,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.60000002384185
+   "attackTotalTime": 1.60000002384185,
+   "attackDelayOffset": null,
+   "missileSpeed": 1500
   }
  },
  "Zaahen": {
@@ -7964,7 +8294,9 @@
    "range": 175,
    "ms": 345,
    "attackCastTime": 0.25,
-   "attackTotalTime": 1.6
+   "attackTotalTime": 1.6,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Zac": {
@@ -8012,7 +8344,9 @@
    "range": 175,
    "ms": 340,
    "attackCastTime": 0.363000005483627,
-   "attackTotalTime": 1.567999958992
+   "attackTotalTime": 1.567999958992,
+   "attackDelayOffset": null,
+   "missileSpeed": null
   }
  },
  "Zed": {
@@ -8060,7 +8394,9 @@
    "range": 125,
    "ms": 345,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.102405503392219,
+   "missileSpeed": null
   }
  },
  "Zeri": {
@@ -8108,7 +8444,9 @@
    "range": 550,
    "ms": 330,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.14375,
+   "missileSpeed": 0
   }
  },
  "Ziggs": {
@@ -8156,7 +8494,9 @@
    "range": 550,
    "ms": 325,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.1,
+   "missileSpeed": 1500
   }
  },
  "Zilean": {
@@ -8204,7 +8544,9 @@
    "range": 550,
    "ms": 335,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.11999999731779,
+   "missileSpeed": 1500
   }
  },
  "Zoe": {
@@ -8252,7 +8594,9 @@
    "range": 550,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.138541668653488,
+   "missileSpeed": 1600
   }
  },
  "Zyra": {
@@ -8300,7 +8644,9 @@
    "range": 575,
    "ms": 340,
    "attackCastTime": null,
-   "attackTotalTime": null
+   "attackTotalTime": null,
+   "attackDelayOffset": -0.154166668653488,
+   "missileSpeed": 1700
   }
  }
 }

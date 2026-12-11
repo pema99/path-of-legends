@@ -1,7 +1,7 @@
+import { isMeleeAt } from '../../content/champions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildableItems, buyableBy, defaultPool, matchesItemQuery, recommendedPool } from '../../content/items';
 import { groupLabel } from '../../content/items/groups';
-import { champions } from '../../data';
 import { METRIC_LIST, METRICS, type MetricId } from '../../model/metrics';
 import { countSearchSpace, EXHAUSTIVE_LIMIT, groupConflict, type BuildResult } from '../../model/optimizer';
 import { itemCountSweep, levelSweep, optimizeParallel, pool } from '../../model/workerPool';
@@ -392,7 +392,8 @@ function PoolEditor() {
   };
 
   const champion = useStore((s) => s.input.champion);
-  const isMelee = champions[champion]?.rangeType === 'Melee';
+  const level = useStore((s) => s.input.level);
+  const isMelee = isMeleeAt(champion, level);
   const visible = buildableItems.filter(
     (i) => i.behavior && buyableBy(i.id, isMelee) && matchesItemQuery(i, q),
   );

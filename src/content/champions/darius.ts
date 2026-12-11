@@ -112,7 +112,7 @@ const effect: Effect = {
         stage: 3,
         kind: 'kit',
         source: 'Apprehend',
-        value: (s: StatSheet) => (1 - Math.min(100, s.total.armorPenPct) / 100) * pen,
+        value: pen,
       },
     ];
   },

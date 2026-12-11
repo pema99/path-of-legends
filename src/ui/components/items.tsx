@@ -1,8 +1,9 @@
+import { isMeleeAt } from '../../content/champions';
 import { useMemo, useState } from 'react';
 import { buildableItems, buyableBy, itemInfo, matchesItemQuery, recommendedPool, type ItemInfo } from '../../content/items';
 import { useStore } from '../store';
 import { groupLabel } from '../../content/items/groups';
-import { champions, icons } from '../../data';
+import { icons } from '../../data';
 import { STAT_LABELS, statsToBlock } from '../../engine/stats';
 import type { StatKey } from '../../engine/types';
 import { Gold, Icon, Modal, Tip } from './common';
@@ -65,7 +66,8 @@ export function ItemPicker({ onPick, onClose, exclude }: { onPick: (id: number) 
   const [q, setQ] = useState('');
   const [onlyRecommended, setOnlyRecommended] = useState(false);
   const champion = useStore((s) => s.input.champion);
-  const isMelee = champions[champion]?.rangeType === 'Melee';
+  const level = useStore((s) => s.input.level);
+  const isMelee = isMeleeAt(champion, level);
   const recommended = useMemo(() => new Set(recommendedPool(champion, isMelee)), [champion, isMelee]);
   // Unique groups already taken by the rest of the build (one Glory item, one pair of boots...).
   const taken = useMemo(() => new Set(exclude.flatMap((id) => itemInfo.get(id)?.groups ?? [])), [exclude]);

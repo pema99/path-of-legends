@@ -1,3 +1,4 @@
+import { champions as championData } from '../../data';
 import type { ChampionKit } from '../../engine/types';
 
 /**
@@ -14,3 +15,11 @@ const isKit = (v: unknown): v is ChampionKit =>
 /** Champions with a full kit module (selectable as "my champion"), by champion key. */
 export const kits: Record<string, ChampionKit> = {};
 for (const m of Object.values(modules)) for (const v of Object.values(m)) if (isKit(v)) kits[v.key] = v;
+
+/**
+ * Melee at this level? A kit can override the champion data by level (Kayle is ranged from 6);
+ * evaluation, item buyability and pools all use this.
+ */
+export function isMeleeAt(champion: string, level: number): boolean {
+  return kits[champion]?.isMelee?.(level) ?? championData[champion]?.rangeType === 'Melee';
+}

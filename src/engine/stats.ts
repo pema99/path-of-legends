@@ -21,6 +21,10 @@ export interface ChampionStats {
   range: number;
   ms: number;
   attackCastTime: number | null;
+  /** Windup fraction = 0.3 + this, when cast/total times are missing (most champions on the wiki). */
+  attackDelayOffset?: number | null;
+  /** Basic attack projectile speed (ranged champions). */
+  missileSpeed?: number | null;
   attackTotalTime: number | null;
 }
 
@@ -90,7 +94,11 @@ export function resolveSheet(start: StatSheet, mods: Modifier[]): StatSheet {
     for (const m of inStage) {
       if (m.op !== 'add') continue;
       const v = val(m);
-      sheet.total[m.stat] += v;
+      // Percentage penetration from several sources stacks multiplicatively (wiki: Armor
+      // penetration): 1 − (1 − a)(1 − b), e.g. Void Staff 40% + Sorcerer's Shoes 8% = 44.8%.
+      if (m.stat === 'armorPenPct' || m.stat === 'magicPenPct')
+        sheet.total[m.stat] = 100 - ((100 - sheet.total[m.stat]) * (100 - v)) / 100;
+      else sheet.total[m.stat] += v;
       const kind: SourceKind = m.kind ?? 'buff';
       const byKind = (sheet.flatByKind[kind] ??= {});
       byKind[m.stat] = (byKind[m.stat] ?? 0) + v;

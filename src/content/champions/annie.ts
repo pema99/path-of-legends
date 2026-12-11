@@ -100,7 +100,7 @@ function summonTibbers(sim: SimApi, rank: number) {
   sim.schedule(AURA_TICK, burn, 'dot');
 }
 
-/** Percentage magic penetration stacks multiplicatively: add (1 − existing) × pen. */
+/** Percentage magic penetration (the engine stacks % penetration multiplicatively). */
 const rPenMods = (pen: number): Modifier[] => [
   {
     stat: 'magicPenPct',
@@ -108,7 +108,7 @@ const rPenMods = (pen: number): Modifier[] => [
     stage: 3,
     kind: 'kit',
     source: 'Summon: Tibbers',
-    value: (s: StatSheet) => (1 - Math.min(100, s.total.magicPenPct) / 100) * pen,
+    value: pen,
   },
 ];
 

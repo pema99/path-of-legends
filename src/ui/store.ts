@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { kits } from '../content/champions';
+import { kits, isMeleeAt } from '../content/champions';
 import { buyableBy, itemInfo, recommendedPool } from '../content/items';
 import { champions } from '../data';
 import type { EhpSettings } from '../engine/ehp';
@@ -98,7 +98,7 @@ export const useStore = create<State>()(
         const kit = kits[champion];
         if (!kit) return;
         const { input, optimizer } = get();
-        const melee = champions[champion]?.rangeType === 'Melee';
+        const melee = isMeleeAt(champion, input.level);
         const maxOrder = [...kit.defaultMaxOrder];
         set({
           maxOrder,

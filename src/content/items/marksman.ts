@@ -11,7 +11,6 @@ import {
   type DamageTag,
   type Modifier,
   type SimApi,
-  type StatSheet,
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
@@ -220,10 +219,7 @@ export const guinsoosRageblade: ItemBehavior = {
 //  1;11;14) bonus armor and bonus magic resistance while Dark hits grant 10% armor penetration and
 //  magic penetration."
 const lightPerStack = (level: number) => (level >= 14 ? 8 : level >= 11 ? 7 : 6);
-/**
- * Percentage penetration stacks multiplicatively with other sources (wiki: Armor penetration),
- * whereas the stat sheet sums it: add (1 − existing) × pen so the total is 1 − (1−a)(1−pen).
- */
+/** Dark penetration (the engine stacks % penetration multiplicatively with other sources). */
 const penMods = (pen: number): Modifier[] =>
   (['armorPenPct', 'magicPenPct'] as const).map((stat) => ({
     stat,
@@ -231,7 +227,7 @@ const penMods = (pen: number): Modifier[] =>
     stage: 3,
     kind: 'buff',
     source: 'Terminus',
-    value: (s: StatSheet) => (1 - Math.min(100, s.total[stat]) / 100) * pen,
+    value: pen,
   }));
 const darkMods: Modifier[][] = [0, 1, 2, 3].map((n) => penMods(10 * n));
 
