@@ -60,7 +60,7 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
   const textDef = metricDef(text);
   const input = useRef<HTMLInputElement>(null);
   // Multiply and the expression stay folded away unless the metric needs them to be shown.
-  const simple = PRESETS.some((p) => p.id === def.id) || !!balance;
+  const simple = PRESETS.some((p) => p.id === def.id);
   const [advanced, setAdvanced] = useState(!simple);
 
   const setBalance = (damage: string, tank: string, w: number) => {
@@ -94,33 +94,33 @@ function MetricPanel({ metric, onChange }: { metric: MetricId; onChange: (m: Met
         </div>
       </div>
 
-      <div className="metric-section">
-        <span className="metric-head">Balance</span>
-        <div className="row wrap" style={{ gap: 10 }}>
-          <Seg value={b.damage} onChange={(d) => setBalance(d, b.tank, b.w)} options={DAMAGE.map((v) => ({ value: v, label: metricDef(v).short }))} />
-          <input
-            type="range"
-            className="grow"
-            min={0}
-            max={1}
-            step={0.05}
-            value={b.w}
-            style={{ minWidth: 140, opacity: balance ? 1 : 0.5 }}
-            onChange={(e) => setBalance(b.damage, b.tank, Number(e.target.value))}
-          />
-          <Seg value={b.tank} onChange={(t) => setBalance(b.damage, t, b.w)} options={TANK.map((v) => ({ value: v, label: metricDef(v).short }))} />
-          <span className="num small dim" style={{ width: 58, textAlign: 'right' }}>
-            {balance ? `${Math.round(b.w * 100)} / ${Math.round((1 - b.w) * 100)}` : ''}
-          </span>
-        </div>
-      </div>
-
       <button className={`metric-advanced ${advanced ? 'on' : ''}`} onClick={() => setAdvanced(!advanced)}>
         Advanced <span className="caret">{advanced ? '▴' : '▾'}</span>
       </button>
 
       {advanced && (
         <>
+        <div className="metric-section">
+          <span className="metric-head">Balance</span>
+          <div className="row wrap" style={{ gap: 10 }}>
+            <Seg value={b.damage} onChange={(d) => setBalance(d, b.tank, b.w)} options={DAMAGE.map((v) => ({ value: v, label: metricDef(v).short }))} />
+            <input
+              type="range"
+              className="grow"
+              min={0}
+              max={1}
+              step={0.05}
+              value={b.w}
+              style={{ minWidth: 140, opacity: balance ? 1 : 0.5 }}
+              onChange={(e) => setBalance(b.damage, b.tank, Number(e.target.value))}
+            />
+            <Seg value={b.tank} onChange={(t) => setBalance(b.damage, t, b.w)} options={TANK.map((v) => ({ value: v, label: metricDef(v).short }))} />
+            <span className="num small dim" style={{ width: 58, textAlign: 'right' }}>
+              {balance ? `${Math.round(b.w * 100)} / ${Math.round((1 - b.w) * 100)}` : ''}
+            </span>
+          </div>
+          </div>
+
         <div className="metric-section">
           <span className="metric-head">Multiply</span>
           <div className="product-grid">
