@@ -337,7 +337,7 @@ function ResultsTable({
                     <td>
                       <div className="result-items">
                         {sortBootsFirst(r.items).map((id) => (
-                          <ItemIcon key={id} id={id} size={30} />
+                          <ItemIcon key={id} id={id} size={36} />
                         ))}
                       </div>
                     </td>
@@ -422,7 +422,7 @@ function LevelResults() {
                     </td>
                     <td>
                       <div className="result-items">
-                        {best ? sortBootsFirst(best.items).map((id) => <ItemIcon key={id} id={id} size={24} />) : <span className="bad">{l.response.error}</span>}
+                        {best ? sortBootsFirst(best.items).map((id) => <ItemIcon key={id} id={id} size={28} />) : <span className="bad">{l.response.error}</span>}
                       </div>
                     </td>
                     <td className="r num">{best ? fmt(best.value, digits) : ''}</td>
@@ -433,7 +433,7 @@ function LevelResults() {
                           {l.response.results.slice(1).map((r) => (
                             <div key={r.items.join()} className="row" style={{ gap: 2 }}>
                               {sortBootsFirst(r.items).map((id) => (
-                                <ItemIcon key={id} id={id} size={18} />
+                                <ItemIcon key={id} id={id} size={22} />
                               ))}
                               <span className="dim small num" style={{ marginLeft: 4 }}>
                                 {fmt(((r.value - best.value) / best.value) * 100, 1)}%
@@ -579,7 +579,7 @@ function OrderResults() {
                         {best ? (
                           sortBootsFirst(best.items).map((id) => (
                             // Items new at this count are highlighted.
-                            <ItemIcon key={id} id={id} size={30} className={prev.includes(id) ? '' : 'gold'} />
+                            <ItemIcon key={id} id={id} size={36} className={prev.includes(id) ? '' : 'gold'} />
                           ))
                         ) : (
                           <span className="bad">{c.response.error}</span>
@@ -594,7 +594,7 @@ function OrderResults() {
                           {c.response.results.slice(1).map((r) => (
                             <div key={r.items.join()} className="row" style={{ gap: 2 }}>
                               {sortBootsFirst(r.items).map((id) => (
-                                <ItemIcon key={id} id={id} size={18} />
+                                <ItemIcon key={id} id={id} size={22} />
                               ))}
                               <span className="dim small num" style={{ marginLeft: 4 }}>
                                 {fmt(((r.value - best.value) / best.value) * 100, 1)}%
