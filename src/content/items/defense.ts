@@ -143,20 +143,37 @@ export const swiftmarch: ItemBehavior = {
 
 // Noxian Endurance / Persistence: "Taking physical (magic) damage from champions grants you a shield
 // that absorbs 100 – 200 (based on level) (+ 8% bonus health) physical (magic) damage for 5 seconds."
-const noxianShield = (id: number, type: 'physical' | 'magic', name: string): ItemBehavior => ({
+// Armored Advance keeps Plated Steelcaps' Plating (the wiki's "pass = =>Plated Steelcaps").
+const noxianShield = (id: number, type: 'physical' | 'magic', name: string, plating = false): ItemBehavior => ({
   id,
   options: [{ id: 'shield', label: `Count ${name} shield`, type: 'boolean', default: true, affects: ['ehp'] }],
   defense(ctx) {
-    if (!ctx.opt<boolean>('shield')) return undefined;
+    const reduction = plating ? { basic: 0.1 } : undefined;
+    if (!ctx.opt<boolean>('shield'))
+      return reduction ? { reduction, describe: () => [`${name}: −10% basic attack damage`] } : undefined;
     const s = byLevel(100, 200, ctx.sheet.level) + 0.08 * (ctx.sheet.total.health - ctx.sheet.base.health);
     return {
       ...(type === 'physical' ? { physicalShield: s } : { magicShield: s }),
-      describe: () => [`${name}: ${fmt(s)} ${type} shield`],
+      reduction,
+      describe: () => [`${name}: ${fmt(s)} ${type} shield`, ...(plating ? [`${name}: −10% basic attack damage`] : [])],
     };
   },
 });
-export const armoredAdvance = noxianShield(3174, 'physical', 'Armored Advance');
+export const armoredAdvance = noxianShield(3174, 'physical', 'Armored Advance', true);
 export const chainlacedCrushers = noxianShield(3173, 'magic', 'Chainlaced Crushers');
+
+// Now and Forever: "While above 50% of your maximum health, you deal 4% increased damage. While
+// below 50% of your maximum health, you gain 12% increased healing, shielding, and health
+// regeneration." Slay (from Gluttonous Greaves) needs takedowns.
+export const immortalPath: ItemBehavior = {
+  id: 3168,
+  assumptions: ['selfHealthPct'],
+  notes: ['Slay (omnivamp on takedowns) is not part of any metric.'],
+  modifiers: (ctx) => (ctx.selfHealthPct < 50 ? [{ stat: 'shieldReceived', op: 'add', value: 12, kind: 'item' }] : []),
+  hooks: {
+    amp: (sim) => (sim.setting<number>('selfHealthPct') > 50 ? 0.04 : 0),
+  },
+};
 
 /** Items whose passives don't touch any current metric: fully modeled by stats. */
 const statsComplete = (id: number, note?: string): ItemBehavior => ({

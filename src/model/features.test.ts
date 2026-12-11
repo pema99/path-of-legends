@@ -167,6 +167,30 @@ describe('defensive items', () => {
     const ap = (items: number[]) => makeEvaluator(input)(items, { combo: true }).sheet!.total.ap;
     expect(ap([3170])).toBeGreaterThan(ap([3009]));
   });
+
+  it("Armored Advance keeps Plated Steelcaps' −10% basic attack damage", () => {
+    const attacks = { physicalPct: 100, magicPct: 0, truePct: 0, basicPct: 100 };
+    const noShield = (i: ReturnType<typeof defaultInput>) => (i.options = { 'item:3174': { shield: false } });
+    const ehp = (basicPct: number) => {
+      const input = defaultInput();
+      input.scenario.ehp = { ...input.scenario.ehp, ...attacks, basicPct };
+      noShield(input);
+      return metricValue(makeEvaluator(input)([3174], metricDef('ehp').want), 'ehp', false);
+    };
+    expect(ehp(100) / ehp(0)).toBeCloseTo(1 / 0.9, 6);
+  });
+
+  it('Immortal Path: +4% damage above half health, +12% healing and shielding received below', () => {
+    const run = (selfHealthPct: number, items: number[]) => {
+      const input = defaultInput();
+      input.settings = { ...input.settings, selfHealthPct };
+      return makeEvaluator(input)(items, { combo: true });
+    };
+    expect(run(100, [3168]).combo!.total / run(100, [3008]).combo!.total).toBeCloseTo(1.04, 6);
+    expect(run(40, [3168]).combo!.total).toBeCloseTo(run(40, [3008]).combo!.total, 6);
+    expect(run(40, [3168]).sheet.total.shieldReceived).toBe(12);
+    expect(run(100, [3168]).sheet.total.shieldReceived).toBe(0);
+  });
 });
 
 describe('ally items', () => {
