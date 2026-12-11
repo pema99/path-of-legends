@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { itemCost } from '../content/items';
-import { runeTrees } from '../data';
+import { champions, runeTrees } from '../data';
+import costsJson from '../data/generated/costs.json';
+import { statAtLevel } from '../engine/stats';
 import { kits } from '../content/champions';
 import type { ActionId } from '../engine/types';
 import { bestBuildOrder, levelAtGold } from './buildOrder';
@@ -392,5 +394,29 @@ describe('Shield Bash', () => {
     const bash = rows(['E', 'AA']);
     expect(bash).toHaveLength(1);
     expect(bash[0].count).toBe(1);
+  });
+});
+
+describe('out of mana', () => {
+  it("costs per rank are Data Dragon's (the wiki's): Annie's Disintegrate 60 to 80", () => {
+    expect(costsJson.Annie.Q).toEqual([60, 65, 70, 75, 80]);
+    expect(costsJson.Ryze.Q).toEqual([40, 38, 36, 34, 32]);
+  });
+
+  it('casts until the next one costs more than the mana left (with regeneration)', () => {
+    const input = defaultInput();
+    input.champion = 'Annie';
+    input.level = 1;
+    input.ranks = { Q: 1, W: 0, E: 0, R: 0 };
+    input.items = [];
+    input.scenario.priority = ['Q'];
+    const ev = makeEvaluator(input)([], { oom: true });
+    const oom = ev.oom!;
+    expect(oom.outOfMana).toBe(true);
+    const casts = oom.timeline.filter((a) => a.action === 'Q').length;
+    const regen = statAtLevel(champions.Annie.stats.mp5!, 1) / 5;
+    const left = ev.sheet.total.mana + regen * oom.duration - 60 * casts;
+    expect(left).toBeGreaterThanOrEqual(-1e-6);
+    expect(left).toBeLessThan(60);
   });
 });
