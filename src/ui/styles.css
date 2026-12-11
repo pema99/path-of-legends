@@ -430,6 +430,8 @@ table.t.fixed td { overflow: hidden; }
 .order-alts { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .order-alt { display: flex; align-items: center; gap: 3px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
 .order-alt:hover { background: var(--panel-3); }
+.order-alt > .same { opacity: 0.3; }
+.order-alt > span { display: inline-flex; }
 .order-alt.current { border-color: var(--line-2); }
 .order-alt .num { margin-left: 6px; }
 .order-toggle { display: flex; align-items: center; gap: 6px; line-height: 52px; color: var(--ink-2); cursor: pointer; }

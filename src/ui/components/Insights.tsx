@@ -107,8 +107,11 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
             const current = a.order.every((id, j) => input.items[j] === id);
             return (
               <button key={i} className={'order-alt' + (current ? ' current' : '')} onClick={() => setItems(a.order)}>
+                {/* Items in the same place as in the best order are dimmed: what's left is the difference. */}
                 {a.order.map((id, j) => (
-                  <ItemIcon key={j} id={id} size={22} />
+                  <span key={j} className={order[j] === id ? 'same' : undefined}>
+                    <ItemIcon id={id} size={22} />
+                  </span>
                 ))}
                 <span className="num small dim">−{fmt(loss, 1)}%</span>
               </button>
