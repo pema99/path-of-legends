@@ -49,6 +49,8 @@ class WorkerPool {
         if (msg.type === 'progress') job.onProgress(msg.done, msg.total);
         else {
           slot.busy = null;
+          // A job came back: the script loads, so earlier failures were transient.
+          this.failures = 0;
           job.resolve(msg.res);
           this.pump();
         }
@@ -114,12 +116,20 @@ class WorkerPool {
     return builds.map((_, j) => scores[j % n][Math.floor(j / n)]);
   }
 
-  /** Abort everything in flight. */
+  /**
+   * Abort everything in flight: busy workers are terminated (replaced on the next job), idle ones
+   * kept, so rapid re-runs don't start a burst of new workers.
+   */
   cancel() {
-    for (const s of this.workers) s.w.terminate();
-    for (const s of this.workers) s.busy?.resolve(CANCELLED);
+    for (const s of this.workers) {
+      if (!s.busy) continue;
+      // Detached first: a worker killed while still loading mustn't count as a failure.
+      s.w.onmessage = s.w.onerror = s.w.onmessageerror = null;
+      s.w.terminate();
+      s.busy.resolve(CANCELLED);
+    }
+    this.workers = this.workers.filter((s) => !s.busy);
     for (const j of this.queue) j.resolve(CANCELLED);
-    this.workers = [];
     this.queue = [];
   }
 }
