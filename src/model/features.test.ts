@@ -316,6 +316,19 @@ describe('nearby enemies', () => {
       expect(two.team).toBeGreaterThan(two.combo * 1.2);
       expect(two.teamDps).toBeGreaterThan(two.dps * 1.1);
     });
+
+  it('omnivamp heals from area damage to the nearby enemies too', () => {
+    const omni = (nearby: number) => {
+      const input = defaultInput();
+      input.champion = 'Lux';
+      input.items = [];
+      input.scenario.combo = ['E'];
+      input.settings = { ...input.settings, nearbyEnemies: nearby };
+      const ev = makeEvaluator(input)([], { combo: true }, [{ stat: 'omnivamp', op: 'add', value: 10 }]);
+      return ev.combo!.breakdown.find((r) => r.type === 'heal' && r.source === 'Omnivamp')!.total;
+    };
+    expect(omni(2) / omni(0)).toBeCloseTo(3, 6);
+  });
 });
 
 describe('level-aware build order', () => {

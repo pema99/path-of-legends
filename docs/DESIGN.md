@@ -225,7 +225,8 @@ metric by build cost (× 1000).
   option on) are marked `inEhp` and left out, so they aren't counted twice.
 - **Nearby enemies** (global setting, 0–4): damage tagged `aoe` also lands on that many enemies
   with the target's resists, as breakdown rows marked `nearby` (`isSideRow`), outside the
-  target's totals. `teamCombo` / `teamDps` add them. Damage to them triggers no hooks.
+  target's totals. `teamCombo` / `teamDps` add them. Damage to them triggers no hooks; omnivamp
+  heals from it (it isn't reduced against champions).
 - **Out of mana** (`oomDamage`, `oomTime`, preset "Damage until out of mana"): the DPS rotation
   from full mana (`Simulator.runUntilOom`) until the next ability costs more than is left, at
   most 180 s. Costs per rank come from Data Dragon (`scripts/gen-costs.mjs` →

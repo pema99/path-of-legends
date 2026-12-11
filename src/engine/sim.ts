@@ -825,17 +825,18 @@ export class Simulator implements SimApi {
     // Combo mode: running per-source totals.
     else this.breakdown.add(inst, final, inst.raw, 1);
     // Area damage lands on the enemies near the target too (same resists as the target).
-    const n = this.cfg.nearbyEnemies;
-    if (n && inst.tags.includes('aoe')) {
+    const n = this.cfg.nearbyEnemies && inst.tags.includes('aoe') ? this.cfg.nearbyEnemies : 0;
+    if (n) {
       if (this.window) this.window.addNearby(inst, n * final, n * inst.raw, n, this.t);
       else this.breakdown.addNearby(inst, n * final, n * inst.raw, n);
     }
 
-    // Life steal (basic attacks and their on-hits) and omnivamp (all damage) heal you.
+    // Life steal (basic attacks and their on-hits) and omnivamp (all damage, the nearby enemies'
+    // included: it isn't reduced against champions) heal you.
     const s = this.sheet.total;
     if (s.lifeSteal > 0 && (inst.tags.includes('basic') || inst.tags.includes('onHit')))
       this.restore('heal', (final * s.lifeSteal) / 100, LIFE_STEAL);
-    if (s.omnivamp > 0) this.restore('heal', (final * s.omnivamp) / 100, OMNIVAMP);
+    if (s.omnivamp > 0) this.restore('heal', (final * (1 + n) * s.omnivamp) / 100, OMNIVAMP);
 
     if (this.damageHooks.length) {
       const dealt: DealtDamage = {
