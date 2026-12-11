@@ -1,4 +1,4 @@
-import type { StatKey } from '../engine/types';
+import { STAT_KEYS, type StatKey } from '../engine/types';
 import type { Evaluation, Want } from './evaluate';
 
 export type MetricId = 'combo' | 'dps' | 'ehp' | 'dpsEhp' | 'comboEhp';
@@ -25,23 +25,14 @@ export interface MetricDef {
   exactStats: StatKey[];
 }
 
-const DAMAGE_STATS: StatKey[] = [
-  'health',
-  'ad',
-  'ap',
-  'attackSpeed',
-  'critChance',
-  'critDamage',
-  'abilityHaste',
-  'basicAbilityHaste',
-  'ultimateHaste',
-  'itemHaste',
-  'lethality',
-  'armorPenPct',
-  'magicPenFlat',
-  'magicPenPct',
-  'adaptiveForce',
-];
+/**
+ * Stats any modeled effect can read, for every metric. Kits and items read far more than the
+ * obvious ones (Malphite's armor, Rammus's MR, mana conversions, move speed for Dead Man's Plate
+ * and Energized, AP/AD in shields), so pruning compares all of them except stats nothing reads.
+ * A narrower list would make dominance pruning drop builds that can win.
+ */
+const IRRELEVANT: StatKey[] = ['healthRegen', 'lifeSteal', 'omnivamp', 'tenacity', 'goldPer10'];
+const RELEVANT_STATS: StatKey[] = STAT_KEYS.filter((s) => !IRRELEVANT.includes(s));
 
 export const METRICS: Record<MetricId, MetricDef> = {
   combo: {
@@ -52,7 +43,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     get: (e) => e.combo?.total ?? 0,
     digits: 0,
     kind: 'damage',
-    relevantStats: DAMAGE_STATS,
+    relevantStats: RELEVANT_STATS,
     exactStats: ['abilityHaste', 'basicAbilityHaste', 'ultimateHaste', 'itemHaste', 'attackSpeed'],
   },
   dps: {
@@ -63,7 +54,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     get: (e) => e.dps?.dps ?? 0,
     digits: 1,
     kind: 'damage',
-    relevantStats: DAMAGE_STATS,
+    relevantStats: RELEVANT_STATS,
     exactStats: [],
   },
   ehp: {
@@ -74,7 +65,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     get: (e) => e.ehp?.ehp ?? 0,
     digits: 0,
     kind: 'ehp',
-    relevantStats: ['health', 'armor', 'mr'],
+    relevantStats: RELEVANT_STATS,
     exactStats: [],
   },
   // Proportional to the damage you deal before dying, for a fixed enemy damage rate:
@@ -88,7 +79,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     get: (e) => (e.dps?.dps ?? 0) * (e.ehp?.ehp ?? 0),
     digits: 0,
     kind: 'both',
-    relevantStats: [...DAMAGE_STATS, 'armor', 'mr'],
+    relevantStats: RELEVANT_STATS,
     exactStats: [],
   },
   // Burst while staying alive: combo damage × effective HP. Inherits the combo's exact
@@ -101,7 +92,7 @@ export const METRICS: Record<MetricId, MetricDef> = {
     get: (e) => (e.combo?.total ?? 0) * (e.ehp?.ehp ?? 0),
     digits: 0,
     kind: 'both',
-    relevantStats: [...DAMAGE_STATS, 'armor', 'mr'],
+    relevantStats: RELEVANT_STATS,
     exactStats: ['abilityHaste', 'basicAbilityHaste', 'ultimateHaste', 'itemHaste', 'attackSpeed'],
   },
 };

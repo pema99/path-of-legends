@@ -1,6 +1,5 @@
 import { buyableBy, itemInfo } from '../content/items';
 import { champions, getItem } from '../data';
-import { statsToBlock } from '../engine/stats';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
 import { ALL_METRICS_WANT, METRIC_LIST, METRICS, metricValue, type MetricId } from './metrics';
@@ -115,7 +114,8 @@ function dominates(a: Profile, b: Profile, exact: boolean[], perGold: boolean): 
     if (exact[i] ? Math.abs(d) > 1e-9 : d < -1e-9) return false;
     if (Math.abs(d) > 1e-9) allEqual = false;
   }
-  if (allEqual && a.linear && a.groups.length === b.groups.length && a.cost === b.cost) return a.id < b.id;
+  // Equal linear items would dominate each other and both be dropped: keep the cheaper (then lower id).
+  if (allEqual && a.linear && a.groups.length === b.groups.length) return a.cost < b.cost || (a.cost === b.cost && a.id < b.id);
   return true;
 }
 
@@ -164,7 +164,8 @@ export function planSearch(req: Omit<OptimizeRequest, 'topK'>, screen = true): S
 
   const profile = (id: number): Profile => {
     const info = itemInfo.get(id);
-    const block = statsToBlock(getItem(id)?.stats ?? {});
+    // itemModifiers already holds the item's own stats (and its behavior's adds): start empty.
+    const block: Partial<Record<StatKey, number>> = {};
     const b = info?.behavior;
     // Hooks and actives both add damage beyond the stat vector, so either makes it non-linear.
     const damageLinear = !b?.hooks && !b?.active;

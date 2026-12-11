@@ -196,6 +196,46 @@ describe('optimizer pruning', () => {
       });
 });
 
+// Pruning must be exact for every kit, not just Tahm Kench: champions whose kits read armor,
+// MR, mana, move speed or AP/AD in shields, with stat-only items that differ in those stats.
+describe('optimizer pruning across champions', () => {
+  const statItems = [3102, 3157, 3065, 3742, 3110, 3075, 3027, 6665, 3116, 4401, 3165, 3020, 3006, 3047];
+  for (const champion of ['Malphite', 'Galio', 'Lux', 'Hecarim'])
+    for (const metric of ['combo', 'ehp'] as const)
+      it(`${champion} ${metric}: same best build with and without pruning`, async () => {
+        const { kits } = await import('../content/champions');
+        const { autoRanks } = await import('../model/ranks');
+        const kit = kits[champion];
+        const input = { ...defaultInput(), champion, ranks: autoRanks(11, kit.defaultMaxOrder, kit) };
+        input.scenario = { ...input.scenario, combo: [...kit.defaultCombo], priority: [...kit.defaultPriority] };
+        const req = { input, pool: statItems, locked: [], slots: 2, metric, perGold: false, topK: 1 };
+        const off = optimize({ ...req, pruning: false });
+        const on = optimize(req);
+        expect(on.results[0].value).toBeCloseTo(off.results[0].value, 6);
+      });
+
+  it("does not prune Rod of Ages under Rylai's for eHP (item stats counted once)", () => {
+    const req = { input: defaultInput(), pool: [3116, 6657], locked: [], slots: 1, metric: 'ehp' as const, perGold: false, topK: 2 };
+    expect(optimize(req).results[0].value).toBeCloseTo(optimize({ ...req, pruning: false }).results[0].value, 6);
+  });
+
+  it('Malphite combo: armor items are not pruned by items with less armor', async () => {
+    const { kits } = await import('../content/champions');
+    const { autoRanks } = await import('../model/ranks');
+    const kit = kits.Malphite;
+    const input = { ...defaultInput(), champion: 'Malphite', ranks: autoRanks(11, kit.defaultMaxOrder, kit) };
+    input.scenario = { ...input.scenario, combo: [...kit.defaultCombo], priority: [...kit.defaultPriority] };
+    const req = { input, pool: [6333, 6665, 3143, 3075, 3065, 3742, 3110, 3068], locked: [], slots: 1, metric: 'combo' as const, perGold: false, topK: 1 };
+    expect(optimize(req).results[0].value).toBeCloseTo(optimize({ ...req, pruning: false }).results[0].value, 6);
+  });
+
+  it('keeps one of two items with identical stats', () => {
+    // Banshee's Veil and Zhonya's Hourglass used to prune each other out for combo.
+    const res = optimize({ input: defaultInput(), pool: [3102, 3157], locked: [], slots: 1, metric: 'combo', perGold: false, topK: 2 });
+    expect(res.results.length).toBeGreaterThan(0);
+  });
+});
+
 describe('optimizer', () => {
   it('respects unique groups and locks', () => {
     const input = defaultInput();
