@@ -36,9 +36,9 @@ describe('Kindred kit', () => {
     expect(w.raw).toBeGreaterThanOrEqual(w.count * (45 + 0.055 * (maxHp - ev.combo!.total)) - 1e-6);
   });
 
-  it('Mounting Dread pounces on the 3rd attack: 200 + (5% + 0.5% per Mark) missing health', () => {
-    expect(row(run(input(['E', 'AA', 'AA'])), 'E · Mounting Dread')).toBeUndefined();
-    const ev = run(input(['E', 'AA', 'AA', 'AA'], { marks: 0 }));
+  it('Mounting Dread pounces on the 2nd attack (the cast is the 1st stack): 200 + (5% + 0.5% per Mark) missing health', () => {
+    expect(row(run(input(['E', 'AA'])), 'E · Mounting Dread')).toBeUndefined();
+    const ev = run(input(['E', 'AA', 'AA'], { marks: 0 }));
     const e = row(ev, 'E · Mounting Dread')!;
     expect(e.count).toBe(1);
     const dealtBefore = ev.combo!.breakdown.filter((b) => b.source === 'Basic Attack').reduce((a, b) => a + b.total, 0);

@@ -38,7 +38,7 @@ export function hit(
 
 /**
  * Damage over time: `ticks` instances of `perTick` raw damage, every `interval` seconds,
- * the first after `interval` (or `first`). Tagged 'dot' unless `tags` is given.
+ * the first after `interval` (or `first`). Always tagged 'dot' (added to `tags` if missing).
  */
 export function dot(
   sim: SimApi,
@@ -47,6 +47,8 @@ export function dot(
   interval: number,
   first = interval,
 ) {
-  const tags = inst.tags ?? ['ability', 'dot'];
+  // Always tagged 'dot' (hit() gives ['ability'], so dot(sim, hit(...)) used to lose it).
+  const base = inst.tags ?? ['ability'];
+  const tags: DamageTag[] = base.includes('dot') ? base : [...base, 'dot'];
   for (let i = 0; i < ticks; i++) sim.schedule(first + i * interval, () => sim.deal({ ...inst, tags }), 'dot');
 }

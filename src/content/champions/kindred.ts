@@ -38,7 +38,7 @@ const E_CD = [14, 12.5, 11, 9.5, 8];
 const E_CAST = 0.25;
 const E_TRAVEL = 0.2;
 const E_DURATION = 4;
-const E_ATTACKS = 3; // the third attack after the shot makes Wolf pounce
+const E_ATTACKS = 2; // the cast applies the first of 3 stacks: the 2nd attack after it makes Wolf pounce (wiki)
 const E_POUNCE = 0.5; // Wolf's pounce: 0.485 s windup + missile
 
 const R_CD = [160, 140, 120];

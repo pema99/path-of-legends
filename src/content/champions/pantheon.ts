@@ -139,6 +139,7 @@ const effect: Effect = {
   },
   hooks: {
     onAttack(sim, h) {
+      if (!h.basic) return; // the empowered W's extra strikes and on-hit abilities aren't new attacks
       const p = sim.state(pState);
       p.stacks = Math.min(P_MAX, p.stacks + 1);
       const w = sim.state(wState);
@@ -261,7 +262,8 @@ export const pantheon: ChampionKit = {
         for (let i = 1; i <= E_STRIKES; i++)
           sim.schedule((i * E_CHANNEL) / E_STRIKES, () => {
             if (!sim.target.targetable) return;
-            sim.deal(hit(ID, 'E', 'E · Aegis Assault (strikes)', 'physical', sim.sheet.total.ad / E_STRIKES, ['ability', 'aoe']));
+            // Persistent area damage (wiki): ticks of one cast, not separate casts.
+            sim.deal(hit(ID, 'E', 'E · Aegis Assault (strikes)', 'physical', sim.sheet.total.ad / E_STRIKES, ['ability', 'aoe', 'dot']));
           });
         sim.schedule(E_CHANNEL + E_SLAM_CAST, () => {
           if (!sim.target.targetable) return;

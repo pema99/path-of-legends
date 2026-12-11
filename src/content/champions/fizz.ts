@@ -152,7 +152,7 @@ export const fizz: ChampionKit = {
         sim.schedule(Q_DASH, () => {
           if (!sim.target.targetable) return;
           // The physical part can't crit.
-          sim.strike(hit(ID, 'Q', 'Q · Urchin Strike (physical)', 'physical', sim.sheet.total.ad, ['basic']));
+          sim.strike(hit(ID, 'Q', 'Q · Urchin Strike (physical)', 'physical', sim.sheet.total.ad, ['basic']), { isAttack: false });
           sim.deal(hit(ID, 'Q', 'Q · Urchin Strike', 'magic', qMagic(rank, sim.sheet)));
         });
       },

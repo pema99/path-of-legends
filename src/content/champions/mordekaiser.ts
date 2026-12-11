@@ -94,8 +94,8 @@ const effect: Effect = {
   hooks: {
     onAttack(sim, h) {
       if (!h.basic) return;
-      if (darknessRise(sim))
-        h.addOnHit(hit(ID, 'P', 'Passive · Darkness Rise on-hit', 'magic', P_ONHIT_AP * sim.sheet.total.ap, ['onHit']));
+      // The 40% AP on-hit is its own innate, always on (not only while Darkness Rise is active).
+      h.addOnHit(hit(ID, 'P', 'Passive · Darkness Rise on-hit', 'magic', P_ONHIT_AP * sim.sheet.total.ap, ['onHit']));
       addStack(sim);
     },
     periodic: {
