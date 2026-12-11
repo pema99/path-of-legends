@@ -58,9 +58,12 @@ export function SplitBar({ parts, onChange, height = 26 }: { parts: SplitPart[];
     const up = () => {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
     };
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
+    // A touch the browser takes over (scrolling) ends with pointercancel, not pointerup.
+    el.addEventListener('pointercancel', up);
     if (which >= 0) moveTo(which, x, true);
   };
 
