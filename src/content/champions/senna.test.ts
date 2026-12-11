@@ -37,6 +37,8 @@ describe('Senna kit', () => {
     expect(row(ev, 'Q · Piercing Darkness')!.raw).toBeCloseTo(130 + 0.6 * bad, 6);
     expect(row(ev, 'P · Relic Cannon')!.count).toBe(1);
     expect(row(ev, 'R · Dawning Shadow')!.raw).toBeCloseTo(550 + 1.15 * bad, 6);
+    // The ally shield: 200 + 1.5 per Mist.
+    expect(ev.combo!.breakdown.find((b) => b.type === 'shield')!.total).toBeCloseTo(200 + 1.5 * 20, 6);
   });
 
   it('Weakened Soul: the first hit marks, the second deals 10% current health (level 18)', () => {

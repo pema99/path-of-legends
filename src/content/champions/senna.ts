@@ -49,6 +49,8 @@ function mistFor(ctx: EffectContext) {
 
 /** The Mist AD is Senna's only 'kit' AD, so the sheet carries the stack count. */
 const mistOf = (sheet: StatSheet) => Math.round((sheet.flatByKind.kit?.ad ?? 0) / AD_PER_MIST);
+/** Dawning Shadow ally shield: 120/160/200 (+50% AP) (+1.5 per Mist). */
+const rShield = (rank: number, sheet: StatSheet) => [120, 160, 200][rank - 1] + 0.5 * sheet.total.ap + 1.5 * mistOf(sheet);
 
 /** Weakened Soul: 1% of current health per level, up to 10% at level 10. */
 export const soulPct = (level: number) => Math.min(level, 10) / 100;
@@ -238,14 +240,14 @@ export const senna: ChampionKit = {
       lockout: () => R_CAST,
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
-          shield(sim, 'Senna', 'R', 'R · Dawning Shadow', [120, 160, 200][rank - 1] + 0.5 * sim.sheet.total.ap, { ally: true });
+          shield(sim, 'Senna', 'R', 'R · Dawning Shadow', rShield(rank, sim.sheet), { ally: true });
           if (!sim.target.targetable) return;
           sim.deal(hit(ID, 'R', 'R · Dawning Shadow', 'physical', rDamage(rank, sim.sheet), ['ability', 'aoe']));
           soulOnAbility(sim, 'R');
         });
       },
       describe(rank, sheet) {
-        return [`Physical damage: ${fmt(rDamage(rank, sheet))}`];
+        return [`Physical damage: ${fmt(rDamage(rank, sheet))}`, `Ally shield: ${fmt(rShield(rank, sheet))}`];
       },
     },
   },
