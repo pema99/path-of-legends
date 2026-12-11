@@ -371,8 +371,11 @@ export interface DefenseContribution {
   /** Shields restricted to one damage type. */
   magicShield?: number;
   physicalShield?: number;
-  /** Multiplicative damage reduction fractions (0.1 = 10% less damage). */
-  reduction?: Partial<Record<DamageType | 'all', number>>;
+  /**
+   * Multiplicative damage reduction fractions (0.1 = 10% less damage). `basic` applies to the
+   * basic-attack share of incoming physical damage, `crit` to its critical-strike share.
+   */
+  reduction?: Partial<Record<DamageType | 'all' | 'basic' | 'crit', number>>;
   /** Temporary bonus resists (e.g. Aftershock). */
   armor?: number;
   mr?: number;

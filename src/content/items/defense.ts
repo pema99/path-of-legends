@@ -4,6 +4,7 @@
  */
 import { byLevel, fmt } from '../util';
 import { abilityDamageSlow } from './slows';
+import type { StatSheet } from '../../engine/types';
 import type { ItemBehavior } from './types';
 
 // Warmog's Vitality: "Gain bonus health equal to 12% bonus health from items."
@@ -62,22 +63,7 @@ export const forceOfNature: ItemBehavior = {
 // Plating: "Reduces all incoming basic damage by 10%"
 export const platedSteelcaps: ItemBehavior = {
   id: 3047,
-  options: [
-    {
-      id: 'basicShare',
-      label: 'Share of physical damage from basic attacks (%)',
-      type: 'number',
-      default: 50,
-      min: 0,
-      max: 100,
-      step: 5,
-      affects: ['ehp'],
-    },
-  ],
-  defense(ctx) {
-    const r = 0.1 * (ctx.opt<number>('basicShare') / 100);
-    return { reduction: { physical: r }, describe: () => [`Plated Steelcaps: −${fmt(r * 100, 1)}% physical damage`] };
-  },
+  defense: () => ({ reduction: { basic: 0.1 }, describe: () => ['Plated Steelcaps: −10% basic attack damage'] }),
 };
 
 // Blessing of the Mountain: reduce incoming champion damage by 35% (melee) / 25% (ranged) pre-mitigation.
@@ -108,14 +94,68 @@ export const celestialOpposition: ItemBehavior = {
 // Lifeline: below 30% health, gain 100–300 (based on level) bonus health for 5 s (+ heal over time).
 export const protoplasmHarness: ItemBehavior = {
   id: 2525,
-  options: [{ id: 'lifeline', label: 'Count Lifeline bonus health', type: 'boolean', default: true, affects: ['ehp'] }],
-  notes: ['Only the temporary bonus health counts toward eHP; the heal over 5 s does not.'],
+  options: [{ id: 'lifeline', label: 'Count Lifeline bonus health and heal', type: 'boolean', default: true, affects: ['ehp'] }],
   defense(ctx) {
     if (!ctx.opt<boolean>('lifeline')) return undefined;
-    const hp = byLevel(100, 300, ctx.sheet.level);
-    return { shield: hp, describe: () => [`Protoplasm Harness: +${fmt(hp)} temporary health`] };
+    const s = ctx.sheet;
+    const hp = byLevel(100, 300, s.level);
+    // "heal yourself for 100 – 400 (based on level) (+ 175% bonus armor) (+ 175% bonus magic resistance)"
+    const heal = byLevel(100, 400, s.level) + 1.75 * (s.total.armor - s.base.armor) + 1.75 * (s.total.mr - s.base.mr);
+    return {
+      shield: hp + heal,
+      describe: () => [`Protoplasm Harness: +${fmt(hp)} temporary health, ${fmt(heal)} heal`],
+    };
   },
 };
+
+// Resilience: "Reduces incoming damage from critical strikes by 30%."
+export const randuinsOmen: ItemBehavior = {
+  id: 3143,
+  notes: ['The Humility active (slow) is not modeled.'],
+  defense: () => ({ reduction: { crit: 0.3 }, describe: () => ["Randuin's Omen: −30% critical strike damage"] }),
+};
+
+// Winter's Caress: "Cripples the attack speed of enemy champions within 700 units by 20%."
+// 20% slower attacks deal 20% less basic attack damage over the same time.
+export const frozenHeart: ItemBehavior = {
+  id: 3110,
+  options: [{ id: 'cripple', label: "Count Winter's Caress", type: 'boolean', default: true, affects: ['ehp'] }],
+  defense(ctx) {
+    if (!ctx.opt<boolean>('cripple')) return undefined;
+    return { reduction: { basic: 0.2 }, describe: () => ['Frozen Heart: −20% enemy attack speed'] };
+  },
+};
+
+// ------------------------------------------------------------ tier 3 boots (Feats of Strength)
+
+const totalMoveSpeed = (s: StatSheet) => {
+  const raw = s.total.moveSpeed * (1 + s.total.moveSpeedPct / 100);
+  return raw > 490 ? raw * 0.5 + 230 : raw > 415 ? raw * 0.8 + 83 : raw < 220 ? raw * 0.5 + 110 : raw;
+};
+
+// Noxian Fervor: "Gain adaptive force equal to 5% of your total movement speed."
+export const swiftmarch: ItemBehavior = {
+  id: 3170,
+  notes: ['Slow resist is not part of any metric.'],
+  modifiers: () => [{ stat: 'adaptiveForce', op: 'add', stage: 2, kind: 'item', value: (s) => 0.05 * totalMoveSpeed(s) }],
+};
+
+// Noxian Endurance / Persistence: "Taking physical (magic) damage from champions grants you a shield
+// that absorbs 100 – 200 (based on level) (+ 8% bonus health) physical (magic) damage for 5 seconds."
+const noxianShield = (id: number, type: 'physical' | 'magic', name: string): ItemBehavior => ({
+  id,
+  options: [{ id: 'shield', label: `Count ${name} shield`, type: 'boolean', default: true, affects: ['ehp'] }],
+  defense(ctx) {
+    if (!ctx.opt<boolean>('shield')) return undefined;
+    const s = byLevel(100, 200, ctx.sheet.level) + 0.08 * (ctx.sheet.total.health - ctx.sheet.base.health);
+    return {
+      ...(type === 'physical' ? { physicalShield: s } : { magicShield: s }),
+      describe: () => [`${name}: ${fmt(s)} ${type} shield`],
+    };
+  },
+});
+export const armoredAdvance = noxianShield(3174, 'physical', 'Armored Advance');
+export const chainlacedCrushers = noxianShield(3173, 'magic', 'Chainlaced Crushers');
 
 /** Items whose passives don't touch any current metric: fully modeled by stats. */
 const statsComplete = (id: number, note?: string): ItemBehavior => ({
@@ -126,8 +166,6 @@ const statsComplete = (id: number, note?: string): ItemBehavior => ({
 
 export const statsCompleteItems: ItemBehavior[] = [
   statsComplete(3075, 'Thorns reflect damage is not part of any metric (it needs incoming attacks).'),
-  statsComplete(3143, 'Critical strike damage reduction and the active slow are not modeled.'),
-  statsComplete(3110, 'Attack speed slow aura is not modeled.'),
   statsComplete(3135),
   statsComplete(3137, 'Takedown heal is not modeled.'),
   abilityDamageSlow(3116, 'The slow is not part of any metric, but counts as a slow for slow-triggered effects.'),
@@ -137,4 +175,7 @@ export const statsCompleteItems: ItemBehavior[] = [
   statsComplete(3020),
   statsComplete(3006),
   statsComplete(3008),
+  statsComplete(3171, 'Summoner spell haste and Noxian Haste movement speed are not part of any metric.'),
+  statsComplete(3172),
+  statsComplete(3175),
 ];

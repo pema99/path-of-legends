@@ -40,13 +40,18 @@ describe('build order', () => {
     const value = (set: number[]) => metricValue(evaluator(set, metricDef('combo').want), 'combo', false);
     const perms = (a: number[]): number[][] => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
     const total = items.reduce((s, id) => s + itemCost(id), 0);
-    let best = -Infinity;
+    const averages: number[] = [];
     for (const p of perms(items)) {
       let area = 0;
       for (let i = 0; i < p.length; i++) area += value(p.slice(0, i)) * itemCost(p[i]);
-      best = Math.max(best, area / total);
+      averages.push(area / total);
     }
+    averages.sort((a, b) => b - a);
+    const best = averages[0];
     expect(res.average).toBeCloseTo(best, 6);
+    // The next-best orders, in order, each a different permutation.
+    expect(res.alternatives.map((a) => a.average)).toEqual(averages.slice(1, 5).map((v) => expect.closeTo(v, 6)));
+    expect(new Set(res.alternatives.map((a) => a.order.join())).size).toBe(4);
     expect(res.average).toBeGreaterThanOrEqual(res.currentAverage - 1e-9);
     expect(res.steps.at(-1)!.gold).toBe(total);
   });
@@ -122,5 +127,31 @@ describe('share links', () => {
     const odd = await encodeSetup({ ...setup, input: { ...input, items: [3047, 999999] } });
     expect((await decodeSetup(odd, fallback))!.input.items).toEqual([3047]);
     expect(await decodeSetup(await encodeSetup({ ...setup, input: { ...input, champion: 'Nobody' } }), fallback)).toBeNull();
+  });
+});
+
+describe('defensive items', () => {
+  const ehpWith = (items: number[], patch: Partial<ReturnType<typeof defaultInput>['scenario']['ehp']> = {}) => {
+    const input = defaultInput();
+    input.scenario.ehp = { ...input.scenario.ehp, ...patch };
+    return metricValue(makeEvaluator(input)(items, metricDef('ehp').want), 'ehp', false);
+  };
+
+  it("Randuin's Omen counts only against crits", () => {
+    const stats = ehpWith([3143], { critPct: 0 });
+    expect(ehpWith([3143], { critPct: 50 })).toBeGreaterThan(stats * 1.01);
+  });
+
+  it('Protoplasm Harness counts its Lifeline heal (more with bonus resists)', () => {
+    const plain = ehpWith([2525]);
+    expect(ehpWith([2525, 3075])).toBeGreaterThan(plain);
+  });
+
+  it('tier 3 boots: Armored Advance shields against physical damage, Swiftmarch adds adaptive force', () => {
+    const physical = { physicalPct: 100, magicPct: 0, truePct: 0 };
+    expect(ehpWith([3174], physical)).toBeGreaterThan(ehpWith([3047], { ...physical, basicPct: 0 }));
+    const input = defaultInput();
+    const ap = (items: number[]) => makeEvaluator(input)(items, { combo: true }).sheet!.total.ap;
+    expect(ap([3170])).toBeGreaterThan(ap([3009]));
   });
 });

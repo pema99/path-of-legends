@@ -81,6 +81,8 @@ export function defaultInput(): CalcInput {
         enemyArmorPenPct: 0,
         enemyMagicPenFlat: 0,
         enemyMagicPenPct: 0,
+        basicPct: 50,
+        critPct: 25,
       },
     },
     options: {},

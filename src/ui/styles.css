@@ -427,6 +427,11 @@ table.t.fixed td { overflow: hidden; }
 .base-value .v { font-size: 16px; font-weight: 600; }
 .order-group { display: flex; align-items: flex-start; gap: 4px; }
 .order-parts { display: grid; grid-template-columns: repeat(2, 26px); gap: 2px; align-content: start; margin-top: 2px; }
+.order-alts { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.order-alt { display: flex; align-items: center; gap: 3px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.order-alt:hover { background: var(--panel-3); }
+.order-alt.current { border-color: var(--line-2); }
+.order-alt .num { margin-left: 6px; }
 .order-toggle { display: flex; align-items: center; gap: 6px; line-height: 52px; color: var(--ink-2); cursor: pointer; }
 .metric-advanced {
   display: flex; align-items: center; gap: 6px; width: 100%;

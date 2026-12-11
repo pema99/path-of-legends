@@ -38,7 +38,12 @@ export interface OrderResponse {
    */
   average: number;
   currentAverage: number;
+  /** The next-best orders of the build's finished items (best first, the best order excluded). */
+  alternatives: { order: number[]; average: number }[];
 }
+
+/** Alternative orders kept. */
+const ALTERNATIVES = 4;
 
 /** Inventory slots: components held while building count. */
 const SLOTS = 6;
@@ -112,7 +117,14 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
    * Buying item i with `mask` already finished: the area (metric × gold) along the way and the
    * purchases. Without components, one purchase at the item's price.
    */
-  const step = (mask: number, i: number): { area: number; path: OrderStep[] } => {
+  const stepMemo = new Map<number, { area: number; path: OrderStep[] }>();
+  const step = (mask: number, i: number) => {
+    const key = mask * SLOTS + i;
+    let s = stepMemo.get(key);
+    if (!s) stepMemo.set(key, (s = stepUncached(mask, i)));
+    return s;
+  };
+  const stepUncached = (mask: number, i: number): { area: number; path: OrderStep[] } => {
     const owned = finished(mask);
     if (!req.components) return { area: valueOf(owned) * costs[i], path: [{ item: items[i], cost: costs[i], gold: 0, value: 0 }] };
     const t = trees[i];
@@ -195,5 +207,28 @@ export function bestBuildOrder(req: OrderRequest): OrderResponse {
   let currentArea = 0;
   for (let i = 0, mask = 0; i < n; mask |= 1 << i, i++) currentArea += step(mask, i).area;
   const avg = (area: number) => (total > 0 ? area / total : valueOf([]));
-  return { base: valueOf([]), steps, average: avg(best[(1 << n) - 1]), currentAverage: avg(currentArea) };
+
+  // The K best orders: the same dynamic program keeping the K largest areas per subset.
+  const K = ALTERNATIVES + 1;
+  const top: { area: number; order: number[] }[][] = Array.from({ length: 1 << n }, () => []);
+  top[0].push({ area: 0, order: [] });
+  for (let mask = 0; mask < 1 << n; mask++)
+    for (const e of top[mask])
+      for (let i = 0; i < n; i++) {
+        if (mask & (1 << i)) continue;
+        const list = top[mask | (1 << i)];
+        const area = e.area + step(mask, i).area;
+        if (list.length === K && area <= list[K - 1].area) continue;
+        let at = list.length;
+        while (at > 0 && list[at - 1].area < area) at--;
+        list.splice(at, 0, { area, order: [...e.order, items[i]] });
+        if (list.length > K) list.pop();
+      }
+  const bestOrder = steps.filter((s) => !s.component).map((s) => s.item).join(',');
+  const alternatives = top[(1 << n) - 1]
+    .filter((e) => e.order.join(',') !== bestOrder)
+    .slice(0, ALTERNATIVES)
+    .map((e) => ({ order: e.order, average: avg(e.area) }));
+
+  return { base: valueOf([]), steps, average: avg(best[(1 << n) - 1]), currentAverage: avg(currentArea), alternatives };
 }

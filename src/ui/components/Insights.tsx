@@ -92,6 +92,22 @@ export function BuildOrder({ metric }: { metric: MetricId }) {
           {inOrder ? 'Applied ✓' : 'Apply order'}
         </button>
       </div>
+      {data.alternatives.length > 0 && (
+        <div className="order-alts">
+          {data.alternatives.map((a, i) => {
+            const loss = data.average > 0 ? (1 - a.average / data.average) * 100 : 0;
+            const current = a.order.every((id, j) => input.items[j] === id);
+            return (
+              <button key={i} className={'order-alt' + (current ? ' current' : '')} onClick={() => setItems(a.order)}>
+                {a.order.map((id, j) => (
+                  <ItemIcon key={j} id={id} size={22} />
+                ))}
+                <span className="num small dim">−{fmt(loss, 1)}%</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

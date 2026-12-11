@@ -10,6 +10,9 @@ export interface EhpSettings {
   enemyArmorPenPct: number;
   enemyMagicPenFlat: number;
   enemyMagicPenPct: number;
+  /** Share of incoming physical damage from basic attacks, and of that from critical strikes (%). */
+  basicPct: number;
+  critPct: number;
 }
 
 export interface EhpResult {
@@ -69,7 +72,7 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
   let poolMult = 1;
   let extraArmor = 0;
   let extraMr = 0;
-  const keep = { physical: 1, magic: 1, true: 1, all: 1 };
+  const keep = { physical: 1, magic: 1, true: 1, all: 1, basic: 1, crit: 1 };
   // Every self-shield (kit, item, rune) is strengthened by heal and shield power and by
   // "shielding received" (Spirit Visage), applied once here rather than per effect.
   const shieldMult = (1 + sheet.total.healShieldPower / 100) * (1 + sheet.total.shieldReceived / 100);
@@ -95,8 +98,13 @@ export function computeEhp(sheet: StatSheet, contributions: DefenseContribution[
     pctPen: s.enemyMagicPenPct / 100,
     flatPen: s.enemyMagicPenFlat,
   });
+  // Physical damage: abilities, basic attacks and critical basic attacks, each with its own
+  // reductions (Plated Steelcaps, Randuin's Omen), folded into one average multiplier.
+  const basic = Math.min(1, Math.max(0, (s.basicPct ?? 0) / 100));
+  const crit = Math.min(1, Math.max(0, (s.critPct ?? 0) / 100));
+  const physicalKeep = 1 - basic + basic * keep.basic * (1 - crit + crit * keep.crit);
   const k = {
-    p: resistMultiplier(effArmor) * keep.physical * keep.all,
+    p: resistMultiplier(effArmor) * keep.physical * keep.all * physicalKeep,
     m: resistMultiplier(effMr) * keep.magic * keep.all,
     t: keep.true * keep.all,
   };

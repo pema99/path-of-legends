@@ -200,6 +200,14 @@ function EhpConfig({ sustain }: { sustain?: boolean }) {
             <span>Magic pen %</span>
             <NumberInput value={ehp.enemyMagicPenPct} min={0} max={100} width={56} onChange={(v) => setEhp({ enemyMagicPenPct: v })} />
           </label>
+          <label className="field small">
+            <span>Basic attack % of physical</span>
+            <NumberInput value={ehp.basicPct} min={0} max={100} width={56} onChange={(v) => setEhp({ basicPct: v })} />
+          </label>
+          <label className="field small">
+            <span>Crit % of attacks</span>
+            <NumberInput value={ehp.critPct} min={0} max={100} width={56} onChange={(v) => setEhp({ critPct: v })} />
+          </label>
           {sustain && (
             <label className="field small">
               <span>Fight length (s)</span>

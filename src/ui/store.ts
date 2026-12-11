@@ -210,7 +210,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'path-of-legends',
-      version: 10,
+      version: 11,
       migrate: (persisted, version) => {
         const s = persisted as Partial<State>;
         if (version < 2) {
@@ -236,6 +236,8 @@ export const useStore = create<State>()(
           if (s.input) s.input = { ...s.input, items: s.input.items.filter(known) };
           if (s.optimizer) s.optimizer = { ...s.optimizer, pool: s.optimizer.pool.filter(known), locked: s.optimizer.locked.filter(known) };
         }
+        // v11: incoming physical damage has basic-attack and crit shares.
+        if (version < 11 && s.input?.scenario?.ehp) s.input.scenario.ehp = { ...{ basicPct: 50, critPct: 25 }, ...(s.input.scenario.ehp as Partial<typeof s.input.scenario.ehp>) } as typeof s.input.scenario.ehp;
         if (version < 3 && s.input?.scenario) delete (s.input.scenario as { duration?: number }).duration;
         // A champion whose kit no longer exists falls back to the default setup, including the
         // item pool (the old one was that champion's Recommended items).

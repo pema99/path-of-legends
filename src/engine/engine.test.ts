@@ -174,12 +174,39 @@ describe('eHP', () => {
       enemyArmorPenPct: 0,
       enemyMagicPenFlat: 0,
       enemyMagicPenPct: 0,
+      basicPct: 0,
+      critPct: 0,
     };
     const without = computeEhp(s, [], settings).ehp;
     const withShield = computeEhp(s, [{ magicShield: 300 }], settings);
     expect(withShield.ehp).toBeCloseTo(without);
     expect(withShield.ehpMagic).toBeGreaterThan(computeEhp(s, [], settings).ehpMagic + 299);
     expect(without).toBeCloseTo(640 * (1 + s.total.armor / 100));
+  });
+
+  it('applies basic-attack and crit reductions to their shares of physical damage', () => {
+    const s = baseSheet(tahm.stats, 1, 'ap');
+    const settings = {
+      physicalPct: 100,
+      magicPct: 0,
+      truePct: 0,
+      enemyLethality: 0,
+      enemyArmorPenPct: 0,
+      enemyMagicPenFlat: 0,
+      enemyMagicPenPct: 0,
+      basicPct: 50,
+      critPct: 40,
+    };
+    const without = computeEhp(s, [], settings).ehp;
+    // Steelcaps: −10% on the 50% from basic attacks → 5% less physical damage.
+    expect(computeEhp(s, [{ reduction: { basic: 0.1 } }], settings).ehp).toBeCloseTo(without / 0.95, 6);
+    // Randuin's: −30% on crits, 40% of the 50% basic share → 6% less.
+    expect(computeEhp(s, [{ reduction: { crit: 0.3 } }], settings).ehp).toBeCloseTo(without / 0.94, 6);
+    // Both: the basic share keeps 0.9 × (0.6 + 0.4 × 0.7) = 0.792.
+    expect(computeEhp(s, [{ reduction: { basic: 0.1 } }, { reduction: { crit: 0.3 } }], settings).ehp).toBeCloseTo(without / (0.5 + 0.5 * 0.792), 6);
+    // No basic attacks: neither matters.
+    const noBasic = { ...settings, basicPct: 0 };
+    expect(computeEhp(s, [{ reduction: { basic: 0.1, crit: 0.3 } }], noBasic).ehp).toBeCloseTo(computeEhp(s, [], noBasic).ehp, 6);
   });
 });
 
@@ -279,7 +306,7 @@ describe('target dummy', () => {
 describe('shield strength (audit)', () => {
   it('every self-shield is multiplied by heal & shield power and shielding received (Spirit Visage)', () => {
     const s = baseSheet(tahm.stats, 11, 'ap');
-    const settings = { physicalPct: 50, magicPct: 50, truePct: 0, enemyLethality: 0, enemyArmorPenPct: 0, enemyMagicPenFlat: 0, enemyMagicPenPct: 0 };
+    const settings = { physicalPct: 50, magicPct: 50, truePct: 0, enemyLethality: 0, enemyArmorPenPct: 0, enemyMagicPenFlat: 0, enemyMagicPenPct: 0, basicPct: 0, critPct: 0 };
     expect(computeEhp(s, [{ shield: 100 }], settings).shield).toBeCloseTo(100, 6);
     s.total.shieldReceived = 25;
     s.total.healShieldPower = 20;
