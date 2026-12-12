@@ -100,10 +100,18 @@ const effect: Effect = {
   analytic: {
     damage: (ctx, w) => {
       const below = ctx.rank('W') > 0 ? ctx.targetBelow(W_THRESHOLD) : 0;
+      // In a combo, each attack at the target's health then.
+      const ts = w.attackTimes;
+      const missing = ts
+        ? ts.reduce((a, t) => {
+            const hp = ctx.targetHpAt(t);
+            return a + (hp < W_THRESHOLD ? 1 - hp : 0);
+          }, 0)
+        : w.attacks * below * (1 - W_THRESHOLD / 2);
       return [
         { source: 'Passive · Z-Drive Resonance', magic: resonances(w) * resonance(ctx.sheet) },
         // Below 30% health, attacks deal a share of the missing health (85% missing on average there).
-        { source: 'W · Parallel Convergence', magic: w.attacks * below * wRatio(ctx.sheet) * (1 - W_THRESHOLD / 2) * ctx.target.maxHealth, onHit: true },
+        { source: 'W · Parallel Convergence', magic: ctx.rank('W') > 0 ? missing * wRatio(ctx.sheet) * ctx.target.maxHealth : 0, onHit: true },
       ];
     },
   },

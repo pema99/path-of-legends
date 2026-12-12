@@ -280,8 +280,12 @@ class Target implements TargetState {
   takeDamage(amount: number) {
     if (this.healthMode === 'frozen') return;
     this.hp -= amount;
-    if (this.healthMode === 'respawn' && this.hp <= 0) this.hp += this.maxHp;
-    else if (this.profile.undying && this.hp < 1) this.hp = 1;
+    // Respawn: back to full (a hit beyond max health wraps); otherwise health stops at 0 (1 if
+    // undying), so missing-health effects and executes never read below an empty bar.
+    if (this.healthMode === 'respawn') {
+      if (this.hp <= 0) this.hp = this.maxHp + (this.hp % this.maxHp);
+    } else if (this.profile.undying && this.hp < 1) this.hp = 1;
+    else if (this.hp < 0) this.hp = 0;
   }
   getStacks(key: string) {
     const s = this.stacks.get(key);

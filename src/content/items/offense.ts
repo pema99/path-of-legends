@@ -344,8 +344,34 @@ export const nashors: ItemBehavior = {
   },
 };
 
-/** Spellblade procs over a window: an attack after each cast, at most one per 1.5 s. */
-export const spellbladeProcs = (w: AnalyticWindow) => procs(nextAttacks(w.casts, w, w.attacks), w, 1.5);
+/**
+ * Spellblade procs over a window: an attack after each cast, at most one per 1.5 s. Along a
+ * combo: a cast arms it only when it is off cooldown; the next attack (or strike) spends it.
+ */
+export function spellbladeProcs(w: AnalyticWindow) {
+  if (!w.castTimes || !w.attackTimes) {
+    if (w.fresh) return procs(nextAttacks(w.casts, w, w.attacks), w, 1.5);
+    // A cast arms it only off cooldown: at c armed attacks a second, p = c (1 − 1.5 p).
+    const c = nextAttacks(w.casts, w, w.attacks) / w.duration;
+    return (w.duration * c) / (1 + 1.5 * c);
+  }
+  const ev: [number, boolean][] = w.attackTimes.map((t) => [t, true]);
+  for (const ts of Object.values(w.castTimes)) for (const t of ts ?? []) ev.push([t, false]);
+  // Ties: the cast comes first (an attack right after a cast at the same moment is empowered).
+  ev.sort((a, b) => a[0] - b[0] || Number(a[1]) - Number(b[1]));
+  let armedUntil = -1;
+  let readyAt = 0;
+  let n = 0;
+  for (const [t, attack] of ev)
+    if (!attack) {
+      if (t >= readyAt) armedUntil = t + 10;
+    } else if (t <= armedUntil) {
+      armedUntil = -1;
+      readyAt = t + 1.5;
+      n++;
+    }
+  return n;
+}
 
 /** Spellblade's closed form: `ratio` × base AD physical per proc. */
 export const spellbladeAnalytic = (ratio: number): EffectAnalytic => ({

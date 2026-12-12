@@ -575,7 +575,15 @@ export const duskAndDawn: ItemBehavior = {
   ],
   analytic: {
     onHit: true,
-    damage: (ctx, w) => ({ magic: spellbladeProcs(w) * (0.75 * ctx.sheet.base.ad + 0.1 * ctx.sheet.total.ap) }),
+    // Late: the empowered attack's other on-hit effects (dealt, an attack's share) apply again.
+    late: true,
+    damage: (ctx, w) => {
+      const n = spellbladeProcs(w);
+      return [
+        { source: 'Dusk and Dawn', magic: n * (0.75 * ctx.sheet.base.ad + 0.1 * ctx.sheet.total.ap) },
+        { source: 'Dusk and Dawn', true: w.attacks > 0 ? (n * ctx.dealtOnHit) / w.attacks : 0 },
+      ];
+    },
     restore: (ctx, w) => [
       { type: 'heal', amount: spellbladeProcs(w) * (0.1 * ctx.sheet.total.ap + 0.03 * (ctx.sheet.total.health - ctx.sheet.base.health)) },
     ],
