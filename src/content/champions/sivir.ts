@@ -2,7 +2,8 @@
  * Sivir — numbers from CommunityDragon game data (reference/kits/Sivir.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, totalCritDamage, type AbilitySlot, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, totalCritDamage, type AbilitySlot, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -45,10 +46,38 @@ export const qCast = (s?: StatSheet) =>
 
 const hunt = simState(() => ({ until: -1 }));
 
+/** Attacks during Ricochet (4 s after each cast). */
+function ricochetAttacks(w: AnalyticWindow) {
+  const ws = w.castTimes?.W;
+  if (!ws) return w.autos * uptime(w.castsBySlot.W ?? 0, w, W_DURATION);
+  return (w.autoTimes ?? []).filter((a) => ws.some((t) => a >= t && a < t + W_DURATION)).length;
+}
+/** On the Hunt's share of the time: its duration over its cooldown. */
+const huntUpOf = (ctx: AnalyticContext) => {
+  const r = ctx.rank('R');
+  if (r <= 0) return 0;
+  const cd = (rankValue(R_CD, r) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste);
+  return Math.min(1, rankValue(R_DURATION, r) / cd);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Sivir',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      if (r <= 0 || !ctx.opt<boolean>('wBounce')) return [];
+      return [{ source: 'W · Ricochet bounce', physical: ricochetAttacks(w) * rankValue(W_BOUNCE, r) * ctx.sheet.total.ad * critFactor(ctx.sheet) }];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Ricochet' }] : [];
+    },
+    // On the Hunt: each attack takes 0.5 s off basic ability cooldowns.
+    cooldownRate: (ctx, slot) => (slot === 'R' ? 1 : 1 + R_REFUND * attacksPerSecond(ctx.sheet) * huntUpOf(ctx)),
+  },
   options: [
     {
       id: 'qPasses',
@@ -119,6 +148,11 @@ export const sivir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => qCast(sheet),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: (ctx.opt<string>('qPasses') === '1' ? 1 : 2) * qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => (ctx.opt<string>('qPasses') === '1' ? 1 : 2),
+      },
       cast(sim, rank) {
         const cast = qCast(sim.sheet);
         const passes = sim.opt<string>(ID, 'qPasses') === '1' ? 1 : 2;
@@ -147,6 +181,7 @@ export const sivir: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, resets: 1 },
       cast(sim, rank) {
         if (!sim.hasBuff(W_BUFF)) sim.resetAttack();
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), source: 'Ricochet' }], W_DURATION);
@@ -167,6 +202,7 @@ export const sivir: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -183,6 +219,7 @@ export const sivir: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.state(hunt).until = sim.t + rankValue(R_DURATION, rank);
       },

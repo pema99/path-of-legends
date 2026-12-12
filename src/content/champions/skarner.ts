@@ -2,7 +2,7 @@
  * Skarner — numbers from CommunityDragon game data (reference/kits/Skarner.json, 16.24),
  * mechanics and cast times from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -111,10 +111,50 @@ function upheaval(sim: SimApi, rank: number, delay: number) {
   });
 }
 
+/** Shattered Earth attacks per cast: up to three, each within 5 s of the last (before the next cast). */
+function rockAttacks(w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  const n = w.castsBySlot.Q ?? 0;
+  if (!qs) return n > 0 ? Math.min(Q_ATTACKS, w.autos / n) : 0;
+  const autos = w.autoTimes ?? [];
+  let sum = 0;
+  qs.forEach((t, i) => {
+    let last = t + Q_CAST;
+    let k = 0;
+    for (const a of autos)
+      if (a >= t && a < (qs[i + 1] ?? Infinity) && a <= last + Q_HOLD && k < Q_ATTACKS) {
+        k++;
+        last = a;
+      }
+    sum += k;
+  });
+  return sum / Math.max(1, qs.length);
+}
+/** Quaking burn time: from the third application while they keep coming within 4 s. */
+function quakeSeconds(w: AnalyticWindow) {
+  if (!w.castTimes) return w.duration;
+  const ts = [...(w.autoTimes ?? []), ...(w.castTimes.R ?? []).map((t) => t + R_CAST)].sort((a, b) => a - b);
+  let sum = 0;
+  let run: number[] = [];
+  const close = () => {
+    if (run.length >= QUAKE_MAX) sum += Math.floor((run[run.length - 1] + QUAKE_DURATION - run[QUAKE_MAX - 1]) / QUAKE_TICK) * QUAKE_TICK;
+    run = [];
+  };
+  for (const t of ts) {
+    if (run.length && t > run[run.length - 1] + QUAKE_DURATION) close();
+    run.push(t);
+  }
+  close();
+  return sum;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Skarner',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Quaking', magic: (quakeSeconds(w) / QUAKE_DURATION) * quakePct(ctx.level) * ctx.target.maxHealth }],
+  },
   options: [
     {
       id: 'qThrow',
@@ -204,6 +244,17 @@ export const skarner: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // Three empowered attacks; the last adds 11% of max health.
+        damage: (rank, ctx, w) => {
+          const k = rockAttacks(w);
+          return [{ source: 'Q · Shattered Earth', physical: k * qBonus(rank, ctx.sheet) + (k >= Q_ATTACKS - 1e-9 ? Q_MAX_HP * ctx.target.maxHealth : (k / Q_ATTACKS) * Q_MAX_HP * ctx.target.maxHealth), aoe: true }];
+        },
+        presses: 1,
+        resets: 1,
+        // The cooldown starts at the last empowered attack.
+        cycleExtra: (_rank, ctx) => Q_CAST + (Q_ATTACKS - 1) / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         shatteredEarth(sim, rank);
       },
@@ -238,6 +289,12 @@ export const skarner: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        restore: (_rank, ctx) => [{ type: 'shield', amount: W_SHIELD * ctx.sheet.total.health, inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Skarner', 'W', 'W · Seismic Bastion', W_SHIELD * sim.sheet.total.health, { inEhp: sim.opt<boolean>(ID, 'wShield') });
         sim.schedule(W_CAST, () => {
@@ -260,6 +317,14 @@ export const skarner: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_PIN,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: ctx.opt<boolean>('ePin') ? eDamage(rank, ctx.sheet) : 0 }),
+        cc: 2,
+        immobilize: 2,
+        dash: 1,
+        // Pinned into a wall, 35% of the cooldown comes back.
+        period: (_rank, ctx, cd) => (ctx.opt<boolean>('ePin') ? cd * (1 - E_REFUND) : cd),
+      },
       cast(sim, rank) {
         sim.dash();
         if (!sim.opt<boolean>(ID, 'ePin')) return;
@@ -285,6 +350,7 @@ export const skarner: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         if (rockHeld(sim) && sim.rank('Q') > 0) upheaval(sim, sim.rank('Q'), UPHEAVAL_TRAVEL);
         sim.schedule(R_CAST, () => {
