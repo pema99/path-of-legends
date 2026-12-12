@@ -2,7 +2,8 @@
  * Viego — numbers from CommunityDragon game data (reference/kits/Viego.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Viego/*).
  */
-import { attacksPerSecond, bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -57,10 +58,57 @@ function qOnHit(sim: SimApi, rank: number) {
   return Math.max(rankValue(Q_MIN, rank), rankValue(Q_PCT, rank) * sim.target.hp * crit);
 }
 
+/** Expected crit multiplier when crits deal `mod` of the bonus crit damage. */
+const critOf = (sheet: StatSheet, mod: number) => 1 + Math.min(1, sheet.total.critChance / 100) * mod * (critDamage(sheet) - 1);
+const wChargeOf = (ctx: AnalyticContext) => Math.min(1, Math.max(0, ctx.opt<number>('wCharge')));
+/** Marks consumed: Blade of the Ruined King and Spectral Maw mark; the next attack strikes again. */
+function marks(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return Math.min(w.autos, (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0));
+  const ev: { t: number; mark: boolean }[] = (w.autoTimes ?? []).map((t) => ({ t, mark: false }));
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + qCastTime(ctx.sheet), mark: true });
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + wChargeOf(ctx) + W_TRAVEL, mark: true });
+  ev.sort((a, b) => a.t - b.t);
+  let until = -1;
+  let n = 0;
+  for (const e of ev)
+    if (e.mark) until = e.t + MARK_DURATION;
+    else if (e.t <= until) {
+      n++;
+      until = -1;
+    }
+  return n;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Viego',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('Q');
+      if (r <= 0) return [];
+      const s = ctx.sheet;
+      const crit = critOf(s, Q_HEALTH_CRIT_MOD);
+      // On attacks, and on the second strike and Heartbreaker (strikes too).
+      const m = marks(ctx, w);
+      const ts = w.autoTimes ? [...w.autoTimes, ...(w.castTimes?.R ?? []).map((t) => t + R_CAST)] : undefined;
+      const per = (hp: number) => Math.max(rankValue(Q_MIN, r), rankValue(Q_PCT, r) * hp * ctx.target.maxHealth * crit);
+      const onHit = ts
+        ? ts.reduce((a, t) => a + per(ctx.targetHpAt(t)), 0) + (m * ts.reduce((a, t) => a + per(ctx.targetHpAt(t)), 0)) / Math.max(1, ts.length)
+        : (w.autos + m + (w.castsBySlot.R ?? 0)) * per(ctx.targetHp);
+      return [
+        { source: 'Q · on-hit', physical: onHit, onHit: true },
+        { source: 'Q · Second strike', physical: marks(ctx, w) * qSecond(s) * critFactor(s), basic: true },
+      ];
+    },
+    // The second strike heals for 150% of its damage.
+    restore: (ctx, w) => (ctx.rank('Q') > 0 ? [{ type: 'heal', source: 'Q · Second strike', amount: 1.5 * marks(ctx, w) * qSecond(ctx.sheet) * critFactor(ctx.sheet) * ctx.mult('physical') }] : []),
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 && ctx.opt<boolean>('inMist') ? uptime(w.castsBySlot.E ?? 0, w, E_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(E_AS, r), kind: 'buff', source: 'Harrowed Path' }] : [];
+    },
+  },
   options: [
     {
       id: 'inMist',
@@ -146,6 +194,11 @@ export const viego: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => qCastTime(sheet),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qActive(rank, ctx.sheet) * critOf(ctx.sheet, Q_CRIT_MOD) }),
+        aoe: true,
+        lockout: (_rank, ctx) => qCastTime(ctx.sheet),
+      },
       cast(sim, rank) {
         sim.schedule(qCastTime(sim.sheet), () => {
           if (!sim.target.targetable) return;
@@ -175,6 +228,15 @@ export const viego: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: (_rank, _sheet, sim) => (sim ? sim.opt<number>(ID, 'wCharge') : 0.25),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rankValue(W_BASE, rank) + ctx.sheet.total.ap }),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        resets: 1,
+        lockout: (_rank, ctx) => wChargeOf(ctx),
+        cycleExtra: (_rank, ctx) => wChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = Math.min(1, Math.max(0, sim.opt<number>(ID, 'wCharge')));
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + charge);
@@ -205,6 +267,7 @@ export const viego: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => sim.opt<boolean>(ID, 'inMist'),
       cast(sim, rank) {
         if (!sim.opt<boolean>(ID, 'inMist')) return;
@@ -227,6 +290,16 @@ export const viego: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_AFTER,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const rs = w.castTimes?.R;
+          const missing = rs?.length ? rs.reduce((a, t) => a + (1 - ctx.targetHpAt(t + R_CAST - 0.01)), 0) / rs.length : 1 - ctx.targetHp;
+          return { physical: R_AD * ctx.sheet.total.ad * critOf(ctx.sheet, R_CRIT_MOD) + rPct(rank, ctx.sheet) * missing * ctx.target.maxHealth };
+        },
+        attacks: 1,
+        dash: 1,
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.dash();

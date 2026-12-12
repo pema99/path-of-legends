@@ -2,7 +2,8 @@
  * Viktor — numbers from CommunityDragon game data (reference/kits/Viktor.json, 16.24), mechanics
  * from the League Wiki (V26.22).
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { critFactor, unfollowed } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -48,10 +49,21 @@ const rTick = (rank: number, s: StatSheet) => rankValue(R_TICK, rank) + 0.35 * s
 /** Discharge waiting for the next attack (identified by its cast time). */
 const qState = simState(() => ({ pending: false, castAt: -1 }));
 
+const rTicksOf = (ctx: AnalyticContext) => Math.max(0, Math.min(R_MAX_TICKS, Math.round(ctx.opt<number>('rTicks'))));
+/** Discharges replacing an attack (magic damage, no crit). */
+const discharges = (w: AnalyticWindow) => (w.castsBySlot.Q ?? 0) * (1 - unfollowed(w, 'Q'));
+
 const effect: Effect = {
   id: ID,
   name: 'Viktor',
   kind: 'kit',
+  analytic: {
+    // Discharge turns the attack into magic damage.
+    autoAttack: (ctx, w) => {
+      const f = w.autos > 0 ? Math.min(1, discharges(w) / w.autos) : 0;
+      return { physical: (1 - f) * ctx.sheet.total.ad * critFactor(ctx.sheet), magic: f * ctx.sheet.total.ad };
+    },
+  },
   options: [
     {
       id: 'augE',
@@ -132,6 +144,13 @@ export const viktor: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Siphon Power', magic: qMissile(rank, ctx.sheet) },
+          { source: 'Q · Discharge', magic: qAttackBonus(rank, ctx.sheet), basic: true },
+        ],
+        restore: (_rank, ctx) => [{ type: 'shield', amount: qShield(ctx.sheet, ctx.opt<boolean>('augQ')), inEhp: ctx.opt<boolean>('qShield') }],
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -164,6 +183,7 @@ export const viktor: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 2, immobilize: 1 },
       cast(sim) {
         sim.schedule(W_CAST, () => sim.applyCC('slow', 1));
         sim.schedule(W_CAST + W_STUN_AFTER, () => {
@@ -184,6 +204,13 @@ export const viktor: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Hextech Ray', magic: eLaser(rank, ctx.sheet), aoe: true },
+          { source: 'E · Aftershock', magic: ctx.opt<boolean>('augE') ? eAftershock(rank, ctx.sheet) : 0, aoe: true },
+        ],
+        hits: (_rank, ctx) => (ctx.opt<boolean>('augE') ? 2 : 1),
+      },
       cast(sim, rank) {
         sim.schedule(E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -209,6 +236,13 @@ export const viktor: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Arcane Storm', magic: rInitial(rank, ctx.sheet), aoe: true },
+          { source: 'R · Arcane Storm (bolts)', magic: rTicksOf(ctx) * rTick(rank, ctx.sheet), aoe: true },
+        ],
+        hits: (_rank, ctx) => 1 + rTicksOf(ctx),
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
