@@ -2,7 +2,8 @@
  * Orianna — numbers from CommunityDragon game data (reference/kits/Orianna.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import { stacksOf } from '../../engine/analytic';
+import type { AnalyticWindow, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -46,10 +47,16 @@ const eDamage = (rank: number, sheet: StatSheet) => rankValue(E_DMG, rank) + E_D
 const eShield = (rank: number, sheet: StatSheet) => rankValue(E_SHIELD, rank) + E_SHIELD_AP * sheet.total.ap;
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + R_AP * sheet.total.ap;
 
+/** Clockwork Windup: consecutive attacks on the target deal 15% more each (up to 2 stacks, 4 s). */
+const windupStacks = (w: AnalyticWindow) => stacksOf(w.autos, w, P_DURATION, P_MAX);
+
 const effect: Effect = {
   id: ID,
   name: 'Orianna',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Clockwork Windup', magic: w.autos * windup(ctx.sheet, ctx.level) * (1 + P_STACK * windupStacks(w)), onHit: true }],
+  },
   options: [
     {
       id: 'eHits',
@@ -125,6 +132,7 @@ export const orianna: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -145,6 +153,7 @@ export const orianna: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.deal(hit(ID, 'W', 'W · Command: Dissonance', 'magic', wDamage(rank, sim.sheet), ['ability', 'aoe']));
         sim.applyCC('slow', 2);
@@ -164,6 +173,11 @@ export const orianna: ChampionKit = {
       targetsEnemy: false, // damages only if the ball passes through (option)
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<boolean>('eHits') ? eDamage(rank, ctx.sheet) : 0 }),
+        aoe: true,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), ally: true }],
+      },
       cast(sim, rank) {
         shield(sim, 'Orianna', 'E', 'E · Command: Protect', eShield(rank, sim.sheet), { ally: true });
         if (!sim.opt<boolean>(ID, 'eHits')) {
@@ -192,6 +206,7 @@ export const orianna: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

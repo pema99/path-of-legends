@@ -2,7 +2,8 @@
  * Pantheon — numbers from CommunityDragon game data (reference/kits/Pantheon.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -76,10 +77,23 @@ function empower(sim: SimApi) {
 const wStrike = (sim: SimApi) =>
   hit(ID, 'W', 'W · Shield Vault (empowered)', 'physical', wStrikeRatio(sim.level) * sim.sheet.total.ad * sim.critMultiplier(), ['basic']);
 
+const qHold = (ctx: AnalyticContext) => ctx.opt<string>('qMode') === 'hold';
+/** Mortal Will: every 5 stacks (attacks and casts) empower the next Q, W or E, shared by their cast rates. */
+const empowered = (w: AnalyticWindow, slot: 'Q' | 'W') => {
+  const q = w.castsBySlot.Q ?? 0;
+  const ww = w.castsBySlot.W ?? 0;
+  const e = w.castsBySlot.E ?? 0;
+  if (!(q + ww + e > 0)) return 0;
+  const n = w.fresh ? 1 : (w.autos + w.casts) / (P_MAX + 1);
+  const mine = slot === 'Q' ? q : ww;
+  return Math.min(mine, (n * mine) / (q + ww + e)) / Math.max(1e-9, mine);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Pantheon',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'startStacked',
@@ -188,6 +202,16 @@ export const pantheon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim && sim.opt<string>(ID, 'qMode') === 'hold' ? Q_HOLD + Q_CAST : Q_CAST),
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const s = ctx.sheet;
+          const raw = qTap(rank, s) + (qHold(ctx) ? Q_HOLD_AP * s.total.ap : 0) + ctx.targetBelow(Q_EXEC_THRESHOLD) * qExec(rank, s);
+          return { physical: raw + empowered(w, 'Q') * qEmpowered(s) };
+        },
+        lockout: (_rank, ctx) => (qHold(ctx) ? Q_HOLD + Q_CAST : Q_CAST),
+        // A tap refunds 60% of the cooldown.
+        period: (_rank, ctx, cd) => (qHold(ctx) ? cd : cd * (1 - Q_TAP_REFUND)),
+      },
       cast(sim, rank) {
         const hold = sim.opt<string>(ID, 'qMode') === 'hold';
         const empowered = empower(sim);
@@ -218,6 +242,17 @@ export const pantheon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_LEAP,
+      analytic: {
+        // Empowered, the next attack strikes three times.
+        damage: (rank, ctx, w) => [
+          { source: 'W · Shield Vault', physical: wPct(rank, ctx.sheet) * ctx.target.maxHealth },
+          { source: 'W · Shield Vault (empowered)', physical: empowered(w, 'W') * (W_STRIKES * wStrikeRatio(ctx.level) - 1) * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true },
+        ],
+        attacks: 0,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         const empowered = empower(sim);
         sim.dash();
@@ -257,6 +292,13 @@ export const pantheon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CHANNEL + E_SLAM_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Aegis Assault (strikes)', physical: ctx.sheet.total.ad, aoe: true },
+          { source: 'E · Aegis Assault (slam)', physical: eSlam(rank, ctx.sheet), aoe: true },
+        ],
+        hits: E_STRIKES + 1,
+      },
       cast(sim, rank) {
         empower(sim);
         for (let i = 1; i <= E_STRIKES; i++)
@@ -285,6 +327,15 @@ export const pantheon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_TOTAL,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Grand Starfall (spear)', physical: rSpear(ctx.rank('Q'), ctx.sheet) },
+          { source: 'R · Grand Starfall', magic: (ctx.opt<boolean>('rCenter') ? 1 : 0.5) * rDamage(rank, ctx.sheet), aoe: true },
+        ],
+        hits: 2,
+        cc: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_SPEAR, () => {
           if (!sim.target.targetable) return;

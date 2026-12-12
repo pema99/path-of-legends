@@ -2,7 +2,7 @@
  * Ornn — numbers from CommunityDragon game data (reference/kits/Ornn.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, isImmobilize, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, isImmobilize, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -69,10 +69,20 @@ function ornnCC(sim: SimApi, kind: Parameters<SimApi['applyCC']>[0], duration: n
 
 const masterworks = (level: number, opt: number) => (level >= P_MASTERWORK_LEVEL ? Math.max(0, Math.min(5, opt)) : 0);
 
+/** Brittle procs: Bellows Breath's last tick and each pass of Call of the Forge God apply it; the next attack or crowd control pops it. */
+const brittles = (w: AnalyticWindow) => (w.castsBySlot.W ?? 0) + 2 * (w.castsBySlot.R ?? 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Ornn',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Brittle', magic: brittles(w) * brittlePct(ctx.level) * ctx.target.maxHealth }],
+    adjust: (_ctx, w) => {
+      w.cc += brittles(w);
+      w.immobilizes += brittles(w);
+    },
+  },
   options: [
     {
       id: 'masterworks',
@@ -150,6 +160,7 @@ export const ornn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -171,6 +182,7 @@ export const ornn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DURATION,
+      analytic: { damage: (rank, ctx) => ({ magic: W_TICKS * wTick(rank, ctx.target.maxHealth) }), aoe: true, hits: W_TICKS },
       cast(sim, rank) {
         for (let i = 1; i <= W_TICKS; i++)
           sim.schedule((i * W_DURATION) / W_TICKS, () => {
@@ -197,6 +209,13 @@ export const ornn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_LOCKOUT,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => sim.dash());
         sim.schedule(E_HIT, () => {
@@ -222,6 +241,15 @@ export const ornn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: 2 * rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        hits: 2,
+        cc: 2,
+        immobilize: 1,
+        dash: 1,
+        lockout: () => R_CAST + R_DASH,
+      },
       cast(sim, rank) {
         sim.state(rState).castAt = sim.t;
         sim.schedule(R_HIT, () => {
