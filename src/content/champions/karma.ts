@@ -2,7 +2,7 @@
  * Karma — numbers from CommunityDragon game data (reference/kits/Karma.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -51,6 +51,19 @@ const mantra = simState(() => ({ until: -1 }));
 function gatheringFire(sim: SimApi) {
   sim.setCooldownRemaining('R', Math.max(0, sim.cooldownRemaining('R') - MANTRA_REFUND));
 }
+
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Damaging hits a second (Gathering Fire takes 4 s off Mantra per hit). */
+const hitRate = (ctx: AnalyticContext) =>
+  (ctx.rank('Q') > 0 ? (ctx.opt<boolean>('soulflareField') ? 1.2 : 1) / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0) +
+  (ctx.rank('W') > 0 ? (ctx.opt<boolean>('tetherHolds') ? 2 : 1) / haste(ctx, W_CD) : 0);
+/** Share of Inner Flames empowered by Mantra: one per Mantra (in a combo, a Q cast after it). */
+const soulflare = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const q = w.castsBySlot.Q ?? 0;
+  const r = w.castsBySlot.R ?? 0;
+  if (!(q > 0) || ctx.rank('R') <= 0) return 0;
+  return Math.min(1, r / q);
+};
 
 const effect: Effect = {
   id: ID,
@@ -129,6 +142,19 @@ export const karma: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const ap = ctx.sheet.total.ap;
+          const k = soulflare(ctx, w);
+          const r = Math.max(1, ctx.rank('R'));
+          return [
+            { source: 'Q · Inner Flame', magic: qDamage(rank, ap) + k * rqImpact(r, ap) },
+            { source: 'Q · Soulflare (field)', magic: ctx.opt<boolean>('soulflareField') ? k * rqField(r, ap) : 0 },
+          ];
+        },
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         const m = sim.state(mantra);
         const rRank = sim.rank('R');
@@ -168,6 +194,12 @@ export const karma: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet.total.ap) * (ctx.opt<boolean>('tetherHolds') ? 2 : 1) }),
+        hits: (_rank, ctx) => (ctx.opt<boolean>('tetherHolds') ? 2 : 1),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -196,6 +228,11 @@ export const karma: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet.total.ap), ally: true }],
+      },
       cast(sim, rank) {
         shield(sim, 'Karma', 'E', 'E · Inspire', eShield(rank, sim.sheet.total.ap), { ally: true });
       },
@@ -213,6 +250,12 @@ export const karma: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        // Gathering Fire: 4 s off per damaging hit.
+        period: (_rank, _ctx, cd) => cd / (1 + MANTRA_REFUND * hitRate(_ctx)),
+      },
       canCast: (sim) => sim.state(mantra).until < sim.t,
       cast(sim) {
         sim.state(mantra).until = sim.t + R_WINDOW;

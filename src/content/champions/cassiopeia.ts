@@ -179,8 +179,6 @@ export const cassiopeia: ChampionKit = {
       lockout: () => E_CAST,
       analytic: {
         damage: (rank, ctx, w) => ({ magic: eBase(ctx.sheet) + poisonedShare(ctx, w) * eBonus(rank, ctx.sheet) }),
-        // Attacks woven between fangs hold the next one back by their windup (about a quarter of the cooldown).
-        cycleExtra: () => 0.25 * E_CD,
         restore: (rank, ctx, w) => [{ type: 'heal', amount: poisonedShare(ctx, w) * [0.1, 0.115, 0.13, 0.145, 0.16][rank - 1] * ctx.sheet.total.ap }],
       },
       cast(sim, rank) {

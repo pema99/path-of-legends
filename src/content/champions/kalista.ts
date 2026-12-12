@@ -2,7 +2,8 @@
  * Kalista — numbers from CommunityDragon game data (reference/kits/Kalista.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -53,10 +54,30 @@ function impale(sim: SimApi) {
   sim.deal(hit(ID, 'W', 'W · Soul-Mark', 'magic', rankValue(W_MAX_HP, rank) * sim.target.maxHp, ['proc']));
 }
 
+/** Spears in the target when Rend is cast: attacks and Pierces since the last one (a combo: those before it). */
+function spears(w: AnalyticWindow) {
+  const e = w.castsBySlot.E ?? 0;
+  if (!(e > 0)) return 0;
+  if (w.fresh && w.castTimes?.E?.length) {
+    const t = w.castTimes.E[0];
+    return Math.max(1, (w.autoTimes ?? []).filter((a) => a < t).length + (w.castTimes.Q ?? []).filter((q) => q < t).length);
+  }
+  return Math.max(1, (w.autos + (w.castsBySlot.Q ?? 0)) / e);
+}
+const soulMarks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.rank('W') > 0 && ctx.opt<boolean>('oathsworn') ? procs(w.autos + (w.castsBySlot.Q ?? 0), w, W_PER_TARGET_CD) : 0;
+
 const effect: Effect = {
   id: ID,
   name: 'Kalista',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'W · Soul-Mark', magic: soulMarks(ctx, w) * rankValue(W_MAX_HP, Math.max(1, ctx.rank('W'))) * ctx.target.maxHealth }],
+    // Martial Poise: a hop after every attack.
+    adjust: (_ctx, w) => {
+      w.dashes += w.autos;
+    },
+  },
   options: [
     {
       id: 'oathsworn',
@@ -105,6 +126,7 @@ export const kalista: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => sim.dash());
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -127,6 +149,7 @@ export const kalista: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 30,
       lockout: () => 0.5,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, _sheet, target) {
@@ -147,6 +170,7 @@ export const kalista: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ physical: rendDamage(rank, ctx.sheet, spears(w)) }), aoe: true, cc: 1 },
       canCast: (sim) => sim.target.getStacks(REND) >= 1,
       cast(sim, rank) {
         // Effects apply instantly on cast (wiki). Analytical mode ignores the stack requirement: one spear.
@@ -171,6 +195,7 @@ export const kalista: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {

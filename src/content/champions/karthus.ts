@@ -2,7 +2,8 @@
  * Karthus — numbers from CommunityDragon game data (reference/kits/Karthus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -47,10 +48,21 @@ function defileTickFn(sim: SimApi) {
   sim.deal(hit(ID, 'E', 'E · Defile', 'magic', defileTick(rank, sim.sheet.total.ap), ['ability', 'aoe', 'dot']));
 }
 
+/** Defile once toggled stays on: all of a rotation using it; a combo from the start. */
+const defileTicks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.rank('E') > 0 && w.used.has('E') ? (w.fresh ? Math.floor(w.duration / E_TICK) : w.duration / E_TICK) : 0;
+
 const effect: Effect = {
   id: ID,
   name: 'Karthus',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'E · Defile', magic: defileTicks(ctx, w) * defileTick(Math.max(1, ctx.rank('E')), ctx.sheet.total.ap), aoe: true }],
+    shred: (_ctx, type, w) => (type === 'magic' ? { pct: W_SHRED * uptime(w.castsBySlot.W ?? 0, w, W_CAST + W_DURATION) } : undefined),
+    adjust: (ctx, w) => {
+      w.abilityHits += defileTicks(ctx, w);
+    },
+  },
   options: [
     {
       id: 'qIsolated',
@@ -101,6 +113,7 @@ export const karthus: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.ap) * (ctx.opt<boolean>('qIsolated') ? 2 : 1) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -125,6 +138,7 @@ export const karthus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1 },
       cast(sim) {
         sim.schedule(W_CAST, () => {
           sim.target.setDebuff(W_DEBUFF, W_DURATION);
@@ -146,6 +160,7 @@ export const karthus: ChampionKit = {
       cooldown: () => 0.5,
       noHaste: true,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       // Toggling doesn't count as an ability cast (no Spellblade, wiki).
       isCast: false,
       canCast: (sim) => !sim.state(defile).on,
@@ -166,6 +181,7 @@ export const karthus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_CHANNEL,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet.total.ap) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_CHANNEL, () => {
           if (!sim.target.targetable) return;

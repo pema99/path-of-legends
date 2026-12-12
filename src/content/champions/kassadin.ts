@@ -2,7 +2,7 @@
  * Kassadin — numbers from CommunityDragon game data (reference/kits/Kassadin.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -69,10 +69,29 @@ function riftwalkStacks(sim: SimApi) {
   return st.until >= sim.t ? st.stacks : 0;
 }
 
+const chainOf = (ctx: AnalyticContext) => Math.max(1, Math.round(ctx.opt<number>('rChain')));
+const haste = (ctx: AnalyticContext, base: number, ult = false) =>
+  (base * 100) / (100 + ctx.sheet.total.abilityHaste + (ult ? ctx.sheet.total.ultimateHaste : ctx.sheet.total.basicAbilityHaste));
+/** Riftwalk stacks at a cast: a chain of casts from 0 (a combo: from the starting stacks). */
+const rStacks = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (w.fresh) {
+    const n = Math.round(w.castsBySlot.R ?? 0);
+    const start = Math.min(R_MAX_STACKS, Math.max(0, Math.round(ctx.opt<number>('rStartStacks'))));
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += Math.min(R_MAX_STACKS, start + i);
+    return n > 0 ? sum / n : 0;
+  }
+  return Math.min(R_MAX_STACKS, (chainOf(ctx) - 1) / 2);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Kassadin',
   kind: 'kit',
+  analytic: {
+    // Nether Blade on attacks other than the empowered one.
+    damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Nether Blade', magic: Math.max(0, w.autos - (w.castsBySlot.W ?? 0)) * wOnHit(ctx.sheet.total.ap), onHit: true }] : {}),
+  },
   options: [
     {
       id: 'rChain',
@@ -165,6 +184,10 @@ export const kassadin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.ap) }),
+        restore: (rank, ctx) => [{ type: 'shield', amount: qShield(rank, ctx.sheet.total.ap), inEhp: ctx.opt<boolean>('qShield') }],
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -187,6 +210,11 @@ export const kassadin: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wActive(rank, ctx.sheet.total.ap) }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(wState);
         const castAt = sim.t;
@@ -218,6 +246,17 @@ export const kassadin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet.total.ap) }),
+        aoe: true,
+        cc: 1,
+        // Each other cast takes 0.75 s off it.
+        period: (_rank, ctx, cd) => {
+          const q = ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0;
+          const w = ctx.rank('W') > 0 ? 1 / haste(ctx, W_CD) : 0;
+          return cd / (1 + E_REDUCTION * (q + w));
+        },
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -239,6 +278,16 @@ export const kassadin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: riftwalkDamage(rank, ctx.sheet, rStacks(ctx, w)) }),
+        aoe: true,
+        dash: 1,
+        // A chain of casts, then the stacks must expire (15 s after the last).
+        period: (_rank, ctx, cd) => {
+          const n = chainOf(ctx);
+          return (R_STACK_DURATION + (n - 1) * cd) / n;
+        },
+      },
       canCast: (sim) => riftwalkStacks(sim) < Math.max(1, sim.opt<number>(ID, 'rChain')),
       cast(sim, rank) {
         const stacks = riftwalkStacks(sim);

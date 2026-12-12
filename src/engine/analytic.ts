@@ -145,8 +145,15 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       if (a === 'AA' || isItemAction(a) || !(cfg.ranks[a] > 0)) continue;
       const an = cfg.kit.abilities[a].analytic;
       const hasted = cooldown(cfg, ctx, a) + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
-      const cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, undefined) : hasted;
+      let cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, undefined) : hasted;
       if (!(cd > 0) || !Number.isFinite(cd)) continue;
+      // Woven between attacks, a cast that comes back within an attack interval waits out the
+      // windup of the attack started meanwhile; a longer one only now and then.
+      if (actions.includes('AA')) {
+        const windup = (cfg.windupFraction ?? 0.25) / aps;
+        const k = aps * cd;
+        cd += k < 1.5 ? Math.min(1, k) * windup : (aps * windup * windup) / 2;
+      }
       castsBySlot[a] = 1 / cd;
       // A reset right after an attack's windup and this cast: the next attack comes that much sooner.
       resets += ((an?.resets ?? 0) * Math.max(0, 1 - (cfg.windupFraction ?? 0.25) - lockout(a) * aps)) / cd;
