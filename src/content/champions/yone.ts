@@ -2,7 +2,8 @@
  * Yone — numbers from CommunityDragon game data (reference/kits/Yone.json, 16.24),
  * mechanics from the League Wiki (V26.21).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -85,10 +86,37 @@ function detonate(sim: SimApi, id: number) {
   s.eStored = 0;
 }
 
+const eDurationOf = (ctx: AnalyticContext) => Math.max(E_MIN_RECAST, Math.min(E_DURATION, Number(ctx.opt<number>('eDuration'))));
+/** Share of the window's damage inside Soul Unbound (in a combo, from its cast to its end). */
+function unboundShare(ctx: AnalyticContext, w: AnalyticWindow) {
+  const es = w.castTimes?.E;
+  if (!es) return uptime(w.castsBySlot.E ?? 0, w, eDurationOf(ctx));
+  if (!es.length || !(w.duration > 0)) return 0;
+  return Math.min(1, es.reduce((a, t) => a + Math.max(0, Math.min(w.duration, t + eDurationOf(ctx)) - t), 0) / w.duration);
+}
+const critOf = (ctx: AnalyticContext) => 1 + Math.min(1, ctx.sheet.total.critChance / 100) * (totalCritDamage(ctx.sheet) - 1);
+
 const effect: Effect = {
   id: ID,
   name: 'Yone',
   kind: 'kit',
+  analytic: {
+    // Every second attack (Azakana) deals half its damage as magic.
+    autoAttack: (ctx, w) => {
+      const n = Math.round(w.autos);
+      const split = w.fresh ? (n > 0 ? Math.floor(n / 2) / n : 0) : 0.5;
+      const d = ctx.sheet.total.ad * critOf(ctx);
+      return { physical: (1 - MAGIC_SPLIT * split) * d, magic: MAGIC_SPLIT * split * d };
+    },
+    // Soul Unbound: a share of Yone's own damage (abilities and attacks) dealt again as true damage.
+    late: true,
+    damage: (ctx, w) => {
+      const r = ctx.rank('E');
+      if (r <= 0) return [];
+      const attacks = w.autos * ctx.sheet.total.ad * critOf(ctx) * (0.75 * ctx.mult('physical') + 0.25 * ctx.mult('magic'));
+      return [{ source: 'E · Soul Unbound', true: rankValue(E_STORE, r) * unboundShare(ctx, w) * (ctx.dealtAbility + attacks) }];
+    },
+  },
   options: [
     {
       id: 'eDuration',
@@ -217,6 +245,14 @@ export const yone: ChampionKit = {
       noHaste: true,
       cooldown: (_rank, sheet) => (sheet ? qCooldown(sheet) : Q_CD),
       lockout: (_rank, sheet, sim) => (sheet ? castTime(Q_CAST, sheet) : Q_CAST) + (sim && whirlwindReady(sim) ? Q3_DASH : 0),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rankValue(Q_BASE, rank) + Q_AD * ctx.sheet.total.ad * critOf(ctx) }),
+        attacks: 1,
+        cc: 1 / 3,
+        immobilize: 1 / 3,
+        dash: 1 / 3,
+        lockout: (_rank, ctx) => castTime(Q_CAST, ctx.sheet) + Q3_DASH / 3,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const q3 = whirlwindReady(sim);
@@ -258,6 +294,15 @@ export const yone: ChampionKit = {
       noHaste: true,
       cooldown: (_rank, sheet) => (sheet ? wCooldown(sheet) : W_CD),
       lockout: (_rank, sheet) => (sheet ? castTime(W_CAST, sheet) : W_CAST),
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Spirit Cleave (physical)', physical: wDamage(rank, ctx.target.maxHealth) / 2, aoe: true },
+          { source: 'W · Spirit Cleave (magic)', magic: wDamage(rank, ctx.target.maxHealth) / 2, aoe: true },
+        ],
+        hits: 2,
+        lockout: (_rank, ctx) => castTime(W_CAST, ctx.sheet),
+        restore: (_rank, ctx) => [{ type: 'shield', amount: wShield(ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         sim.schedule(castTime(W_CAST, sim.sheet), () => {
           if (!sim.target.targetable) return;
@@ -287,6 +332,12 @@ export const yone: ChampionKit = {
       targetsEnemy: false, // only repeats damage dealt by other actions
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        dash: 1,
+        cycleExtra: (_rank, ctx) => eDurationOf(ctx),
+      },
       cast(sim) {
         sim.dash();
         const s = sim.state(st);
@@ -314,6 +365,16 @@ export const yone: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Fate Sealed (magic)', magic: rDamage(rank, ctx.sheet) / 2, aoe: true },
+          { source: 'R · Fate Sealed (physical)', physical: rDamage(rank, ctx.sheet) / 2, aoe: true },
+        ],
+        hits: 2,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.dash();

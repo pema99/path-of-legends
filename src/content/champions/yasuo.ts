@@ -2,8 +2,9 @@
  * Yasuo — values from CommunityDragon game data (reference/kits/Yasuo.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Yasuo/*).
  */
+import { uptime } from '../../engine/analytic';
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE, type AnalyticContext } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -102,10 +103,32 @@ function rArmorPenAmp(sim: SimApi, critShare: number) {
   return critShare * (withR / normal - 1);
 }
 
+/** Last Breath: crits ignore 60% bonus armor for 15 s: the extra damage on attacks, as an amp. */
+function rCritAmp(ctx: AnalyticContext) {
+  const p = ctx.target;
+  if (p.armor <= 0 || p.bonusArmor <= 0) return 0;
+  const s = ctx.sheet.total;
+  const c = Math.min(1, s.critChance / 100);
+  const critDmg = BASE_CRIT_DAMAGE + s.critDamage / 100;
+  const share = (c * critDmg) / (1 - c + c * critDmg);
+  const pen = s.armorPenPct / 100;
+  const normal = resistMultiplier(effectiveResistOf(p.armor, 0, 0, pen, s.lethality));
+  const withR = resistMultiplier(effectiveResistOf(p.armor, 0, 0, Math.min(1, pen + (R_BONUS_ARMOR_IGNORED * p.bonusArmor) / p.armor), s.lethality));
+  return share * (withR / normal - 1);
+}
+const eStacksOf = (ctx: AnalyticContext) => Math.min(4, Math.max(0, Number(ctx.opt<number>('eStacks'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Yasuo',
   kind: 'kit',
+  analytic: {
+    restore: (ctx, w) => (ctx.opt<boolean>('flowShield') && w.fresh ? [{ type: 'shield', source: 'P · Way of the Wanderer', amount: flowShield(ctx.level), inEhp: true }] : []),
+    amp: (ctx, w) => {
+      const up = ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_BUFF) : 0;
+      return up > 0 ? { basic: up * rCritAmp(ctx) } : {};
+    },
+  },
   options: [
     {
       id: 'flowShield',
@@ -235,6 +258,14 @@ export const yasuo: ChampionKit = {
       cooldown: (_rank, sheet) => (sheet ? qCooldown(sheet) : Q_CD),
       // Called before cast(): the stacks still show whether this cast is the whirlwind.
       lockout: (_rank, sheet, sim) => (sheet ? qCastTime(sheet, !!sim && whirlwindReady(sim)) : Q_CAST),
+      analytic: {
+        // A strike with on-hit; every third cast is the whirlwind (knock-up).
+        damage: (rank, ctx) => ({ physical: rankValue(Q_BASE, rank) + ctx.sheet.total.ad * (1 + Math.min(1, ctx.sheet.total.critChance / 100) * (totalCritDamage(ctx.sheet) - 1)) }),
+        attacks: 1,
+        cc: 1 / 3,
+        immobilize: 1 / 3,
+        lockout: (_rank, ctx) => (2 * qCastTime(ctx.sheet) + qCastTime(ctx.sheet, true)) / 3,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const whirlwind = whirlwindReady(sim);
@@ -273,6 +304,7 @@ export const yasuo: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -293,6 +325,11 @@ export const yasuo: ChampionKit = {
       noHaste: true, // the per-target cooldown is static (wiki)
       cooldown: (rank) => rankValue(E_PER_TARGET_CD, rank),
       lockout: (_rank, sheet) => eDashTime(sheet),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) * (1 + 0.25 * eStacksOf(ctx)) }),
+        dash: 1,
+        lockout: (_rank, ctx) => eDashTime(ctx.sheet),
+      },
       cast(sim, rank) {
         sim.dash();
         const stacks = Math.min(4, Math.max(0, Number(sim.opt<number>(ID, 'eStacks'))));
@@ -322,6 +359,7 @@ export const yasuo: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DURATION,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1, dash: 1 },
       canCast: (sim) => sim.target.hasDebuff(AIRBORNE),
       cast(sim, rank) {
         const s = sim.state(st);
