@@ -2,7 +2,8 @@
  * Riven — numbers from CommunityDragon game data (reference/kits/Riven.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Riven/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -94,10 +95,35 @@ function endQ(sim: SimApi) {
   sim.setCooldownRemaining('Q', s.qReadyAt - sim.t);
 }
 
+/** Runic Blade procs: each cast (every Broken Wings stage) gives a charge (up to 3); each attack spends one. */
+function runicProcs(w: AnalyticWindow) {
+  const per = (s: 'Q' | 'W' | 'E' | 'R') => (s === 'Q' ? 3 : s === 'R' ? 2 : 1);
+  if (!w.castTimes) return Math.min(w.autos, (['Q', 'W', 'E', 'R'] as const).reduce((a, s) => a + per(s) * (w.castsBySlot[s] ?? 0), 0));
+  const ev: { t: number; n: number }[] = (w.autoTimes ?? []).map((t) => ({ t, n: -1 }));
+  for (const s of ['Q', 'W', 'E', 'R'] as const) for (const t of w.castTimes[s] ?? []) ev.push({ t: t - 1e-6, n: 1 });
+  ev.sort((a, b) => a.t - b.t);
+  let charges = 0;
+  let procs = 0;
+  for (const e of ev)
+    if (e.n > 0) charges = Math.min(P_MAX, charges + 1);
+    else if (charges > 0) {
+      charges--;
+      procs++;
+    }
+  return procs;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Riven',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Runic Blade', physical: runicProcs(w) * runicBladeRatio(ctx.level) * ctx.sheet.total.ad * critFactor(ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      const up = ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION - R_DELAY) : 0;
+      return up > 0 ? [{ stat: 'ad', op: 'add', value: up * R_AD * ctx.sheet.total.ad, kind: 'buff', source: 'Blade of the Exile' }] : [];
+    },
+  },
   options: [
     {
       id: 'eShield',
@@ -167,6 +193,18 @@ export const riven: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_LOCK,
+      analytic: {
+        // A use: three casts.
+        damage: (rank, ctx) => ({ physical: 3 * qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        hits: 3,
+        presses: 3,
+        lockout: () => Q_LOCK,
+        cc: 1,
+        immobilize: 1,
+        dash: 3,
+        resets: 3,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         sim.resetAttack();
@@ -214,6 +252,7 @@ export const riven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         if (!sim.target.targetable) return;
         sim.deal(hit(ID, 'W', 'W · Ki Burst', 'physical', wDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -233,6 +272,12 @@ export const riven: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rankValue(E_SHIELD, rank) + E_SHIELD_BONUS_AD * bonus(ctx.sheet, 'ad'), inEhp: ctx.opt<boolean>('eShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Riven', 'E', 'E · Valor', rankValue(E_SHIELD, rank) + E_SHIELD_BONUS_AD * bonus(sim.sheet, 'ad'), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.dash();
@@ -252,6 +297,15 @@ export const riven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // A use: Blade of the Exile, then Wind Slash (more damage the lower the target).
+        damage: (rank, ctx, w) => {
+          const t = w.castTimes?.R?.[1];
+          const missing = 1 - (t !== undefined ? ctx.targetHpAt(t + R_CAST) : ctx.targetHp);
+          return [{ source: 'R · Wind Slash', physical: windSlash(rank, ctx.sheet, missing), aoe: true }];
+        },
+        cycleExtra: () => R_DURATION,
+      },
       cast(sim) {
         sim.state(st).rCastAt = sim.t;
         // Post-effect cooldown: it starts when the 15 s buff ends.

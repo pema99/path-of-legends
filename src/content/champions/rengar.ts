@@ -2,7 +2,8 @@
  * Rengar — numbers from CommunityDragon game data (reference/kits/Rengar.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Rengar/*).
  */
-import { attacksPerSecond, bonus, simState, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -100,10 +101,66 @@ function rStrike(sim: SimApi) {
   sim.target.setDebuff(R_SHRED_DEBUFF, R_SHRED_DURATION);
 }
 
+/**
+ * Empowered casts (an extra cast at 4 Ferocity) per slot. In a combo, Ferocity is followed along
+ * the timeline (casts and leaps); in a rotation, every 4 casts give Savagery an extra empowered cast.
+ */
+function empoweredCasts(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) {
+    const n = BASICS.reduce((a, s) => a + (w.castsBySlot[s] ?? 0), 0) + (w.castsBySlot.R ?? 0);
+    return { Q: n / FEROCITY_MAX, W: 0, E: 0, normal: { Q: 1, W: 1, E: 1 } };
+  }
+  const ev: { t: number; s: 'AA' | AbilitySlot }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' as const }));
+  for (const s of ['R', ...BASICS] as AbilitySlot[]) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
+  ev.sort((a, b) => a.t - b.t);
+  let fero = Math.min(FEROCITY_MAX, Math.max(0, Math.round(ctx.opt<number>('startFerocity'))));
+  let leap = ctx.opt<boolean>('leapOpener');
+  const emp = { Q: 0, W: 0, E: 0 };
+  const all = { Q: 0, W: 0, E: 0 };
+  for (const e of ev) {
+    if (e.s === 'R') leap = true;
+    else if (e.s === 'AA') {
+      if (leap) fero = Math.min(FEROCITY_MAX, fero + 1);
+      leap = false;
+    } else {
+      const s = e.s as 'Q' | 'W' | 'E';
+      all[s]++;
+      if (fero >= FEROCITY_MAX) {
+        fero = 0;
+        emp[s]++;
+      } else fero++;
+    }
+  }
+  const share = (s: 'Q' | 'W' | 'E') => emp[s] / Math.max(1, all[s]);
+  return { Q: share('Q'), W: share('W'), E: share('E'), normal: { Q: 1 - share('Q'), W: 1 - share('W'), E: 1 - share('E') } };
+}
+/** Empowered casts per cast of the slot (extra casts in a rotation, a share of the casts in a combo). */
+const empPer = (ctx: AnalyticContext, w: AnalyticWindow, s: 'Q' | 'W' | 'E') => {
+  const e = empoweredCasts(ctx, w);
+  return { emp: w.castTimes ? e[s] : e[s] / Math.max(1e-9, w.castsBySlot[s] ?? 0), normal: e.normal[s] };
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Rengar',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const mods = [];
+      const r = ctx.rank('Q');
+      if (r > 0) {
+        const aps = Math.max(0.1, w.autos / Math.max(1e-9, w.duration));
+        const q = w.castsBySlot.Q ?? 0;
+        const e = empPer(ctx, w, 'Q');
+        const up = uptime(q * e.normal, w, Math.min(Q_AS_DURATION, Q_AS_ATTACKS / aps));
+        if (up > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: Q_AS * up, kind: 'buff' as const, source: 'Savagery' });
+        const upE = uptime(q * e.emp, w, Q_EMP_AS_DURATION);
+        if (upE > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: empQAS(ctx.level) * upE, kind: 'buff' as const, source: 'Savagery (empowered)' });
+      }
+      return mods;
+    },
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('R') > 0 ? { flat: rankValue(R_SHRED, ctx.rank('R')) * uptime(w.castsBySlot.R ?? 0, w, R_SHRED_DURATION) } : undefined),
+  },
   options: [
     {
       id: 'trophies',
@@ -140,7 +197,6 @@ const effect: Effect = {
     'Thrill of the Hunt’s 2 s camouflage delay is skipped (cast before the fight): the next attack leaps.',
     'Savagery with no attack after it still deals its bonus damage (as if the attack landed).',
     // ENGINE-GAP: analytical DPS runs each ability alone, so it never reaches max Ferocity.
-    'Analytical DPS counts no empowered abilities; the simulation does.',
   ],
   modifiers(ctx) {
     const n = Math.min(6, Math.max(0, Math.round(ctx.opt<number>('trophies'))));
@@ -216,6 +272,18 @@ export const rengar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const e = empPer(ctx, w, 'Q');
+          return [
+            { source: 'Q · Savagery', physical: e.normal * qBonus(rank, ctx.sheet), basic: true },
+            { source: 'Q · Savagery (empowered)', physical: e.emp * qEmpBonus(ctx.sheet), basic: true },
+          ];
+        },
+        // Empowered casts ignore the cooldown.
+        charges: 2,
+        resets: 0.5,
+      },
       cast(sim, rank) {
         const emp = empowered(sim);
         const s = sim.state(st);
@@ -253,6 +321,16 @@ export const rengar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const e = empPer(ctx, w, 'W');
+          return [
+            { source: 'W · Battle Roar', magic: e.normal * wDamage(rank, ctx.sheet), aoe: true },
+            { source: 'W · Battle Roar (empowered)', magic: e.emp * wEmpDamage(ctx.sheet), aoe: true },
+          ];
+        },
+        charges: 2,
+      },
       cast(sim, rank) {
         const emp = empowered(sim);
         if (sim.target.targetable) {
@@ -275,6 +353,17 @@ export const rengar: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const e = empPer(ctx, w, 'E');
+          return [
+            { source: 'E · Bola Strike', physical: e.normal * eDamage(rank, ctx.sheet) },
+            { source: 'E · Bola Strike (empowered)', physical: e.emp * eEmpDamage(ctx.sheet) },
+          ];
+        },
+        charges: 2,
+        cc: 1,
+      },
       cast(sim, rank) {
         const emp = empowered(sim);
         sim.schedule(E_CAST, () => {
@@ -299,6 +388,12 @@ export const rengar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // The leap attack: bonus damage equal to AD.
+        damage: (_rank, ctx) => [{ source: 'R · Thrill of the Hunt', physical: ctx.sheet.total.ad, basic: true }],
+        dash: 1,
+        resets: 1,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
