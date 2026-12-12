@@ -436,6 +436,9 @@ export interface AnalyticWindow {
   dashes: number;
   /** Actions in the rotation or combo. */
   used: ReadonlySet<ActionId>;
+  /** A combo's timeline: when each press and plain attack starts (s). */
+  castTimes?: Partial<Record<AbilitySlot, number[]>>;
+  autoTimes?: number[];
   /** Item active uses. */
   itemActions: Partial<Record<ItemActionId, number>>;
 }
@@ -478,6 +481,8 @@ export interface AnalyticContext {
   /** The target's average health over the window, and at its end, as fractions of max. */
   targetHp: number;
   targetHpEnd: number;
+  /** In a combo, the target's health `t` seconds in (falling linearly); in a rotation, the average. */
+  targetHpAt(t: number): number;
   /** Share of the window the target spends below a fraction of its max health. */
   targetBelow(fraction: number): number;
   /** Post-mitigation damage of the other rows over the window, and of their on-hit effects (not the attacks themselves), for `late` effects; 0 otherwise. */

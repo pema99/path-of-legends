@@ -2,7 +2,8 @@
  * Diana — numbers from CommunityDragon game data (reference/kits/Diana.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Diana/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -75,10 +76,20 @@ const moonlight = simState(() => ({ until: -1 }));
 
 const orbsHit = (sim: SimApi) => Math.max(0, Math.min(3, Math.round(sim.opt<number>(ID, 'wOrbs'))));
 
+const orbs = (ctx: AnalyticContext) => Math.max(0, Math.min(3, Math.round(ctx.opt<number>('wOrbs'))));
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+
 const effect: Effect = {
   id: ID,
   name: 'Diana',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Moonsilver Blade', magic: (w.fresh ? Math.floor(w.autos / 3) : w.autos / 3) * cleave(ctx.sheet), aoe: true, onHit: true }],
+    stats: (ctx, w) => {
+      const up = uptime(w.casts, w, AS_DURATION);
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: (AS_CAST_MULT - 1) * innateAS(ctx.level) * up, kind: 'buff', source: 'Moonsilver Blade' }] : [];
+    },
+  },
   options: [
     {
       id: 'wOrbs',
@@ -173,6 +184,7 @@ export const diana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -195,6 +207,13 @@ export const diana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: orbs(ctx) * orbDamage(rank, ctx.sheet) }),
+        hits: (_rank, ctx) => orbs(ctx),
+        aoe: true,
+        cycleExtra: (_rank, ctx) => (orbs(ctx) >= 3 ? W_CAST + W_ORB_TIMES[2] : W_DURATION),
+        restore: (rank, ctx) => [{ type: 'shield', amount: shieldValue(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         // The analytical contract runs W alone: at least one orb so it deals damage.
         const n = orbsHit(sim);
@@ -225,6 +244,15 @@ export const diana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        dash: 1,
+        // Hitting a Moonlit target (Crescent Strike in the last 3 s) resets it: when it is ready then, about a quarter of the time.
+        period: (_rank, ctx, cd) => {
+          const q = ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0;
+          return 1 / (1 / cd + 0.25 * q);
+        },
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_DASH, () => {
@@ -251,6 +279,12 @@ export const diana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet, Math.max(0, Math.round(ctx.opt<number>('rExtraChamps')))) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const extra = Math.max(0, Math.round(sim.opt<number>(ID, 'rExtraChamps')));
         sim.schedule(R_CAST, () => {

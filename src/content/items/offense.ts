@@ -3,7 +3,7 @@
  * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
  */
 import { bonus, simState, type SimApi, type SimHooks } from '../../engine/types';
-import { covered, nextAttacks, procs, rampStacks } from '../../engine/analytic';
+import { attackProcs, covered, nextAttacks, procs, rampStacks } from '../../engine/analytic';
 import type { AnalyticWindow, EffectAnalytic } from '../../engine/types';
 import type { ItemBehavior } from './types';
 
@@ -39,7 +39,7 @@ export const heartsteel: ItemBehavior = {
   modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stackHp'), kind: 'item' }],
   analytic: {
     onHit: true,
-    damage: (ctx, w) => ({ physical: procs(w.attacks, w, 30, ctx.opt<boolean>('charged')) * (70 + 0.06 * ctx.sheet.total.health) }),
+    damage: (ctx, w) => ({ physical: attackProcs(w, 30, ctx.opt<boolean>('charged')) * (70 + 0.06 * ctx.sheet.total.health) }),
   },
   hooks: {
     onAttack(sim, hit) {

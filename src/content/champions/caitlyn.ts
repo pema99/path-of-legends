@@ -2,7 +2,7 @@
  * Caitlyn — numbers from CommunityDragon game data (reference/kits/Caitlyn.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Caitlyn/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -57,10 +57,32 @@ const rCritMult = (s: StatSheet) => 1 + R_CRIT_MOD * critChance(s) * (totalCritD
 /** Headshot stacks; extra Headshots granted by a trap or the net (available until). */
 const st = simState((sim) => ({ stacks: Number(sim.opt<number>(ID, 'startStacks')), trapUntil: -1, netUntil: -1 }));
 
+/** Headshots: each trap and net gives one; otherwise every attack after 5 stacks (1 per attack, 2 in brush). */
+function headshots(ctx: AnalyticContext, w: AnalyticWindow) {
+  const trap = ctx.opt<boolean>('trapHits') ? Math.min(w.autos, w.castsBySlot.W ?? 0) : 0;
+  const net = Math.min(w.autos - trap, w.castsBySlot.E ?? 0);
+  const rest = Math.max(0, w.autos - trap - net);
+  const build = Math.ceil(HS_STACKS / (ctx.opt<boolean>('brush') ? 2 : 1));
+  const normal = w.fresh
+    ? Math.floor((rest + Math.min(build, Math.floor(Number(ctx.opt<number>('startStacks')) / (ctx.opt<boolean>('brush') ? 2 : 1)))) / (build + 1))
+    : rest / (build + 1);
+  return { trap, other: net + normal };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Caitlyn',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const h = headshots(ctx, w);
+      const per = headshotRatio(ctx.sheet) * ctx.sheet.total.ad;
+      return [
+        { source: 'Headshot', physical: h.other * per, basic: true },
+        { source: 'Headshot (trap)', physical: h.trap * (per + trapBonus(Math.max(1, ctx.rank('W')), ctx.sheet)), basic: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'startStacks',
@@ -144,6 +166,7 @@ export const caitlyn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, resets: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -167,6 +190,7 @@ export const caitlyn: ChampionKit = {
       // ENGINE-GAP: no ammo; the cooldown is the charge recharge time.
       cooldown: (rank) => rankValue(W_RECHARGE, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 },
       cast(sim) {
         if (!sim.opt<boolean>(ID, 'trapHits')) return;
         sim.schedule(W_CAST + W_ARM, () => {
@@ -189,6 +213,7 @@ export const caitlyn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           sim.dash();
@@ -212,6 +237,7 @@ export const caitlyn: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: () => R_CAST + R_CHANNEL,
+      analytic: { damage: (rank, ctx) => ({ physical: rBase(rank, ctx.sheet) * rCritMult(ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_CHANNEL, () => {
           if (!sim.target.targetable) return;

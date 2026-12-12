@@ -2,7 +2,8 @@
  * Cassiopeia — numbers from CommunityDragon game data (reference/kits/Cassiopeia.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
 
@@ -57,10 +58,25 @@ export const miasmaTicks = (seconds: number) => Math.min(W_MAX_TICKS, Math.floor
 const cassState = simState((sim) => ({ steady: sim.t > 0 }));
 const poisoned = (sim: SimApi) => sim.state(cassState).steady || sim.target.hasDebuff(POISON);
 
+/**
+ * Poisoned share of Twin Fang hits: in a combo, fangs landing within Noxious Blast's 3 s or
+ * Miasma's cloud; in a rotation, the poison's uptime.
+ */
+function poisonedShare(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return uptime((w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0), w, Q_DURATION);
+  const fangs = (w.castTimes.E ?? []).map((t) => t + E_CAST + E_TRAVEL);
+  const q = (w.castTimes.Q ?? []).map((t) => t + Q_CAST + Q_DELAY);
+  const cloud = Math.max(W_TICK, Math.min(W_CLOUD, ctx.opt<number>('wSeconds')));
+  const wt = (w.castTimes.W ?? []).map((t) => t + W_CAST + W_TRAVEL);
+  return fangs.length ? fangs.filter((t) => q.some((b) => t >= b && t <= b + Q_DURATION) || wt.some((b) => t >= b && t <= b + cloud)).length / fangs.length : 0;
+}
+const wTicksOf = (ctx: AnalyticContext) => Math.max(1, miasmaTicks(Math.min(W_CLOUD, ctx.opt<number>('wSeconds'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Cassiopeia',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'wSeconds',
@@ -111,6 +127,7 @@ export const cassiopeia: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), hits: Q_TICKS, aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -133,6 +150,7 @@ export const cassiopeia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wTicksOf(ctx) * wTick(rank, ctx.sheet) }), hits: (_rank, ctx) => wTicksOf(ctx), aoe: true, cc: 1 },
       cast(sim, rank) {
         const seconds = Math.min(W_CLOUD, sim.opt<number>(ID, 'wSeconds'));
         // At least one tick, so the ability always registers when it is cast.
@@ -159,6 +177,12 @@ export const cassiopeia: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: eBase(ctx.sheet) + poisonedShare(ctx, w) * eBonus(rank, ctx.sheet) }),
+        // Attacks woven between fangs hold the next one back by their windup (about a quarter of the cooldown).
+        cycleExtra: () => 0.25 * E_CD,
+        restore: (rank, ctx, w) => [{ type: 'heal', amount: poisonedShare(ctx, w) * [0.1, 0.115, 0.13, 0.145, 0.16][rank - 1] * ctx.sheet.total.ap }],
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -183,6 +207,7 @@ export const cassiopeia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

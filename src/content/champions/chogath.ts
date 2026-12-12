@@ -2,7 +2,7 @@
  * Cho'Gath — numbers from CommunityDragon game data (reference/kits/Chogath.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type EffectContext, type StatSheet, bonus } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type EffectContext, type StatSheet, bonus, attacksPerSecond, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -48,10 +48,14 @@ const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + R_AP *
 /** Vorpal Spikes empowerments left from the latest cast (identified by cast id). */
 const eState = simState(() => ({ id: 0, left: 0, until: -1 }));
 
+const spike = (rank: number, ctx: AnalyticContext) =>
+  eFlat(rank, ctx.sheet) + ePct(rank, stacksOf(ctx.opt<number>('feastStacks'))) * ctx.target.maxHealth;
+
 const effect: Effect = {
   id: ID,
   name: "Cho'Gath",
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'feastStacks',
@@ -114,6 +118,7 @@ export const chogath: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -135,6 +140,7 @@ export const chogath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -156,6 +162,15 @@ export const chogath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // Three empowered attacks; the cooldown starts after the third.
+        damage: (rank, ctx) => ({ magic: E_ATTACKS * spike(rank, ctx) }),
+        hits: E_ATTACKS,
+        aoe: true,
+        cc: E_ATTACKS,
+        resets: 1,
+        cycleExtra: (_rank, ctx) => (E_ATTACKS - 1) / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(eState);
         const id = ++st.id;
@@ -199,6 +214,7 @@ export const chogath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ true: rDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'R', 'R · Feast', 'true', rDamage(rank, sim.sheet)));

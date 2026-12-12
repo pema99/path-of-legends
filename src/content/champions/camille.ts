@@ -2,7 +2,8 @@
  * Camille — numbers from CommunityDragon game data (reference/kits/Camille.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Camille/*).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -71,10 +72,42 @@ const q2Empowered = (sim: SimApi) => {
   return first < 0 || sim.t - first >= Q_EMPOWER_DELAY - 1e-9;
 };
 
+/** Precision Protocol's two empowered attacks (the second, after 1.5 s, partly true damage). */
+const qAttacks = (rank: number, ctx: AnalyticContext) => {
+  const s = ctx.sheet;
+  const total = s.total.ad + Q_AMP * qBonus(rank, s);
+  const share = trueShare(ctx.level);
+  return [
+    { source: 'Q · Precision Protocol', physical: s.total.ad + qBonus(rank, s), basic: true, onHit: true },
+    { source: 'Q · Precision Protocol (empowered)', physical: (1 - share) * total, basic: true, onHit: true },
+    { source: 'Q · Precision Protocol (true)', true: share * total },
+  ];
+};
+const rZoneAttacks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.rank('R') > 0 ? w.attacks * uptime(w.castsBySlot.R ?? 0, w, rankValue(R_DURATION, ctx.rank('R'))) : 0;
+
 const effect: Effect = {
   id: ID,
   name: 'Camille',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => [
+      { source: 'R · The Hextech Ultimatum', magic: rZoneAttacks(ctx, w) * rankValue(R_PCT, Math.max(1, ctx.rank('R'))) * ctx.targetHp * ctx.target.maxHealth },
+    ],
+    restore: (ctx, w) => {
+      const mode = ctx.opt<string>('shield');
+      return [{ type: 'shield', source: 'P · Adaptive Defenses', amount: procs(w.autos, w, P_SHIELD_CD) * shieldRatio(ctx.level) * ctx.sheet.total.health, inEhp: mode !== 'off' }];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('E') > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_AS_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, ctx.rank('E')) * up, kind: 'buff', source: 'Wall Dive' }] : [];
+    },
+    // Precision Protocol's attacks are two of the attacks.
+    adjust: (_ctx, w) => {
+      w.autos = Math.max(0, w.autos - 2 * (w.castsBySlot.Q ?? 0));
+    },
+  },
   options: [
     {
       id: 'wOuter',
@@ -206,6 +239,14 @@ export const camille: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => qAttacks(rank, ctx),
+        hits: 2,
+        resets: 2,
+        // Attacks wait for the recast to empower (1.5 s after the first); the cooldown starts when the first lands.
+        lockout: (_rank, ctx) => Math.max(0, Q_EMPOWER_DELAY - 1 / attacksPerSecond(ctx.sheet)),
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim) {
         const s = sim.state(st);
         s.q1 = true;
@@ -253,6 +294,15 @@ export const camille: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wBase(rank, ctx.sheet) + (ctx.opt<boolean>('wOuter') ? wOuterRatio(rank, ctx.sheet) * ctx.target.maxHealth : 0) }),
+        aoe: true,
+        cc: 1,
+        lockout: () => W_DELAY,
+        // The outer cone heals for its max-health part.
+        restore: (rank, ctx) =>
+          ctx.opt<boolean>('wOuter') ? [{ type: 'heal', amount: wOuterRatio(rank, ctx.sheet) * ctx.target.maxHealth * ctx.mult('physical') }] : [],
+      },
       cast(sim, rank) {
         sim.blockAttacks(W_DELAY);
         sim.schedule(W_DELAY, () => {
@@ -284,6 +334,14 @@ export const camille: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_GRAPPLE,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 2,
+        lockout: () => E_GRAPPLE + E_DIVE,
+      },
       cast(sim) {
         sim.dash();
       },
@@ -317,6 +375,7 @@ export const camille: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DASH,
+      analytic: { damage: () => ({}), hits: 0, dash: 1, resets: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_DASH, () => {

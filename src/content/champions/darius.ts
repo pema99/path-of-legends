@@ -2,7 +2,8 @@
  * Darius — numbers from CommunityDragon game data (reference/kits/Darius.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, missingHealth } from './shared';
 
@@ -81,10 +82,39 @@ function applyHemo(sim: SimApi) {
   }
 }
 
+/** Hits applying Hemorrhage: attacks, Decimate's blade, Noxian Guillotine. */
+const hemoHits = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  w.autos + (ctx.opt<boolean>('qBlade') ? (w.castsBySlot.Q ?? 0) : 0) + (w.castsBySlot.R ?? 0);
+/**
+ * Stacks and Noxian Might: a rotation keeps 5 stacks; Might (5 s) starts after the hit that
+ * triggers it and again on the first hit after it ends, so of the hits in a Might cycle all but
+ * that one are empowered: 5r / (5r + 1) at r hits per second. A combo builds them hit by hit.
+ */
+function hemo(ctx: AnalyticContext, w: AnalyticWindow) {
+  const n = hemoHits(ctx, w);
+  if (!w.fresh) {
+    const r = n / w.duration;
+    return { stacks: P_MAX, might: r > 0 ? (MIGHT_DURATION * r) / (MIGHT_DURATION * r + 1) : 0, bleedSeconds: w.duration };
+  }
+  if (!(n > 0)) return { stacks: 0, might: 0, bleedSeconds: 0 };
+  const stacks = n >= P_MAX ? P_MAX - ((P_MAX - 1) * P_MAX) / 2 / n : (n + 1) / 2;
+  return { stacks, might: n > P_MAX ? (n - P_MAX) / n : 0, bleedSeconds: w.duration + P_DURATION };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Darius',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const h = hemo(ctx, w);
+      return [{ source: 'P · Hemorrhage', physical: (h.bleedSeconds / P_TICK) * ((h.stacks * bleedPerStack(ctx.sheet)) / P_TICKS) }];
+    },
+    stats: (ctx, w) => {
+      const m = hemo(ctx, w).might;
+      return m > 0 ? [{ stat: 'ad', op: 'add', value: mightAD(ctx.level) * m, kind: 'buff', source: 'Noxian Might' }] : [];
+    },
+  },
   options: [
     {
       id: 'qBlade',
@@ -172,6 +202,13 @@ export const darius: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_WINDUP,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qBlade(rank, ctx.sheet) * (ctx.opt<boolean>('qBlade') ? 1 : Q_HANDLE) }),
+        aoe: true,
+        cycleExtra: () => Q_WINDUP,
+        restore: (_rank, ctx) =>
+          ctx.opt<boolean>('qBlade') ? [{ type: 'heal', amount: 0.17 * Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health }] : [],
+      },
       cast(sim, rank) {
         sim.schedule(Q_WINDUP, () => {
           sim.restartCooldown('Q'); // cooldown starts post-effect (wiki)
@@ -198,6 +235,13 @@ export const darius: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        // The empowered attack's extra damage; the cooldown starts after it.
+        damage: (rank, ctx) => ({ physical: (rankValue(W_RATIO, rank) - 1) * ctx.sheet.total.ad * critFactor(ctx.sheet) }),
+        resets: 1,
+        cc: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(dState);
         const castAt = sim.t;
@@ -230,6 +274,7 @@ export const darius: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 2, immobilize: 1 },
       cast(sim) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -252,6 +297,7 @@ export const darius: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ true: rBase(rank, ctx.sheet) * (1 + R_PER_STACK * (w.fresh ? Math.min(P_MAX, hemoHits(ctx, w) - 1) : P_MAX)) }), dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_CAST, () => {

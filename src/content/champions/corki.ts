@@ -2,7 +2,8 @@
  * Corki — numbers from CommunityDragon game data (reference/kits/Corki.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -87,10 +88,26 @@ function syncCooldown(sim: SimApi) {
   sim.setCooldownRemaining('R', Math.max(0, wait));
 }
 
+const wTicksOf = (ctx: AnalyticContext) => Math.min(W_MAX_TICKS, Math.max(1, Math.floor(ctx.opt<number>('wTicks'))));
+/** Missile Barrage: every 3rd missile is The Big One (a combo counts from the first). */
+const rMult = (w: AnalyticWindow) => {
+  if (!w.fresh) return (2 + R_BIG) / 3;
+  const n = Math.round(w.castsBySlot.R ?? 0);
+  return n > 0 ? (n + Math.floor(n / 3) * (R_BIG - 1)) / n : 1;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Corki',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Hextech Munitions', true: w.autos * P_TRUE * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true }],
+    // Gatling Gun's armor shred (up to 4 stacks, 2 s), up while it fires.
+    shred: (ctx, type, w) =>
+      type === 'physical' && ctx.rank('E') > 0
+        ? { flat: E_SHRED_STACKS * rankValue(E_SHRED_PER_STACK, ctx.rank('E')) * uptime(w.castsBySlot.E ?? 0, w, E_DURATION + E_SHRED_DURATION) }
+        : undefined,
+  },
   options: [
     {
       id: 'wTicks',
@@ -166,6 +183,7 @@ export const corki: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Phosphorus Bomb', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -185,6 +203,7 @@ export const corki: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: (wTicksOf(ctx) * wMax(rank, ctx.sheet)) / W_MAX_TICKS }), hits: (_rank, ctx) => wTicksOf(ctx), aoe: true, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         const ticks = Math.min(W_MAX_TICKS, Math.max(1, Math.floor(sim.opt<number>(ID, 'wTicks'))));
@@ -208,6 +227,7 @@ export const corki: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: eTotal(rank, ctx.sheet) }), hits: E_TICKS, aoe: true },
       cast(sim, rank) {
         const interval = E_DURATION / E_TICKS;
         for (let i = 1; i <= E_TICKS; i++)
@@ -236,6 +256,16 @@ export const corki: ChampionKit = {
       // Base: the recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: () => R_RECHARGE,
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ physical: rSmall(rank, ctx.sheet) * rMult(w) }),
+        aoe: true,
+        charges: R_MAX_AMMO,
+        // A missile every 2 s at most; ammo recharges 20 s, 2 s sooner per attack (more with crits).
+        period: (_rank, ctx) => {
+          const h = rHaste(ctx.sheet);
+          return Math.max(R_STATIC * h, (R_RECHARGE * h) / (1 + rRefund(ctx.sheet) * attacksPerSecond(ctx.sheet)));
+        },
+      },
       canCast: (sim) => updateAmmo(sim).ammo > 0,
       cast(sim, rank) {
         const st = updateAmmo(sim);

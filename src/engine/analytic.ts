@@ -132,6 +132,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     return own ?? ab.lockout(rank, sheet) + (ab.recast?.lockout?.(rank, sheet) ?? 0);
   };
   const actives = new Map(cfg.effects.filter((e) => e.active).map((e) => [e.id as ItemActionId, e.active!]));
+  let castTimes: Partial<Record<AbilitySlot, number[]>> | undefined;
+  let autoTimes: number[] | undefined;
   // The attack timer runs during a cast: cast right after an attack, a lockout only costs attack
   // time beyond the rest of that attack's cooldown (on average, 0.4 of an attack interval).
   const lost = (lockout: number) => Math.max(0, lockout - 0.4 / aps);
@@ -163,6 +165,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     duration = 0;
     // Pressing an ability again waits for its cooldown (a recast press doesn't).
     const readyAt: Partial<Record<AbilitySlot, number[]>> = {};
+    castTimes = {};
+    autoTimes = [];
     const pressed: Partial<Record<AbilitySlot, number>> = {};
     for (const a of actions) {
       if (a !== 'AA' && !isItemAction(a) && cfg.ranks[a] > 0) {
@@ -180,6 +184,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       }
       if (a === 'AA') {
         attacks++;
+        autoTimes.push(duration);
         duration += 1 / aps;
       } else if (isItemAction(a)) {
         const act = actives.get(a);
@@ -191,6 +196,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         const ab = cfg.kit.abilities[a];
         const per = ab.analytic?.presses ?? (ab.recast ? 2 : 1);
         castsBySlot[a] = (castsBySlot[a] ?? 0) + 1 / per;
+        (castTimes[a] ??= []).push(duration);
         duration += lockout(a) / per;
       }
     }
@@ -214,7 +220,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     attacks += n * num(an?.attacks, 0);
   }
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }
@@ -230,13 +236,14 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
   if ('dps' in mode || !(first.total > 0)) return first;
   const start = cfg.target.startHealthPct;
   const end = cfg.target.undying ? Math.max(1 / cfg.target.maxHealth, start - first.total / cfg.target.maxHealth) : Math.max(0, start - first.total / cfg.target.maxHealth);
-  return evaluateOnce(cfg, mode, { start, end });
+  return evaluateOnce(cfg, mode, { start, end, duration: first.window.duration });
 }
 
 /** The target's health over a combo: falling linearly from `start` to `end` (fractions of max). */
 interface HealthPath {
   start: number;
   end: number;
+  duration: number;
 }
 
 function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }, hp?: HealthPath): AnalyticResult {
@@ -459,6 +466,7 @@ function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolea
     // DPS: the target respawns (health cycles from full to 0) unless frozen; combos start at the set health.
     targetHp: respawn ? 0.5 : (start + end) / 2,
     targetHpEnd: respawn ? 0.5 : end,
+    targetHpAt: (t) => (respawn ? 0.5 : hp && hp.duration > 0 ? start + (end - start) * Math.min(1, Math.max(0, t / hp.duration)) : start),
     // Health falls linearly from start to end: the share of the way spent below f.
     targetBelow: (f) => (respawn ? f : start <= f ? 1 : end >= f ? 0 : (f - end) / (start - end)),
     dealt: 0,
@@ -500,4 +508,32 @@ export function nextAttacks(events: number, w: AnalyticWindow, attacks = w.autos
   if (!(events > 0) || !(attacks > 0)) return 0;
   if (w.fresh) return Math.min(attacks, events);
   return attacks * (1 - Math.exp(-events / attacks));
+}
+
+/**
+ * Share of `times` falling within `[t + delay, t + delay + lasts]` of some `by` time (a combo's
+ * timeline: e.g. which fangs land on a poisoned target).
+ */
+export function timesCovered(times: readonly number[] | undefined, by: readonly number[], lasts: number, delay = 0) {
+  if (!times?.length) return 0;
+  let n = 0;
+  for (const t of times) if (by.some((b) => t >= b + delay - 1e-9 && t <= b + delay + lasts + 1e-9)) n++;
+  return n / times.length;
+}
+
+/**
+ * Procs of an attack-triggered effect with an internal cooldown: in a combo, from the timeline's
+ * attack times (each proc waits `icd` from the last); in a rotation, `procs` over the attacks.
+ */
+export function attackProcs(w: AnalyticWindow, icd: number, charged = true, n = w.attacks) {
+  const times = w.autoTimes;
+  if (!w.fresh || !times || times.length !== Math.round(w.autos)) return procs(n, w, icd, charged);
+  let ready = charged ? -Infinity : icd;
+  let count = 0;
+  for (const t of times)
+    if (t >= ready - 1e-9) {
+      count++;
+      ready = t + icd;
+    }
+  return Math.min(n, count);
 }

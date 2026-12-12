@@ -16,7 +16,7 @@ import {
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
-import { procs, stacksOf } from '../../engine/analytic';
+import { attackProcs, procs, stacksOf } from '../../engine/analytic';
 import { energizedAttack, energizedConsume, energizedProcs, onEnergizedConsume } from './energized';
 import { spellbladeAnalytic } from './offense';
 import { abilityDamageSlow } from './slows';
@@ -144,11 +144,11 @@ export const sunderedSky: ItemBehavior = {
       const s = ctx.sheet.total;
       const critDamage = BASE_CRIT_DAMAGE + s.critDamage / 100;
       const expected = 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
-      return { physical: procs(w.attacks, w, 10) * Math.max(0, 0.8 * critDamage - expected) * s.ad };
+      return { physical: attackProcs(w, 10) * Math.max(0, 0.8 * critDamage - expected) * s.ad };
     },
     restore: (ctx, w) => {
       const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
-      return [{ type: 'heal', amount: procs(w.attacks, w, 10) * ((ctx.isMelee ? 0.9 : 0.45) * ctx.sheet.base.ad + 0.04 * missing) }];
+      return [{ type: 'heal', amount: attackProcs(w, 10) * ((ctx.isMelee ? 0.9 : 0.45) * ctx.sheet.base.ad + 0.04 * missing) }];
     },
   },
   hooks: {

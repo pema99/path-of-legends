@@ -2,7 +2,7 @@
  * Dr. Mundo — numbers from CommunityDragon game data (reference/kits/DrMundo.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Dr._Mundo/*).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -60,10 +60,15 @@ function startECooldown(sim: SimApi, castAt: number) {
   sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + (sim.t - castAt));
 }
 
+const early = (ctx: AnalyticContext) => ctx.opt<string>('wRecast') === 'early';
+const wTicksOf = (ctx: AnalyticContext) => (early(ctx) ? W_RECAST_MIN / W_TICK_INTERVAL : W_TICKS);
+const missingOf = (ctx: AnalyticContext) => 100 - ctx.setting<number>('selfHealthPct');
+
 const effect: Effect = {
   id: ID,
   name: 'Dr. Mundo',
   kind: 'kit',
+  analytic: {},
   assumptions: ['selfHealthPct'],
   options: [
     {
@@ -126,6 +131,15 @@ export const drMundo: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        // A share of the target's current health: in a combo, at each throw.
+        damage: (rank, ctx, w) => {
+          const times = w.castTimes?.Q;
+          const hp = times?.length ? times.reduce((a, t) => a + qDamage(rank, ctx.targetHpAt(t + Q_CAST) * ctx.target.maxHealth), 0) / times.length : qDamage(rank, ctx.targetHp * ctx.target.maxHealth);
+          return { magic: hp };
+        },
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -152,6 +166,15 @@ export const drMundo: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Heart Zapper', magic: wTicksOf(ctx) * rankValue(W_TICK, rank), aoe: true },
+          { source: 'W · Heart Zapper (burst)', magic: wBurst(rank, ctx.sheet), aoe: true },
+        ],
+        hits: (_rank, ctx) => wTicksOf(ctx) + 1,
+        presses: 1,
+        cycleExtra: (_rank, ctx) => (early(ctx) ? W_RECAST_MIN : W_DURATION),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.wId;
@@ -201,6 +224,12 @@ export const drMundo: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       // Game data lists a 1 s castTime, but the wiki: no cast time (he can move and attack).
       lockout: () => 0,
+      analytic: {
+        // The empowered attack's extra; the cooldown starts after it.
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet, missingOf(ctx)) }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -234,6 +263,11 @@ export const drMundo: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [0.2, 0.4, 0.6][rank - 1] * ctx.sheet.total.health }],
+      },
       cast(sim, rank) {
         // "Bonus health regeneration: 20–60% maximum health" over 10 s (every 0.5 s).
         const pct = [0.2, 0.4, 0.6][rank - 1];
