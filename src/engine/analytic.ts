@@ -393,8 +393,10 @@ function evaluateOnce(
         damage += raw * mult[type];
         rawByType[type] += raw;
         if (slot && slot !== 'P') abilityDamage += raw * mult[type];
-        if (flags.onHit) onHitDamage += raw * mult[type];
-        if (flags.onHit && source !== 'Basic Attack') onHitExtra += raw * mult[type];
+        // Life steal: attacks and on-hit effects (as the simulation). Effects repeating on-hits
+        // (Phantom Hit, Dusk and Dawn) see on-hit effects only, not attack damage.
+        if (flags.onHit || flags.basic) onHitDamage += raw * mult[type];
+        if (flags.onHit && !flags.basic && source !== 'Basic Attack') onHitExtra += raw * mult[type];
         if (flags.aoe && nearby > 0) {
           add(`nearby\u0000${source}\u0000${type}`, nearby, true);
           nearbyDamage += nearby * raw * mult[type];

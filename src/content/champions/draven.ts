@@ -86,7 +86,9 @@ function axeAttacks(ctx: AnalyticContext, w: AnalyticWindow) {
   const casts = w.castsBySlot.Q ?? 0;
   if (!(casts > 0) || !(w.autos > 0)) return 0;
   if (!ctx.opt<boolean>('catchAxes')) return Math.min(w.autos, casts);
-  const axes = Math.min(Q_MAX_AXES, w.fresh ? casts : Q_MAX_AXES);
+  // In a rotation every cast adds an axe to the juggle (2 in hand, more in the air): all attacks.
+  if (!w.fresh) return w.autos;
+  const axes = Math.min(Q_MAX_AXES, casts);
   return Math.min(w.autos, (axes / Q_AXE_RETURN) * w.duration);
 }
 /** Blood Rush: caught axes reset it, so it stays up while juggling. */

@@ -203,7 +203,8 @@ export const lucian: ChampionKit = {
         damage: () => ({}),
         hits: 0,
         dash: 1,
-        resets: 1,
+        // It resets the attack timer, but the dash delays the attack as much: no gain in a rotation.
+        resets: 0,
         // Each Lightslinger shot (two per cast) takes 2 s off it.
         period: (_rank, ctx, cd) => {
           const casts = (ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0) + (ctx.rank('W') > 0 ? 1 / haste(ctx, rankValue(W_CD, ctx.rank('W'))) : 0);
