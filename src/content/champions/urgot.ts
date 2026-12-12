@@ -2,7 +2,7 @@
  * Urgot — numbers from CommunityDragon game data (reference/kits/Urgot.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -75,10 +75,35 @@ function fireLeg(sim: SimApi) {
   }
 }
 
+const legsOf = (ctx: AnalyticContext) => Math.min(LEGS, Math.max(1, Math.round(ctx.opt<number>('legs'))));
+const shotsOf = (rank: number) => (rank >= 5 ? W_DURATION * W_RATE : W_DURATION * W_RATE + 1);
+/** Echoing Flames: each attack (Purge shots too) fires a ready leg. Followed along a combo. */
+function legFires(ctx: AnalyticContext, w: AnalyticWindow) {
+  const cd = legCooldown(ctx.level);
+  const n = legsOf(ctx);
+  const shots = shotsOf(Math.max(1, ctx.rank('W')));
+  if (!w.castTimes) return Math.min(w.autos + shots * (w.castsBySlot.W ?? 0), (n * w.duration) / cd);
+  const ts = [...(w.autoTimes ?? [])];
+  for (const t of w.castTimes.W ?? []) for (let i = 0; i < shots; i++) ts.push(t + i / W_RATE);
+  ts.sort((a, b) => a - b);
+  const ready = new Array<number>(n).fill(-Infinity);
+  let fires = 0;
+  for (const t of ts) {
+    const i = ready.findIndex((r) => r <= t + 1e-9);
+    if (i < 0) continue;
+    ready[i] = t + cd;
+    fires++;
+  }
+  return fires;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Urgot',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Echoing Flames', physical: legFires(ctx, w) * legDamage(ctx.sheet, ctx.target.maxHealth), aoe: true }],
+  },
   options: [
     {
       id: 'legs',
@@ -144,6 +169,7 @@ export const urgot: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_HIT, () => {
           if (!sim.target.targetable) return;
@@ -171,6 +197,14 @@ export const urgot: ChampionKit = {
       // Purge replaces aren't counted on top of its shots.
       // ENGINE-GAP: analytical DPS only subtracts autos lost to lockout, not to blockAttacks.
       lockout: (_rank, _sheet, sim) => (sim ? 0 : W_DURATION),
+      analytic: {
+        // Shots for 4 s, with on-hit effects at 50%; no attacks meanwhile.
+        damage: (rank, ctx) => ({ physical: shotsOf(rank) * boltDamage(rank, ctx.sheet) }),
+        hits: 0,
+        attacks: (rank) => W_ON_HIT * shotsOf(rank),
+        lockout: () => W_DURATION,
+        cycleExtra: () => W_DURATION,
+      },
       cast(sim, rank) {
         // Post-effect cooldown.
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + W_DURATION);
@@ -203,6 +237,13 @@ export const urgot: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST + E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Urgot', 'E', 'E · Disdain', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.schedule(E_CAST, () => sim.dash());
@@ -227,6 +268,23 @@ export const urgot: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // A use: the drill, then the execute when the target is below 25% (at the recast, in a combo).
+        damage: (rank, ctx, w) => {
+          const rs = w.castTimes?.R;
+          let execute = 0;
+          if (rs && rs.length >= 2) {
+            const hp = ctx.targetHpAt(rs[1]);
+            execute = hp > 0 && hp <= R_THRESHOLD ? ctx.targetHpAt(rs[1] + R_CHANNEL) * ctx.target.maxHealth : 0;
+          } else if (!rs) execute = (ctx.targetBelow(R_THRESHOLD) * R_THRESHOLD * ctx.target.maxHealth) / 2;
+          return [
+            { source: 'R · Fear Beyond Death', physical: rDamage(rank, ctx.sheet) },
+            { source: 'R · Execute', true: execute },
+          ];
+        },
+        cc: 2,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         // The drill's flight is folded into the cast time (it lands as the cast ends).
         sim.schedule(R_CAST, () => {

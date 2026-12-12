@@ -2,7 +2,8 @@
  * Twitch — numbers from CommunityDragon game data (reference/kits/Twitch.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -72,10 +73,60 @@ function applyVenom(sim: SimApi) {
   }
 }
 
+const wStacksOf = (ctx: AnalyticContext) => Math.min(W_MAX_STACKS, Math.max(1, Math.round(ctx.opt<number>('wStacks'))));
+/**
+ * Deadly Venom along a combo: attacks and Venom Cask add stacks (up to 6, 6 s from the last);
+ * it ticks every second from the first. Returns the stack-seconds dealt and the stacks at each
+ * Contaminate. A rotation keeps 6 stacks.
+ */
+function venom(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return { stackSeconds: P_MAX * w.duration, atE: P_MAX };
+  const adds = [...(w.autoTimes ?? [])];
+  for (const t of w.castTimes.W ?? []) for (let i = 0; i < wStacksOf(ctx); i++) adds.push(t + W_CAST + W_TRAVEL + i);
+  adds.sort((a, b) => a - b);
+  const stacksAt = (t: number) => {
+    let n = 0;
+    let last = -Infinity;
+    for (const a of adds) {
+      if (a > t) break;
+      if (a - last > P_DURATION) n = 0;
+      n = Math.min(P_MAX, n + 1);
+      last = a;
+    }
+    return t - last > P_DURATION ? 0 : n;
+  };
+  let sum = 0;
+  if (adds.length) for (let t = adds[0] + P_TICK; t <= adds[adds.length - 1] + P_DURATION + 1e-9; t += P_TICK) sum += stacksAt(t);
+  const es = w.castTimes.E ?? [];
+  const atE = es.length ? es.reduce((a, t) => a + stacksAt(t), 0) / es.length : 0;
+  return { stackSeconds: sum, atE };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Twitch',
   kind: 'kit',
+  analytic: {
+    autoAttack: (ctx, w) => {
+      const r = ctx.rank('R');
+      const rs = w.castTimes?.R;
+      const ts = w.autoTimes ?? [];
+      const during = r > 0 && rs && ts.length ? ts.filter((a) => rs.some((t) => a >= t && a < t + R_DURATION)).length / ts.length : 0;
+      return (ctx.sheet.total.ad + during * rankValue(R_AD, r)) * critFactor(ctx.sheet);
+    },
+    damage: (ctx, w) => [{ source: 'P · Deadly Venom', true: venom(ctx, w).stackSeconds * venomPerStack(ctx.sheet) }],
+    stats: (ctx, w) => {
+      const mods = [];
+      const q = ctx.rank('Q');
+      const upQ = q > 0 ? uptime(w.castsBySlot.Q ?? 0, w, Q_DURATION) : 0;
+      if (upQ > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: upQ * rankValue(Q_AS, q), kind: 'buff' as const, source: 'Ambush' });
+      // In a combo, Spray and Pray's AD goes to the attacks during it (below).
+      const r = ctx.rank('R');
+      const upR = r > 0 && !w.castTimes ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0;
+      if (upR > 0) mods.push({ stat: 'ad' as const, op: 'add' as const, value: upR * rankValue(R_AD, r), kind: 'buff' as const, source: 'Spray and Pray' });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'wStacks',
@@ -135,6 +186,7 @@ export const twitch: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(Q_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(Q_AS, rank), kind: 'buff', source: 'Ambush' }], Q_DURATION);
       },
@@ -152,6 +204,7 @@ export const twitch: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1 },
       cast(sim) {
         const n = Math.min(W_MAX_STACKS, Math.max(1, Math.round(sim.opt<number>(ID, 'wStacks'))));
         const impact = W_CAST + W_TRAVEL;
@@ -177,6 +230,20 @@ export const twitch: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const n = venom(ctx, w).atE;
+          // In a combo, Spray and Pray's AD when cast during it.
+          const rs = w.castTimes?.R;
+          const es = w.castTimes?.E ?? [];
+          const r = ctx.rank('R');
+          const during = r > 0 && rs && es.length ? es.filter((e) => rs.some((t) => e >= t && e < t + R_DURATION)).length / es.length : 0;
+          return [
+            { source: 'E · Contaminate', physical: ePhysical(rank, n, ctx.sheet) + during * n * E_BAD * rankValue(R_AD, r), aoe: true },
+            { source: 'E · Contaminate (AP)', magic: eMagic(n, ctx.sheet), aoe: true },
+          ];
+        },
+      },
       canCast: (sim) => sim.target.getStacks(VENOM) > 0,
       cast(sim, rank) {
         const stacks = sim.target.getStacks(VENOM);
@@ -204,6 +271,7 @@ export const twitch: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(R_BUFF, [{ stat: 'ad', op: 'add', value: rankValue(R_AD, rank), kind: 'buff', source: 'Spray and Pray' }], R_DURATION);
       },
