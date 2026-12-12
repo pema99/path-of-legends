@@ -228,7 +228,7 @@ export const drMundo: ChampionKit = {
         // The empowered attack's extra; the cooldown starts after it.
         damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet, missingOf(ctx)) }),
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const s = sim.state(st);

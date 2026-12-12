@@ -292,7 +292,7 @@ export const darius: ChampionKit = {
         damage: (rank, ctx) => ({ physical: (rankValue(W_RATIO, rank) - 1) * ctx.sheet.total.ad * critFactor(ctx.sheet) }),
         resets: 1,
         cc: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const st = sim.state(dState);

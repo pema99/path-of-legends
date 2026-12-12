@@ -225,7 +225,7 @@ export const kayle: ChampionKit = {
           { source: 'E · Passive on-hit', magic: unfollowed(w, 'E') * ePassiveDamage(rank, ctx.sheet), onHit: true },
         ],
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const st = sim.state(kayleState);

@@ -171,7 +171,7 @@ export const nasus: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: qBonus(rank, stacksOf(ctx), critFactor(ctx.sheet)) }),
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
         period: (_rank, ctx, cd) => cd * (1 - R_Q_CDR * rUpEst(ctx)),
       },
       cast(sim, rank) {

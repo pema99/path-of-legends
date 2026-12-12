@@ -233,7 +233,7 @@ export const volibear: ChampionKit = {
         immobilize: 1,
         resets: 1,
         // Its cooldown starts after the attack.
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const st = sim.state(qState);

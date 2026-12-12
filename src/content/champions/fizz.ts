@@ -200,7 +200,7 @@ export const fizz: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ magic: wActive(rank, ctx.sheet) }),
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const s = sim.state(st);

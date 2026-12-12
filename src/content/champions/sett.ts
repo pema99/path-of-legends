@@ -249,7 +249,7 @@ export const sett: ChampionKit = {
         },
         resets: 1,
         // Its cooldown starts after the second attack.
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim) {
         const s = sim.state(st);

@@ -159,7 +159,7 @@ export const trundle: ChampionKit = {
         damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
         resets: 1,
         // Its cooldown starts after the empowered attack.
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const s = sim.state(st);

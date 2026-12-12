@@ -213,7 +213,7 @@ export const kassadin: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ magic: wActive(rank, ctx.sheet.total.ap) }),
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const st = sim.state(wState);

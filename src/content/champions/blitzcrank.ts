@@ -197,7 +197,7 @@ export const blitzcrank: ChampionKit = {
         resets: 1,
         cc: 1,
         immobilize: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim) {
         const f = sim.state(fist);

@@ -183,7 +183,7 @@ export const garen: ChampionKit = {
         damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
         resets: 1,
         cc: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim, rank) {
         const st = sim.state(qState);

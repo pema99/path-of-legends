@@ -198,7 +198,7 @@ export const illaoi: ChampionKit = {
           { source: 'W · Tentacle', physical: slamSum(tentaclesOf(ctx) + rUp(ctx, w)) * tentacleDamage(ctx.sheet, ctx.rank('Q')) },
         ],
         resets: 1,
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
         // Its cooldown halves during Leap of Faith.
         period: (_rank, ctx, cd) => {
           const r = ctx.rank('R');

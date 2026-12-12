@@ -245,7 +245,7 @@ export const camille: ChampionKit = {
         resets: 2,
         // Attacks wait for the recast to empower (1.5 s after the first); the cooldown starts when the first lands.
         lockout: (_rank, ctx) => Math.max(0, Q_EMPOWER_DELAY - 1 / attacksPerSecond(ctx.sheet)),
-        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim) {
         const s = sim.state(st);
