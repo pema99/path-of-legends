@@ -2,7 +2,7 @@
  * Zilean — values from CommunityDragon zilean.bin.json (reference/kits/Zilean.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Zilean/*).
  */
-import { simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -28,6 +28,10 @@ const rHeal = (rank: number, s: StatSheet) => rankValue(R_HEAL, rank) + R_AP * s
 
 /** The Time Bomb stuck to the target: an id (0 = none) so a stale fuse doesn't detonate a newer bomb. */
 const bombState = simState(() => ({ bomb: 0, next: 1 }));
+
+/** Rewind's cast rate (its cooldown after haste). */
+const rewindRate = (ctx: AnalyticContext) =>
+  ctx.rank('W') > 0 ? (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste) / (100 * rankValue(W_CD, ctx.rank('W'))) : 0;
 
 const effect: Effect = {
   id: ID,
@@ -77,6 +81,20 @@ export const zilean: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // Each bomb explodes once (the second on a bombed target detonates both at once, stunning).
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 0.5,
+        immobilize: 0.5,
+        // Rewind takes 10 s off: within 10 s it resets the bomb, thrown again at once.
+        charges: 2,
+        period: (_rank, ctx, cd) => {
+          const r = rewindRate(ctx);
+          if (!(r > 0)) return cd;
+          return cd <= W_REWIND ? Math.min(cd, 1 / r) : cd / (1 + W_REWIND * r);
+        },
+      },
       cast(sim, rank) {
         sim.schedule(Q_LAND, () => {
           if (!sim.target.targetable) return;
@@ -115,6 +133,7 @@ export const zilean: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => sim.cooldownRemaining('Q') > 0 || sim.cooldownRemaining('E') > 0,
       cast(sim) {
         for (const slot of ['Q', 'E'] as const)
@@ -133,6 +152,7 @@ export const zilean: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, cc: 1 },
       cast(sim) {
         if (sim.target.targetable) sim.applyCC('slow', E_DURATION);
       },
@@ -150,6 +170,7 @@ export const zilean: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {

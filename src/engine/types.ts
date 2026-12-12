@@ -439,6 +439,8 @@ export interface AnalyticWindow {
   /** A combo's timeline: when each press and plain attack starts (s). */
   castTimes?: Partial<Record<AbilitySlot, number[]>>;
   autoTimes?: number[];
+  /** A combo's attacks, plain and within abilities (strikes), by start time. */
+  attackTimes?: number[];
   /** A combo's presses in order (attacks as 'AA'), with their start times. */
   presses?: { a: ActionId; t: number }[];
   /** Item active uses. */

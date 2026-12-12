@@ -6,6 +6,7 @@
  * on-hits. Her basic attack (Living Battery) is a weak magic zap, or a strong one at full charge;
  * the kit weaves the charged zap in automatically whenever the Sparkpack is full.
  */
+import { critFactor, uptime } from '../../engine/analytic';
 import {
   ATTACK_SPEED_CAP,
   attacksPerSecond,
@@ -14,8 +15,7 @@ import {
   type ChampionKit,
   type Effect,
   type SimApi,
-  type StatSheet,
-} from '../../engine/types';
+  type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -137,10 +137,46 @@ function chargedZap(sim: SimApi) {
   overcharge(sim, false);
 }
 
+const chargePerQOf = (ctx: AnalyticContext) => Math.max(1, ctx.opt<number>('chargePerQ'));
+/** Charged zaps: full charge to start, then one every 100 / charge-per-Burst-Fire casts. */
+function chargedZaps(ctx: AnalyticContext, w: AnalyticWindow) {
+  const per = Math.ceil(MAX_CHARGE / chargePerQOf(ctx));
+  const q = w.castsBySlot.Q ?? 0;
+  return w.fresh ? (q > 0 ? 1 + Math.floor((q - 1) / per) : 0) : q / per;
+}
+/** Burst Fires during Lightning Rounds (5.3 s after each Spark Surge). */
+function roundsShare(w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  if (!qs) return Math.min(1, ((w.castsBySlot.E ?? 0) * (E_DASH + E_DURATION)) / Math.max(1e-9, w.duration));
+  const es = w.castTimes?.E ?? [];
+  return qs.length ? qs.filter((t) => es.some((e) => t >= e && t <= e + E_DASH + E_DURATION)).length / qs.length : 0;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Zeri',
   kind: 'kit',
+  analytic: {
+    // Attacks only zap.
+    autoAttack: (ctx) => ({ magic: zapDamage(ctx.sheet) }),
+    damage: (ctx, w) => [{ source: 'P · Living Battery (charged)', magic: chargedZaps(ctx, w) * chargedDamage(ctx.sheet, ctx.target.maxHealth) }],
+    // Overcharged: attack speed for 5 s, extended by hits up to the option's cap.
+    stats: (ctx, w) => {
+      const up = ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, Math.min(ctx.opt<number>('overchargeMax'), R_DURATION + R_EXTEND * 2)) : 0;
+      return up > 0
+        ? [
+            { stat: 'attackSpeed', op: 'add', value: up * R_AS, kind: 'kit', source: 'Overcharged' },
+            { stat: 'attackSpeedCap', op: 'add', value: up * R_AS_CAP_BONUS, kind: 'kit', source: 'Overcharged' },
+          ]
+        : [];
+    },
+    // Burst Fire takes 0.5 s off Spark Surge (1.5 s on a crit).
+    cooldownRate: (ctx, slot) => {
+      if (slot !== 'E') return 1;
+      const c = Math.min(1, ctx.sheet.total.critChance / 100);
+      return 1 + (E_CDR + c * (E_CDR_CRIT - E_CDR)) * attacksPerSecond(ctx.sheet);
+    },
+  },
   options: [
     {
       id: 'chargePerQ',
@@ -245,6 +281,16 @@ export const zeri: ChampionKit = {
         if (!sheet) return 0;
         return (Q_WINDUP / attacksPerSecond(sheet)) * (sim && overcharged(sim) ? 0.8 : 1);
       },
+      analytic: {
+        // Burst Fire is Zeri's attack: a strike with on-hit, Lightning Rounds during Spark Surge.
+        damage: (rank, ctx, w) => [
+          { source: 'Q · Burst Fire', physical: qRaw(rank, ctx.sheet) * critFactor(ctx.sheet), basic: true },
+          { source: 'E · Lightning Rounds', magic: ctx.rank('E') > 0 ? roundsShare(w) * eBonus(ctx.rank('E'), ctx.sheet) * critFactor(ctx.sheet) : 0, onHit: true },
+        ],
+        hits: 0,
+        attacks: 1,
+        lockout: (_rank, ctx) => Q_WINDUP / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         if (s.charge >= MAX_CHARGE) {
@@ -277,6 +323,15 @@ export const zeri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, sheet) => wCastTime(sheet),
+      analytic: {
+        damage: (rank, ctx) => {
+          const laser = ctx.opt<boolean>('wLaser');
+          const c = Math.min(1, ctx.sheet.total.critChance / 100);
+          return { physical: wRaw(rank, ctx.sheet) * (laser ? 1 + c * W_CRIT_EFFECTIVENESS * (totalCritDamage(ctx.sheet) - 1) : 1) };
+        },
+        cc: 1,
+        lockout: (_rank, ctx) => wCastTime(ctx.sheet),
+      },
       cast(sim, rank) {
         const laser = sim.opt<boolean>(ID, 'wLaser');
         sim.schedule(wCastTime(sim.sheet) + (laser ? W_LASER_DELAY : W_TRAVEL), () => {
@@ -305,6 +360,7 @@ export const zeri: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       cast(sim) {
         sim.dash();
         sim.resetAttack();
@@ -326,6 +382,7 @@ export const zeri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
+      analytic: { damage: (rank, ctx) => ({ magic: rRaw(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(0.25, () => {
           if (!sim.target.targetable) return;

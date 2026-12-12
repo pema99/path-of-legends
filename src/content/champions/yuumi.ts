@@ -96,6 +96,7 @@ const effect: Effect = {
       w.attacks = Math.max(0, w.attacks - w.autos);
       w.autos = 0;
       if (w.autoTimes) w.autoTimes = [];
+      if (w.attackTimes) w.attackTimes = [];
       if (w.presses) w.presses = w.presses.filter((p) => p.a !== 'AA');
     },
     restore: (ctx, w) => {

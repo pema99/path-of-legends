@@ -2,7 +2,7 @@
  * Ziggs — values from CommunityDragon ziggs.bin.json (reference/kits/Ziggs.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Ziggs/*).
  */
-import { simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -48,10 +48,33 @@ const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + R_AP *
 
 const fuse = simState(() => ({ readyAt: 0 }));
 
+const minesOf = (ctx: AnalyticContext) => Math.max(1, Math.round(ctx.opt<number>('eMines')));
+/** Short Fuse: an attack every 12 s, each cast taking 4–6 s off. Followed along a combo. */
+function fuses(ctx: AnalyticContext, w: AnalyticWindow) {
+  const cut = fuseCdr(ctx.level);
+  if (!w.presses) {
+    const c = w.casts / Math.max(1e-9, w.duration);
+    return Math.min(w.autos, w.duration / (P_CD / (1 + cut * c)));
+  }
+  let ready = 0;
+  let n = 0;
+  for (const p of w.presses)
+    if (p.a === 'AA') {
+      if (p.t >= ready) {
+        n++;
+        ready = p.t + P_CD;
+      }
+    } else if (ready > p.t) ready = Math.max(p.t, ready - cut);
+  return n;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Ziggs',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Short Fuse', magic: fuses(ctx, w) * shortFuse(ctx.sheet), onHit: true }],
+  },
   options: [
     {
       id: 'eMines',
@@ -114,6 +137,7 @@ export const ziggs: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_DELAY, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Bouncing Bomb', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -133,6 +157,7 @@ export const ziggs: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(W_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -154,6 +179,12 @@ export const ziggs: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eMine(rank, ctx.sheet) * (1 + E_SUBSEQUENT * (minesOf(ctx) - 1)) }),
+        aoe: true,
+        hits: (_rank, ctx) => minesOf(ctx),
+        cc: 1,
+      },
       cast(sim, rank) {
         const mines = Math.max(1, Math.round(sim.opt<number>(ID, 'eMines')));
         for (let i = 0; i < mines; i++)
@@ -178,6 +209,7 @@ export const ziggs: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (ctx.opt<boolean>('rEpicenter') ? 1 : R_OUTER) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_LAND, () => {
           if (!sim.target.targetable) return;

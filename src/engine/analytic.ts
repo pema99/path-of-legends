@@ -219,6 +219,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     }
   }
   const autos = attacks;
+  const attackTimes = autoTimes ? [...autoTimes] : undefined;
   let casts = 0;
   let abilityHits = 0;
   let cc = 0;
@@ -235,9 +236,13 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     immobilizes += n * (an?.immobilize ?? 0);
     dashes += n * (an?.dash ?? 0);
     attacks += n * num(an?.attacks, 0);
+    // Attacks within abilities (strikes) join a combo's attack timeline at the cast.
+    const k = Math.floor(num(an?.attacks, 0) + 1e-9);
+    if (attackTimes && k > 0) for (const t of castTimes?.[slot] ?? []) for (let i = 0; i < k; i++) attackTimes.push(t);
   }
+  attackTimes?.sort((a, b) => a - b);
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }
@@ -576,8 +581,8 @@ export function timesCovered(times: readonly number[] | undefined, by: readonly 
  * attack times (each proc waits `icd` from the last); in a rotation, `procs` over the attacks.
  */
 export function attackProcs(w: AnalyticWindow, icd: number, charged = true, n = w.attacks) {
-  const times = w.autoTimes;
-  if (!w.fresh || !times || times.length !== Math.round(w.autos)) return procs(n, w, icd, charged);
+  const times = w.attackTimes ?? w.autoTimes;
+  if (!w.fresh || !times || (times.length !== Math.round(w.attacks) && times.length !== Math.round(w.autos))) return procs(n, w, icd, charged);
   let ready = charged ? -Infinity : icd;
   let count = 0;
   for (const t of times)
