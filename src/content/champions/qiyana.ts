@@ -2,7 +2,8 @@
  * Qiyana — numbers from CommunityDragon game data (reference/kits/Qiyana.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -80,10 +81,29 @@ function abilityProcs(sim: SimApi, slot: 'Q' | 'E', element: Element) {
     sim.deal(hit(ID, 'W', `${slot} · Terrashape`, 'magic', terrashapeBonus(sim.rank('W'), sim.sheet)));
 }
 
+const elementOf = (ctx: AnalyticContext) => ctx.opt<string>('element') as Element;
+/**
+ * Hits with an element: in a combo, attacks and Audacity between Terrashape and Elemental Wrath;
+ * in a rotation Terrashape resets Edge of Ixtal, which spends the element at once.
+ */
+function elemental(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (elementOf(ctx) === 'none' || ctx.rank('W') <= 0 || !w.castTimes) return 0;
+  const ws = w.castTimes.W ?? [];
+  const qs = w.castTimes.Q ?? [];
+  const live = (t: number) => ws.some((s) => s <= t && !qs.some((q) => q > s && q < t)) || (ctx.opt<boolean>('startElement') && !qs.some((q) => q < t));
+  return (w.autoTimes ?? []).filter(live).length + (w.castTimes.E ?? []).filter(live).length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Qiyana',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Royal Privilege', physical: procs(w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0), w, P_ICD) * royalPrivilege(ctx.sheet) },
+      { source: 'Terrashape · on-hit', magic: elemental(ctx, w) * terrashapeBonus(Math.max(1, ctx.rank('W')), ctx.sheet) },
+    ],
+  },
   options: [
     {
       id: 'element',
@@ -156,6 +176,20 @@ export const qiyana: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const terrain = elementOf(ctx) === 'terrain' ? 1 + Q_TERRAIN_BONUS * ctx.targetBelow(Q_TERRAIN_THRESHOLD) : 1;
+          // Cast with an element (Terrashape comes first): its bonus damage too.
+          const shaped = elementOf(ctx) !== 'none' && ctx.rank('W') > 0 ? terrashapeBonus(ctx.rank('W'), ctx.sheet) : 0;
+          return [
+            { source: 'Q · Elemental Wrath', physical: qDamage(rank, ctx.sheet) * terrain, aoe: true },
+            { source: 'Q · Terrashape', magic: shaped },
+          ];
+        },
+        aoe: true,
+        cc: 1,
+        immobilize: 0,
+      },
       cast(sim, rank) {
         const st = sim.state(qState);
         const el = st.element;
@@ -203,6 +237,7 @@ export const qiyana: ChampionKit = {
         sim.blockAttacks(W_DASH);
         sim.dash();
       },
+      analytic: { damage: () => ({}), hits: 0, dash: 1, lockout: () => W_DASH },
       describe(rank, sheet) {
         return [
           `Holding an Element: +${rankValue(W_AS, rank)}% attack speed, +${fmt(terrashapeBonus(rank, sheet))} magic on-hit and on Q/E`,
@@ -219,6 +254,7 @@ export const qiyana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), dash: 1, resets: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.resetAttack();
@@ -242,6 +278,7 @@ export const qiyana: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: () => 0.25,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet, ctx.target.maxHealth) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_DELAY, () => {
           if (!sim.target.targetable) return;

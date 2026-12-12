@@ -2,7 +2,8 @@
  * Quinn — numbers from CommunityDragon game data (reference/kits/Quinn.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -52,10 +53,25 @@ const harrierState = simState(() => ({ readyAt: 0 }));
 
 const mark = (sim: SimApi) => sim.target.setStacks(MARK, 1, MARK_DURATION);
 
+/** Harrier procs: the mark comes back every 7 s (less with crit); Blinding Assault, Vault and Skystrike mark too, when no mark is up (about 40% of the time). */
+const harriers = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (!(w.autos > 0)) return 0;
+  const marks = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
+  return Math.min(w.autos, procs(w.autos, w, harrierCooldown(ctx.sheet)) + 0.4 * marks);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Quinn',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Harrier', physical: harriers(ctx, w) * harrierDamage(ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? uptime(harriers(ctx, w), w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Heightened Senses' }] : [];
+    },
+  },
   options: [
     {
       id: 'rFlying',
@@ -118,6 +134,7 @@ export const quinn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_HIT, () => {
           if (!sim.target.targetable) return;
@@ -138,6 +155,7 @@ export const quinn: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {
@@ -154,6 +172,7 @@ export const quinn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), dash: 1, resets: 1, cc: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.resetAttack();
@@ -178,6 +197,11 @@ export const quinn: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: (_rank, _sheet, sim) => (sim && !sim.opt<boolean>(ID, 'rFlying') ? R_CHANNEL + R_CAST : R_CAST),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        lockout: (_rank, ctx) => (ctx.opt<boolean>('rFlying') ? R_CAST : R_CHANNEL + R_CAST),
+      },
       cast(sim, rank) {
         const delay = sim.opt<boolean>(ID, 'rFlying') ? R_CAST : R_CHANNEL + R_CAST;
         sim.schedule(delay, () => {
