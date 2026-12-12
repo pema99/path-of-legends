@@ -2,7 +2,8 @@
  * Singed — numbers from CommunityDragon game data (reference/kits/Singed.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Singed/*).
  */
-import { simState, type ChampionKit, type Effect, type Modifier, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type Modifier, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -41,10 +42,24 @@ const rStats = (rank: number): Modifier[] =>
 /** When the current Mega Adhesive field ends (Fling roots targets landing in it). */
 const st = simState(() => ({ wFrom: Infinity, wUntil: -1 }));
 
+/** Poison Trail ticks: every 0.25 s from the start (a combo's last tick included). */
+const poisonSeconds = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const u = Math.max(0, Math.min(100, ctx.opt<number>('poisonUptime'))) / 100;
+  return u * (w.fresh ? (Math.floor(w.duration / Q_TICK + 1e-9) + 1) * Q_TICK : w.duration);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Singed',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => (ctx.rank('Q') > 0 ? [{ source: 'Q · Poison Trail', magic: poisonSeconds(ctx, w) * poisonDps(ctx.rank('Q'), ctx.sheet.total.ap), aoe: true }] : []),
+    stats: (ctx, w) => {
+      const r = ctx.rank('R');
+      const up = r > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0;
+      return up > 0 ? rStats(r).map((m) => ({ ...m, value: up * (m.value as number) })) : [];
+    },
+  },
   options: [
     {
       id: 'poisonUptime',
@@ -113,6 +128,7 @@ export const singed: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 1, // toggle cooldown
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -128,6 +144,7 @@ export const singed: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1 },
       cast(sim) {
         const s = sim.state(st);
         s.wFrom = sim.t + W_CAST + W_DELAY;
@@ -148,6 +165,7 @@ export const singed: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: flingDamage(rank, ctx.sheet, ctx.target.maxHealth) }), cc: 2, immobilize: 2 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -172,6 +190,7 @@ export const singed: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(R_BUFF, rStats(rank), R_DURATION);
       },

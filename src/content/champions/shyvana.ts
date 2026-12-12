@@ -15,7 +15,8 @@
  * in Human Form, twice in Dragon Form). The engine's single recast doesn't fit a third cast, so
  * the sequence is handled here with cooldown gates.
  */
-import { attacksPerSecond, bonus, simState, type AttackHit, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, unfollowed } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type AttackHit, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon, shield } from './shared';
 
@@ -212,10 +213,69 @@ function explode(sim: SimApi, rank: number, st: WState) {
 
 // ENGINE-GAP: RecastDef allows one recast, so Emberstrike's 2–3 casts are gated by hand; the
 // analytical (expression) DPS therefore counts only one empowered attack per Emberstrike cooldown.
+/**
+ * Dragon Form: in a combo, from Dragon's Descent on; in a rotation, the share of time in it:
+ * Fury drains at 6.67/s against 3.75 per hit (× Fury haste), and builds back in Human Form
+ * (its rate, plus 1.25 s of cooldown per hit).
+ */
+function dragonShare(ctx: AnalyticContext, w: AnalyticWindow) {
+  const r = ctx.rank('R');
+  if (r <= 0) return 0;
+  const rt = w.castTimes?.R?.[0];
+  if (w.castTimes) return rt === undefined ? 0 : -1;
+  const fm = furyMult(ctx.sheet);
+  const hits = (w.autos + w.abilityHits) / Math.max(1e-9, w.duration);
+  const drain = FURY_DRAIN - hits * FURY_HIT * FURY_DRAGON_MULT * fm;
+  const td = drain > 0 ? FURY_MAX / drain : 1e9;
+  const rate = rankValue(FURY_RATE, r);
+  const th = FURY_MAX / (rate * fm) / (1 + (hits * FURY_HIT) / rate);
+  return td / (td + th);
+}
+const dragonAt = (ctx: AnalyticContext, w: AnalyticWindow, t: number) => {
+  const d = dragonShare(ctx, w);
+  return d >= 0 ? d : t >= (w.castTimes?.R?.[0] ?? Infinity) + R_CAST ? 1 : 0;
+};
+/** Emberstrike presses: each empowers an attack; the third in Dragon Form bites (true damage). */
+function strikes(ctx: AnalyticContext, w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  if (!qs) {
+    const d = dragonShare(ctx, w);
+    // A sequence: 2 strikes, or 3 with the bite.
+    const per = 2 + d;
+    return { bites: d / per, strikes: 2 / per };
+  }
+  let stage = 0;
+  let last = -Infinity;
+  let bites = 0;
+  for (const t of qs) {
+    const max = dragonAt(ctx, w, t) ? 3 : 2;
+    if (stage >= max || t > last + Q_GATE + Q_WINDOW + 1 / attacksPerSecond(ctx.sheet)) stage = 0;
+    stage++;
+    last = t;
+    if (stage === 3) bites++;
+  }
+  return { bites: bites / qs.length, strikes: (qs.length - bites) / qs.length };
+}
+/** Bites per window: attacks they replace. */
+const bitesOf = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.rank('Q') > 0 ? strikes(ctx, w).bites * (w.castsBySlot.Q ?? 0) * (1 - unfollowed(w, 'Q')) : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Shyvana',
   kind: 'kit',
+  analytic: {
+    // Bites replace attacks.
+    autoAttack: (ctx, w) => ctx.sheet.total.ad * critFactor(ctx.sheet) * (w.autos > 0 ? Math.max(0, 1 - bitesOf(ctx, w) / w.autos) : 1),
+    damage: (ctx, w) => (ctx.rank('Q') > 0 ? [{ source: 'Q · Emberstrike on-hit', magic: w.autos * qOnHitPct(ctx.sheet) * ctx.target.maxHealth, onHit: true }] : []),
+    stats: (ctx, w) => {
+      const r = ctx.rank('R');
+      if (r <= 0) return [];
+      const d = dragonShare(ctx, w);
+      const rt = w.castTimes?.R?.[0];
+      const up = d >= 0 ? d : rt === undefined ? 0 : Math.max(0, w.duration - rt - R_CAST) / Math.max(1e-9, w.duration);
+      return up > 0 ? [{ stat: 'health', op: 'add', value: up * rankValue(R_HEALTH, r), kind: 'buff', source: 'Dragon Form' }] : [];
+    },
+  },
   options: [
     {
       id: 'startFury',
@@ -346,6 +406,32 @@ export const shyvana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // An empowered attack per press: 110% AD and bonus damage, the bite as true damage; with no attack after it, the whole strike.
+        damage: (rank, ctx, w) => {
+          const s = ctx.sheet;
+          const k = strikes(ctx, w);
+          const flat = rankValue(Q_BASE, rank) + Q_AP * s.total.ap;
+          const alone = unfollowed(w, 'Q');
+          const crit = critFactor(s);
+          return [
+            { source: 'Q · Emberstrike', physical: k.strikes * ((1 - alone) * ((Q_AD - 1) * s.total.ad + flat) * crit + alone * qDamage(rank, s) * crit), basic: true },
+            { source: 'Q · Emberstrike (bite)', true: k.bites * Q_TRUE_MULT * qDamage(rank, s), basic: true },
+          ];
+        },
+        // The cast resets the attack timer, and so does the empowered attack.
+        resets: 2,
+        // Up to three presses in a sequence.
+        charges: 3,
+        // A sequence of two or three strikes (a recast follows the next attack), then the cooldown
+        // from the last strike (each attack takes 0.5 s off it).
+        period: (_rank, ctx, cd, w) => {
+          const d = w ? Math.max(0, dragonShare(ctx, w)) : 0;
+          const per = 2 + d;
+          const aps = w && w.autos > 0 ? w.autos / w.duration : attacksPerSecond(ctx.sheet);
+          return (cd / (1 + Q_ONHIT_CDR * aps) + (per - 1) * Math.min(Q_GATE, 1 / aps)) / per;
+        },
+      },
       cast(sim) {
         const st = sim.state(shyState);
         if (!st.awaitingRecast) st.stage = 0;
@@ -379,6 +465,18 @@ export const shyvana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cycleExtra: () => W_RECAST_AFTER,
+        restore: (rank, ctx) => {
+          const missing = 1 - ctx.setting<number>('selfHealthPct') / 100;
+          return [
+            { type: 'shield', amount: wShield(rank, bonus(ctx.sheet, 'health'), ctx.opt<number>('wShieldChamps')), inEhp: true },
+            { type: 'heal', amount: (byLevel(75, 200, ctx.level) + 0.1 * bonus(ctx.sheet, 'ad') + 0.05 * ctx.sheet.total.ap) * (1 + missing) },
+          ];
+        },
+      },
       cast(sim, rank) {
         shield(sim, 'Shyvana', 'W', 'W · Inferno Aegis', wShield(rank, bonus(sim.sheet, 'health'), sim.opt<number>(ID, 'wShieldChamps')), { inEhp: true });
         const st = sim.state(wState);
@@ -418,6 +516,18 @@ export const shyvana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const ts = w.castTimes?.E;
+          const d = ts?.length ? ts.reduce((a, t) => a + dragonAt(ctx, w, t), 0) / ts.length : Math.max(0, dragonShare(ctx, w));
+          return [
+            { source: 'E · Molten Burst', magic: (1 + (E_DRAGON - 1) * d) * eDamage(rank, ctx.sheet, ctx.target.maxHealth), aoe: true },
+            { source: 'E · Scorched ground', magic: d * groundDps(ctx.level, ctx.sheet) * E_GROUND_DURATION, aoe: true },
+          ];
+        },
+        hits: 1,
+        cc: 1,
+      },
       cast(sim, rank) {
         const dragon = isDragon(sim);
         sim.schedule(E_CAST, () => {
@@ -453,6 +563,22 @@ export const shyvana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => FURY_MAX / rankValue(FURY_RATE, rank),
       lockout: () => R_CAST + R_FLIGHT,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        // Dragon Form until Fury runs out, then Fury builds back.
+        period: (_rank, ctx, cd, w) => {
+          const d = w ? dragonShare(ctx, w) : -1;
+          if (!(d > 0 && d < 1)) return cd;
+          const fm = furyMult(ctx.sheet);
+          const hits = w ? (w.autos + w.abilityHits) / Math.max(1e-9, w.duration) : 1;
+          const rate = rankValue(FURY_RATE, ctx.rank('R'));
+          return FURY_MAX / (rate * fm) / (1 + (hits * FURY_HIT) / rate) / (1 - d);
+        },
+      },
       cast(sim, rank) {
         const st = sim.state(shyState);
         st.dragon = true;

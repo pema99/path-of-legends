@@ -118,7 +118,7 @@ interface Rows {
 }
 
 /** The counts of a DPS second (rates) or a combo, at a given sheet. */
-function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | { combo: ActionId[] }): AnalyticWindow {
+function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | { combo: ActionId[] }, prev?: AnalyticWindow): AnalyticWindow {
   const ctx = context(cfg, sheet, cfg.kit.effect.id, 'dps' in mode);
   const actions = 'dps' in mode ? mode.dps : mode.combo;
   const castsBySlot: Partial<Record<AbilitySlot, number>> = {};
@@ -145,7 +145,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       if (a === 'AA' || isItemAction(a) || !(cfg.ranks[a] > 0)) continue;
       const an = cfg.kit.abilities[a].analytic;
       const hasted = cooldown(cfg, ctx, a) + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
-      let cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, undefined) : hasted;
+      let cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, prev) : hasted;
       if (!(cd > 0) || !Number.isFinite(cd)) continue;
       // Woven between attacks, a cast that comes back within an attack interval waits out the
       // windup of the attack started meanwhile; a longer one only now and then.
@@ -288,7 +288,7 @@ function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: Actio
   const mods: Modifier[] = [];
   for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode, undefined, hp), w0));
   const sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
-  const w = mods.length ? windowOf(cfg, sheet, mode) : w0;
+  const w = windowOf(cfg, sheet, mode, w0);
   const { castsBySlot, duration } = w;
   // Each effect reads its own options; the kit's abilities read the kit's. Once resists and amps
   // are known, contexts carry the post-mitigation multipliers.

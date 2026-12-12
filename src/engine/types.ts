@@ -548,7 +548,7 @@ export interface AbilityAnalytic {
   restore?(rank: number, ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
   /** Average cooldown before haste, when not `cooldown` (refunds, charges). */
   cooldown?(rank: number, ctx: AnalyticContext): number;
-  /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. */
+  /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. `w`: a first estimate of the window, when there is one. */
   period?(rank: number, ctx: AnalyticContext, cd: number, w: AnalyticWindow | undefined): number;
   /** Seconds added to the time between uses, not affected by haste (cooldown starting late). */
   cycleExtra?(rank: number, ctx: AnalyticContext): number;

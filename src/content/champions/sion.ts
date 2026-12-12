@@ -2,7 +2,8 @@
  * Sion — numbers from CommunityDragon game data (reference/kits/Sion.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Sion/*).
  */
-import { bonus, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -78,10 +79,16 @@ function killHealth(ctx: EffectContext) {
 const qCharge = (sim: SimApi) => Number(sim.opt<string>(ID, 'qCharge'));
 const rCharge = (sim: SimApi) => Number(sim.opt<string>(ID, 'rCharge'));
 
+const qChargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('qCharge'));
+const rChargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('rCharge'));
+
 const effect: Effect = {
   id: ID,
   name: 'Sion',
   kind: 'kit',
+  analytic: {
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('E') > 0 ? { pct: E_SHRED * uptime(w.castsBySlot.E ?? 0, w, E_CAST + E_TRAVEL + E_SHRED_DURATION) } : undefined),
+  },
   options: [
     {
       id: 'qCharge',
@@ -193,6 +200,14 @@ export const sion: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? qCharge(sim) : 1) + Q_AFTER,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet, qChargeOf(ctx)) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 1,
+        lockout: (_rank, ctx) => qChargeOf(ctx) + Q_AFTER,
+        cycleExtra: (_rank, ctx) => qChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = qCharge(sim);
         // The cooldown starts at the release.
@@ -225,6 +240,12 @@ export const sion: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet, ctx.target.maxHealth) }),
+        aoe: true,
+        cycleExtra: () => W_RECAST,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Sion', 'W', 'W · Soul Furnace', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         // The cooldown starts once the shield is removed (at the detonation).
@@ -251,6 +272,7 @@ export const sion: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rankValue(E_BASE, rank) + E_AP * ctx.sheet.total.ap }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -273,6 +295,15 @@ export const sion: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? rCharge(sim) : R_MAX_CHARGE) + R_LEAP,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet, rChargeOf(ctx)) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        lockout: (_rank, ctx) => rChargeOf(ctx) + R_LEAP,
+        cycleExtra: (_rank, ctx) => rChargeOf(ctx) + R_LEAP,
+      },
       cast(sim, rank) {
         const charge = rCharge(sim);
         sim.setCooldownRemaining('R', sim.cooldownRemaining('R') + charge + R_LEAP);
