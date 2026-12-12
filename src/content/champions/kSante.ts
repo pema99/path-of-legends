@@ -246,6 +246,8 @@ export const kSante: ChampionKit = {
         lockout: (_rank, ctx) => qCastTime(ctx.sheet),
         // Static cooldown, two thirds during All Out.
         period: (_rank, ctx) => qCooldown(ctx.sheet) * (1 - aoUp(ctx) / 3),
+        comboCooldown: (_rank, ctx, _use, t, casts) =>
+          qCooldown(ctx.sheet, (casts.R ?? []).some((r) => t >= r + R_CAST + R_PULL - 1e-6 && t < r + R_CAST + R_PULL + R_DURATION)),
       },
       cast(sim, rank) {
         const s = sim.state(st);
@@ -366,6 +368,8 @@ export const kSante: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_PULL,
       analytic: {
+        // Entering All Out ends Path Maker's cooldown (and Ntofo Strikes' with two stacks, as a combo's has).
+        resetsCooldowns: ['W', 'Q'],
         damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet, ctx.opt<boolean>('rWall')) }),
         cc: 2,
         immobilize: 2,

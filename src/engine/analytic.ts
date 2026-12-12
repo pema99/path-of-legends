@@ -111,10 +111,17 @@ export function analyticReady(cfg: Pick<SimConfig, 'kit' | 'ranks' | 'effects'>,
 }
 
 interface Rows {
-  add(source: string, effectId: string, slot: string | undefined, amounts: DamageAmounts, count: number, flags?: { onHit?: boolean; aoe?: boolean; basic?: boolean }): void;
+  /** `passive`: a kit passive's row (labelled for an ability or not). */
+  add(source: string, effectId: string, slot: string | undefined, amounts: DamageAmounts, count: number, flags?: { onHit?: boolean; aoe?: boolean; basic?: boolean; passive?: boolean }): void;
   restore(r: AnalyticRestore, fallbackSource: string, effectId: string, slot: string | undefined, count: number): void;
   /** Damage of one use (or a window) times `n`, split into its parts' rows. */
   parts(d: AnalyticDamage, source: string, effectId: string, slot: string | undefined, n: number, flags: { onHit?: boolean; aoe?: boolean; basic?: boolean }): void;
+}
+
+/** An attack's windup at `aps` (as the simulation's: champions' windup modifiers included). */
+function windupOf(cfg: SimConfig, aps: number) {
+  const w = (cfg.windupFraction ?? 0.25) / aps;
+  return cfg.windupModifier == null || cfg.baseWindup == null ? w : cfg.baseWindup + (w - cfg.baseWindup) * cfg.windupModifier;
 }
 
 /** The counts of a DPS second (rates) or a combo, at a given sheet. */
@@ -126,6 +133,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
   let attacks = 0;
   let duration: number;
   const aps = attacksPerSecond(sheet);
+  const autoHits: number[] = [];
   const lockout = (slot: AbilitySlot) => {
     const ab = cfg.kit.abilities[slot];
     const rank = cfg.ranks[slot];
@@ -183,9 +191,17 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     castTimes = {};
     autoTimes = [];
     const pressed: Partial<Record<AbilitySlot, number>> = {};
-    // An attack starts when the attack timer allows; the next action follows its windup.
-    const windup = (cfg.windupFraction ?? 0.25) / aps;
+    // An attack starts when the attack timer allows; the next action follows its hit.
     let attackReady = 0;
+    // Spellblade armed by a cast (off its 1.5 s cooldown) until an attack or strike spends it;
+    // armed attack speed (Lich Bane) speeds that attack and attack-speed-scaled cooldowns.
+    const armedAs = cfg.effects.reduce((m, e) => Math.max(m, e.analytic?.armedAttackSpeed ?? 0), 0);
+    const armedSheet = armedAs > 0 ? { ...sheet, total: { ...sheet.total, attackSpeed: sheet.total.attackSpeed + armedAs } } : sheet;
+    const armedCtx = armedAs > 0 ? context(cfg, armedSheet, cfg.kit.effect.id, false) : ctx;
+    const armedAps = attacksPerSecond(armedSheet);
+    let armed = false;
+    let bladeReady = 0;
+    const travel = cfg.isMelee ? 0 : (cfg.attackTravel ?? 0);
     for (const a of actions) {
       if (a !== 'AA' && !isItemAction(a) && cfg.ranks[a] > 0) {
         const ab = cfg.kit.abilities[a];
@@ -199,9 +215,10 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
           duration = Math.max(duration, charges[i]);
           // The cooldown (and any late start); refunds and resets in its period shorten the wait.
           const an = ab.analytic;
-          const cd = an?.comboCooldown ? cooldown(cfg, ctx, a, an.comboCooldown(cfg.ranks[a], ctx, Math.floor((n - 1) / per))) : cooldown(cfg, ctx, a);
+          const cctx = armed ? armedCtx : ctx;
+          const cd = an?.comboCooldown ? cooldown(cfg, cctx, a, an.comboCooldown(cfg.ranks[a], cctx, Math.floor((n - 1) / per), duration, castTimes)) : cooldown(cfg, cctx, a);
           const hasted = cd + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
-          charges[i] = duration + (an?.period ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted);
+          charges[i] = duration + (an?.period && !an.comboCooldown ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted);
         }
       }
       if (a === 'AA') {
@@ -209,8 +226,16 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         const start = Math.max(duration, attackReady);
         autoTimes.push(start);
         presses.push({ a, t: start });
-        attackReady = start + 1 / aps;
-        duration = start + windup;
+        const rate = armed && armedAs > 0 ? armedAps : aps;
+        const wu = windupOf(cfg, rate);
+        attackReady = start + 1 / rate;
+        // (A combo's next step waits for a ranged attack to land.)
+        duration = start + wu + travel;
+        autoHits.push(duration);
+        if (armed) {
+          armed = false;
+          bladeReady = start + wu + travel + 1.5;
+        }
       } else if (isItemAction(a)) {
         const act = actives.get(a);
         if (!act) continue;
@@ -221,17 +246,36 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         const ab = cfg.kit.abilities[a];
         const per = ab.analytic?.presses ?? (ab.recast ? 2 : 1);
         castsBySlot[a] = (castsBySlot[a] ?? 0) + 1 / per;
+        const press = ab.analytic?.comboPresses?.(cfg.ranks[a], ctx)[(pressed[a]! - 1) % per];
+        const prior = castTimes[a]?.at(-1);
+        if (press?.gap && prior !== undefined && (pressed[a]! - 1) % per > 0) duration = Math.max(duration, prior + press.gap);
         (castTimes[a] ??= []).push(duration);
         presses.push({ a, t: duration });
-        duration += lockout(a) / per;
+        if (armedAs > 0) {
+          if (duration >= bladeReady) armed = true;
+          // A use's strikes spend it (from the press that fires them).
+          const k = ab.analytic?.attacks;
+          const strikes = typeof k === 'function' ? k(cfg.ranks[a], ctx) : (k ?? 0);
+          const last = (pressed[a]! - 1) % per === per - 1 || per === 1;
+          if (armed && strikes >= 1 && last) {
+            armed = false;
+            const delay = ab.analytic?.attackDelay;
+            bladeReady = duration + (typeof delay === 'function' ? delay(cfg.ranks[a], ctx) : (delay ?? 0)) + 1.5;
+          }
+        }
+        duration += press ? press.lockout : lockout(a) / per;
+        for (const x of ab.analytic?.resetsCooldowns ?? []) {
+          const c = readyAt[x];
+          if (c) for (let j = 0; j < c.length; j++) c[j] = Math.min(c[j], duration);
+        }
         // (resets: 0 still resets the timer in a combo; it only adds nothing in a rotation.)
         if (ab.analytic?.resets !== undefined) attackReady = Math.min(attackReady, duration);
-        attackReady = Math.max(attackReady, (castTimes[a]?.at(-1) ?? duration) + blockOf(a));
+        attackReady = Math.max(attackReady, (castTimes[a]?.at(-1) ?? duration) + (press ? (press.block ?? 0) : blockOf(a)));
       }
     }
   }
   const autos = attacks;
-  const strikes: [number, number][] | undefined = autoTimes?.map((t) => [t, 1]);
+  const strikes: [number, number, number][] | undefined = autoTimes?.map((t, i) => [t, 1, autoHits[i] ?? t]);
   let casts = 0;
   let abilityHits = 0;
   let cc = 0;
@@ -266,13 +310,14 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     const per = an?.presses ?? (cfg.kit.abilities[slot].recast ? 2 : 1);
     const ts = castTimes?.[slot] ?? [];
     const anchors = ts.filter((_, j) => j % per === per - 1 || j === ts.length - 1);
-    if (strikes && k > 0) for (const t of anchors) for (let i = 0; i < k; i++) strikes.push([t + delay + i * gap, scaleOf(i)]);
+    if (strikes && k > 0) for (const t of anchors) for (let i = 0; i < k; i++) strikes.push([t + delay + i * gap, scaleOf(i), t + delay + i * gap]);
   }
   strikes?.sort((a, b) => a[0] - b[0]);
   const attackTimes = strikes?.map((x) => x[0]);
   const attackWeights = strikes?.map((x) => x[1]);
+  const attackHits = strikes?.map((x) => x[2]);
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, attackWeights, attackLand: cfg.isMelee ? 0 : (cfg.attackTravel ?? 0), presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, attackWeights, attackHits, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }
@@ -307,10 +352,10 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
     const times =
       r.source === 'Basic Attack'
         ? w.autoTimes
-        : r.slot && r.slot !== 'P'
-          ? w.castTimes?.[r.slot as AbilitySlot]
-          : how === 'attack'
-            ? w.attackTimes
+        : how === 'attack'
+          ? w.attackTimes
+          : r.slot && r.slot !== 'P'
+            ? w.castTimes?.[r.slot as AbilitySlot]
             : how === 'cast'
               ? casts
               : undefined;
@@ -438,7 +483,7 @@ function evaluateOnce(
             map.set(key, (row = { source, effectId, type, slot, total: 0, raw: 0, count: 0, ...(isNearby ? { nearby: true } : {}) }));
             // Items and runes: with attacks if on-hit, else with casts; a kit passive's on-hits with attacks.
             if (!slot) timing.set(row, flags.onHit || flags.basic ? 'attack' : 'cast');
-            else if (slot === 'P' && (flags.onHit || flags.basic)) timing.set(row, 'attack');
+            else if ((slot === 'P' || flags.passive) && (flags.onHit || flags.basic)) timing.set(row, 'attack');
           }
           row.raw += raw * k;
           row.total += raw * k * mult[type];
@@ -466,6 +511,7 @@ function evaluateOnce(
           onHit: p.onHit ?? flags.onHit,
           aoe: p.aoe ?? flags.aoe,
           basic: p.basic ?? flags.basic,
+          passive: slot === 'P',
         });
     },
     restore(r, fallbackSource, effectId, slot, count) {
@@ -703,6 +749,28 @@ export function formShare(w: AnalyticWindow, startsIn: boolean, swaps: readonly 
   if (!w.castTimes || !ts) return undefined;
   if (!ts.length) return startsIn ? 1 : 0;
   return ts.filter((t) => startsIn !== ((swaps ?? []).filter((r) => r <= t).length % 2 === 1)).length / ts.length;
+}
+
+/** When a combo's basic attacks hit (after windup and travel), in order. */
+export function autoHits(w: AnalyticWindow) {
+  const autos = new Set(w.autoTimes ?? []);
+  const hits = (w.attackTimes ?? []).flatMap((t, i) => {
+    const h = w.attackHits?.[i] ?? t;
+    // (A strike hits at its start; an attack after its windup.)
+    return autos.has(t) && (h > t || !w.attackHits) ? [h] : [];
+  });
+  return hits.length || !w.autoTimes ? hits : [...w.autoTimes];
+}
+
+/** Adds strikes ([start, on-hit effectiveness, hit]) to a combo's attack timeline. */
+export function addStrikes(w: AnalyticWindow, strikes: [number, number, number][]) {
+  if (!w.attackTimes || !strikes.length) return;
+  const all: [number, number, number][] = w.attackTimes.map((t, i) => [t, w.attackWeights?.[i] ?? 1, w.attackHits?.[i] ?? t]);
+  all.push(...strikes);
+  all.sort((x, y) => x[0] - y[0]);
+  w.attackTimes = all.map((x) => x[0]);
+  w.attackWeights = all.map((x) => x[1]);
+  w.attackHits = all.map((x) => x[2]);
 }
 
 /** Share of the window an effect lasting `lasts` after each of `events` is up (0–1). */

@@ -549,6 +549,7 @@ export const lichBane: ItemBehavior = {
   notes: ['Movement speed is not part of any metric.'],
   analytic: {
     onHit: true,
+    armedAttackSpeed: 50,
     damage: (ctx, w) => ({ magic: spellbladeProcs(w) * (0.75 * ctx.sheet.base.ad + 0.45 * ctx.sheet.total.ap) }),
   },
   hooks: magicSpellblade(3100, 'Lich Bane', 0.75, 0.45, {

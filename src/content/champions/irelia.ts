@@ -77,6 +77,33 @@ const fervor = (ctx: AnalyticContext, w: AnalyticWindow) => {
   if (!w.fresh) return hits > 0 ? FERVOR_MAX : 0;
   return stacksOf(hits + w.autos, w, FERVOR_DURATION, FERVOR_MAX, Math.round(ctx.opt<number>('fervorStart'))) * (hits > 0 ? 1 : 0);
 };
+/**
+ * A combo's attacks (weighted by on-hit effectiveness) at full Ionian Fervor: ability hits stack it,
+ * attacks refresh it (an attack before its own ability's stack).
+ */
+function fullFervorHits(ctx: AnalyticContext, w: AnalyticWindow) {
+  const c = w.castTimes ?? {};
+  const stacks: number[] = [
+    ...(c.Q ?? []).map((t) => t + Q_DASH),
+    ...(c.W ?? []).map((t) => t + wChargeOf(ctx)),
+    ...(c.E ?? []).filter((_, i) => i % 2 === 1).map((t) => t + E_CONVERGE),
+    ...(c.R ?? []).map((t) => t + R_CAST + R_TRAVEL),
+  ];
+  const ev: [number, number][] = (w.attackTimes ?? []).map((t, i) => [w.attackHits?.[i] ?? t, w.attackWeights?.[i] ?? 1]);
+  for (const t of stacks) ev.push([t, 0]);
+  ev.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let n = Math.round(ctx.opt<number>('fervorStart'));
+  let until = n > 0 ? FERVOR_DURATION : -1;
+  let full = 0;
+  for (const [t, weight] of ev) {
+    if (t > until) n = 0;
+    if (weight === 0) n = Math.min(FERVOR_MAX, n + 1);
+    else if (n === 0) continue;
+    else if (n >= FERVOR_MAX) full += weight;
+    until = t + FERVOR_DURATION;
+  }
+  return full;
+}
 const wChargeOf = (ctx: AnalyticContext) => Math.min(W_MAX_CHARGE, Math.max(0, ctx.opt<number>('wCharge')));
 
 const effect: Effect = {
@@ -85,6 +112,7 @@ const effect: Effect = {
   kind: 'kit',
   analytic: {
     damage: (ctx, w) => {
+      if (w.castTimes && w.attackTimes) return [{ source: 'P · Ionian Fervor', magic: fullFervorHits(ctx, w) * fervorOnHit(ctx.sheet), onHit: true }];
       const n = fervor(ctx, w);
       const full = w.fresh ? Math.max(0, n - (FERVOR_MAX - 1)) : n >= FERVOR_MAX ? 1 : 0;
       return [{ source: 'P · Ionian Fervor', magic: w.attacks * full * fervorOnHit(ctx.sheet), onHit: true }];
@@ -192,8 +220,17 @@ export const irelia: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
         attacks: 1,
+        attackDelay: Q_DASH,
         dash: 1,
         restore: (rank, ctx) => [{ type: 'heal', amount: [0.09, 0.1, 0.11, 0.12, 0.13][rank - 1] * ctx.sheet.total.ad }],
+        // In a combo: reset when a mark (each Flawless Duet, each Vanguard's Edge) is there at the hit.
+        comboCooldown: (rank, _ctx, use, t, casts) => {
+          const hit = t + Q_DASH;
+          const marks =
+            (casts.E ?? []).filter((x, i) => i % 2 === 1 && x + E_CONVERGE <= hit).length +
+            (casts.R ?? []).filter((x) => x + R_CAST + R_TRAVEL <= hit).length;
+          return marks > use ? Q_MARK_CD : rankValue(Q_CD, rank);
+        },
         // Hitting a target marked by Flawless Duet or Vanguard's Edge resets it.
         period: (_rank, ctx, cd) => {
           const e = ctx.rank('E') > 0 ? 1 / haste(ctx, rankValue(E_CD, ctx.rank('E'))) : 0;

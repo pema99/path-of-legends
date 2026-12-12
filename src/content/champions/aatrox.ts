@@ -215,6 +215,8 @@ export const aatrox: ChampionKit = {
         aoe: true,
         lockout: () => Q_CAST + 2 * Q_GAP,
         cycleExtra: () => 2 * Q_GAP,
+        // A combo's second press casts Q2 (1 s after Q1) and Q3, attacks waiting for Q3.
+        comboPresses: () => [{ lockout: Q_CAST }, { gap: Q_GAP, lockout: Q_CAST, block: Q_GAP + Q_CAST }],
       },
       cast(sim, rank) {
         const s = sim.state(st);

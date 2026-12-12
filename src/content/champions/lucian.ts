@@ -2,7 +2,7 @@
  * Lucian — numbers from CommunityDragon game data (reference/kits/Lucian.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Lucian/*).
  */
-import { critFactor, nextAttacks } from '../../engine/analytic';
+import { addStrikes, critFactor, nextAttacks } from '../../engine/analytic';
 import { bonus, isImmobilize, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
@@ -71,6 +71,22 @@ const effect: Effect = {
     ],
     adjust: (_ctx, w) => {
       w.attacks += secondShots(w);
+      // A combo's second shots on its attack timeline: each attack landing after a cast (within
+      // 3.5 s, a cast at the same moment comes after it) fires one 0.25 s later.
+      if (!w.castTimes || !w.attackTimes) return;
+      const casts = Object.values(w.castTimes).flatMap((ts) => ts ?? []).sort((a, b) => a - b);
+      const autos = new Set(w.autoTimes ?? []);
+      let used = -Infinity;
+      const shots: [number, number, number][] = [];
+      w.attackTimes.forEach((t, i) => {
+        if (!autos.has(t)) return;
+        const hit = w.attackHits?.[i] ?? t;
+        const c = casts.filter((x) => x < hit).at(-1);
+        if (c === undefined || c <= used || hit > c + P_WINDOW) return;
+        used = c;
+        shots.push([hit + P_SHOT_DELAY, 1, hit + P_SHOT_DELAY]);
+      });
+      addStrikes(w, shots);
     },
   },
   options: [

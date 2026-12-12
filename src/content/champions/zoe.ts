@@ -3,6 +3,7 @@
  * mechanics from the League Wiki (Template:Data_Zoe/*).
  */
 import { simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
+import { autoHits } from '../../engine/analytic';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -79,7 +80,7 @@ function wakeDamage(rank: number, ctx: AnalyticContext, w: AnalyticWindow) {
   const es = w.castTimes?.E;
   if (!es) return attack;
   if (!es.length) return 0;
-  const hits = [...(w.autoTimes ?? []).map((t) => ({ t, d: attack })), ...(w.castTimes?.Q ?? []).filter((_, i) => i % 2 === 1).map((t) => ({ t: t + (Q_DISTANCE[ctx.opt<string>('qBonus')] ?? 800) / Q_RECAST_SPEED, d: star }))].sort((x, y) => x.t - y.t);
+  const hits = [...autoHits(w).map((t) => ({ t, d: attack })), ...(w.castTimes?.Q ?? []).filter((_, i) => i % 2 === 1).map((t) => ({ t: t + (Q_DISTANCE[ctx.opt<string>('qBonus')] ?? 800) / Q_RECAST_SPEED, d: star }))].sort((x, y) => x.t - y.t);
   // (A hit landing just before the sleep counts: the timeline is approximate.)
   return es.reduce((sum, t) => sum + (hits.find((h) => h.t >= t + E_HIT + E_DROWSY - 0.25 && h.t <= t + E_HIT + E_DROWSY + E_WAKE_WINDOW)?.d ?? 0), 0) / es.length;
 }

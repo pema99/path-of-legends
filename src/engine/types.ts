@@ -442,8 +442,8 @@ export interface AnalyticWindow {
   /** A combo's attacks, plain and within abilities (strikes), by start time, and their on-hit effectiveness. */
   attackTimes?: number[];
   attackWeights?: number[];
-  /** A ranged attack's travel after its windup (the timeline's next action starts at the windup's end). */
-  attackLand?: number;
+  /** When each of `attackTimes` hits (a basic attack after its windup and any travel). */
+  attackHits?: number[];
   /** A combo's presses in order (attacks as 'AA'), with their start times. */
   presses?: { a: ActionId; t: number }[];
   /** Item active uses. */
@@ -521,6 +521,8 @@ export interface EffectAnalytic {
   autoAttack?(ctx: AnalyticContext, w: AnalyticWindow): number | AnalyticPart;
   /** Adjusts the window's counts (a kit's extra attacks, hits...). */
   adjust?(ctx: AnalyticContext, w: AnalyticWindow): void;
+  /** Bonus attack speed while Spellblade is armed (Lich Bane): a combo's timeline runs faster then. */
+  armedAttackSpeed?: number;
   /** A form-swapping kit's share of attacks made in melee form (items and runes then use its majority). */
   meleeShare?(ctx: AnalyticContext, w: AnalyticWindow): number;
   /** Amplifies heals and shields (like the `restoreAmp` hook). */
@@ -564,8 +566,18 @@ export interface AbilityAnalytic {
   restore?(rank: number, ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
   /** Average cooldown before haste, when not `cooldown` (refunds, charges). */
   cooldown?(rank: number, ctx: AnalyticContext): number;
-  /** In a combo, the base cooldown after its `use`-th use (0-based), when it changes along the way (Rampage stacks). */
-  comboCooldown?(rank: number, ctx: AnalyticContext, use: number): number;
+  /**
+   * In a combo, the base cooldown after its `use`-th use (0-based) cast at `t`, when it changes along
+   * the way (Rampage stacks, All Out); `castTimes`: the casts so far. Replaces `period` there.
+   */
+  comboCooldown?(rank: number, ctx: AnalyticContext, use: number, t: number, castTimes: Partial<Record<AbilitySlot, number[]>>): number;
+  /**
+   * In a combo, each press of a use: the wait after the previous press (`gap`), its lockout and
+   * how long attacks stay blocked from it (instead of `lockout` split over the presses).
+   */
+  comboPresses?(rank: number, ctx: AnalyticContext): { gap?: number; lockout: number; block?: number }[];
+  /** In a combo, abilities whose cooldowns this one ends (once its cast time is over). */
+  resetsCooldowns?: AbilitySlot[];
   /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. `w`: a first estimate of the window, when there is one. */
   period?(rank: number, ctx: AnalyticContext, cd: number, w: AnalyticWindow | undefined): number;
   /** Seconds added to the time between uses, not affected by haste (cooldown starting late). */
