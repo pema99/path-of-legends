@@ -94,11 +94,61 @@ function hemo(ctx: AnalyticContext, w: AnalyticWindow) {
   const n = hemoHits(ctx, w);
   if (!w.fresh) {
     const r = n / w.duration;
-    return { stacks: P_MAX, might: r > 0 ? (MIGHT_DURATION * r) / (MIGHT_DURATION * r + 1) : 0, bleedSeconds: w.duration };
+    const might = r > 0 ? (MIGHT_DURATION * r) / (MIGHT_DURATION * r + 1) : 0;
+    return { stacks: P_MAX, might, bleedSeconds: w.duration, rStacks: P_MAX, rMight: might, mightTicks: 0, stackTicks: 0 };
   }
-  if (!(n > 0)) return { stacks: 0, might: 0, bleedSeconds: 0 };
-  const stacks = n >= P_MAX ? P_MAX - ((P_MAX - 1) * P_MAX) / 2 / n : (n + 1) / 2;
-  return { stacks, might: n > P_MAX ? (n - P_MAX) / n : 0, bleedSeconds: w.duration + P_DURATION };
+  if (!(n > 0) || !w.castTimes) return { stacks: 0, might: 0, bleedSeconds: 0, rStacks: 0, rMight: 0, mightTicks: 0, stackTicks: 0 };
+  // Along the combo: each hit adds a stack (5 during Might); the fifth starts Might (5 s). The
+  // bleed ticks every 1.25 s from the first hit until 5 s after the last, at the stacks then.
+  const ev: { t: number; r: boolean }[] = (w.autoTimes ?? []).map((t) => ({ t, r: false }));
+  if (ctx.opt<boolean>('qBlade')) for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_WINDUP, r: false });
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_CAST, r: true });
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let mightUntil = -Infinity;
+  let rStacks = 0;
+  let rMight = 0;
+  let rs = 0;
+  let hits = 0;
+  let mightHits = 0;
+  const after: [number, number][] = [];
+  for (const e of ev) {
+    if (e.r) {
+      rStacks += stacks;
+      rMight += e.t <= mightUntil ? 1 : 0;
+      rs++;
+    } else {
+      hits++;
+      if (e.t <= mightUntil) mightHits++;
+    }
+    if (e.t <= mightUntil) stacks = P_MAX;
+    else {
+      stacks = Math.min(P_MAX, stacks + 1);
+      if (stacks >= P_MAX) {
+        mightUntil = e.t + MIGHT_DURATION;
+      }
+    }
+    after.push([e.t, stacks]);
+  }
+  const last = ev[ev.length - 1].t;
+  let stackTicks = 0;
+  let mightTicks = 0;
+  for (let t = ev[0].t + P_TICK; t <= last + P_DURATION; t += P_TICK) {
+    let n = 0;
+    for (const [at, k] of after) if (at <= t) n = k;
+    stackTicks += n;
+    if (t <= mightUntil && t >= mightUntil - MIGHT_DURATION) mightTicks += n;
+  }
+  return {
+    stacks: P_MAX,
+    // The share of attacks and Decimates under Might (what the averaged AD mostly scales).
+    might: hits ? mightHits / hits : 0,
+    bleedSeconds: (stackTicks * P_TICK) / P_MAX,
+    mightTicks,
+    stackTicks,
+    rStacks: rs ? rStacks / rs : 0,
+    rMight: rs ? rMight / rs : 0,
+  };
 }
 
 const effect: Effect = {
@@ -108,7 +158,9 @@ const effect: Effect = {
   analytic: {
     damage: (ctx, w) => {
       const h = hemo(ctx, w);
-      return [{ source: 'P · Hemorrhage', physical: (h.bleedSeconds / P_TICK) * ((h.stacks * bleedPerStack(ctx.sheet)) / P_TICKS) }];
+      // In a combo, ticks under Noxian Might scale with its AD (the sheet has its average).
+      const might = w.fresh ? (P_BAD * mightAD(ctx.level) * (h.mightTicks - h.might * h.stackTicks)) / P_TICKS : 0;
+      return [{ source: 'P · Hemorrhage', physical: (h.bleedSeconds / P_TICK) * ((h.stacks * bleedPerStack(ctx.sheet)) / P_TICKS) + might }];
     },
     stats: (ctx, w) => {
       const m = hemo(ctx, w).might;
@@ -297,7 +349,15 @@ export const darius: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
-      analytic: { damage: (rank, ctx, w) => ({ true: rBase(rank, ctx.sheet) * (1 + R_PER_STACK * (w.fresh ? Math.min(P_MAX, hemoHits(ctx, w) - 1) : P_MAX)) }), dash: 1 },
+      analytic: {
+        // At the stacks then; Noxian Might's AD if up then (the sheet has its average).
+        damage: (rank, ctx, w) => {
+          const h = hemo(ctx, w);
+          const base = rBase(rank, ctx.sheet) + R_BAD * (h.rMight - h.might) * mightAD(ctx.level);
+          return { true: base * (1 + R_PER_STACK * h.rStacks) };
+        },
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_CAST, () => {
