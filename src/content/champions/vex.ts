@@ -2,7 +2,7 @@
  * Vex — numbers from CommunityDragon game data (reference/kits/Vex.json, 16.24), mechanics from
  * the League Wiki (V26.13).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -89,10 +89,53 @@ function abilityHit(sim: SimApi, dmg: () => void, doom: boolean, detonates: bool
   }
 }
 
+/**
+ * Doom 'n Gloom: Looming Darkness applies Gloom (6 s); the next attack or Mistral Bolt / Personal
+ * Space hit detonates it. Doom fears with the next ability (ready at the start), its cooldown cut
+ * by a quarter per detonation. Followed along a combo.
+ */
+function gloom(ctx: AnalyticContext, w: AnalyticWindow) {
+  const cd = doomCooldown(ctx.level);
+  if (!w.castTimes) {
+    const e = w.castsBySlot.E ?? 0;
+    const casts = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + e;
+    return { detonations: e, dooms: Math.min(casts, (w.duration / cd) * (1 + GLOOM_DOOM_REFUND * cd * e / Math.max(1e-9, w.duration))) };
+  }
+  const ev: { t: number; s: string; hit: number }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA', hit: t }));
+  for (const t of w.castTimes.Q ?? []) ev.push({ t, s: 'Q', hit: t + Q_CAST + Q_TRAVEL });
+  for (const t of w.castTimes.W ?? []) ev.push({ t, s: 'W', hit: t + W_CAST });
+  for (const t of w.castTimes.E ?? []) ev.push({ t, s: 'E', hit: t + E_CAST + E_TRAVEL });
+  let doomReady = 0;
+  let dooms = 0;
+  for (const e of [...ev].sort((a, b) => a.t - b.t))
+    if (e.s !== 'AA' && e.t >= doomReady) {
+      dooms++;
+      doomReady = e.t + cd;
+    }
+  let until = ctx.opt<boolean>('gloomStart') ? GLOOM_DURATION : -1;
+  let detonations = 0;
+  for (const e of ev.sort((a, b) => a.hit - b.hit)) {
+    if (e.s === 'E') until = e.hit + GLOOM_DURATION;
+    else if (e.hit <= until) {
+      detonations++;
+      until = -1;
+    }
+  }
+  return { detonations, dooms };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Vex',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: "P · Doom 'n Gloom", magic: gloom(ctx, w).detonations * gloomDamage(ctx.sheet) }],
+    adjust: (ctx, w) => {
+      const n = gloom(ctx, w).dooms;
+      w.cc += n;
+      w.immobilizes += n;
+    },
+  },
   options: [
     {
       id: 'gloomStart',
@@ -159,6 +202,7 @@ export const vex: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         const doom = consumeDoom(sim);
         sim.schedule(Q_CAST + Q_TRAVEL, () =>
@@ -178,6 +222,11 @@ export const vex: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         const doom = consumeDoom(sim);
         sim.schedule(W_CAST, () => shield(sim, 'Vex', 'W', 'W · Personal Space', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') }));
@@ -204,6 +253,7 @@ export const vex: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         const doom = consumeDoom(sim);
         sim.schedule(E_CAST + E_TRAVEL, () =>
@@ -233,6 +283,14 @@ export const vex: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Shadow Surge', magic: rDamage(rank, ctx.sheet) },
+          { source: 'R · Shadow Surge (recast)', magic: r2Damage(rank, ctx.sheet) },
+        ],
+        hits: 2,
+        dash: 1,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.rHit = true; // until the missile misses

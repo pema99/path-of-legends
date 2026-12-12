@@ -2,7 +2,8 @@
  * Vi — numbers from CommunityDragon game data (reference/kits/Vi.json, 16.24), mechanics from
  * the League Wiki (V26.23).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -88,10 +89,59 @@ function dent(sim: SimApi) {
   return hit(ID, 'W', 'W · Denting Blows', 'physical', wPct(rank, sim.sheet) * sim.target.maxHp, ['onHit']);
 }
 
+const qChargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('qCharge'));
+/** Denting Blows: every third hit (attacks and Vault Breaker) within 4 s. */
+function dents(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (ctx.rank('W') <= 0) return 0;
+  if (!w.castTimes) return (w.autos + (w.castsBySlot.Q ?? 0)) / 3;
+  const ts = [...(w.autoTimes ?? []), ...(w.castTimes.Q ?? []).map((t) => t + qChargeOf(ctx) + Q_DASH)].sort((a, b) => a - b);
+  let n = 0;
+  let stacks = 0;
+  let last = -Infinity;
+  for (const t of ts) {
+    if (t > last + W_DURATION) stacks = 0;
+    last = t;
+    if (++stacks >= 3) {
+      stacks = 0;
+      n++;
+    }
+  }
+  return n;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Vi',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      return r > 0 ? [{ source: 'W · Denting Blows', physical: dents(ctx, w) * wPct(r, ctx.sheet) * ctx.target.maxHealth, onHit: true }] : [];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? uptime(dents(ctx, w), w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Denting Blows' }] : [];
+    },
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('W') > 0 ? { pct: W_SHRED * uptime(dents(ctx, w), w, W_DURATION) } : undefined),
+    // Blast Shield: on ability damage, its cooldown cut by 4 s per Denting Blows proc.
+    restore: (ctx, w) => {
+      const cd = blastCooldown(ctx.level) / (1 + (P_SHIELD_REFUND * dents(ctx, w)) / Math.max(1e-9, w.duration));
+      let n = procs(w.abilityHits, w, cd, true);
+      if (w.castTimes) {
+        // Along a combo: Vault Breaker and Cease and Desist hits.
+        const hits = [...(w.castTimes.Q ?? []).map((t) => t + qChargeOf(ctx) + Q_DASH), ...(w.castTimes.R ?? []).map((t) => t + R_CAST + R_DASH + R_HIT)].sort((a, b) => a - b);
+        let ready = 0;
+        n = 0;
+        for (const t of hits)
+          if (t >= ready) {
+            n++;
+            ready = t + cd;
+          }
+      }
+      return [{ type: 'shield', source: 'P · Blast Shield', amount: n * P_SHIELD * ctx.sheet.total.health, inEhp: ctx.opt<boolean>('blastShield') }];
+    },
+  },
   options: [
     {
       id: 'qCharge',
@@ -169,6 +219,14 @@ export const vi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => Number(sim ? sim.opt<string>(ID, 'qCharge') : Q_FULL_CHARGE) + Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet, qChargeOf(ctx)) }),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        lockout: (_rank, ctx) => qChargeOf(ctx) + Q_DASH,
+        cycleExtra: (_rank, ctx) => qChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = Number(sim.opt<string>(ID, 'qCharge'));
         // The cooldown starts on release (as Varus Q and Xerath Q).
@@ -197,6 +255,7 @@ export const vi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet, target) {
@@ -216,6 +275,14 @@ export const vi: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_STATIC,
       lockout: () => 0,
+      analytic: {
+        // The next attack's bonus (counted even with no attack after it).
+        damage: (rank, ctx) => [{ source: 'E · Relentless Force', physical: eExtra(rank, ctx.sheet), basic: true }],
+        hits: 0,
+        resets: 1,
+        charges: E_CHARGES,
+        cooldown: (rank) => rankValue(E_RECHARGE, rank),
+      },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const s = updateCharges(sim, rank);
@@ -252,6 +319,7 @@ export const vi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_DASH + R_GRAB,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => sim.dash());
         sim.schedule(R_CAST + R_DASH, () => sim.applyCC('knockup', 1.3));

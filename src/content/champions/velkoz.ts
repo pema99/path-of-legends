@@ -2,7 +2,7 @@
  * Vel'Koz — numbers from CommunityDragon game data (reference/kits/Velkoz.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -93,10 +93,53 @@ function abilityHit(sim: SimApi, slot: 'Q' | 'W' | 'E', source: string, raw: num
   deconstruct(sim);
 }
 
+/**
+ * Organic Deconstruction along a combo: ability hits (and the ray every 0.7 s) add a stack; at 3,
+ * true damage, and the target is Researched (7 s, refreshed by hits) so the ray deals true damage.
+ * Returns the procs and the share of ray ticks on a Researched target. A third of the hits in a rotation.
+ */
+function deconstruction(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return { procs: (w.abilityHits - R_TICKS * (w.castsBySlot.R ?? 0) + Math.ceil(R_CHANNEL / R_STACK_INTERVAL) * (w.castsBySlot.R ?? 0)) / DECON_MAX, researched: 0.5 };
+  const ev: { t: number; tick: boolean }[] = [];
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_HIT, tick: false });
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_FIRST_HIT, tick: false }, { t: t + W_FIRST_HIT + W_SECOND_HIT, tick: false });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_CAST + E_LAND, tick: false });
+  for (const t of w.castTimes.R ?? []) {
+    for (let x = 0; x < R_CHANNEL; x += R_STACK_INTERVAL) ev.push({ t: t + R_DELAY + x + 1e-6, tick: false });
+    for (let i = 0; i < R_TICKS; i++) ev.push({ t: t + R_DELAY + i * R_TICK_INTERVAL, tick: true });
+  }
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let last = -Infinity;
+  let researchedUntil = -Infinity;
+  let procs = 0;
+  let ticks = 0;
+  let researched = 0;
+  for (const e of ev) {
+    if (e.tick) {
+      ticks++;
+      if (e.t <= researchedUntil) researched++;
+      continue;
+    }
+    if (e.t > last + DECON_DURATION) stacks = 0;
+    if (e.t <= researchedUntil) researchedUntil = e.t + RESEARCH_DURATION;
+    last = e.t;
+    if (++stacks >= DECON_MAX) {
+      stacks = 0;
+      procs++;
+      if (ctx.rank('R') > 0) researchedUntil = e.t + RESEARCH_DURATION;
+    }
+  }
+  return { procs, researched: ticks ? researched / ticks : 0 };
+}
+
 const effect: Effect = {
   id: ID,
   name: "Vel'Koz",
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Organic Deconstruction', true: deconstruction(ctx, w).procs * passiveDamage(ctx.sheet) }],
+  },
   notes: [
     'Plasma Fission hits directly (no split).',
     'Void Rift starts a fight with both charges, a long fight (analytical DPS) with one.',
@@ -138,6 +181,7 @@ export const velkoz: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_HIT, () => {
           abilityHit(sim, 'Q', 'Q · Plasma Fission', qDamage(rank, sim.sheet));
@@ -159,6 +203,14 @@ export const velkoz: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(W_RECHARGE, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Void Rift', magic: wFirst(rank, ctx.sheet), aoe: true },
+          { source: 'W · Void Rift (collapse)', magic: wSecond(rank, ctx.sheet), aoe: true },
+        ],
+        hits: 2,
+        charges: W_CHARGES,
+      },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const st = updateCharges(sim, rank);
@@ -185,6 +237,7 @@ export const velkoz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_LAND, () => {
           if (!sim.target.targetable) return;
@@ -207,6 +260,15 @@ export const velkoz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DELAY + R_CHANNEL,
+      analytic: {
+        // True damage on a Researched target.
+        damage: (rank, ctx, w) => {
+          const f = deconstruction(ctx, w).researched;
+          return { magic: (1 - f) * R_TICKS * rTick(rank, ctx.sheet), true: f * R_TICKS * rTick(rank, ctx.sheet) };
+        },
+        aoe: true,
+        hits: R_TICKS,
+      },
       cast(sim, rank) {
         for (let i = 0; i < R_TICKS; i++)
           sim.schedule(R_DELAY + i * R_TICK_INTERVAL, () => {
