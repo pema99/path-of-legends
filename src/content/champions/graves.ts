@@ -270,7 +270,8 @@ export const graves: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
-      analytic: { damage: () => ({}), hits: 0, dash: 1 },
+      // It reloads a shell and resets the attack timer (half the reset gain: the shell model has the rest).
+      analytic: { damage: () => ({}), hits: 0, dash: 1, resets: 0.5 },
       cast(sim) {
         sim.dash();
         sim.resetAttack();
