@@ -2,7 +2,8 @@
  * Kog'Maw — values from CommunityDragon game data (reference/kits/KogMaw.json, patch 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -53,10 +54,27 @@ export function rMultiplier(healthPct: number) {
   return 1 + R_AMP_PER_MISSING * Math.min(1 - R_EXECUTE_THRESHOLD, Math.max(0, 1 - healthPct));
 }
 
+/** Living Artillery's multiplier: by health at each cast in a combo; averaged over a target's life in a rotation. */
+const rMult = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const times = w.castTimes?.R;
+  if (times?.length) return times.reduce((a, t) => a + rMultiplier(ctx.targetHpAt(t)), 0) / times.length;
+  const below = ctx.targetBelow(R_EXECUTE_THRESHOLD);
+  return below * 2 + (1 - below) * rMultiplier(Math.max(R_EXECUTE_THRESHOLD, ctx.targetHp));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Kog’Maw',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      return r > 0 ? [{ source: 'W · Bio-Arcane Barrage', magic: w.attacks * uptime(w.castsBySlot.W ?? 0, w, W_DURATION) * wPct(r, ctx.sheet) * ctx.target.maxHealth }] : {};
+    },
+    // Caustic Spittle: armor and magic resistance reduction for 4 s.
+    shred: (ctx, _type, w) => (ctx.rank('Q') > 0 ? { pct: rankValue(Q_SHRED, ctx.rank('Q')) * uptime(w.castsBySlot.Q ?? 0, w, Q_CAST + Q_SHRED_DURATION) } : undefined),
+  },
   modifiers(ctx) {
     const rank = ctx.rank('Q');
     if (rank <= 0) return [];
@@ -109,6 +127,7 @@ export const kogMaw: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -135,6 +154,7 @@ export const kogMaw: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.setBuff(W_BUFF, [], W_DURATION);
       },
@@ -152,6 +172,7 @@ export const kogMaw: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -175,6 +196,7 @@ export const kogMaw: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ magic: rDamage(rank, ctx.sheet) * rMult(ctx, w) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_DELAY, () => {
           if (!sim.target.targetable) return;

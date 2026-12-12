@@ -2,7 +2,8 @@
  * Kindred — numbers from CommunityDragon game data (reference/kits/Kindred.json and
  * kindredwolf.bin.json, 16.24), mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext } from '../../engine/types';
 import { add, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -62,10 +63,30 @@ const st = simState(() => ({ zoneUntil: -1, eUntil: -1, eAttacks: 0 }));
 
 const inZone = (sim: SimApi) => sim.opt<boolean>(ID, 'stayInZone') && sim.state(st).zoneUntil > sim.t;
 
+const marksOf = (ctx: AnalyticContext) => Math.max(0, ctx.opt<number>('marks'));
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Wolf's bites over Wolf's Frenzy (8.5 s). */
+const bites = (ctx: AnalyticContext) => Math.floor((W_DURATION - W_FIRST_BITE) * wolfAttackSpeed(ctx.sheet) + 1e-9) + 1;
+/** Wolf's Frenzy uptime (Dance of Arrows' cooldown is shorter in the zone), before the window is known. */
+const zoneUp = (ctx: AnalyticContext) =>
+  ctx.rank('W') > 0 && ctx.opt<boolean>('stayInZone') ? Math.min(1, W_DURATION / haste(ctx, rankValue(W_CD, ctx.rank('W')))) : 0;
+
 const effect: Effect = {
   id: ID,
   name: 'Kindred',
   kind: 'kit',
+  analytic: {
+    // Hunter's Vigor: a heal every 21 attacks (full at the start).
+    restore: (ctx, w) => {
+      const n = w.fresh ? (w.autos > 0 ? 1 + Math.floor((w.autos - 1) / 21) : 0) : w.autos / 21;
+      const missing = Math.min(80, 100 - ctx.setting<number>('selfHealthPct'));
+      return [{ type: 'heal', source: "W · Hunter's Vigor", amount: n * (47 + 2 * (Math.min(18, ctx.level) - 1)) * (1 + (1.25 * missing) / 100) }];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('Q') > 0 ? uptime(w.castsBySlot.Q ?? 0, w, Q_AS_DURATION) : 0;
+      return up > 0 ? [add('attackSpeed', up * (Q_AS + Q_AS_PER_MARK * marksOf(ctx)))] : [];
+    },
+  },
   options: [
     {
       id: 'marks',
@@ -147,6 +168,17 @@ export const kindred: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank, _sheet, sim) => (sim && inZone(sim) ? rankValue(Q_CD_IN_ZONE, rank) : Q_CD),
       lockout: () => Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        dash: 1,
+        resets: 1,
+        // 2–4 s cooldown inside Wolf's Frenzy.
+        period: (rank, ctx, cd) => {
+          const up = zoneUp(ctx);
+          const inZone = haste(ctx, rankValue(Q_CD_IN_ZONE, rank));
+          return 1 / (up / inZone + (1 - up) / cd);
+        },
+      },
       cast(sim, rank) {
         sim.dash();
         sim.setBuff('kindred.qAS', [add('attackSpeed', Q_AS + Q_AS_PER_MARK * marks(sim))], Q_AS_DURATION);
@@ -174,6 +206,10 @@ export const kindred: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: bites(ctx) * (wFlat(rank, ctx.sheet) + wPct(marksOf(ctx)) * ctx.targetHp * ctx.target.maxHealth) }),
+        hits: (_rank, ctx) => bites(ctx),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const until = sim.t + W_DURATION;
@@ -208,6 +244,11 @@ export const kindred: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        // Wolf pounces after the 2nd attack.
+        damage: (rank, ctx) => ({ physical: (eFlat(rank, ctx.sheet) + ePct(marksOf(ctx)) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth) * eCritFactor(ctx.sheet) }),
+        cc: 1,
+      },
       cast(sim) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -232,6 +273,14 @@ export const kindred: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank) => [
+          { type: 'heal', amount: [225, 300, 375][rank - 1] },
+          { type: 'heal', amount: [225, 300, 375][rank - 1], ally: true },
+        ],
+      },
       cast(sim, rank) {
         sim.schedule(4, () => {
           heal(sim, 'Kindred', 'R', "R · Lamb's Respite", [225, 300, 375][rank - 1]);

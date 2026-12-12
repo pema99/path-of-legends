@@ -8,8 +8,9 @@
  * state; dismounted Kled earns Courage from attacks and pistol pellets and remounts at 100.
  * Dismounting mid-fight (Skaarl's health running out) isn't simulated.
  */
+import { critFactor } from '../../engine/analytic';
 import { champions } from '../../data';
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { formIcon, hit, kitIcon, shield } from './shared';
 
@@ -130,10 +131,35 @@ function endW(sim: SimApi, st: KledState) {
   sim.setCooldown('W', rankValue(W_CD, sim.rank('W')));
 }
 
+const mounted = (ctx: AnalyticContext) => ctx.opt<string>('startForm') !== 'dismounted';
+const pelletsOf = (ctx: AnalyticContext) => Math.min(5, Math.max(1, Math.round(ctx.opt<number>('pellets'))));
+/**
+ * Violent Tendencies: off cooldown, an attack starts 4 fast attacks (+150%), the 4th dealing bonus
+ * damage; its cooldown drops 1.5 s per attack meanwhile.
+ */
+function violent(ctx: AnalyticContext, w: AnalyticWindow) {
+  const r = ctx.rank('W');
+  if (r <= 0 || !(w.autos > 0)) return { procs: 0, fast: 0 };
+  const aps = w.autos / w.duration;
+  const cd = (rankValue(W_CD, r) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+  const burst = (W_ATTACKS - 1) / (aps * (1 + W_AS / 100));
+  const cycle = cd / (1 + W_REFUND * aps) + burst;
+  const n = w.fresh ? Math.floor(Math.max(0, w.autos) / W_ATTACKS) : w.duration / cycle;
+  return { procs: Math.min(n, w.autos / W_ATTACKS), fast: w.fresh ? 1 : Math.min(1, burst / cycle) };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Kled',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'W · Violent Tendencies', physical: violent(ctx, w).procs * wDamage(Math.max(1, ctx.rank('W')), ctx.sheet, ctx.target.maxHealth) }],
+    autoAttack: (ctx) => ctx.sheet.total.ad * critFactor(ctx.sheet) * (mounted(ctx) ? 1 : dismountedMult(ctx.level)),
+    stats: (ctx, w) => {
+      const k = violent(ctx, w).fast;
+      return k > 0 ? [{ stat: 'attackSpeed', op: 'add', value: W_AS * k, kind: 'buff', source: 'Violent Tendencies' }] : [];
+    },
+  },
   options: [
     {
       id: 'startForm',
@@ -279,6 +305,17 @@ export const kled: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank, _s, sim) => (sim && !mountedOnly(sim) ? PISTOL_CD : rankValue(Q_CD, rank)),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) =>
+          mounted(ctx)
+            ? [
+                { source: 'Q · Bear Trap on a Rope', physical: bearTrap(rank, ctx.sheet) },
+                { source: 'Q · Bear Trap yank', physical: ctx.opt<boolean>('qYank') ? Q_YANK_MULT * bearTrap(rank, ctx.sheet) : 0 },
+              ]
+            : [{ source: 'Q · Pocket Pistol', physical: pistol(rank, ctx.sheet, pelletsOf(ctx)), aoe: true }],
+        hits: 2,
+        cc: 1,
+      },
       cast(sim, rank) {
         const st = sim.state(kledState);
         if (st.mounted) {
@@ -327,6 +364,7 @@ export const kled: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       canCast: () => false, // triggered by basic attacks (see onAttack)
       cast() {},
       describe(rank, sheet, target) {
@@ -345,6 +383,12 @@ export const kled: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: mounted(ctx) ? 2 * joust(rank, ctx.sheet) : 0 }),
+        hits: 2,
+        dash: 2,
+        lockout: () => E_DASH + E2_DASH,
+      },
       canCast: mountedOnly,
       cast(sim, rank) {
         sim.dash();
@@ -378,6 +422,13 @@ export const kled: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: mounted(ctx) ? rPct(rank, ctx.sheet, ctx.opt<number>('rCharge')) * ctx.target.maxHealth : 0 }),
+        cc: 1,
+        dash: 1,
+        restore: (rank, ctx) =>
+          mounted(ctx) ? [{ type: 'shield', amount: rShield(rank, ctx.sheet, ctx.opt<number>('rCharge')), inEhp: ctx.opt<boolean>('rShieldEhp') }] : [],
+      },
       canCast: mountedOnly,
       cast(sim, rank) {
         sim.dash();

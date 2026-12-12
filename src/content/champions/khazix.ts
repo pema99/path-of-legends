@@ -6,7 +6,7 @@
  * one (Q's effect2 is 110, E's effect2 is 30–50); the real base damage is effect1, which matches
  * the wiki and E's own BaseDamage data value.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -58,10 +58,25 @@ const st = simState((sim) => ({
   rId: 0,
 }));
 
+const isEvolved = (ctx: AnalyticContext, slot: 'Q' | 'W' | 'E' | 'R') => {
+  const i = ctx.opt<string>('evolutions').indexOf(slot);
+  return i >= 0 && i < ctx.rank('R');
+};
+const rCasts = (ctx: AnalyticContext) => (isEvolved(ctx, 'R') ? 3 : 2);
+/** Unseen Threat: the attack after each Void Assault (and an unseen opener). */
+const unseen = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  Math.min(w.autos, (w.castsBySlot.R ?? 0) + (w.fresh && ctx.opt<boolean>('unseenOpener') ? 1 : 0));
+
 const effect: Effect = {
   id: ID,
   name: "Kha'Zix",
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Unseen Threat', magic: unseen(ctx, w) * unseenThreat(ctx.sheet), onHit: true }],
+    adjust: (ctx, w) => {
+      w.cc += unseen(ctx, w);
+    },
+  },
   options: [
     { id: 'wInExplosion', label: 'Void Spike explodes on Kha’Zix too (heals him)', type: 'boolean', default: true, affects: ['damage'] },
     {
@@ -132,6 +147,11 @@ export const khazix: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet, ctx.opt<boolean>('isolated')) }),
+        // Evolved, isolated targets refund 45% of its cooldown.
+        period: (_rank, ctx, cd) => (ctx.opt<boolean>('isolated') && isEvolved(ctx, 'Q') ? cd * (1 - Q_EVOLVED_REFUND) : cd),
+      },
       cast(sim, rank) {
         const isolated = sim.opt<boolean>(ID, 'isolated');
         sim.schedule(Q_CAST, () => {
@@ -157,6 +177,11 @@ export const khazix: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        restore: (rank, ctx) => (ctx.opt<boolean>('wInExplosion') ? [{ type: 'heal', amount: [55, 75, 95, 115, 135][rank - 1] + 0.5 * ctx.sheet.total.ap }] : []),
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -179,6 +204,7 @@ export const khazix: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), aoe: true, dash: 1, lockout: () => E_LAND },
       cast(sim, rank) {
         sim.blockAttacks(E_LAND);
         sim.dash();
@@ -201,6 +227,12 @@ export const khazix: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        // Two casts (three evolved) per cooldown.
+        period: (_rank, ctx, cd) => cd / rCasts(ctx),
+      },
       cast(sim, rank) {
         // ENGINE-GAP: RecastDef allows one recast; the evolved third cast needs a manual window.
         const s = sim.state(st);
