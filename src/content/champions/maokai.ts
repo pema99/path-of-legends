@@ -2,7 +2,8 @@
  * Maokai — values from CommunityDragon maokai.bin.json (reference/kits/Maokai.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { procs } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -47,10 +48,20 @@ const eNormal = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + 0.25 *
 const eEmpowered = (rank: number, s: StatSheet) => rankValue(E_EMP, rank) + 0.5 * s.total.ap + 0.1 * bonus(s, 'health');
 const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + 0.75 * s.total.ap;
 
+const empoweredSapling = (ctx: AnalyticContext) => ctx.opt<string>('sapling') === 'brush';
+
 const effect: Effect = {
   id: ID,
   name: 'Maokai',
   kind: 'kit',
+  analytic: {
+    // Sap Magic: an attack heals every 30–20 s, 4 s sooner per cast (below 95% health).
+    restore: (ctx, w) => {
+      if (ctx.setting<number>('selfHealthPct') > 95) return [];
+      const icd = sapCooldown(ctx.level) / (1 + SAP_REFUND * (w.casts / Math.max(1e-9, w.duration)));
+      return [{ type: 'heal', source: 'P · Sap Magic', amount: procs(w.autos, w, icd) * (sapHealPct(ctx.level) / 100) * ctx.sheet.total.health }];
+    },
+  },
   options: [
     {
       id: 'sapling',
@@ -105,6 +116,7 @@ export const maokai: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet, ctx.target.maxHealth) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -128,6 +140,7 @@ export const maokai: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(W_DASH, () => {
@@ -151,6 +164,12 @@ export const maokai: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: empoweredSapling(ctx) ? eEmpowered(rank, ctx.sheet) : eNormal(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => (empoweredSapling(ctx) ? 3 : 1),
+        cc: 1,
+      },
       cast(sim, rank) {
         const empowered = sim.opt<string>(ID, 'sapling') === 'brush';
         sim.schedule(E_ARRIVE, () => {
@@ -187,6 +206,7 @@ export const maokai: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

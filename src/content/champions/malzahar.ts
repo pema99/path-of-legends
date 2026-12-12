@@ -2,7 +2,8 @@
  * Malzahar — values from CommunityDragon malzahar.bin.json (reference/kits/Malzahar.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -84,10 +85,25 @@ function summonVoidling(sim: SimApi, rank: number) {
   attack();
 }
 
+/** Voidlings per Void Swarm: one, plus a stack per other cast since the last (up to 2). */
+const voidlings = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const wc = w.castsBySlot.W ?? 0;
+  if (!(wc > 0)) return 0;
+  const others = w.casts - wc;
+  if (w.fresh) {
+    const t = w.castTimes?.W?.[0] ?? 0;
+    const before = (['Q', 'E', 'R'] as const).reduce((a, k) => a + (w.castTimes?.[k] ?? []).filter((x) => x < t).length, 0);
+    return 1 + Math.min(W_MAX_STACKS, Math.round(ctx.opt<number>('voidlingStacks')) + before);
+  }
+  return 1 + Math.min(W_MAX_STACKS, others / wc);
+};
+const voidlingAttacks = (rank: number, ctx: AnalyticContext) => Math.floor(rankValue(W_DURATION, rank) * voidlingAS(ctx.level) + 1e-9) + 1;
+
 const effect: Effect = {
   id: ID,
   name: 'Malzahar',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'voidlingStacks',
@@ -141,6 +157,7 @@ export const malzahar: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 6,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + Q_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -164,6 +181,10 @@ export const malzahar: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 8,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: voidlings(ctx, w) * voidlingAttacks(rank, ctx) * voidlingDamage(rank, ctx.sheet) }),
+        hits: 0,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const count = 1 + s.stacks;
@@ -187,6 +208,16 @@ export const malzahar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // Malefic Visions burns for 4 s; Call of the Void and Nether Grasp refresh it.
+        damage: (rank, ctx, w) => {
+          const e = w.castsBySlot.E ?? 0;
+          const extra = (w.castsBySlot.Q ?? 0) * 0.5 + (w.castsBySlot.R ?? 0);
+          const up = w.fresh ? Math.min(w.duration + E_DURATION, E_DURATION * (1 + extra / Math.max(1, e))) : (uptime(e + extra, w, E_DURATION) * w.duration) / Math.max(1e-9, e);
+          return { magic: (eTotal(rank, ctx.sheet) * up) / E_DURATION };
+        },
+        hits: E_DURATION / E_TICK,
+      },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           if (sim.target.targetable) applyVisions(sim, rank);
@@ -207,6 +238,15 @@ export const malzahar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CHANNEL,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Nether Grasp', magic: rBeam(rank, ctx.sheet) },
+          { source: 'R · Null Zone', magic: (R_ZONE_DURATION / R_ZONE_TICK) * rZonePct(rank, ctx.sheet) * R_ZONE_TICK * ctx.target.maxHealth, aoe: true },
+        ],
+        hits: R_CHANNEL / R_BEAM_TICK + R_ZONE_DURATION / R_ZONE_TICK,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         if (!sim.target.targetable) return;
         sim.applyCC('suppress', R_CHANNEL);

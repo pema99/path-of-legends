@@ -2,7 +2,8 @@
  * Lux — values from CommunityDragon lux.bin.json (reference/kits/Lux.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, SimApi, StatSheet } from '../../engine/types';
+import { nextAttacks } from '../../engine/analytic';
+import type { AnalyticWindow, ChampionKit, Effect, SimApi, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -34,10 +35,25 @@ const wShield = (rank: number, s: StatSheet) =>
 /** A damaging spell hit: mark the target with Illumination (refreshing it). */
 const illuminate = (sim: SimApi) => sim.target.setStacks(ILLUM, 1, ILLUM_DURATION);
 
+/** Illuminations spent by attacks (each Light Binding, Lucent Singularity and Final Spark applies one). */
+const illuminated = (w: AnalyticWindow) => nextAttacks((w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0), w);
+/** Final Spark detonating an illumination no attack spent (a combo, from the timeline). */
+const sparkPops = (w: AnalyticWindow) => {
+  const r = w.castTimes?.R?.[0];
+  if (r === undefined) return 0;
+  const marks = [...(w.castTimes?.Q ?? []), ...(w.castTimes?.E ?? [])].filter((t) => t < r && t > r - ILLUM_DURATION);
+  if (!marks.length) return 0;
+  const last = Math.max(...marks);
+  return (w.autoTimes ?? []).some((a) => a > last && a < r) ? 0 : 1;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Lux',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Illumination', magic: (illuminated(w) + sparkPops(w)) * illumination(ctx.sheet), onHit: true }],
+  },
   options: [
     {
       id: 'wShield',
@@ -101,6 +117,7 @@ export const lux: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 10,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -123,6 +140,14 @@ export const lux: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [
+          { type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<string>('wShield') !== 'off' },
+          { type: 'shield', amount: wShield(rank, ctx.sheet), ally: true },
+        ],
+      },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           shield(sim, 'Lux', 'W', 'W · Prismatic Barrier', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -143,6 +168,7 @@ export const lux: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(CAST, () => sim.applyCC('slow', 1));
         sim.schedule(CAST + E_TRAVEL, () => {
@@ -165,6 +191,7 @@ export const lux: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, lockout: () => R_CAST },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

@@ -46,6 +46,10 @@ const effect: Effect = {
   id: ID,
   name: 'Malphite',
   kind: 'kit',
+  analytic: {
+    // Granite Shield: up at the start of a fight.
+    restore: (ctx, w) => (ctx.opt<boolean>('graniteShield') && w.fresh ? [{ type: 'shield', source: 'P · Granite Shield', amount: graniteShield(ctx.sheet), inEhp: true }] : []),
+  },
   options: [
     {
       id: 'graniteShield',
@@ -112,6 +116,7 @@ export const malphite: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 8,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -135,6 +140,7 @@ export const malphite: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: wBonus(rank, ctx.sheet) }), resets: 1 },
       cast(sim) {
         const st = sim.state(wState);
         const castAt = sim.t;
@@ -167,6 +173,7 @@ export const malphite: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 7,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -187,6 +194,7 @@ export const malphite: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_DASH, () => {
