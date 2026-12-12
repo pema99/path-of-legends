@@ -6,7 +6,8 @@
  * 525 range), 11 Aflame (fire waves while Exalted), 16 Transcendent (625 range, permanently
  * Exalted). Current game data has no true-damage step at 16.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, stacksOf, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -66,10 +67,35 @@ function startECooldown(sim: SimApi, castAt: number) {
   sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + (sim.t - castAt));
 }
 
+/** Zeal stacks (5 s, up to 5); from level 16 she is always Exalted. */
+const zeal = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.level >= TRANSCENDENT ? ZEAL_MAX : stacksOf(w.autos, w, ZEAL_DURATION, ZEAL_MAX, 1));
+/** Share of attacks while Exalted (5 stacks; the 5th attack already counts). */
+const exaltedShare = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (ctx.level >= TRANSCENDENT) return 1;
+  if (!w.fresh) return zeal(ctx, w) >= ZEAL_MAX - 1e-6 ? 1 : 0;
+  return w.autos > 0 ? Math.max(0, w.autos - (ZEAL_MAX - 1)) / w.autos : 0;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Kayle',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const e = ctx.rank('E');
+      return [
+        { source: 'E · Passive on-hit', magic: e > 0 ? w.attacks * ePassiveDamage(e, ctx.sheet) : 0, onHit: true },
+        { source: 'Passive · Fire wave', magic: ctx.level >= AFLAME ? w.autos * exaltedShare(ctx, w) * waveDamage(ctx.sheet) * critFactor(ctx.sheet) : 0, aoe: true },
+      ];
+    },
+    stats: (ctx, w) => {
+      if (ctx.level >= TRANSCENDENT) return [];
+      const n = zeal(ctx, w);
+      return n > 0 ? [{ stat: 'attackSpeed', op: 'add', value: ZEAL_AS * n, kind: 'buff', source: 'Zeal' }] : [];
+    },
+    // Radiant Blast: 15% resistance reduction for 4 s.
+    shred: (_ctx, _type, w) => ({ pct: Q_SHRED * uptime(w.castsBySlot.Q ?? 0, w, Q_DELAY + Q_SHRED_DURATION) }),
+  },
   notes: [
     'Zeal stacks start at 0 each fight (permanent from level 16).',
     'Kayle is ranged from level 6: items, runes and the simulation all use her range at the chosen level.',
@@ -139,6 +165,7 @@ export const kayle: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => (sheet ? Q_WINDUP / attacksPerSecond(sheet) : 0.31),
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         // Damage at the portal delay (missile travel time ignored).
         sim.schedule(Q_DELAY, () => {
@@ -162,6 +189,14 @@ export const kayle: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0.25,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const amount = [55, 80, 105, 130, 155][rank - 1] + 0.25 * ctx.sheet.total.ap;
+          return [{ type: 'heal', amount }, { type: 'heal', amount, ally: true }];
+        },
+      },
       cast(sim, rank) {
         const amount = [55, 80, 105, 130, 155][rank - 1] + 0.25 * sim.sheet.total.ap;
         heal(sim, 'Kayle', 'W', 'W · Celestial Blessing', amount);
@@ -182,6 +217,12 @@ export const kayle: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // The empowered attack's execute: a share of missing health.
+        damage: (rank, ctx) => ({ magic: eExecuteRatio(rank, ctx.sheet) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(kayleState);
         const castAt = sim.t;
@@ -219,6 +260,7 @@ export const kayle: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_DELAY, () => {
           if (!sim.target.targetable) return;

@@ -9,7 +9,8 @@
  * - Rhaast: Reaping Slash and Umbral Trespass deal % max health damage instead; Blade's Reach
  *   knocks up.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -68,10 +69,31 @@ const kaynState = simState((sim) => ({
   assUntil: -1,
 }));
 
+const formOf = (ctx: AnalyticContext) => ctx.opt<string>('form') as Form;
+/** Shadow Assassin windows: 3 s from the opener, and after each Umbral Trespass. */
+const assassinShare = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (formOf(ctx) !== 'assassin') return 0;
+  const windows = (w.castsBySlot.R ?? 0) + (w.fresh && ctx.opt<boolean>('assassinOpener') ? 1 : 0);
+  return uptime(windows, w, ASS_DURATION);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Kayn',
   kind: 'kit',
+  analytic: {
+    late: true,
+    // Shadow Assassin: a share of non-true damage dealt in its windows, as magic damage.
+    damage: (ctx, w) => {
+      const k = assassinShare(ctx, w);
+      if (!(k > 0)) return {};
+      const nonTrue = ctx.dealt - ctx.dealtRaw.true * ctx.mult('true');
+      return [{ source: 'Passive · Shadow Assassin', magic: (k * assassinBonus(ctx.level) * nonTrue) / ctx.mult('magic') }];
+    },
+    // Rhaast heals a share of ability damage.
+    restore: (ctx) =>
+      formOf(ctx) === 'darkin' ? [{ type: 'heal', source: 'P · The Darkin Scythe', amount: (0.25 + 0.00005 * bonus(ctx.sheet, 'health')) * ctx.dealtAbility }] : [],
+  },
   options: [
     {
       id: 'form',
@@ -148,6 +170,12 @@ export const kayn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_SWING,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: 2 * (formOf(ctx) === 'darkin' ? qDarkin(ctx.sheet, ctx.target.maxHealth) : qBase(rank, ctx.sheet)) }),
+        hits: 2,
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         const darkin = form(sim) === 'darkin';
@@ -178,6 +206,13 @@ export const kayn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim && form(sim) === 'assassin' ? 0 : W_CAST),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 0,
+        lockout: (_rank, ctx) => (formOf(ctx) === 'assassin' ? 0 : W_CAST),
+      },
       cast(sim, rank) {
         const f = form(sim);
         sim.schedule(W_CAST, () => {
@@ -203,6 +238,11 @@ export const kayn: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank, _sheet, sim) => (sim && form(sim) === 'assassin' ? E_CD_ASSASSIN : rankValue(E_CD, rank)),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [90, 100, 110, 120, 130][rank - 1] + 0.45 * bonus(ctx.sheet, 'ad') }],
+      },
       cast(sim, rank) {
         heal(sim, 'Kayn', 'E', 'E · Shadow Step', [90, 100, 110, 120, 130][rank - 1] + 0.45 * bonus(sim.sheet, 'ad'));
       },
@@ -222,6 +262,13 @@ export const kayn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_TOTAL,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: formOf(ctx) === 'darkin' ? rDarkinPct(ctx.sheet) * ctx.target.maxHealth : rBase(rank, ctx.sheet) }),
+        dash: 2,
+        cycleExtra: () => R_TOTAL,
+        restore: (_rank, ctx) =>
+          formOf(ctx) === 'darkin' ? [{ type: 'heal', amount: R_DARKIN_HEAL * rDarkinPct(ctx.sheet) * ctx.target.maxHealth * ctx.mult('physical') }] : [],
+      },
       canCast: (sim) => sim.t - sim.state(kaynState).lastHitAt <= R_MARK,
       cast(sim, rank) {
         sim.dash();

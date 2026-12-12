@@ -2,7 +2,7 @@
  * Katarina — numbers from CommunityDragon game data (reference/kits/Katarina.json, 16.24),
  * mechanics and timings from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -74,10 +74,21 @@ function daggerLands(sim: SimApi) {
   });
 }
 
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Daggers picked up: one per Bouncing Blade and Preparation. */
+const daggers = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.opt<boolean>('pickup') ? (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) : 0);
+const channelOf = (ctx: AnalyticContext) => Math.max(0, Math.min(R_DURATION, ctx.opt<number>('rChannel')));
+
 const effect: Effect = {
   id: ID,
   name: 'Katarina',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Sinister Steel', magic: daggers(ctx, w) * sinisterSteel(ctx.sheet), aoe: true, onHit: true }],
+    adjust: (ctx, w) => {
+      w.attacks += daggers(ctx, w);
+    },
+  },
   options: [
     {
       id: 'pickup',
@@ -132,6 +143,7 @@ export const katarina: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -152,6 +164,7 @@ export const katarina: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.schedule(W_LAND, () => daggerLands(sim));
       },
@@ -169,6 +182,18 @@ export const katarina: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        attacks: 1,
+        dash: 1,
+        resets: 1,
+        // Each dagger picked up refunds most of its cooldown (about half of it is used: never below ready).
+        period: (_rank, ctx, cd) => {
+          if (!ctx.opt<boolean>('pickup')) return cd;
+          const rate = (ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0) + (ctx.rank('W') > 0 ? 1 / haste(ctx, rankValue(W_CD, ctx.rank('W'))) : 0);
+          return cd / (1 + 0.5 * pShunpoRefund(ctx.level) * cd * rate);
+        },
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           sim.dash();
@@ -192,6 +217,18 @@ export const katarina: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? Math.min(R_DURATION, sim.opt<number>(ID, 'rChannel')) : R_DURATION),
+      analytic: {
+        damage: (rank, ctx) => {
+          const n = Math.round(channelOf(ctx) * R_RATE);
+          return [
+            { source: 'R · Death Lotus', magic: n * rMagic(rank, ctx.sheet), aoe: true },
+            { source: 'R · Death Lotus (physical)', physical: n * rPhysical(ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => Math.round(channelOf(ctx) * R_RATE),
+        attacks: (rank, ctx) => Math.round(channelOf(ctx) * R_RATE) * rankValue(R_ON_HIT, rank),
+        lockout: (_rank, ctx) => channelOf(ctx),
+      },
       cast(sim, rank) {
         const channel = Math.max(0, Math.min(R_DURATION, sim.opt<number>(ID, 'rChannel')));
         sim.state(rState).channelUntil = sim.t + channel;

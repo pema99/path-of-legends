@@ -2,7 +2,8 @@
  * Kennen — numbers from CommunityDragon game data (reference/kits/Kennen.json, 16.24),
  * mechanics and timings from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { add, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -83,10 +84,40 @@ function mark(sim: SimApi, fromR = false) {
   sim.target.setDebuff(STUN_DR, STUN_DR_DURATION);
 }
 
+/** Electrical Surge: every 5th attack is empowered. */
+const surges = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (ctx.rank('W') <= 0) return 0;
+  const start = Math.max(0, Math.min(W_STACKS, ctx.opt<number>('surgeStacks')));
+  return w.fresh ? Math.floor((w.autos + start) / (W_STACKS + 1)) : w.autos / (W_STACKS + 1);
+};
+const eDuration = (ctx: AnalyticContext) => (ctx.opt<string>('eRecast') === 'full' ? E_FULL : E_EARLY);
+const R_TOTAL_MULT = Array.from({ length: R_BOLTS }, (_, i) => rBoltMultiplier(i)).reduce((a, b) => a + b, 0);
+/** Mark of the Storm: three marks stun. */
+const marks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.E ?? 0) + surges(ctx, w) + Math.min(MARK_MAX, R_BOLTS) * (w.castsBySlot.R ?? 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Kennen',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      if (r <= 0) return {};
+      const c = Math.min(1, ctx.sheet.total.critChance / 100);
+      return [{ source: 'W · Electrical Surge (attack)', magic: surges(ctx, w) * wOnHit(r, ctx.sheet) * (1 + c * (wCritDamage(ctx.sheet) - 1)), onHit: true }];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 ? uptime(w.castsBySlot.E ?? 0, w, eDuration(ctx) + E_AS_DURATION) * (E_AS_DURATION / (eDuration(ctx) + E_AS_DURATION)) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(E_AS, r), kind: 'buff', source: 'Lightning Rush' }] : [];
+    },
+    adjust: (ctx, w) => {
+      const stuns = w.fresh ? Math.floor(marks(ctx, w) / MARK_MAX) : marks(ctx, w) / MARK_MAX;
+      w.cc += stuns;
+      w.immobilizes += stuns;
+    },
+  },
   options: [
     {
       id: 'surgeStacks',
@@ -165,6 +196,7 @@ export const kennen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -187,6 +219,7 @@ export const kennen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wActive(rank, ctx.sheet) }), aoe: true },
       canCast: (sim) => sim.target.getStacks(MARK) > 0 || sim.state(st).stormUntil > sim.t,
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
@@ -213,6 +246,12 @@ export const kennen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        lockout: (_rank, ctx) => eDuration(ctx),
+        cycleExtra: (_rank, ctx) => eDuration(ctx),
+      },
       cast(sim, rank) {
         const duration = sim.opt<string>(ID, 'eRecast') === 'full' ? E_FULL : E_EARLY;
         sim.blockAttacks(duration);
@@ -257,6 +296,7 @@ export const kennen: ChampionKit = {
             mark(sim, true);
           });
       },
+      analytic: { damage: (rank, ctx) => ({ magic: R_TOTAL_MULT * rBolt(rank, ctx.sheet) }), aoe: true, hits: R_BOLTS },
       describe(rank, sheet) {
         let total = 0;
         for (let i = 0; i < R_BOLTS; i++) total += rBoltMultiplier(i);
