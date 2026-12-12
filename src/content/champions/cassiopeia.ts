@@ -2,7 +2,6 @@
  * Cassiopeia — numbers from CommunityDragon game data (reference/kits/Cassiopeia.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { uptime } from '../../engine/analytic';
 import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
@@ -60,13 +59,18 @@ const poisoned = (sim: SimApi) => sim.state(cassState).steady || sim.target.hasD
 
 /**
  * Poisoned share of Twin Fang hits: in a combo, fangs landing within Noxious Blast's 3 s or
- * Miasma's cloud; in a rotation, the poison's uptime.
+ * Miasma's cloud; in a rotation, their coverage.
  */
 function poisonedShare(ctx: AnalyticContext, w: AnalyticWindow) {
-  if (!w.castTimes) return uptime((w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0), w, Q_DURATION);
+  const cloud = Math.max(W_TICK, Math.min(W_CLOUD, ctx.opt<number>('wSeconds')));
+  // A rotation: each source's coverage at its cast rate, overlapping independently.
+  if (!w.castTimes) {
+    const q = Math.min(1, ((w.castsBySlot.Q ?? 0) * Q_DURATION) / w.duration);
+    const m = Math.min(1, ((w.castsBySlot.W ?? 0) * cloud) / w.duration);
+    return 1 - (1 - q) * (1 - m);
+  }
   const fangs = (w.castTimes.E ?? []).map((t) => t + E_CAST + E_TRAVEL);
   const q = (w.castTimes.Q ?? []).map((t) => t + Q_CAST + Q_DELAY);
-  const cloud = Math.max(W_TICK, Math.min(W_CLOUD, ctx.opt<number>('wSeconds')));
   const wt = (w.castTimes.W ?? []).map((t) => t + W_CAST + W_TRAVEL);
   return fangs.length ? fangs.filter((t) => q.some((b) => t >= b && t <= b + Q_DURATION) || wt.some((b) => t >= b && t <= b + cloud)).length / fangs.length : 0;
 }
