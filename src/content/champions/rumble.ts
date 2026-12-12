@@ -2,7 +2,8 @@
  * Rumble — numbers from CommunityDragon game data (reference/kits/Rumble.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Rumble/*).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, byLevelGrowth, fmt, rankValue } from '../util';
 import { dot, hit, kitIcon, shield } from './shared';
 
@@ -131,10 +132,83 @@ function updateCharges(sim: SimApi) {
 
 const canCastBasic = (sim: SimApi) => !overheated(sim);
 
+/**
+ * Heat: in a combo it is followed along the timeline (20 per basic ability, Danger Zone from 50,
+ * Overheated for 4 s at 150). In a rotation a cycle is 8 casts from 0 Heat: 3 below Danger
+ * Zone, 5 in it, then 4 s Overheated.
+ */
+function heat(ctx: AnalyticContext, w: AnalyticWindow) {
+  const basics = ['Q', 'W', 'E'] as const;
+  if (!w.castTimes) {
+    const c = basics.reduce((a, s) => a + (w.castsBySlot[s] ?? 0), 0);
+    const cycle = c > 0 ? 8 / c + OVERHEAT_DURATION / 2 : Infinity;
+    return { dz: { Q: 5 / 8, W: 5 / 8, E: 5 / 8 }, overheated: c > 0 ? OVERHEAT_DURATION / cycle : 0 };
+  }
+  const ev: { t: number; s: 'Q' | 'W' | 'E' }[] = [];
+  for (const s of basics) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
+  ev.sort((a, b) => a.t - b.t);
+  let h = Math.min(OVERHEAT - 1, Math.max(0, ctx.opt<number>('startHeat')));
+  let last = 0;
+  let over = 0;
+  const dz = { Q: 0, W: 0, E: 0 };
+  const n = { Q: 0, W: 0, E: 0 };
+  for (const e of ev) {
+    if (e.t > last + HEAT_DECAY_AFTER) h = Math.max(0, h - HEAT_DECAY * (e.t - last - HEAT_DECAY_AFTER));
+    last = e.t;
+    n[e.s]++;
+    if (h >= DANGER_ZONE) dz[e.s]++;
+    h += HEAT_PER_CAST;
+    if (h >= OVERHEAT) {
+      over += Math.min(OVERHEAT_DURATION, w.duration - e.t);
+      h = 0;
+    }
+  }
+  const f = (s: 'Q' | 'W' | 'E') => dz[s] / Math.max(1, n[s]);
+  return { dz: { Q: f('Q'), W: f('W'), E: f('E') }, overheated: w.duration > 0 ? over / w.duration : 0 };
+}
+const qTicks = (ctx: AnalyticContext) => {
+  const inCone = Math.round(Math.min(3, Math.max(0, ctx.opt<number>('qSeconds'))) / Q_TICK);
+  return inCone > 0 ? inCone + Q_LINGER_TICKS : 0;
+};
+const rTicks = (ctx: AnalyticContext) => {
+  const stay = Math.min(4.5, Math.max(0, ctx.opt<number>('rSeconds')));
+  return stay > 0 ? Math.min(R_MAX_TICKS, Math.round((stay + R_LINGER) / R_TICK)) : 0;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Rumble',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Passive · Overheated', magic: heat(ctx, w).overheated * w.autos * (overheatFlat(ctx.sheet) + OVERHEAT_PCT * ctx.target.maxHealth), onHit: true },
+    ],
+    stats: (ctx, w) => {
+      const up = heat(ctx, w).overheated;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * overheatAS(ctx.level), kind: 'buff', source: 'Overheated' }] : [];
+    },
+    shred: (ctx, type, w) => {
+      const r = ctx.rank('E');
+      if (type !== 'magic' || r <= 0) return undefined;
+      const dz = heat(ctx, w).dz.E;
+      const per = (1 - dz) * rankValue(E_SHRED, r) + dz * rankValue(E_SHRED_DZ, r);
+      // In a combo, most of the damage (Flamespitter, The Equalizer) burns after the first harpoon.
+      const es = w.castTimes?.E;
+      if (es?.length) {
+        const from = es[0] + E_CAST;
+        let sum = 0;
+        let stacks = 0;
+        es.forEach((t, i) => {
+          const a = t + E_CAST;
+          stacks = i > 0 && a - es[i - 1] - E_CAST <= E_SHRED_DURATION ? Math.min(E_SHRED_MAX, stacks + 1) : 1;
+          sum += stacks * Math.max(0, Math.min(w.duration, a + E_SHRED_DURATION, (es[i + 1] ?? Infinity) + E_CAST) - a);
+        });
+        const span = Math.max(1e-9, w.duration - from);
+        return { pct: per * Math.min(E_SHRED_MAX, sum / span) };
+      }
+      return { pct: per * stacksOf(w.castsBySlot.E ?? 0, w, E_SHRED_DURATION, E_SHRED_MAX) };
+    },
+  },
   options: [
     {
       id: 'startHeat',
@@ -236,6 +310,17 @@ export const rumble: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const dz = heat(ctx, w).dz.Q;
+          const raw = (qTicks(ctx) * qTotal(rank, ctx.sheet, ctx.target.maxHealth)) / Q_TICKS;
+          return [
+            { source: 'Q · Flamespitter', magic: (1 - dz) * raw, aoe: true },
+            { source: 'Q · Flamespitter (Danger Zone)', magic: dz * DZ_MULT * raw, aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => qTicks(ctx),
+      },
       canCast: canCastBasic,
       cast(sim, rank) {
         const dz = castHeat(sim);
@@ -264,6 +349,11 @@ export const rumble: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       canCast: canCastBasic,
       cast(sim, rank) {
         shield(sim, 'Rumble', 'W', 'W · Scrap Shield', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -286,6 +376,17 @@ export const rumble: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: () => E_RECHARGE,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const dz = heat(ctx, w).dz.E;
+          return [
+            { source: 'E · Electro Harpoon', magic: (1 - dz) * eDamage(rank, ctx.sheet) },
+            { source: 'E · Electro Harpoon (Danger Zone)', magic: dz * DZ_MULT * eDamage(rank, ctx.sheet) },
+          ];
+        },
+        charges: E_CHARGES,
+        cc: 1,
+      },
       canCast: (sim) => canCastBasic(sim) && updateCharges(sim).charges > 0,
       cast(sim, rank) {
         // ENGINE-GAP: no ammo system; charges are tracked here (as Amumu Q).
@@ -321,6 +422,11 @@ export const rumble: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rTicks(ctx) * rTick(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => rTicks(ctx),
+      },
       cast(sim, rank) {
         const stay = Math.min(4.5, Math.max(0, sim.opt<number>(ID, 'rSeconds')));
         const ticks = stay > 0 ? Math.min(R_MAX_TICKS, Math.round((stay + R_LINGER) / R_TICK)) : 0;

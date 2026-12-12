@@ -2,7 +2,7 @@
  * Ryze — numbers from CommunityDragon game data (reference/kits/Ryze.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Ryze/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -71,10 +71,39 @@ function overload(sim: SimApi, rank: number) {
  */
 const st = simState((sim) => ({ mid: sim.t > 0 }));
 
+/** Rune Prison and Spell Flux casts per second: each resets Overload. */
+const resetRate = (ctx: AnalyticContext) => {
+  const haste = 100 / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+  const w = ctx.rank('W');
+  const e = ctx.rank('E');
+  return (w > 0 ? 1 / (rankValue(W_CD, w) * haste) : 0) + (e > 0 ? 1 / (rankValue(E_CD, e) * haste) : 0);
+};
+/** Share of Overload and Rune Prison casts that consume Flux (the last Spell Flux not yet consumed). */
+function fluxShares(w: AnalyticWindow) {
+  if (!w.castTimes) {
+    const q = w.castsBySlot.Q ?? 0;
+    return { Q: q > 0 ? Math.min(1, (w.castsBySlot.E ?? 0) / q) : 0, W: 0 };
+  }
+  const ev: { t: number; s: 'Q' | 'W' | 'E' }[] = [];
+  for (const s of ['E', 'Q', 'W'] as const) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
+  ev.sort((a, b) => a.t - b.t);
+  let fluxUntil = -1;
+  const hit = { Q: 0, W: 0 };
+  for (const e of ev) {
+    if (e.s === 'E') fluxUntil = e.t + E_CAST + FLUX_DURATION;
+    else if (e.t + Q_CAST <= fluxUntil && e.t >= 0) {
+      hit[e.s]++;
+      fluxUntil = -1;
+    }
+  }
+  return { Q: hit.Q / Math.max(1, w.castTimes.Q?.length ?? 0), W: hit.W / Math.max(1, w.castTimes.W?.length ?? 0) };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Ryze',
   kind: 'kit',
+  analytic: {},
   notes: [
     'The mana from Arcane Mastery does not feed back into AP from mana (Archangel’s Staff loop is resolved once).',
     'Overload hits at the end of its cast (no travel time).',
@@ -126,6 +155,22 @@ export const ryze: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const f = fluxShares(w).Q;
+          const d = qDamage(rank, ctx.sheet);
+          return [
+            { source: 'Q · Overload', magic: (1 - f) * d },
+            { source: 'Q · Overload (Flux)', magic: f * d * (1 + qFluxAmp(ctx.rank('R'))) },
+          ];
+        },
+        // Rune Prison and Spell Flux reset it; its own cooldown only runs out without a reset meanwhile.
+        charges: 3,
+        period: (_rank, ctx, cd) => {
+          const r = resetRate(ctx);
+          return 1 / (r + Math.exp(-r * cd) / cd);
+        },
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => overload(sim, rank));
       },
@@ -144,6 +189,7 @@ export const ryze: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), cc: 1, immobilize: 0 },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -166,6 +212,7 @@ export const ryze: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -187,6 +234,7 @@ export const ryze: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {
