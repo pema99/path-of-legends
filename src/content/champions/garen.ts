@@ -2,7 +2,8 @@
  * Garen — numbers from CommunityDragon game data (reference/kits/Garen.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -57,10 +58,23 @@ function startQCooldown(sim: SimApi, _castAt: number) {
   sim.restartCooldown('Q');
 }
 
+const eCritFactor = (s: StatSheet) => 1 + Math.min(1, s.total.critChance / 100) * (eCritDamage(s) - 1);
+const rHp = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const t = w.castTimes?.R?.[0];
+  return t !== undefined ? ctx.targetHpAt(t) : ctx.targetHp;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Garen',
   kind: 'kit',
+  analytic: {
+    // Judgment's armor shred after 6 spin hits (6 s).
+    shred: (ctx, type, w) =>
+      type === 'physical' && ctx.rank('E') > 0 && judgmentSpins(ctx.sheet) >= E_SHRED_HITS
+        ? { pct: E_SHRED * uptime(w.castsBySlot.E ?? 0, w, E_DURATION + E_SHRED_DURATION) }
+        : undefined,
+  },
   options: [
     {
       id: 'courageResists',
@@ -165,6 +179,12 @@ export const garen: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
+        resets: 1,
+        cc: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(qState);
         const castAt = sim.t;
@@ -202,6 +222,11 @@ export const garen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rankValue(W_SHIELD, rank) + W_SHIELD_HP * bonus(ctx.sheet, 'health'), inEhp: ctx.opt<string>('courageActive') === 'full' }],
+      },
       cast(sim, rank) {
         shield(sim, 'Garen', 'W', 'W · Courage', rankValue(W_SHIELD, rank) + W_SHIELD_HP * bonus(sim.sheet, 'health'), { inEhp: sim.opt<string>(ID, 'courageActive') === 'full' });
       },
@@ -223,6 +248,13 @@ export const garen: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       // No attacks while spinning; Q and W stay castable, R interrupts the spin (wiki).
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: judgmentSpins(ctx.sheet) * eSpin(rank, ctx.sheet) * (ctx.opt<boolean>('eNearest') ? 1 + E_NEAREST : 1) * eCritFactor(ctx.sheet) }),
+        hits: (_rank, ctx) => judgmentSpins(ctx.sheet),
+        aoe: true,
+        lockout: () => E_DURATION,
+        cycleExtra: () => E_DURATION,
+      },
       cast(sim, rank) {
         // Post-effect cooldown: the cooldown runs after the 3 s spin.
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_DURATION);
@@ -260,6 +292,7 @@ export const garen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ true: rankValue(R_BASE, rank) + rankValue(R_MISSING, rank) * (1 - rHp(ctx, w)) * ctx.target.maxHealth }) },
       cast(sim, rank) {
         // Demacian Justice interrupts Judgment: the remaining spins are lost and E's post-effect
         // cooldown starts now.

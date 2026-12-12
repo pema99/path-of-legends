@@ -10,7 +10,7 @@
  * possible at full Rage from Mini) transforms.
  */
 import { growthFactor } from '../../engine/stats';
-import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { formIcon, hit, kitIcon } from './shared';
 
@@ -171,10 +171,41 @@ function abilityHyper(sim: SimApi) {
   if (raw > 0) sim.deal(hyperHit(raw));
 }
 
+/**
+ * Gnar's forms in closed form. A rotation cycles: Mini Gnar builds 100 Rage (ticking, attacks and
+ * Boomerang Throw), transforms (Wallop or GNAR! right away), 15 s of Mega, then 15 s tired. A
+ * combo stays in its starting form (it lasts under 15 s).
+ */
+function megaShare(ctx: AnalyticContext, w?: AnalyticWindow) {
+  if (w?.fresh) return ctx.opt<string>('startForm') === 'mini' ? 0 : 1;
+  const amount = rageAmount(ctx.level);
+  // Before the window is known (cast rates), from the attack speed.
+  const attacks = w ? w.autos / w.duration : attacksPerSecond(ctx.sheet);
+  const q = w ? (w.castsBySlot.Q ?? 0) / w.duration : 0.1;
+  const rate = amount / 2 + RAGE_AA * amount * attacks + RAGE_Q * amount * q;
+  const build = 100 / Math.max(1e-9, rate);
+  return MEGA_DURATION / (MEGA_DURATION + TIRED_DURATION + build);
+}
+const megaCycle = (ctx: AnalyticContext) => MEGA_DURATION / Math.max(1e-9, megaShare(ctx));
+/** Hyper: every 3rd Mini Gnar hit (attacks, Boomerang Throw, Hop). */
+const hyperProcs = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const mini = 1 - megaShare(ctx, w);
+  const hits = mini * (w.autos + 2 * (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0));
+  return w.fresh ? Math.floor(hits / 3) : hits / 3;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Gnar',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Hyper', magic: hyperProcs(ctx, w) * hyperDamage(ctx.rank('W'), ctx.sheet, ctx.target.maxHealth) }] : {}),
+    // Mega Gnar's stats for its share of the time.
+    stats: (ctx, w) => {
+      const k = megaShare(ctx, w);
+      return k > 0 ? megaMods(ctx.level).map((m) => ({ ...m, value: (m.value as number) * k })) : [];
+    },
+  },
   options: [
     {
       id: 'startForm',
@@ -302,6 +333,19 @@ export const gnar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_r, _s, sim) => (formOf(sim) === 'mega' ? BQ_CAST : MQ_CAST),
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const k = megaShare(ctx, w);
+          return [
+            { source: 'Q · Boomerang Throw', physical: (1 - k) * boomerang(rank, ctx.sheet) * (1 + (ctx.opt<boolean>('qReturn') ? MQ_RETURN : 0)) },
+            { source: 'Q · Boulder Toss', physical: k * boulder(rank, ctx.sheet) },
+          ];
+        },
+        aoe: true,
+        cc: 1,
+        // Catching the boomerang refunds 40% of the cooldown (picking up the boulder, 70%).
+        period: (_rank, ctx, cd) => (ctx.opt<boolean>('qRefund') ? cd * (1 - 0.5 * (MQ_REFUND + BQ_REFUND)) : cd),
+      },
       cast(sim, rank) {
         const st = sim.state(gnarState);
         const refund = sim.opt<boolean>(ID, 'qRefund');
@@ -353,6 +397,14 @@ export const gnar: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => WALLOP_CD,
       lockout: () => WALLOP_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wallop(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        // Mega Gnar only: its cooldown during each 15 s of Mega.
+        period: (_rank, ctx, cd) => cd / Math.max(1e-9, megaShare(ctx)),
+      },
       canCast: (sim) => formOf(sim) === 'mega',
       cast(sim, rank) {
         toMega(sim, sim.state(gnarState));
@@ -384,6 +436,17 @@ export const gnar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_TRAVEL,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const k = megaShare(ctx, w);
+          return [
+            { source: 'E · Hop', physical: (1 - k) * hop(rank, ctx.sheet) },
+            { source: 'E · Crunch', physical: k * crunch(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        dash: 1,
+        cc: 1,
+      },
       cast(sim, rank) {
         const st = sim.state(gnarState);
         sim.dash();
@@ -430,6 +493,14 @@ export const gnar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: gnarR(rank, ctx.sheet, megaStat(MEGA_AD, ctx.level)) * (ctx.opt<boolean>('rWall') ? R_WALL : 1) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        // Mega Gnar only: at most once per Mega cycle.
+        period: (_rank, ctx, cd) => Math.max(cd, megaCycle(ctx)),
+      },
       canCast: (sim) => formOf(sim) === 'mega',
       cast(sim, rank) {
         toMega(sim, sim.state(gnarState));

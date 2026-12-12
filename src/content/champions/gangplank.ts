@@ -2,7 +2,8 @@
  * Gangplank — numbers from CommunityDragon game data (reference/kits/Gangplank.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, procs } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon, missingHealth } from './shared';
 
@@ -89,10 +90,27 @@ function explode(sim: SimApi, triggerRaw: number, viaParrrley: boolean) {
   sim.applyCC('slow', 2);
 }
 
+/** A keg's 40% armor penetration on the hit that explodes it, as a damage factor. */
+const kegPen = (ctx: AnalyticContext) => {
+  const armor = Math.max(0, ctx.target.armor);
+  return (100 + armor) / (100 + armor * (1 - E_ARMOR_PEN));
+};
+/** Kegs: one per charge recharge; each explodes with the next Parrrley (or attack). */
+const kegs = (w: AnalyticWindow) => w.castsBySlot.E ?? 0;
+const qCrit = (ctx: AnalyticContext, rank: number) => qDamage(rank, ctx.sheet) * critFactor(ctx.sheet);
+
 const effect: Effect = {
   id: ID,
   name: 'Gangplank',
   kind: 'kit',
+  analytic: {
+    // Trial by Fire: on an attack every 15 s, reset by each keg explosion (attacks exploding a keg don't burn).
+    damage: (ctx, w) => {
+      const byAttack = Math.max(0, kegs(w) - (w.castsBySlot.Q ?? 0));
+      const burns = Math.min(Math.max(0, w.autos - byAttack), Math.max(procs(w.autos, w, P_CD), kegs(w)));
+      return [{ source: 'P · Trial by Fire', true: burns * burnTotal(ctx.sheet) }];
+    },
+  },
   options: [
     {
       id: 'rWaves',
@@ -182,6 +200,7 @@ export const gangplank: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qCrit(ctx, rank) }), attacks: 1 },
       cast(sim, rank) {
         // Parrrley is aimed at a waiting keg when there is one: it's claimed now, so an attack
         // landing before the shot doesn't detonate it.
@@ -208,6 +227,13 @@ export const gangplank: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue([22, 20, 18, 16, 14], rank),
       lockout: () => 0.25,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: [45, 70, 95, 120, 145][rank - 1] + 0.9 * ctx.sheet.total.ap + 0.13 * Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health },
+        ],
+      },
       cast(sim, rank) {
         heal(sim, 'Gangplank', 'W', 'W · Remove Scurvy', [45, 70, 95, 120, 145][rank - 1] + 0.9 * sim.sheet.total.ap + 0.13 * missingHealth(sim));
       },
@@ -227,6 +253,18 @@ export const gangplank: ChampionKit = {
       noHaste: true,
       cooldown: () => E_BETWEEN,
       lockout: () => E_CAST,
+      analytic: {
+        // The explosion's bonus, and its armor penetration on the Parrrley exploding it.
+        damage: (rank, ctx) => {
+          const trigger = ctx.rank('Q') > 0 ? qCrit(ctx, ctx.rank('Q')) : ctx.sheet.total.ad * critFactor(ctx.sheet);
+          const bonusRaw = rankValue(E_CHAMPION_BONUS, rank);
+          return { physical: bonusRaw * kegPen(ctx) + trigger * (kegPen(ctx) - 1) };
+        },
+        aoe: true,
+        cc: 1,
+        charges: 3,
+        period: (rank, ctx) => (rankValue(E_RECHARGE, rank) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste),
+      },
       canCast(sim) {
         const s = sim.state(st);
         return s.charges > 0 && !s.keg;
@@ -264,6 +302,19 @@ export const gangplank: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const total = ctx.opt<boolean>('fireAtWill') ? R_WAVES_FAW : R_WAVES;
+          const waves = Math.min(total, Math.max(0, Math.round(ctx.opt<number>('rWaves'))));
+          return [
+            { source: 'R · Cannon Barrage', magic: waves * rWave(rank, ctx.sheet) },
+            { source: 'R · Death’s Daughter', true: ctx.opt<boolean>('deathsDaughter') ? rDD(rank, ctx.sheet) : 0 },
+          ];
+        },
+        aoe: true,
+        hits: R_WAVES,
+        cc: 1,
+      },
       cast(sim, rank) {
         const faw = sim.opt<boolean>(ID, 'fireAtWill');
         const total = faw ? R_WAVES_FAW : R_WAVES;

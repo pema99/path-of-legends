@@ -2,7 +2,8 @@
  * Galio — numbers from CommunityDragon game data (reference/kits/Galio.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, procs } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -61,10 +62,26 @@ function smashRefund(sim: SimApi) {
   s.readyAt = Math.max(sim.t, s.readyAt - P_REFUND);
 }
 
+/** Colossal Smash: every 5 s, 3 s sooner per ability hit (about half of it used: it can't go below ready). */
+const smashes = (w: AnalyticWindow) => {
+  const rate = w.casts / Math.max(1e-9, w.duration);
+  return procs(w.autos, w, P_CD / (1 + 0.5 * P_REFUND * rate));
+};
+const wCharge = (ctx: AnalyticContext) => Math.min(W_FULL_CHARGE, Math.max(0, Number(ctx.opt<string>('wCharge'))));
+const wShieldOf = (ctx: AnalyticContext) => rankValue(W_SHIELD, Math.max(1, ctx.rank('W'))) * ctx.sheet.total.health;
+
 const effect: Effect = {
   id: ID,
   name: 'Galio',
   kind: 'kit',
+  analytic: {
+    // Smash attacks replace an attack's damage with magic damage.
+    autoAttack: (ctx, w) => {
+      const n = w.autos > 0 ? smashes(w) / w.autos : 0;
+      return { physical: (1 - n) * ctx.sheet.total.ad * critFactor(ctx.sheet), magic: n * smashDamage(ctx.sheet) };
+    },
+    restore: (ctx, w) => (ctx.rank('W') > 0 && w.fresh ? [{ type: 'shield', source: 'W · Shield of Durand (passive)', amount: wShieldOf(ctx), inEhp: ctx.opt<boolean>('wShield') }] : []),
+  },
   options: [
     {
       id: 'tornadoTicks',
@@ -171,6 +188,14 @@ export const galio: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Winds of War', magic: qBlast(rank, ctx.sheet) },
+          { source: 'Q · Tornado', magic: Math.min(Q_TICKS, Math.max(0, Math.round(ctx.opt<number>('tornadoTicks')))) * qTickPct(ctx.sheet) * ctx.target.maxHealth },
+        ],
+        aoe: true,
+        hits: 1 + Q_TICKS,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -204,6 +229,13 @@ export const galio: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? Number(sim.opt<string>(ID, 'wCharge')) : W_FULL_CHARGE) + W_RELEASE_LOCK,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wMin(rank, ctx.sheet) * (1 + (2 * wCharge(ctx)) / W_FULL_CHARGE) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        lockout: (_rank, ctx) => wCharge(ctx) + W_RELEASE_LOCK,
+      },
       cast(sim, rank) {
         const charge = Math.min(W_FULL_CHARGE, Math.max(0, Number(sim.opt<string>(ID, 'wCharge'))));
         const f = charge / W_FULL_CHARGE;
@@ -233,6 +265,7 @@ export const galio: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST + E_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => sim.dash());
         sim.schedule(E_CAST + E_DASH, () => {
@@ -256,6 +289,20 @@ export const galio: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CHANNEL,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        restore: (_rank, ctx) =>
+          ctx.rank('W') > 0
+            ? [
+                { type: 'shield', amount: wShieldOf(ctx), inEhp: ctx.opt<boolean>('wShield') },
+                { type: 'shield', amount: wShieldOf(ctx), ally: true },
+              ]
+            : [],
+      },
       cast(sim, rank) {
         const wRank = sim.rank('W');
         if (wRank > 0) {

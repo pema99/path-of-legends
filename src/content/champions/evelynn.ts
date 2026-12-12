@@ -299,7 +299,7 @@ export const evelynn: ChampionKit = {
       analytic: {
         damage: (rank, ctx, w) => {
           const t = w.castTimes?.R;
-          const below = t?.length ? (ctx.targetHpAt(t[0] + R_CAST) < R_EXECUTE ? 1 : 0) : ctx.targetBelow(R_EXECUTE);
+          const below = t?.length ? (ctx.targetHpAt(t[0]) < R_EXECUTE ? 1 : 0) : ctx.targetBelow(R_EXECUTE);
           return { magic: rDamage(rank, ctx.sheet) * (1 + (R_EXECUTE_MULT - 1) * below) };
         },
         aoe: true,

@@ -135,7 +135,7 @@ export const drMundo: ChampionKit = {
         // A share of the target's current health: in a combo, at each throw.
         damage: (rank, ctx, w) => {
           const times = w.castTimes?.Q;
-          const hp = times?.length ? times.reduce((a, t) => a + qDamage(rank, ctx.targetHpAt(t + Q_CAST) * ctx.target.maxHealth), 0) / times.length : qDamage(rank, ctx.targetHp * ctx.target.maxHealth);
+          const hp = times?.length ? times.reduce((a, t) => a + qDamage(rank, ctx.targetHpAt(t) * ctx.target.maxHealth), 0) / times.length : qDamage(rank, ctx.targetHp * ctx.target.maxHealth);
           return { magic: hp };
         },
         cc: 1,

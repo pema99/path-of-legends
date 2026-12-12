@@ -236,15 +236,36 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
   const first = evaluateOnce(cfg, mode);
   if ('dps' in mode || !(first.total > 0)) return first;
   const start = cfg.target.startHealthPct;
-  const end = cfg.target.undying ? Math.max(1 / cfg.target.maxHealth, start - first.total / cfg.target.maxHealth) : Math.max(0, start - first.total / cfg.target.maxHealth);
-  return evaluateOnce(cfg, mode, { start, end, duration: first.window.duration });
+  const max = cfg.target.maxHealth;
+  const floor = cfg.target.undying ? 1 / max : 0;
+  const end = Math.max(floor, start - first.total / max);
+  // When each row's damage lands: an ability's at its casts, attacks at theirs, the rest spread
+  // over the combo.
+  const w = first.window;
+  const hits: [number, number][] = [];
+  let spread = 0;
+  for (const r of first.breakdown) {
+    if (r.type === 'heal' || r.type === 'shield' || r.nearby) continue;
+    const times = r.source === 'Basic Attack' ? w.autoTimes : r.slot && r.slot !== 'P' ? w.castTimes?.[r.slot as AbilitySlot] : undefined;
+    if (times?.length) for (const t of times) hits.push([t + 0.25, r.total / times.length]);
+    else spread += r.total;
+  }
+  hits.sort((a, b) => a[0] - b[0]);
+  const at = (t: number) => {
+    let dealt = w.duration > 0 ? (spread * Math.min(1, Math.max(0, t / w.duration))) : 0;
+    for (const [ht, d] of hits) if (ht <= t) dealt += d;
+    return Math.max(floor, start - dealt / max);
+  };
+  return evaluateOnce(cfg, mode, { start, end, duration: w.duration, at });
 }
 
-/** The target's health over a combo: falling linearly from `start` to `end` (fractions of max). */
+/** The target's health over a combo, from `start` to `end` (fractions of max). */
 interface HealthPath {
   start: number;
   end: number;
   duration: number;
+  /** Health at a time into the combo. */
+  at(t: number): number;
 }
 
 function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }, hp?: HealthPath): AnalyticResult {
@@ -467,7 +488,7 @@ function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolea
     // DPS: the target respawns (health cycles from full to 0) unless frozen; combos start at the set health.
     targetHp: respawn ? 0.5 : (start + end) / 2,
     targetHpEnd: respawn ? 0.5 : end,
-    targetHpAt: (t) => (respawn ? 0.5 : hp && hp.duration > 0 ? start + (end - start) * Math.min(1, Math.max(0, t / hp.duration)) : start),
+    targetHpAt: (t) => (respawn ? 0.5 : hp ? hp.at(t) : start),
     // Health falls linearly from start to end: the share of the way spent below f.
     targetBelow: (f) => (respawn ? f : start <= f ? 1 : end >= f ? 0 : (f - end) / (start - end)),
     dealt: 0,
