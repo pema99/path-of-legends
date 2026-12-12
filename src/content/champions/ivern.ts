@@ -2,7 +2,7 @@
  * Ivern — numbers from CommunityDragon game data (reference/kits/Ivern.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -80,10 +80,29 @@ function summonDaisy(sim: SimApi, rank: number) {
   sim.schedule(interval, attack, 'dot');
 }
 
+/** Attacks in the brush: always, never, or after casting Brushmaker (45 s, recast every 20 s). */
+const brushShare = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const mode = ctx.opt<string>('brush');
+  if (mode === 'always') return 1;
+  if (mode === 'never') return 0;
+  return w.used.has('W') ? 1 : 0;
+};
+/** Daisy on the target for the chosen time: attacks, and a Smash after every 3 (3 s cooldown, 0.625 s charge). */
+function daisy(rank: number, ctx: AnalyticContext) {
+  const T = Math.max(0, ctx.opt<number>('daisyDuration'));
+  const interval = 1 / daisyAS(rank);
+  const cycle = Math.max(SMASH_HITS * interval, SMASH_CD) + SMASH_CHARGE;
+  const smashes = Math.floor(T / cycle + 1e-9);
+  return { attacks: Math.floor((T - smashes * SMASH_CHARGE) / interval + 1e-9), smashes };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Ivern',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Brushmaker', magic: w.attacks * brushShare(ctx, w) * wBolt(ctx.rank('W'), ctx.sheet), onHit: true }] : {}),
+  },
   options: [
     {
       id: 'brush',
@@ -159,6 +178,7 @@ export const ivern: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -180,6 +200,7 @@ export const ivern: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_RECHARGE,
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       // Only worth casting when Ivern isn't already in his brush.
       canCast: (sim) => sim.opt<string>(ID, 'brush') === 'cast' && sim.t > sim.state(st).brushUntil,
       cast(sim) {
@@ -199,6 +220,12 @@ export const ivern: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), ally: true }],
+      },
       cast(sim, rank) {
         shield(sim, 'Ivern', 'E', 'E · Triggerseed', eShield(rank, sim.sheet), { ally: true });
         sim.schedule(E_DELAY, () => {
@@ -223,6 +250,19 @@ export const ivern: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const d = daisy(rank, ctx);
+          return [
+            { source: 'R · Daisy attacks', physical: d.attacks * daisyAttack(rank, ctx.sheet), aoe: true },
+            { source: 'R · Daisy Smash', magic: d.smashes * daisySmash(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (rank, ctx) => daisy(rank, ctx).attacks + daisy(rank, ctx).smashes,
+        attacks: (rank, ctx) => daisy(rank, ctx).attacks,
+        cc: 2,
+        immobilize: 2,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => summonDaisy(sim, rank));
       },

@@ -2,7 +2,8 @@
  * Jax — numbers from CommunityDragon game data (reference/kits/Jax.json, 16.24), mechanics
  * from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -92,10 +93,26 @@ function detonate(sim: SimApi, rank: number) {
   sim.applyCC('stun', E_STUN);
 }
 
+/** Grandmaster-at-Arms: every 3rd attack, every 2nd during the ultimate (8 s). */
+const rProcs = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (ctx.rank('R') <= 0) return 0;
+  const up = uptime(w.castsBySlot.R ?? 0, w, R_CAST + R_DURATION);
+  const n = w.autos * ((1 - up) / 3 + up / 2);
+  return w.fresh ? Math.floor(n) : n;
+};
+const dodgesOf = (ctx: AnalyticContext) => Number(ctx.opt<number>('eDodges'));
+
 const effect: Effect = {
   id: ID,
   name: 'Jax',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'R · Grandmaster-at-Arms', magic: rProcs(ctx, w) * rPassive(Math.max(1, ctx.rank('R')), ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      const n = stacksOf(w.autos, w, P_DURATION, P_MAX_STACKS);
+      return n > 0 ? [{ stat: 'attackSpeed', op: 'add', value: n * passiveAsPerStack(ctx.level), kind: 'kit', source: 'Relentless Assault' }] : [];
+    },
+  },
   options: [
     {
       id: 'eDodges',
@@ -187,6 +204,7 @@ export const jax: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_LEAP,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_LEAP, () => {
@@ -210,6 +228,11 @@ export const jax: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -241,6 +264,13 @@ export const jax: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet, ctx.target.maxHealth, dodgesOf(ctx)) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: () => E_MIN_RECAST,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.eId;
@@ -282,6 +312,7 @@ export const jax: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rSwing(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

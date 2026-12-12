@@ -12,7 +12,8 @@
  * Transform has a single rank; its values step up at levels 6/11/16 (game data
  * `levelBreakpoints`), so it is modeled as rank 1 from level 1, free, scaling with level.
  */
-import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, type AbilityDef, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, formIcon, hit, kitIcon } from './shared';
 
@@ -375,3 +376,57 @@ export const jayce: ChampionKit = {
     },
   },
 };
+
+// Closed forms (Analytical): switching forms (R in use), each use of Q/W/E is one cast per form,
+// each at its own cooldown; a combo presses them once per form.
+const switching = (_ctx: AnalyticContext, w: AnalyticWindow) => w.used.has('R');
+const inForm = (ctx: AnalyticContext, w: AnalyticWindow, form: Form) =>
+  switching(ctx, w) ? 1 : (ctx.opt<string>('startForm') === 'hammer' ? 'hammer' : 'cannon') === form ? 1 : 0;
+/** Each form's spells come once per stay in it: a cycle of two transforms at the least. */
+const formCycle = (ctx: AnalyticContext, cd: number) =>
+  Math.max(cd, (2 * R_CD * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste));
+const gated = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.opt<boolean>('gateQ') && inForm(ctx, w, 'cannon') && ctx.rank('E') > 0 ? CQ_GATE_MULT : 1);
+jayce.effect.analytic = {
+  // Each transform empowers the next attack: into the hammer, bonus magic damage; into the cannon, armor shred for 5 s.
+  damage: (ctx, w) => {
+    const r = w.castsBySlot.R ?? 0;
+    return [{ source: 'R · Mercury Hammer empowered attack', magic: Math.min(w.autos, r / 2) * hammerAttackBonus(ctx.sheet), onHit: true }];
+  },
+  shred: (ctx, type, w) =>
+    type === 'physical' && switching(ctx, w) ? { pct: R_CANNON_SHRED[tier(ctx.level)] * uptime((w.castsBySlot.R ?? 0) / 2, w, R_SHRED_DURATION) } : undefined,
+  // Hyper Charge's three attacks are a combo's next three; in a rotation, at +360% attack speed, they take about one attack's time.
+  adjust: (ctx, w) => {
+    const n = (w.castsBySlot.W ?? 0) * inForm(ctx, w, 'cannon') * (w.fresh ? CW_ATTACKS : 1);
+    w.autos = Math.max(0, w.autos - n);
+  },
+};
+jayce.abilities.Q.analytic = {
+  damage: (rank, ctx, w) => [
+    { source: 'Q · To the Skies!', physical: inForm(ctx, w, 'hammer') * hqDamage(rank, ctx.sheet), aoe: true },
+    { source: 'Q · Shock Blast', physical: inForm(ctx, w, 'cannon') * cqDamage(rank, ctx.sheet) * gated(ctx, w), aoe: true },
+  ],
+  hits: 2,
+  presses: 2,
+  period: (_rank, ctx, cd) => formCycle(ctx, cd),
+  cc: 1,
+  dash: 1,
+};
+jayce.abilities.W.analytic = {
+  damage: (rank, ctx, w) => [
+    { source: 'W · Lightning Field', magic: inForm(ctx, w, 'hammer') * hwDamage(rank, ctx.sheet), aoe: true },
+    // Three fast attacks at 70–110% damage.
+    { source: 'W · Hyper Charge attack', physical: inForm(ctx, w, 'cannon') * CW_ATTACKS * rankValue(CW_PCT, rank) * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true, onHit: true },
+  ],
+  hits: HW_TICKS,
+  attacks: CW_ATTACKS,
+  presses: 2,
+  period: (_rank, ctx, cd) => formCycle(ctx, cd),
+};
+jayce.abilities.E.analytic = {
+  damage: (rank, ctx, w) => [{ source: 'E · Thundering Blow', magic: inForm(ctx, w, 'hammer') * heDamage(rank, ctx.sheet, ctx.target.maxHealth) }],
+  presses: 2,
+  period: (_rank, ctx, cd) => formCycle(ctx, cd),
+  cc: 1,
+  immobilize: 1,
+};
+jayce.abilities.R.analytic = { damage: () => ({}), hits: 0 };

@@ -2,7 +2,8 @@
  * Janna — numbers from CommunityDragon game data (reference/kits/Janna.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -45,10 +46,21 @@ const eAD = (rank: number, s: StatSheet) => rankValue(E_AD, rank) + 0.1 * s.tota
 
 const qCharge = (sim: SimApi) => Math.min(Q_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'qCharge')));
 
+const chargeOf = (ctx: AnalyticContext) => Math.min(Q_MAX_CHARGE, Math.max(0, ctx.opt<number>('qCharge')));
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+
 const effect: Effect = {
   id: ID,
   name: 'Janna',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Tailwind', magic: w.autos * tailwind(ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 && ctx.opt<boolean>('eSelf') ? uptime(w.castsBySlot.E ?? 0, w, E_DURATION) : 0;
+      return up > 0 ? [{ stat: 'ad', op: 'add', value: up * eAD(r, ctx.sheet), kind: 'buff', source: 'Eye of the Storm' }] : [];
+    },
+  },
   options: [
     {
       id: 'qCharge',
@@ -126,6 +138,14 @@ export const janna: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: (_rank, _sheet, sim) => (sim ? qCharge(sim) : 0),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet, chargeOf(ctx)) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        lockout: (_rank, ctx) => chargeOf(ctx),
+        cycleExtra: (_rank, ctx) => chargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = qCharge(sim);
         // The cooldown starts on release.
@@ -151,6 +171,7 @@ export const janna: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -173,6 +194,17 @@ export const janna: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), ally: !ctx.opt<boolean>('eSelf') }],
+        // Howling Gale and Zephyr hits refund 20% of its cooldown each.
+        period: (_rank, ctx, cd) => {
+          const q = ctx.rank('Q') > 0 ? 1 / (haste(ctx, Q_CD) + chargeOf(ctx)) : 0;
+          const w = ctx.rank('W') > 0 ? 1 / haste(ctx, rankValue(W_CD, ctx.rank('W'))) : 0;
+          return cd / (1 + E_CC_REFUND * cd * (q + w));
+        },
+      },
       cast(sim, rank) {
         const self = sim.opt<boolean>(ID, 'eSelf');
         shield(sim, 'Janna', 'E', 'E · Eye of the Storm', eShield(rank, sim.sheet), { ally: !self });
@@ -192,6 +224,15 @@ export const janna: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        lockout: () => 3,
+        restore: (rank, ctx) => {
+          const total = 3 * ([100, 150, 200][rank - 1] + 0.5 * ctx.sheet.total.ap);
+          return [{ type: 'heal', amount: total }, { type: 'heal', amount: total, ally: true }];
+        },
+      },
       cast(sim, rank) {
         sim.blockAttacks(3);
         const perTick = () => ([100, 150, 200][rank - 1] + 0.5 * sim.sheet.total.ap) / 2;

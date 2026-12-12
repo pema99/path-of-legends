@@ -2,7 +2,8 @@
  * Jarvan IV — numbers from CommunityDragon game data (reference/kits/JarvanIV.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { attackProcs, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -55,10 +56,24 @@ const wShield = (rank: number, sheet: StatSheet, champs: number) =>
 /** The Demacian Standard currently planted (Dragon Strike pulls Jarvan to it). */
 const flagState = simState(() => ({ until: -1 }));
 
+const flagUp = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.rank('E') > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_TRAVEL + E_FLAG) : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Jarvan IV',
   kind: 'kit',
+  analytic: {
+    // Martial Cadence: once per target every 6–3 s.
+    damage: (ctx, w) => [
+      { source: 'Passive · Martial Cadence', physical: attackProcs(w, cadenceCooldown(ctx.level)) * Math.max(P_MIN, P_PCT * ctx.targetHp * ctx.target.maxHealth), onHit: true },
+    ],
+    shred: (ctx, type, w) =>
+      type === 'physical' && ctx.rank('Q') > 0 ? { pct: rankValue(Q_SHRED, ctx.rank('Q')) * uptime(w.castsBySlot.Q ?? 0, w, Q_SHRED_DURATION) } : undefined,
+    stats: (ctx, w) => {
+      const up = ctx.opt<boolean>('flagAura') ? flagUp(ctx, w) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, ctx.rank('E')) * up, kind: 'buff', source: 'Demacian Standard aura' }] : [];
+    },
+  },
   options: [
     {
       id: 'flagAura',
@@ -144,6 +159,7 @@ export const jarvanIV: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -172,6 +188,11 @@ export const jarvanIV: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 9,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet, 1), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'JarvanIV', 'W', 'W · Golden Aegis', wShield(rank, sim.sheet, 1), { inEhp: sim.opt<boolean>(ID, 'wShield') });
       },
@@ -189,6 +210,7 @@ export const jarvanIV: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.state(flagState).until = sim.t + E_TRAVEL + E_FLAG;
         sim.schedule(E_TRAVEL, () => {
@@ -219,6 +241,7 @@ export const jarvanIV: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LEAP,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), aoe: true, dash: 1, cycleExtra: () => R_LEAP + R_ARENA },
       cast(sim, rank) {
         sim.dash();
         sim.setCooldownRemaining('R', sim.cooldownRemaining('R') + R_LEAP + R_ARENA); // post-effect
