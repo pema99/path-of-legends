@@ -2,7 +2,7 @@
  * Thresh — values from CommunityDragon thresh.bin.json (reference/kits/Thresh.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type OptionValue, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type OptionValue, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -45,10 +45,30 @@ const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + s.tota
 /** When Flay's charge last reset (an attack landed). */
 const flayState = simState((sim) => ({ lastAttack: sim.opt<boolean>(ID, 'flayCharged') ? -Infinity : sim.t }));
 
+/** Flay's charge per attack: the time since the previous one over 10 s. */
+function flayCharge(ctx: AnalyticContext, w: AnalyticWindow) {
+  const ts = w.autoTimes;
+  if (!ts) return w.autos > 0 ? Math.min(1, w.duration / w.autos / E_FULL_CHARGE) : 0;
+  if (!ts.length) return 0;
+  let prev = ctx.opt<boolean>('flayCharged') ? -Infinity : 0;
+  let sum = 0;
+  for (const t of ts) {
+    sum += Math.min(1, (t - prev) / E_FULL_CHARGE);
+    prev = t;
+  }
+  return sum / ts.length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Thresh',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('E');
+      return r > 0 ? [{ source: 'E · Flay empowered attack', magic: w.autos * flayDamage(r, ctx.sheet, flayCharge(ctx, w)), onHit: true }] : [];
+    },
+  },
   assumptions: ['gameMinute'],
   options: [
     {
@@ -163,6 +183,14 @@ export const thresh: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        // A hit takes 2 s off it.
+        period: (_rank, _ctx, cd) => Math.max(Q_CAST, cd - Q_HIT_REFUND),
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -188,6 +216,17 @@ export const thresh: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const amount = wShield(rank, soulsOf(ctx.sheet));
+          return [
+            { type: 'shield', amount, inEhp: ctx.opt<boolean>('lanternShield') },
+            { type: 'shield', amount, ally: true },
+          ];
+        },
+      },
       cast(sim, rank) {
         const amount = wShield(rank, soulsOf(sim.sheet));
         shield(sim, 'Thresh', 'W', 'W · Dark Passage', amount, { inEhp: sim.opt<boolean>(ID, 'lanternShield') });
@@ -208,6 +247,7 @@ export const thresh: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         if (!sim.target.targetable) return;
         sim.deal(hit(ID, 'E', 'E · Flay', 'magic', eDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -231,6 +271,7 @@ export const thresh: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

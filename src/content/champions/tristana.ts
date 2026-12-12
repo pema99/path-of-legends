@@ -2,7 +2,8 @@
  * Tristana — numbers from CommunityDragon game data (reference/kits/Tristana.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -66,10 +67,36 @@ function addStack(sim: SimApi) {
   if (s.stacks >= E_STACKS) sim.schedule(0, () => detonate(sim));
 }
 
+/** Explosive Charge stacks at detonation: attacks, Rocket Jump and Buster Shot within 4 s (it bursts at 4). */
+function chargeStacks(ctx: AnalyticContext, w: AnalyticWindow) {
+  const es = w.castTimes?.E;
+  if (!es) return Math.min(E_STACKS, attacksPerSecond(ctx.sheet) * E_DURATION);
+  if (!es.length) return 0;
+  const hits = [
+    ...(w.autoTimes ?? []),
+    ...(w.castTimes?.W ?? []).map((t) => t + W_TIME),
+    ...(w.castTimes?.R ?? []).map((t) => t + R_CAST + R_TRAVEL),
+  ];
+  let sum = 0;
+  es.forEach((t, i) => {
+    const from = t + E_CAST + E_TRAVEL;
+    const to = Math.min(from + E_DURATION, (es[i + 1] ?? Infinity) + E_CAST + E_TRAVEL);
+    sum += Math.min(E_STACKS, hits.filter((h) => h > from && h <= to).length);
+  });
+  return sum / es.length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Tristana',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const r = ctx.rank('Q');
+      const up = r > 0 ? uptime(w.castsBySlot.Q ?? 0, w, Q_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(Q_AS, r), kind: 'buff', source: 'Rapid Fire' }] : [];
+    },
+  },
   notes: ['Rocket Jump lands 0.75 s after the cast.'],
   hooks: {
     onAttack(sim, h) {
@@ -101,6 +128,7 @@ export const tristana: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(Q_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(Q_AS, rank), kind: 'buff', source: 'Rapid Fire' }], Q_DURATION);
       },
@@ -118,6 +146,7 @@ export const tristana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_TIME,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(W_TIME, () => {
           sim.dash();
@@ -142,6 +171,7 @@ export const tristana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ physical: eDamage(rank, ctx.sheet) * (1 + E_PER_STACK * chargeStacks(ctx, w)) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -171,6 +201,7 @@ export const tristana: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

@@ -2,7 +2,8 @@
  * Taric — numbers from CommunityDragon game data (reference/kits/Taric.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -49,10 +50,74 @@ function empower(sim: SimApi) {
   sim.setBuff(BRAVADO_BUFF, [{ stat: 'attackSpeed', op: 'add', value: BRAVADO_AS, kind: 'buff', source: 'Bravado' }], BRAVADO_DURATION);
 }
 
+/**
+ * Bravado: each cast empowers the next two attacks (5 s). Along a combo: the empowered attacks,
+ * and Starlight's Touch charges spent per cast (one per empowered attack, up to its rank).
+ */
+function bravado(ctx: AnalyticContext, w: AnalyticWindow) {
+  const maxCharges = Math.max(1, ctx.rank('Q'));
+  if (!w.presses) {
+    const emp = Math.min(w.autos, BRAVADO_ATTACKS * w.casts);
+    const q = w.castsBySlot.Q ?? 0;
+    return { emp, charges: q > 0 ? Math.min(maxCharges, (emp + w.duration / Q_RECHARGE) / q) : 0 };
+  }
+  let left = 0;
+  let until = -1;
+  let charges = maxCharges;
+  let emp = 0;
+  let spent = 0;
+  let qs = 0;
+  for (const p of w.presses) {
+    if (p.a === 'AA') {
+      if (left > 0 && p.t <= until) {
+        emp++;
+        left--;
+        until = p.t + BRAVADO_DURATION;
+        charges = Math.min(maxCharges, charges + 1);
+      }
+      continue;
+    }
+    if (p.a === 'Q') {
+      spent += charges;
+      charges = 0;
+      qs++;
+    }
+    left = until >= p.t && left > 0 ? Math.min(BRAVADO_ATTACKS, left + 1) : BRAVADO_ATTACKS;
+    until = p.t + BRAVADO_DURATION;
+  }
+  return { emp, charges: qs ? spent / qs : 0 };
+}
+/** Basic ability casts per second at their cooldowns (before Bravado's reduction). */
+const baseCasts = (ctx: AnalyticContext) => {
+  const haste = 100 / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+  const e = ctx.rank('E') > 0 ? 1 / (rankValue(E_CD, ctx.rank('E')) * haste) : 0;
+  const w = ctx.rank('W') > 0 ? 1 / (W_CD * haste) : 0;
+  const q = ctx.rank('Q') > 0 ? 1 / (Q_CD * haste) : 0;
+  return e + w + q;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Taric',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Bravado', magic: bravado(ctx, w).emp * bravadoDamage(ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      // Recast before its two attacks are spent, it stays up.
+      const lasts = Math.min(BRAVADO_DURATION, BRAVADO_ATTACKS / attacksPerSecond(ctx.sheet));
+      const up = w.fresh ? uptime(w.casts, w, lasts) : Math.min(1, (w.casts * lasts) / Math.max(1e-9, w.duration));
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * BRAVADO_AS, kind: 'buff', source: 'Bravado' }] : [];
+    },
+    // Each empowered attack takes time off basic cooldowns: two per cast, as many as the attacks allow.
+    cooldownRate: (ctx, slot) => {
+      if (slot === 'R') return 1;
+      const cdr = bravadoCdr(ctx.sheet);
+      const c = baseCasts(ctx);
+      const aps = attacksPerSecond(ctx.sheet);
+      const r = 2 * cdr * c < 0.9 ? 1 / (1 - 2 * cdr * c) : 10;
+      return Math.min(r, 1 + cdr * aps);
+    },
+  },
   options: [
     {
       id: 'bastionShield',
@@ -131,6 +196,17 @@ export const taric: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (_rank, ctx, w) => {
+          const amount = bravado(ctx, w).charges * (25 + 0.15 * ctx.sheet.total.ap + 0.01 * ctx.sheet.total.health);
+          return [
+            { type: 'heal', amount },
+            { type: 'heal', amount, ally: true },
+          ];
+        },
+      },
       canCast: (sim) => sim.state(st).charges > 0,
       cast(sim) {
         const s = sim.state(st);
@@ -153,6 +229,14 @@ export const taric: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [
+          { type: 'shield', amount: rankValue(W_SHIELD, rank) * ctx.sheet.total.health, inEhp: ctx.opt<boolean>('bastionShield') },
+          { type: 'shield', amount: rankValue(W_SHIELD, rank) * ctx.sheet.total.health, ally: true },
+        ],
+      },
       cast(sim, rank) {
         const amount = rankValue(W_SHIELD, rank) * sim.sheet.total.health;
         shield(sim, 'Taric', 'W', 'W · Bastion', amount, { inEhp: sim.opt<boolean>(ID, 'bastionShield') });
@@ -174,6 +258,7 @@ export const taric: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -194,6 +279,7 @@ export const taric: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast() {},
       describe() {
         return ['Invulnerability for 2.5 s after a 2.5 s delay (not part of eHP). Triggers Bravado.'];

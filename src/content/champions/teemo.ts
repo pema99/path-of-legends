@@ -2,7 +2,7 @@
  * Teemo — numbers from CommunityDragon game data (reference/kits/Teemo.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -83,10 +83,33 @@ function poisonTick(sim: SimApi) {
   else s.ticking = false;
 }
 
+/** Toxic Shot poison: ticks every second until 4 s after the last attack. */
+function poisonTicks(w: AnalyticWindow) {
+  const ts = w.autoTimes;
+  if (!ts) return w.autos > 0 ? w.duration : 0;
+  if (!ts.length) return 0;
+  return Math.floor(ts[ts.length - 1] + E_DURATION - ts[0] + 1e-9);
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Teemo',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('E');
+      if (r <= 0) return [];
+      return [
+        { source: 'E · Toxic Shot', magic: w.autos * eImpact(r, ctx.sheet), onHit: true },
+        { source: 'E · Toxic Shot (poison)', magic: poisonTicks(w) * eTick(r, ctx.sheet) },
+      ];
+    },
+    // Element of Surprise: the first 5 s of a fight.
+    stats: (ctx, w) => {
+      const up = ctx.opt<boolean>('surprise') && w.fresh && w.duration > 0 ? Math.min(1, SURPRISE_DURATION / w.duration) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * surpriseAs(ctx.level), kind: 'buff', source: 'Element of Surprise' }] : [];
+    },
+  },
   options: [
     {
       id: 'surprise',
@@ -152,6 +175,7 @@ export const teemo: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -171,6 +195,7 @@ export const teemo: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -187,6 +212,7 @@ export const teemo: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 1, // passive ability (Data Dragon 0)
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -206,6 +232,14 @@ export const teemo: ChampionKit = {
       // Base: the ammo recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(R_RECHARGE, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<boolean>('rHits') ? rDamage(rank, ctx.sheet) : 0 }),
+        aoe: true,
+        hits: R_TICKS,
+        cc: 1,
+        // Ammo: back to back in a combo.
+        charges: 3,
+      },
       canCast: (sim, rank) => updateAmmo(sim, rank).ammo > 0,
       cast(sim, rank) {
         const s = updateAmmo(sim, rank);
