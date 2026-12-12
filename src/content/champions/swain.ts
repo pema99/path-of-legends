@@ -2,7 +2,7 @@
  * Swain — values from CommunityDragon swain.bin.json (reference/kits/Swain.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -51,6 +51,17 @@ const rState = simState(() => ({ start: -Infinity, end: -Infinity, lastFlare: -I
 function demonflare(sim: SimApi, rank: number) {
   sim.deal(hit(ID, 'R', 'R · Demonflare', 'magic', flareDamage(rank, sim.sheet), ['ability', 'aoe']));
   sim.applyCC('slow', 1.5);
+}
+
+const boltsOf = (ctx: AnalyticContext) => Math.max(1, Math.min(5, Math.round(ctx.opt<number>('qBolts'))));
+const rDurationOf = (ctx: AnalyticContext) => Math.max(FLARE_UNLOCK, ctx.opt<number>('rDuration'));
+/** Demonflares per Demonic Ascension: the recast (2 s in at the earliest), and the one at its end 8 s after it. */
+function flares(ctx: AnalyticContext, w: AnalyticWindow) {
+  const d = rDurationOf(ctx);
+  const rs = w.castTimes?.R;
+  const manual = rs && rs.length >= 2 ? Math.max(rs[1] - rs[0], FLARE_UNLOCK) : FLARE_UNLOCK;
+  const recast = !rs || rs.length >= 2 ? 1 : 0;
+  return recast + (!recast || d - manual >= FLARE_CD - 1e-9 ? 1 : 0);
 }
 
 const effect: Effect = {
@@ -125,6 +136,11 @@ export const swain: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qTotal(rank, ctx.sheet, boltsOf(ctx)) }),
+        aoe: true,
+        hits: (_rank, ctx) => boltsOf(ctx),
+      },
       cast(sim, rank) {
         const bolts = Math.max(1, Math.min(5, Math.round(sim.opt<number>(ID, 'qBolts'))));
         for (let i = 0; i < bolts; i++)
@@ -151,6 +167,7 @@ export const swain: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -173,6 +190,7 @@ export const swain: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -195,6 +213,21 @@ export const swain: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: () => R_CAST,
+      analytic: {
+        // A use: the drain for its duration and its Demonflares.
+        damage: (rank, ctx, w) => {
+          const ticks = Math.floor(rDurationOf(ctx) / R_TICK);
+          return [
+            { source: 'R · Drain', magic: ticks * drainTick(rank, ctx.sheet), aoe: true },
+            { source: 'R · Demonflare', magic: flares(ctx, w) * flareDamage(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => Math.floor(rDurationOf(ctx) / R_TICK) + 2,
+        cc: 2,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: Math.floor(rDurationOf(ctx) / R_TICK) * ([15, 30, 45][rank - 1] + 0.05 * ctx.sheet.total.ap + 0.015 * bonus(ctx.sheet, 'health')) * R_TICK },
+        ],
+      },
       cast(sim, rank) {
         const st = sim.state(rState);
         const duration = Math.max(FLARE_UNLOCK, sim.opt<number>(ID, 'rDuration'));

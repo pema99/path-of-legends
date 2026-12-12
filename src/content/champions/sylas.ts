@@ -2,7 +2,8 @@
  * Sylas — numbers from CommunityDragon game data (reference/kits/Sylas.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Sylas/*).
  */
-import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -62,10 +63,52 @@ const rCooldown = (rank: number, sim?: SimApi) =>
 /** Unshackled charges. */
 const st = simState(() => ({ charges: 0, until: -1 }));
 
+/**
+ * Petricite Bursts: every cast (recasts too) gives a charge (up to 3, 4 s); attacks spend them.
+ * Followed along a combo; in a rotation, up to the presses per second.
+ */
+function bursts(w: AnalyticWindow) {
+  if (!w.presses) {
+    const presses = (['Q', 'W', 'E', 'R'] as const).reduce((a, s) => a + (w.castsBySlot[s] ?? 0) * (s === 'E' || s === 'R' ? 2 : 1), 0);
+    return Math.min(w.autos, presses);
+  }
+  let charges = 0;
+  let until = -1;
+  let n = 0;
+  for (const p of w.presses) {
+    if (p.a === 'AA') {
+      if (charges > 0 && p.t <= until) {
+        charges--;
+        n++;
+      }
+    } else if (!String(p.a).startsWith('item')) {
+      charges = p.t <= until ? Math.min(P_MAX, charges + 1) : 1;
+      until = p.t + P_DURATION;
+    }
+  }
+  return n;
+}
+const burstCrit = (ctx: AnalyticContext) => {
+  const c = Math.min(1, ctx.sheet.total.critChance / 100);
+  return 1 + c * (totalCritDamage(ctx.sheet) - 0.25 - 1);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Sylas',
   kind: 'kit',
+  analytic: {
+    // Bursts replace attacks: magic damage from AD and AP, crits for 25% less.
+    autoAttack: (ctx, w) => {
+      const f = w.autos > 0 ? Math.min(1, bursts(w) / w.autos) : 0;
+      return { physical: (1 - f) * ctx.sheet.total.ad * critFactor(ctx.sheet), magic: f * passiveDamage(ctx.sheet) * burstCrit(ctx) };
+    },
+    // The attack speed lasts until the charges are spent.
+    stats: (ctx, w) => {
+      const up = uptime(bursts(w), w, Math.min(P_DURATION, 1 / attacksPerSecond(ctx.sheet)));
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * P_AS, kind: 'buff', source: 'Petricite Burst' }] : [];
+    },
+  },
   options: [
     {
       id: 'qExplosion',
@@ -156,6 +199,14 @@ export const sylas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Chain Lash', magic: qChain(rank, ctx.sheet), aoe: true },
+          { source: 'Q · Chain Lash (explosion)', magic: ctx.opt<boolean>('qExplosion') ? qExplosion(rank, ctx.sheet) : 0, aoe: true },
+        ],
+        hits: 2,
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -186,6 +237,14 @@ export const sylas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_TIME,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        dash: 1,
+        restore: (rank, ctx) => {
+          const amp = 1 + Math.min(1, (100 - ctx.setting<number>('selfHealthPct')) / 60);
+          return [{ type: 'heal', amount: ([20, 40, 60, 80, 100][rank - 1] + 0.3 * ctx.sheet.total.ap + 0.05 * bonus(ctx.sheet, 'health')) * amp }];
+        },
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(W_TIME, () => {
@@ -213,6 +272,7 @@ export const sylas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E1_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 2, immobilize: 2, dash: 2 },
       cast(sim) {
         sim.dash();
       },
@@ -251,6 +311,11 @@ export const sylas: ChampionKit = {
       // Against one enemy the per-target cooldown is the binding one.
       cooldown: (rank, _sheet, sim) => rCooldown(rank, sim),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<string>('stolenUlt') === 'burst' ? stolenDamage(rank, ctx.sheet) : 0 }),
+        hits: (_rank, ctx) => (ctx.opt<string>('stolenUlt') === 'burst' ? 1 : 0),
+        cooldown: (rank, ctx) => Math.max(rankValue(R_CD, rank), onTargetCooldown(ctx.opt<number>('enemyUltCd'))),
+      },
       cast() {},
       recast: {
         window: R_HOLD,
