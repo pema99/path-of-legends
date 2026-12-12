@@ -12,7 +12,8 @@
  * ENGINE-GAP: Analytical mode ignores recast conditions, so every Q/R use there counts as
  * Awakened (the shared Awakened Spirit cooldown is only respected in the simulation).
  */
-import { bonus, simState, type AbilityDef, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type AbilityDef, type AbilitySlot, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -157,10 +158,169 @@ function startStorm(sim: SimApi, rank: number, awakened: boolean) {
     );
 }
 
+const awakenSlotOf = (ctx: AnalyticContext): AbilitySlot => {
+  const which = ctx.opt<string>('awakenStance');
+  return which === 'any' ? 'R' : (which as AbilitySlot);
+};
+const awakenTotalOf = (ctx: AnalyticContext) => (awakenCooldown(ctx.level) * 100) / (100 + ctx.sheet.total.ultimateHaste);
+interface UdyrCounts {
+  claws: number;
+  awakenedClaws: number;
+  qOnHit: number;
+  lightning: number;
+  mantle: number;
+  pulses: number;
+  stuns: number;
+  awakens: Record<AbilitySlot, number>;
+  stormTicks: number;
+  monkAttacks: number;
+}
+/**
+ * Stances along a combo: each cast enters a Stance (its next two attacks empowered); pressing it
+ * again within 5 s awakens it when Awakened Spirit is ready (Monk Training attacks refund it).
+ * In a rotation: two empowered attacks per cast at most, and Awakenings at the refunded cooldown.
+ */
+function udyrCounts(ctx: AnalyticContext, w: AnalyticWindow): UdyrCounts {
+  const awakenSlot = awakenSlotOf(ctx);
+  const total = awakenTotalOf(ctx);
+  const awakens = { Q: 0, W: 0, E: 0, R: 0 } as Record<AbilitySlot, number>;
+  if (!w.presses) {
+    const casts = SLOTS.reduce((a, s) => a + (w.castsBySlot[s] ?? 0), 0);
+    const per = casts > 0 ? Math.min(STANCE_ATTACKS, w.autos / casts) : 0;
+    const monk = Math.min(w.autos, 2 * casts);
+    const a = Math.min(w.castsBySlot[awakenSlot] ?? 0, (1 + MONK_REFUND * total * monk / w.duration) / total * w.duration);
+    awakens[awakenSlot] = a;
+    const q = w.castsBySlot.Q ?? 0;
+    const qUp = Math.min(1, (q * Q_DURATION) / w.duration);
+    return {
+      claws: q * per,
+      awakenedClaws: awakenSlot === 'Q' ? Math.min(q * per, 2 * a) : 0,
+      qOnHit: w.autos * qUp,
+      lightning: awakenSlot === 'Q' ? Math.min(w.autos, 2 * a) : 0,
+      mantle: (w.castsBySlot.W ?? 0) * per * (1 + (awakenSlot === 'W' ? a / Math.max(1e-9, w.castsBySlot.W ?? 0) : 0)),
+      pulses: (w.castsBySlot.R ?? 0) * per,
+      stuns: (w.castsBySlot.E ?? 0) > 0 ? Math.min(w.autos, w.duration / rankValue(E_ICD, Math.max(1, ctx.rank('E')))) : 0,
+      awakens,
+      // An Awakening right after the Stance replaces its blizzard.
+      stormTicks: ((w.castsBySlot.R ?? 0) - awakens.R) * R_TICKS,
+      monkAttacks: monk,
+    };
+  }
+  const c: UdyrCounts = { claws: 0, awakenedClaws: 0, qOnHit: 0, lightning: 0, mantle: 0, pulses: 0, stuns: 0, awakens, stormTicks: 0, monkAttacks: 0 };
+  let stance: AbilitySlot | null = null;
+  let stanceAt = -Infinity;
+  let left = 0;
+  let monk = 0;
+  let ready = 0;
+  let qOnHitUntil = -1;
+  let lightning = 0;
+  let lightningUntil = -1;
+  let qAwakenAt = -Infinity;
+  let wAwakenAt = -Infinity;
+  let stunReady = 0;
+  let storm = -Infinity;
+  const endStorm = (t: number) => {
+    if (storm > -Infinity) c.stormTicks += Math.min(R_TICKS, Math.floor((t - storm) / R_TICK + 1e-9));
+    storm = -Infinity;
+  };
+  for (const p of w.presses) {
+    const t = p.t;
+    if (p.a === 'AA') {
+      if (t <= qOnHitUntil) c.qOnHit++;
+      if (lightning > 0 && t <= lightningUntil) {
+        lightning--;
+        c.lightning++;
+      }
+      if (left > 0 && stance === 'Q') {
+        left--;
+        if (t <= qAwakenAt + Q_DURATION) c.awakenedClaws++;
+        else c.claws++;
+      } else if (left > 0 && stance === 'W') {
+        left--;
+        c.mantle += t <= wAwakenAt + W_DURATION_STANCE ? 2 : 1;
+      } else if (left > 0 && stance === 'R') {
+        left--;
+        c.pulses++;
+      } else if (stance === 'E' && t >= stunReady) {
+        c.stuns++;
+        stunReady = t + rankValue(E_ICD, Math.max(1, ctx.rank('E')));
+      }
+      if (monk > 0) {
+        monk--;
+        c.monkAttacks++;
+        if (ready - t >= 1) ready -= MONK_REFUND * total;
+      }
+      continue;
+    }
+    if (!SLOTS.includes(p.a as AbilitySlot)) continue;
+    const s = p.a as AbilitySlot;
+    monk = 2;
+    if (stance === s && t <= stanceAt + AWAKEN_WINDOW && s === awakenSlot && t >= ready) {
+      ready = t + total;
+      awakens[s]++;
+      const at = Math.max(t, stanceAt + AWAKEN_DELAY);
+      if (s === 'Q') {
+        qAwakenAt = at;
+        lightning = 2;
+        lightningUntil = at + Q_DURATION;
+      } else if (s === 'W') wAwakenAt = at;
+      else if (s === 'R') endStorm(at);
+      continue;
+    }
+    stance = s;
+    stanceAt = t;
+    left = STANCE_ATTACKS;
+    if (s === 'Q') qOnHitUntil = t + Q_DURATION;
+    if (s === 'R') {
+      endStorm(t);
+      storm = t;
+    }
+  }
+  endStorm(Infinity);
+  return c;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Udyr',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const c = udyrCounts(ctx, w);
+      const s = ctx.sheet;
+      const hp = ctx.target.maxHealth;
+      const q = Math.max(1, ctx.rank('Q'));
+      const strikes = Math.round(Math.min(Q_LIGHTNING_STRIKES, Math.max(0, ctx.opt<number>('lightningStrikes'))));
+      return [
+        { source: 'Q · Claw attack', physical: (c.claws * qStanceRatio(q, s, false) + c.awakenedClaws * qStanceRatio(q, s, true)) * hp, onHit: true },
+        { source: 'Q · Wilding Claw on-hit', physical: ctx.rank('Q') > 0 ? c.qOnHit * qOnHit(q, s) : 0, onHit: true },
+        { source: 'Q · Lightning', magic: c.lightning * strikes * lightningRatio(s) * hp },
+        { source: 'R · Storm attack', magic: c.pulses * rPulse(s), aoe: true },
+      ];
+    },
+    restore: (ctx, w) => {
+      const c = udyrCounts(ctx, w);
+      return [{ type: 'heal', source: 'W · Iron Mantle attack', amount: c.mantle * (0.012 * ctx.sheet.total.health + 0.08 * ctx.sheet.total.ap) }];
+    },
+    adjust: (ctx, w) => {
+      const n = udyrCounts(ctx, w).stuns;
+      w.cc += n;
+      w.immobilizes += n;
+    },
+    stats: (ctx, w) => {
+      const mods = [];
+      const c = udyrCounts(ctx, w);
+      const aps = attacksPerSecond(ctx.sheet);
+      const monkUp = Math.min(1, c.monkAttacks / Math.max(1e-9, aps * w.duration));
+      if (monkUp > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: monkUp * MONK_AS, kind: 'buff' as const, source: 'Monk Training' });
+      const q = ctx.rank('Q');
+      const qUp = q > 0 ? (w.fresh ? uptime(w.castsBySlot.Q ?? 0, w, Q_DURATION) : Math.min(1, ((w.castsBySlot.Q ?? 0) * Q_DURATION) / w.duration)) : 0;
+      if (qUp > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: qUp * rankValue(Q_AS, q), kind: 'buff' as const, source: 'Wilding Claw' });
+      const aq = uptime(c.awakens.Q, w, Q_DURATION);
+      if (aq > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: aq * byLevel(20, 70, ctx.level), kind: 'buff' as const, source: 'Wilding Claw (Awakened)' });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'awakenStance',
@@ -303,6 +463,7 @@ export const udyr: ChampionKit = {
       targetsEnemy: false, // its damage comes with the attacks
       cooldown: () => CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, presses: 1, charges: 2 },
       cast(sim, rank) {
         enterStance(sim, 'Q');
         sim.state(udyrState).qOnHitUntil = sim.t + Q_DURATION;
@@ -333,6 +494,22 @@ export const udyr: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        presses: 1,
+        charges: 2,
+        restore: (rank, ctx, w) => {
+          const n = w.castsBySlot.W ?? 0;
+          const a = n > 0 ? udyrCounts(ctx, w).awakens.W / n : 0;
+          const awakened = wAwakenShield(rank, ctx.sheet);
+          return [
+            { type: 'shield', amount: (1 - a) * wShield(rank, ctx.sheet), inEhp: ctx.opt<string>('wShield') !== 'off' },
+            { type: 'shield', source: 'W · Iron Mantle (Awakened)', amount: a * awakened },
+            { type: 'heal', source: 'W · Iron Mantle (Awakened)', amount: a * 0.5 * awakened },
+          ];
+        },
+      },
       cast: (sim, rank) => {
         enterStance(sim, 'W');
         shield(sim, 'Udyr', 'W', 'W · Iron Mantle', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -357,6 +534,7 @@ export const udyr: ChampionKit = {
       targetsEnemy: false, // the stun comes with the attack
       cooldown: () => CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, presses: 1, charges: 2 },
       cast: (sim) => enterStance(sim, 'E'),
       recast: awaken('E', () => {}),
       describe(rank) {
@@ -374,6 +552,23 @@ export const udyr: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => CD,
       lockout: () => R_CAST,
+      analytic: {
+        // The blizzard's ticks (an Awakening replaces it with the storm, adding % health damage).
+        damage: (rank, ctx, w) => {
+          const n = w.castsBySlot.R ?? 0;
+          if (!(n > 0)) return [];
+          const c = udyrCounts(ctx, w);
+          const a = c.awakens.R / n;
+          return [
+            { source: 'R · Blizzard', magic: (c.stormTicks / n) * rTick(rank, ctx.sheet), aoe: true },
+            { source: 'R · Awakened storm', magic: a * R_TICKS * rTick(rank, ctx.sheet), aoe: true },
+            { source: 'R · Awakened storm (% health)', magic: a * stormRatio(ctx.sheet) * ctx.target.maxHealth, aoe: true },
+          ];
+        },
+        hits: R_TICKS,
+        presses: 1,
+        charges: 2,
+      },
       cast(sim, rank) {
         enterStance(sim, 'R');
         startStorm(sim, rank, false);
