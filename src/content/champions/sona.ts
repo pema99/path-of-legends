@@ -2,7 +2,7 @@
  * Sona — numbers from CommunityDragon game data (reference/kits/Sona.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type AbilitySlot, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type AbilitySlot, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -59,10 +59,60 @@ function songCast(sim: SimApi, slot: AbilitySlot) {
     if (s !== slot && sim.cooldownRemaining(s) < SONG_GCD) sim.setCooldownRemaining(s, SONG_GCD);
 }
 
+/**
+ * Power Chords (every third basic ability, on the next attack; Staccato after Hymn of Valor)
+ * and Hymn of Valor's on-hit (the next attack within 5 s). Followed along a combo.
+ */
+function chords(w: AnalyticWindow) {
+  const songs = ['Q', 'W', 'E'] as const;
+  if (!w.castTimes) {
+    const c = songs.reduce((a, s) => a + (w.castsBySlot[s] ?? 0), 0);
+    const n = Math.min(w.autos, c / CHORD_CASTS);
+    const q = c > 0 ? (w.castsBySlot.Q ?? 0) / c : 0;
+    return { staccato: n * q, chord: n * (1 - q), melody: Math.min(w.autos, w.castsBySlot.Q ?? 0) };
+  }
+  const ev = (w.presses ?? []).filter((p) => p.a === 'AA' || songs.includes(p.a as never)).map((p) => ({ t: p.t, s: p.a as string }));
+  let count = 0;
+  let last = '';
+  let melodyUntil = -1;
+  let staccato = 0;
+  let chord = 0;
+  let melody = 0;
+  for (const e of ev) {
+    if (e.s !== 'AA') {
+      count = Math.min(CHORD_CASTS, count + 1);
+      last = e.s;
+      if (e.s === 'Q') melodyUntil = e.t + Q_ONHIT_WINDOW;
+      continue;
+    }
+    if (melodyUntil >= e.t) {
+      melody++;
+      melodyUntil = -1;
+    }
+    if (count >= CHORD_CASTS) {
+      count = 0;
+      if (last === 'Q') staccato++;
+      else chord++;
+    }
+  }
+  return { staccato, chord, melody };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Sona',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const c = chords(w);
+      const q = ctx.rank('Q');
+      return [
+        { source: 'P · Power Chord (Staccato)', magic: c.staccato * staccato(ctx.sheet) },
+        { source: 'P · Power Chord', magic: c.chord * powerChord(ctx.sheet) },
+        { source: 'Q · Hymn of Valor on-hit', magic: q > 0 ? c.melody * qOnHit(q, ctx.sheet) : 0, onHit: true },
+      ];
+    },
+  },
   assumptions: ['gameMinute'],
   options: [
     {
@@ -148,6 +198,7 @@ export const sona: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         songCast(sim, 'Q');
         const st = sim.state(chordState);
@@ -171,6 +222,19 @@ export const sona: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const amount = [30, 45, 60, 75, 90][rank - 1] + 0.3 * ctx.sheet.total.ap;
+          return [
+            { type: 'heal', amount },
+            { type: 'heal', amount, ally: true },
+            { type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') },
+            { type: 'shield', amount: wShield(rank, ctx.sheet), ally: true },
+          ];
+        },
+      },
       cast(sim, rank) {
         songCast(sim, 'W');
         const amount = [30, 45, 60, 75, 90][rank - 1] + 0.3 * sim.sheet.total.ap;
@@ -193,6 +257,7 @@ export const sona: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         songCast(sim, 'E');
       },
@@ -210,6 +275,7 @@ export const sona: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

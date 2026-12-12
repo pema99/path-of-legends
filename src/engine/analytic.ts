@@ -135,6 +135,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
   const actives = new Map(cfg.effects.filter((e) => e.active).map((e) => [e.id as ItemActionId, e.active!]));
   let castTimes: Partial<Record<AbilitySlot, number[]>> | undefined;
   let autoTimes: number[] | undefined;
+  let presses: { a: ActionId; t: number }[] = [];
   // The attack timer runs during a cast: cast right after an attack, a lockout only costs attack
   // time beyond the rest of that attack's cooldown (on average, 0.4 of an attack interval).
   const lost = (lockout: number) => Math.max(0, lockout - 0.4 / aps);
@@ -197,6 +198,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         attacks++;
         const start = Math.max(duration, attackReady);
         autoTimes.push(start);
+        presses.push({ a, t: start });
         attackReady = start + 1 / aps;
         duration = start + windup;
       } else if (isItemAction(a)) {
@@ -210,6 +212,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         const per = ab.analytic?.presses ?? (ab.recast ? 2 : 1);
         castsBySlot[a] = (castsBySlot[a] ?? 0) + 1 / per;
         (castTimes[a] ??= []).push(duration);
+        presses.push({ a, t: duration });
         duration += lockout(a) / per;
         if (ab.analytic?.resets) attackReady = Math.min(attackReady, duration);
       }
@@ -234,7 +237,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     attacks += n * num(an?.attacks, 0);
   }
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }

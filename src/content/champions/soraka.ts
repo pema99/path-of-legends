@@ -2,7 +2,7 @@
  * Soraka — values from CommunityDragon soraka.bin.json (reference/kits/Soraka.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import type { AnalyticContext, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -26,6 +26,8 @@ const R_HEAL = [150, 250, 350];
 
 const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + Q_AP * s.total.ap;
 const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + E_AP * s.total.ap;
+
+const eRootOf = (ctx: AnalyticContext) => ctx.opt<boolean>('eRoot');
 
 const effect: Effect = {
   id: ID,
@@ -67,6 +69,12 @@ export const soraka: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [60, 75, 90, 105, 120][rank - 1] + 0.3 * ctx.sheet.total.ap }],
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_IMPACT, () => {
           if (!sim.target.targetable) return;
@@ -89,6 +97,11 @@ export const soraka: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'heal', amount: rankValue(W_HEAL, rank) + 0.5 * ctx.sheet.total.ap, ally: true }],
+      },
       cast(sim, rank) {
         heal(sim, 'Soraka', 'W', 'W · Astral Infusion', rankValue(W_HEAL, rank) + 0.5 * sim.sheet.total.ap, { ally: true });
       },
@@ -106,6 +119,13 @@ export const soraka: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: (eRootOf(ctx) ? 2 : 1) * eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => (eRootOf(ctx) ? 2 : 1),
+        cc: 2,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -135,6 +155,17 @@ export const soraka: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const amount = rankValue(R_HEAL, rank) + 0.5 * ctx.sheet.total.ap;
+          return [
+            { type: 'heal', amount },
+            { type: 'heal', amount, ally: true },
+          ];
+        },
+      },
       cast(sim, rank) {
         const amount = rankValue(R_HEAL, rank) + 0.5 * sim.sheet.total.ap;
         heal(sim, 'Soraka', 'R', 'R · Wish', amount);

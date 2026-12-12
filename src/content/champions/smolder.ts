@@ -2,7 +2,7 @@
  * Smolder — numbers from CommunityDragon game data (reference/kits/Smolder.json, 16.24),
  * mechanics and timings from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -77,10 +77,14 @@ const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + bonus(
 
 const burnState = simState(() => ({ id: 0 }));
 
+const stacksAt = (ctx: AnalyticContext) =>
+  Math.max(0, Math.floor(ctx.opt<string>('stackMode') === 'fixed' ? ctx.opt<number>('stacks') : ctx.opt<number>('stacksPerMinute') * ctx.setting<number>('gameMinute')));
+
 const effect: Effect = {
   id: ID,
   name: 'Smolder',
   kind: 'kit',
+  analytic: {},
   assumptions: ['gameMinute'],
   options: [
     {
@@ -168,6 +172,18 @@ export const smolder: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => (sheet ? (Q_WINDUP * Q_BASE_AS) / attacksPerSecond(sheet) : Q_WINDUP),
+      analytic: {
+        damage: (rank, ctx) => {
+          const s = ctx.sheet;
+          const n = stacksAt(ctx);
+          return [
+            { source: 'Q · Super Scorcher Breath', physical: qPhysical(rank, s) },
+            { source: 'Q · Dragon Practice', magic: n > 0 ? qMagic(n, s) : 0 },
+            { source: 'Q · Burn', true: n >= Q_TIER3 ? burnPct(n, s) * ctx.target.maxHealth : 0 },
+          ];
+        },
+        hits: 2,
+      },
       cast(sim, rank) {
         const stacks = stacksOf(sim);
         const delay = (Q_WINDUP * Q_BASE_AS) / attacksPerSecond(sim.sheet) + Q_TRAVEL;
@@ -204,6 +220,15 @@ export const smolder: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Achooo!', physical: wGlob(rank, ctx.sheet) },
+          { source: 'W · Explosion', physical: wExplosion(rank, ctx.sheet), aoe: true },
+          { source: 'W · Dragon Practice', magic: P_W * stacksAt(ctx), aoe: true },
+        ],
+        hits: 3,
+        cc: 1,
+      },
       cast(sim, rank) {
         const stacks = stacksOf(sim);
         sim.schedule(W_CAST + W_TRAVEL, () => {
@@ -232,6 +257,18 @@ export const smolder: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DURATION,
+      analytic: {
+        damage: (rank, ctx) => {
+          const n = stacksAt(ctx);
+          const bolts = eBolts(n);
+          return [
+            { source: 'E · Flap, Flap, Flap', physical: bolts * eBolt(rank, ctx.sheet) },
+            { source: 'E · Dragon Practice', magic: n > 0 ? bolts * P_E * n * critScale(ctx.sheet, P_E_CRIT) : 0 },
+          ];
+        },
+        hits: (_rank, ctx) => 2 * eBolts(stacksAt(ctx)),
+        lockout: () => E_DURATION,
+      },
       cast(sim, rank) {
         const stacks = stacksOf(sim);
         const n = eBolts(stacks);
@@ -257,6 +294,11 @@ export const smolder: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) * (ctx.opt<boolean>('rSweetspot') ? R_SWEETSPOT : 1) }),
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         const mult = sim.opt<boolean>(ID, 'rSweetspot') ? R_SWEETSPOT : 1;
         sim.schedule(R_CAST + R_TRAVEL, () => {
