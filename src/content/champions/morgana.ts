@@ -2,7 +2,7 @@
  * Morgana — values from CommunityDragon game data (reference/kits/Morgana.json, 16.24),
  * mechanics from the League Wiki (V26.24).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -43,10 +43,18 @@ const st = simState(() => ({ wId: 0 }));
 
 const missingFraction = (sim: SimApi) => Math.min(1, Math.max(0, 1 - sim.target.hp / sim.target.maxHp));
 
+const wTicksOf = (ctx: AnalyticContext) => Math.max(1, Math.min(W_MAX_TICKS, Math.round(ctx.opt<number>('wTicks'))));
+const rTether = (ctx: AnalyticContext) => ctx.opt<boolean>('rTether');
+
 const effect: Effect = {
   id: ID,
   name: 'Morgana',
   kind: 'kit',
+  analytic: {
+    late: true,
+    // Soul Siphon heals 18% of ability damage.
+    restore: (ctx) => [{ type: 'heal', source: 'P · Soul Siphon', amount: 0.18 * ctx.dealtAbility }],
+  },
   options: [
     {
       id: 'wTicks',
@@ -117,6 +125,7 @@ export const morgana: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -139,6 +148,13 @@ export const morgana: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wTicksOf(ctx) * wTick(rank, ctx.sheet) * (1 + Math.max(0, 1 - ctx.targetHp)) }),
+        aoe: true,
+        hits: (_rank, ctx) => wTicksOf(ctx),
+        // Each of its ticks takes 5% off its cooldown.
+        period: (_rank, ctx, cd) => cd * Math.max(0.3, 1 - W_REFUND * wTicksOf(ctx)),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.wId;
@@ -169,6 +185,11 @@ export const morgana: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), ally: !ctx.opt<boolean>('eSelf'), inEhp: ctx.opt<boolean>('eSelf') }],
+      },
       cast(sim, rank) {
         const self = sim.opt<boolean>(ID, 'eSelf');
         shield(sim, 'Morgana', 'E', 'E · Black Shield', eShield(rank, sim.sheet), self ? { inEhp: true } : { ally: true });
@@ -188,6 +209,13 @@ export const morgana: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (rTether(ctx) ? 2 : 1) }),
+        aoe: true,
+        hits: (_rank, ctx) => (rTether(ctx) ? 2 : 1),
+        cc: 2,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

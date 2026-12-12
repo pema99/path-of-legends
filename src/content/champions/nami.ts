@@ -2,7 +2,7 @@
  * Nami — numbers from CommunityDragon game data (reference/kits/Nami.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -59,10 +59,25 @@ function abilityHit(sim: SimApi, slot: 'Q' | 'W' | 'R', source: string, raw: num
   }
 }
 
+/** Tidecaller's Blessing on herself: the next 3 attacks or ability hits within 6 s. */
+const blessings = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const e = ctx.opt<boolean>('eSelf') ? (w.castsBySlot.E ?? 0) : 0;
+  if (!(e > 0)) return 0;
+  const hits = w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.R ?? 0);
+  const perWindow = w.fresh ? hits : (hits / w.duration) * E_DURATION;
+  return e * Math.min(E_HITS, perWindow / (w.fresh ? e : 1));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Nami',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'E · Tidecaller’s Blessing', magic: blessings(ctx, w) * blessingDamage(Math.max(1, ctx.rank('E')), ctx.sheet.total.ap) }],
+    adjust: (ctx, w) => {
+      w.cc += blessings(ctx, w);
+    },
+  },
   options: [
     {
       id: 'eSelf',
@@ -111,6 +126,7 @@ export const nami: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.ap) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_LAND, () => {
           if (!sim.target.targetable) return;
@@ -132,6 +148,10 @@ export const nami: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet.total.ap) }),
+        restore: (rank, ctx) => [{ type: 'heal', amount: [55, 80, 105, 130, 155][rank - 1] + 0.4 * ctx.sheet.total.ap, ally: true }],
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -153,6 +173,7 @@ export const nami: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => sim.opt<boolean>(ID, 'eSelf'),
       cast(sim) {
         if (!sim.opt<boolean>(ID, 'eSelf')) return;
@@ -175,6 +196,7 @@ export const nami: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet.total.ap) }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

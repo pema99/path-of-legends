@@ -3,7 +3,8 @@
  * mechanics from the League Wiki (V26.24). Since V25.06 W is The Call of the Pack and R is
  * Hounds' Pursuit (the game data spell names are still swapped: NaafiriR is W, NaafiriW is R).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -128,10 +129,34 @@ function dagger(sim: SimApi, rank: number, second: boolean, wait = 0) {
   });
 }
 
+const baseMates = (ctx: AnalyticContext) => {
+  const v = ctx.opt<string>('packmates');
+  return v === 'full' ? packmateCap(ctx.level) : Math.min(packmateCap(ctx.level), Number(v));
+};
+/** Packmates attacking: always out, two more for 3.75 s after The Call of the Pack. */
+const matesAvg = (ctx: AnalyticContext, w: AnalyticWindow) => baseMates(ctx) + W_EXTRA_PACKMATES * uptime(w.castsBySlot.W ?? 0, w, W_DURATION - W_SUMMON_DELAY);
+
 const effect: Effect = {
   id: ID,
   name: 'Naafiri',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      // A combo: from the first hit to the end, two more during The Call of the Pack.
+      let mateSeconds = w.duration * matesAvg(ctx, w);
+      if (w.castTimes) {
+        const first = Math.min(...[...(w.autoTimes ?? []), ...(['Q', 'W', 'E', 'R'] as const).flatMap((k) => (w.castTimes?.[k] ?? []).map((t) => t + 0.5))]);
+        const from = Number.isFinite(first) ? Math.min(first, w.duration) : w.duration;
+        const extra = (w.castTimes.W ?? []).reduce((a, t) => a + Math.max(0, Math.min(w.duration, t + W_DURATION) - Math.max(from, t + W_SUMMON_DELAY)), 0);
+        mateSeconds = (w.duration - from) * baseMates(ctx) + W_EXTRA_PACKMATES * extra;
+      }
+      return [{ source: 'Passive · Packmates', physical: mateSeconds * attacksPerSecond(ctx.sheet) * packmateDamage(ctx.sheet) }];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('W') > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'ad', op: 'mul', value: 1 + W_AD * up, kind: 'buff', source: 'The Call of the Pack' }] : [];
+    },
+  },
   options: [
     {
       id: 'packmates',
@@ -190,6 +215,16 @@ export const naafiri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // The first dagger and its bleed, then the second consuming the bleed for missing-health damage.
+        damage: (rank, ctx) => [
+          { source: 'Q · Darkin Daggers', physical: qFirst(rank, ctx.sheet) },
+          { source: 'Q · Bleed', physical: bleedTotal(rank, ctx.sheet) },
+          { source: 'Q · Darkin Daggers (bleeding)', physical: qSecond(rank, ctx.sheet, Math.max(0, 1 - ctx.targetHp)) },
+        ],
+        hits: 2 + BLEED_TICKS / 2,
+        lockout: () => Q_RECAST_DELAY + Q_CAST,
+      },
       cast(sim, rank) {
         sim.state(st).qCastAt = sim.t;
         dagger(sim, rank, false);
@@ -220,6 +255,7 @@ export const naafiri: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.setBuff('naafiri.hunt', [{ stat: 'ad', op: 'mul', value: 1 + W_AD, kind: 'buff', source: 'The Call of the Pack' }], W_DURATION);
         sim.schedule(W_SUMMON_DELAY, () => {
@@ -240,6 +276,14 @@ export const naafiri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH_TIME,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Eviscerate dash', physical: eDash(rank, ctx.sheet), aoe: true },
+          { source: 'E · Eviscerate', physical: eFlurry(rank, ctx.sheet), aoe: true },
+        ],
+        hits: 2,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_DASH_TIME / 2, () => {
@@ -263,6 +307,14 @@ export const naafiri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CHANNEL + R_DASH,
+      analytic: {
+        damage: (rank, ctx, w) => [
+          { source: 'R · Hounds’ Pursuit', physical: rDamage(rank, ctx.sheet) },
+          { source: 'R · Packmates', physical: matesAvg(ctx, w) * R_PACKMATE * rDamage(rank, ctx.sheet) },
+        ],
+        cc: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CHANNEL, () => sim.dash());
         sim.schedule(R_CHANNEL + R_DASH, () => {
