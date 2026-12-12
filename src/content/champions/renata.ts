@@ -44,6 +44,10 @@ const effect: Effect = {
   id: ID,
   name: 'Renata Glasc',
   kind: 'kit',
+  analytic: {
+    // Leverage: only an unmarked target (6 s, refreshed by each attack): the first attack of a fight.
+    damage: (ctx, w) => [{ source: 'Passive · Leverage', magic: (w.fresh && w.autos > 0 ? 1 : 0) * leverage(ctx.sheet) * ctx.target.maxHealth, onHit: true }],
+  },
   options: [
     {
       id: 'eShield',
@@ -100,6 +104,7 @@ export const renata: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 16,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -118,6 +123,7 @@ export const renata: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe: () => ['Ally buff (attack speed, movement speed, delayed death): not part of any metric.'],
@@ -132,6 +138,15 @@ export const renata: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        restore: (rank, ctx) => [
+          { type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') },
+          { type: 'shield', amount: eShield(rank, ctx.sheet), ally: true },
+        ],
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_CONVERGE, () => {
           if (!sim.target.targetable) return;
@@ -152,6 +167,7 @@ export const renata: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.75,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe: (rank) => [`Berserk: ${[1.25, 1.75, 2.25][rank - 1]} s (no damage)`],

@@ -6,7 +6,8 @@
  * Dice (Slice and Dice's recast) consumes 50 Fury and is empowered; empowered casts generate
  * no Fury.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
 
@@ -83,10 +84,66 @@ const empower = (st: St) => {
 
 const shredReduction = { pct: 0 };
 
+/**
+ * Share of Cull the Meek, Ruthless Predator and Dice casts empowered by Fury. In a combo, Fury
+ * is followed along the timeline; in a rotation, gains (5 per attack, 10 per unempowered cast,
+ * Dominus) balance the 50 each empowered cast spends.
+ */
+function furyShares(ctx: AnalyticContext, w: AnalyticWindow) {
+  const start = Math.min(FURY_MAX, Math.max(0, ctx.opt<number>('startFury')));
+  if (!w.castTimes) {
+    const q = w.castsBySlot.Q ?? 0;
+    const ww = w.castsBySlot.W ?? 0;
+    const e = w.castsBySlot.E ?? 0;
+    const c = q + ww + e;
+    if (!(c > 0)) return { Q: 0, W: 0, E: 0 };
+    const r = (w.castsBySlot.R ?? 0) * (R_FURY_ON_CAST + R_FURY_PER_SECOND * R_DURATION * 0.5);
+    const x = (FURY_PER_ATTACK * (w.autos + ww) + Q_FURY * c + E_FURY * e + r) / (FURY_COST + Q_FURY);
+    const f = Math.min(1, x / c);
+    return { Q: f, W: f, E: f };
+  }
+  const ev: { t: number; s: 'AA' | 'Q' | 'W' | 'E' | 'R'; i: number }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' as const, i: 0 }));
+  for (const s of ['R', 'Q', 'W', 'E'] as const) (w.castTimes[s] ?? []).forEach((t, i) => ev.push({ t, s, i }));
+  ev.sort((a, b) => a.t - b.t);
+  let fury = start;
+  let rFrom = Infinity;
+  let rNext = Infinity;
+  const add = (n: number) => (fury = Math.min(FURY_MAX, fury + n));
+  const emp = { Q: 0, W: 0, E: 0 };
+  for (const e of ev) {
+    for (; rNext <= e.t && rNext <= rFrom + R_DURATION; rNext++) if (fury < R_FURY_CAP) fury = Math.min(R_FURY_CAP, fury + R_FURY_PER_SECOND);
+    const spend = () => (fury >= FURY_COST ? ((fury -= FURY_COST), true) : false);
+    if (e.s === 'AA') add(FURY_PER_ATTACK);
+    else if (e.s === 'R') {
+      rFrom = e.t + R_CAST;
+      rNext = rFrom + 1;
+      add(R_FURY_ON_CAST);
+    } else if (e.s === 'Q') spend() ? emp.Q++ : add(Q_FURY);
+    else if (e.s === 'W') spend() ? emp.W++ : add(W_FURY_BONUS + FURY_PER_ATTACK);
+    else if (e.i % 2 === 0) add(E_FURY);
+    else spend() ? emp.E++ : add(E_FURY);
+  }
+  const n = (s: 'Q' | 'W') => Math.max(1, w.castTimes?.[s]?.length ?? 0);
+  return { Q: emp.Q / n('Q'), W: emp.W / n('W'), E: emp.E / Math.max(1, Math.floor((w.castTimes.E?.length ?? 0) / 2)) };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Renekton',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const r = ctx.rank('R');
+      const up = r > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0;
+      return up > 0 ? [{ stat: 'health', op: 'add', value: up * rankValue(R_HEALTH, r), kind: 'buff', source: 'Dominus' }] : [];
+    },
+    shred: (ctx, type, w) => {
+      const r = ctx.rank('E');
+      if (type !== 'physical' || r <= 0) return undefined;
+      const dice = furyShares(ctx, w).E * (w.castsBySlot.E ?? 0);
+      return { pct: rankValue(E_SHRED, r) * uptime(dice, w, E_SHRED_DURATION) };
+    },
+  },
   options: [
     {
       id: 'startFury',
@@ -174,6 +231,22 @@ export const renekton: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 7,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const f = furyShares(ctx, w).Q;
+          return [
+            { source: 'Q · Cull the Meek', physical: (1 - f) * qDamage(rank, ctx.sheet, false), aoe: true },
+            { source: 'Q · Cull the Meek (Fury)', physical: f * qDamage(rank, ctx.sheet, true), aoe: true },
+          ];
+        },
+        lockout: () => Q_NO_ATTACK,
+        restore: (rank, ctx, w) => {
+          const f = furyShares(ctx, w).Q;
+          const base = [12, 20, 28, 36, 44][rank - 1] + 0.17 * bonus(ctx.sheet, 'ad');
+          const amount = (1 - f) * Math.min(base, [50, 75, 100, 125, 150][rank - 1]) + f * Math.min(3 * base, [200, 300, 400, 500, 600][rank - 1]);
+          return [{ type: 'heal', amount }];
+        },
+      },
       cast(sim, rank) {
         const st = sim.state(furyState);
         const emp = empower(st);
@@ -198,6 +271,24 @@ export const renekton: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        // Two strikes (three with Fury); the first can crit.
+        damage: (rank, ctx, w) => {
+          const f = furyShares(ctx, w).W;
+          const per = wStrike(rank, ctx.sheet);
+          const crit = (critFactor(ctx.sheet) - 1) * ctx.sheet.total.ad;
+          return [
+            { source: 'W · Ruthless Predator', physical: (1 - f) * (2 * per + crit) },
+            { source: 'W · Ruthless Predator (Fury)', physical: f * (3 * per + crit) },
+          ];
+        },
+        hits: 2.5,
+        attacks: 1,
+        cc: 1,
+        immobilize: 1,
+        resets: 1,
+        cycleExtra: () => W_CAST,
+      },
       cast(sim, rank) {
         const st = sim.state(furyState);
         const emp = empower(st);
@@ -237,6 +328,19 @@ export const renekton: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: (_r, sheet) => E_RANGE / (E_DASH_SPEED + (sheet?.total.moveSpeed ?? 345)),
+      analytic: {
+        // A use: Slice, then Dice.
+        damage: (rank, ctx, w) => {
+          const f = furyShares(ctx, w).E;
+          return [
+            { source: 'E · Slice', physical: eDamage(rank, ctx.sheet, false), aoe: true },
+            { source: 'E · Dice', physical: (1 - f) * eDamage(rank, ctx.sheet, false), aoe: true },
+            { source: 'E · Dice (Fury)', physical: f * eDamage(rank, ctx.sheet, true), aoe: true },
+          ];
+        },
+        hits: 2,
+        dash: 2,
+      },
       cast(sim, rank) {
         sliceOrDice(sim, rank, false);
       },
@@ -266,6 +370,7 @@ export const renekton: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: (R_DURATION / R_TICK) * rTick(rank, ctx.sheet) }), aoe: true, hits: R_DURATION / R_TICK },
       cast(sim, rank) {
         const st = sim.state(furyState);
         sim.schedule(R_CAST, () => {

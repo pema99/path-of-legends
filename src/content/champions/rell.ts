@@ -5,8 +5,9 @@
  * Ferromancy (W) switches between Mounted (Crash Down) and Dismounted (Mount Up); the current
  * state is per-run. Dismounted grants 15% armor/MR and 20% attack speed (a buff until Mount Up).
  */
+import { stacksOf } from '../../engine/analytic';
 import { byLevel, fmt, rankValue } from '../util';
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow, type Modifier } from '../../engine/types';
 import { dot, formIcon, hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Rell';
@@ -94,10 +95,60 @@ function explode(sim: SimApi, st: St) {
 
 const reduction = { flat: 0 };
 
+/** Ferromancy presses alternate, starting mounted: Crash Down, then Mount Up. */
+const crashShare = (w: AnalyticWindow) => {
+  const ws = w.castTimes?.W;
+  return ws ? Math.ceil(ws.length / 2) / Math.max(1, ws.length) : 0.5;
+};
+/** Share of the window dismounted: from each Crash Down until the next Mount Up. */
+const dismounted = (w: AnalyticWindow) => {
+  const ws = w.castTimes?.W;
+  if (!ws) return (w.castsBySlot.W ?? 0) > 0 ? 0.5 : 0;
+  let t = 0;
+  for (let i = 0; i < ws.length; i += 2) t += Math.max(0, Math.min(ws[i + 1] ?? w.duration, w.duration) - ws[i] - W_CRASH_CAST);
+  return w.duration > 0 ? t / w.duration : 0;
+};
+/** Mount Up empowers the next attack within 3.5 s. */
+const flips = (w: AnalyticWindow) => {
+  const ws = w.castTimes?.W;
+  if (!ws) return (w.castsBySlot.W ?? 0) * (1 - crashShare(w));
+  const autos = w.autoTimes ?? [];
+  let n = 0;
+  for (let i = 1; i < ws.length; i += 2) if (autos.some((a) => a >= ws[i] && a <= ws[i] + W_FLIP_WINDOW)) n++;
+  return n;
+};
+const stolen = (w: AnalyticWindow) => stacksOf(w.autos + w.casts, w, P_DURATION, P_STACKS);
+const stealOf = (ctx: AnalyticContext, type: 'physical' | 'magic') =>
+  Math.max(stealFloor(ctx.level), P_STEAL * (type === 'physical' ? ctx.target.armor : ctx.target.mr));
+
 const effect: Effect = {
   id: ID,
   name: 'Rell',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Passive · Break the Mold', magic: w.autos * passiveOnHit(ctx.sheet), onHit: true },
+      { source: 'W · Mount Up attack', magic: ctx.rank('W') > 0 ? flips(w) * flipDamage(ctx.rank('W'), ctx.sheet) : 0, onHit: true },
+    ],
+    stats: (ctx, w) => {
+      const n = stolen(w);
+      const mods: Modifier[] = [];
+      if (n > 0)
+        mods.push(
+          { stat: 'armor', op: 'add', value: n * stealOf(ctx, 'physical'), kind: 'buff', source: 'Break the Mold' },
+          { stat: 'mr', op: 'add', value: n * stealOf(ctx, 'magic'), kind: 'buff', source: 'Break the Mold' },
+        );
+      const d = ctx.rank('W') > 0 ? dismounted(w) : 0;
+      if (d > 0)
+        mods.push(
+          { stat: 'attackSpeed', op: 'add', value: d * DISMOUNT_AS, kind: 'buff', source: 'Dismounted' },
+          { stat: 'armor', op: 'mul', value: 1 + d * DISMOUNT_RESISTS, kind: 'buff', source: 'Dismounted' },
+          { stat: 'mr', op: 'mul', value: 1 + d * DISMOUNT_RESISTS, kind: 'buff', source: 'Dismounted' },
+        );
+      return mods;
+    },
+    shred: (ctx, type, w) => (type === 'physical' || type === 'magic' ? { flat: stolen(w) * stealOf(ctx, type) } : undefined),
+  },
   options: [
     {
       id: 'stealStacks',
@@ -203,6 +254,7 @@ export const rell: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST + Q_AFTER,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         const st = sim.state(rellState);
         sim.schedule(Q_CAST, () => {
@@ -230,6 +282,16 @@ export const rell: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: (_r, _s, sim) => (sim && sim.state(rellState).dismounted ? 0 : W_CRASH_CAST),
+      analytic: {
+        damage: (rank, ctx, w) => [{ source: 'W · Crash Down', magic: crashShare(w) * crashDamage(rank, ctx.sheet), aoe: true }],
+        lockout: () => W_CRASH_CAST / 2,
+        presses: 1,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        resets: 0.5,
+        restore: (rank, ctx, w) => [{ type: 'shield', amount: crashShare(w) * crashShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('crashShield') }],
+      },
       cast(sim, rank) {
         const st = sim.state(rellState);
         if (st.dismounted) {
@@ -273,6 +335,7 @@ export const rell: ChampionKit = {
       targetsEnemy: false, // the damage comes from the next attack or Shattering Strike
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: ePct(rank, ctx.sheet) * ctx.target.maxHealth }), aoe: true },
       cast(sim) {
         sim.state(rellState).eUntil = sim.t + E_WINDOW;
       },
@@ -290,6 +353,7 @@ export const rell: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: (R_DURATION / R_TICK) * rTick(rank, ctx.sheet) }), aoe: true, hits: R_DURATION / R_TICK },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
