@@ -2,7 +2,7 @@
  * Zac — numbers from CommunityDragon game data (reference/kits/Zac.json, 16.24), mechanics from
  * the League Wiki (Template:Data_Zac/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -44,10 +44,20 @@ const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + 0.
 /** Let's Bounce! in progress (no attacks, Stretching Strikes or Elastic Slingshot). */
 const st = simState(() => ({ bouncingUntil: -1 }));
 
+const bouncesOf = (ctx: AnalyticContext) => Math.max(1, Math.min(R_BOUNCES, Math.round(ctx.opt<number>('rBounces'))));
+const qHitsOf = (ctx: AnalyticContext) => (ctx.opt<boolean>('qSecond') ? 2 : 1);
+
 const effect: Effect = {
   id: ID,
   name: 'Zac',
   kind: 'kit',
+  analytic: {
+    // Goo: each ability hit drops chunks that heal.
+    restore: (ctx, w) => {
+      const n = ctx.opt<number>('chunks');
+      return n > 0 ? [{ type: 'heal', source: 'P · Goo', amount: w.abilityHits * n * byLevel(0.04, 0.08, ctx.level) * ctx.sheet.total.health }] : [];
+    },
+  },
   options: [
     { id: 'chunks', label: 'Goo chunks picked up per ability hit', type: 'number', default: 0.5, min: 0, max: 2, step: 0.5, affects: ['damage'] },
     {
@@ -111,6 +121,12 @@ export const zac: ChampionKit = {
       cooldown: (rank) => rankValue(Q_CD, rank),
       canCast: (sim) => sim.t >= sim.state(st).bouncingUntil,
       lockout: (_rank, _sheet, sim) => (sim && !sim.opt<boolean>(ID, 'qSecond') ? Q_CAST : Q_CAST + Q2_CAST),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qHitsOf(ctx) * qDamage(rank, ctx.sheet) }),
+        hits: (_rank, ctx) => qHitsOf(ctx),
+        cc: 1,
+        cycleExtra: (_rank, ctx) => (ctx.opt<boolean>('qSecond') ? Q_CAST + Q2_CAST : Q_CAST),
+      },
       cast(sim, rank) {
         const second = sim.opt<boolean>(ID, 'qSecond');
         const end = second ? Q_CAST + Q2_CAST : Q_CAST;
@@ -142,6 +158,7 @@ export const zac: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet, ctx.target.maxHealth) }), aoe: true },
       cast(sim, rank) {
         sim.deal(hit(ID, 'W', 'W · Unstable Matter', 'magic', wDamage(rank, sim.sheet, sim.target.maxHp), ['ability', 'aoe']));
       },
@@ -163,6 +180,14 @@ export const zac: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       canCast: (sim) => sim.t >= sim.state(st).bouncingUntil,
       lockout: (rank) => rankValue(E_CHANNEL, rank) + E_FLIGHT,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        cycleExtra: (rank) => rankValue(E_CHANNEL, rank) + E_FLIGHT,
+      },
       cast(sim, rank) {
         const land = rankValue(E_CHANNEL, rank) + E_FLIGHT;
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + land); // post-effect
@@ -187,6 +212,13 @@ export const zac: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (1 + R_LATER * (bouncesOf(ctx) - 1)) }),
+        aoe: true,
+        hits: (_rank, ctx) => bouncesOf(ctx),
+        immobilize: 1,
+        lockout: () => R_CAST + (R_BOUNCES - 1) * R_INTERVAL,
+      },
       cast(sim, rank) {
         const duration = R_CAST + (R_BOUNCES - 1) * R_INTERVAL;
         sim.state(st).bouncingUntil = sim.t + duration;

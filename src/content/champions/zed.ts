@@ -2,7 +2,7 @@
  * Zed — numbers from CommunityDragon game data (reference/kits/Zed.json, 16.24), mechanics from
  * the League Wiki (Template:Data_Zed/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -59,10 +59,70 @@ function shadowShurikens(sim: SimApi) {
   return mode === 'w' ? w : w + r;
 }
 
+/** Shadows throwing a Razor Shuriken with each one: the Living Shadow and the Death Mark shadow, alive at the cast. */
+function shadows(ctx: AnalyticContext, w: AnalyticWindow) {
+  const mode = ctx.opt<string>('shadowQ');
+  if (mode === 'none') return 0;
+  const qs = w.castTimes?.Q;
+  if (!qs) {
+    const wUp = Math.min(1, ((w.castsBySlot.W ?? 0) * W_SHADOW) / Math.max(1e-9, w.duration));
+    const rUp = mode === 'w' ? 0 : Math.min(1, ((w.castsBySlot.R ?? 0) * R_SHADOW) / Math.max(1e-9, w.duration));
+    return wUp + rUp;
+  }
+  if (!qs.length) return 0;
+  const ws = w.castTimes?.W ?? [];
+  const rs = w.castTimes?.R ?? [];
+  const alive = (t: number) => (ws.some((x) => t >= x && t <= x + W_SHADOW) ? 1 : 0) + (mode !== 'w' && rs.some((x) => t >= x && t <= x + R_SHADOW) ? 1 : 0);
+  return qs.reduce((a, t) => a + alive(t), 0) / qs.length;
+}
+/** Contempt for the Weak: an attack on a target below 50% health, once per 10 s. */
+function contempts(ctx: AnalyticContext, w: AnalyticWindow) {
+  const ts = w.autoTimes;
+  if (!ts) return ctx.targetBelow(P_THRESHOLD) * Math.min(w.autos, w.duration / P_TARGET_CD);
+  let ready = 0;
+  let n = 0;
+  for (const t of ts)
+    if (t >= ready && ctx.targetHpAt(t) < P_THRESHOLD) {
+      n++;
+      ready = t + P_TARGET_CD;
+    }
+  return n;
+}
+/** Share of the window's damage landing during Death Mark (3 s, from 0.95 s after the cast): by hits in a combo. */
+function markShare(w: AnalyticWindow) {
+  const rs = w.castTimes?.R ?? [];
+  if (!w.castTimes) return Math.min(1, ((w.castsBySlot.R ?? 0) * R_MARK) / Math.max(1e-9, w.duration));
+  if (!rs.length) return 0;
+  const ts = [...(w.autoTimes ?? []), ...(['Q', 'W', 'E'] as const).flatMap((s) => (w.castTimes?.[s] ?? []).map((t) => t + (s === 'Q' ? Q_CAST + Q_TRAVEL : 0)))];
+  if (!ts.length) return 0;
+  return ts.filter((t) => rs.some((r) => t >= r + R_UNTARGETABLE && t <= r + R_UNTARGETABLE + R_MARK)).length / ts.length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Zed',
   kind: 'kit',
+  analytic: {
+    // Each Shadow Slash takes 3 s off Living Shadow.
+    cooldownRate: (ctx, slot) => {
+      const e = ctx.rank('E');
+      if (slot !== 'W' || e <= 0) return 1;
+      return 1 + E_W_REFUND / ((rankValue(E_CD, e) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste));
+    },
+    // Death Mark stores a share of the damage dealt during it (post-mitigation here; the game stores it before).
+    late: true,
+    damage: (ctx, w) => {
+      const contempt = contempts(ctx, w) * contemptPct(ctx.level) * ctx.target.maxHealth;
+      const parts = [{ source: 'Passive · Contempt for the Weak', physical: contempt, onHit: true }];
+      const r = ctx.rank('R');
+      if (r > 0 && (w.castsBySlot.R ?? 0) > 0) {
+        // Not Death Mark's own hit.
+        const raw = ctx.dealtRaw.physical + ctx.dealtRaw.magic + contempt - (w.castsBySlot.R ?? 0) * ctx.sheet.total.ad;
+        parts.push({ source: 'R · Death Mark', physical: rankValue(R_STORED, r) * markShare(w) * raw } as never);
+      }
+      return parts;
+    },
+  },
   options: [
     {
       id: 'shadowQ',
@@ -131,6 +191,12 @@ export const zed: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => [
+          { source: 'Q · Razor Shuriken', physical: qDamage(rank, ctx.sheet) },
+          { source: 'Q · Razor Shuriken (shadow)', physical: shadows(ctx, w) * qDamage(rank, ctx.sheet) },
+        ],
+      },
       cast(sim, rank) {
         const shadows = shadowShurikens(sim);
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -154,6 +220,7 @@ export const zed: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, dash: 1, presses: 1 },
       cast(sim) {
         sim.state(st).wShadowUntil = sim.t + W_SHADOW;
       },
@@ -177,6 +244,7 @@ export const zed: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.deal(hit(ID, 'E', 'E · Shadow Slash', 'physical', eDamage(rank, sim.sheet), ['ability', 'aoe']));
         if (sim.state(st).wShadowUntil >= sim.t || sim.state(st).rShadowUntil >= sim.t) sim.applyCC('slow', 1.5);
@@ -197,6 +265,7 @@ export const zed: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_UNTARGETABLE,
+      analytic: { damage: (_rank, ctx) => ({ physical: ctx.sheet.total.ad }), dash: 2, presses: 1 },
       cast(sim, rank) {
         const s = sim.state(st);
         s.rCastAt = sim.t;

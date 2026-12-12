@@ -2,7 +2,7 @@
  * Zaahen — numbers from CommunityDragon game data (reference/kits/Zaahen.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Zaahen/*).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -114,10 +114,44 @@ function fallback(sim: SimApi, rank: number, kind: 'q1' | 'q2') {
   });
 }
 
+/**
+ * Determination along a combo: attacks add a stack, The Darkin Glaive's first attack two, Dreaded
+ * Return two, Aureate Rush and Grim Deliverance one (up to 12, 5 s). Its AD multiplier averaged over
+ * the window; full stacks in a rotation.
+ */
+function determination(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return determinationMult(ctx.level, P_MAX);
+  const ev: { t: number; n: number }[] = (w.autoTimes ?? []).map((t) => ({ t, n: 1 }));
+  (w.castTimes.Q ?? []).forEach((t, i) => i % 2 === 0 && ev.push({ t, n: 1 }));
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_CAST + W_OUT / 2, n: 1 }, { t: t + W_CAST + W_OUT, n: 1 });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_DASH, n: 1 });
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_LOCKOUT, n: 1 });
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = Math.min(P_MAX, Math.max(0, ctx.opt<number>('startStacks')));
+  let until = stacks > 0 ? P_DURATION : -1;
+  let last = 0;
+  let area = 0;
+  for (const e of ev) {
+    area += (e.t <= until ? determinationMult(ctx.level, stacks) : 1) * (e.t - last);
+    last = e.t;
+    if (e.t > until) stacks = 0;
+    stacks = Math.min(P_MAX, stacks + e.n);
+    until = e.t + P_DURATION;
+  }
+  area += determinationMult(ctx.level, stacks) * Math.max(0, Math.min(w.duration, until) - last) + Math.max(0, w.duration - Math.max(last, until));
+  return w.duration > 0 ? area / w.duration : 1;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Zaahen',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const m = determination(ctx, w);
+      return m > 1 ? [{ stat: 'ad', op: 'mul', value: m, kind: 'buff', source: 'Determination' }] : [];
+    },
+  },
   options: [
     {
       id: 'startStacks',
@@ -227,6 +261,18 @@ export const zaahen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // A use: the first attack (split in two strikes) and the recast's attack, each with bonus damage.
+        damage: (rank, ctx) => [
+          { source: 'Q · The Darkin Glaive', physical: q1Bonus(rank, ctx.sheet), basic: true },
+          { source: 'Q · The Darkin Glaive (recast)', physical: q2Bonus(rank, ctx.sheet), basic: true },
+        ],
+        attacks: 1,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: () => Q_RECAST_DELAY,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [0.05, 0.06, 0.07, 0.08, 0.09][rank - 1] * ctx.sheet.total.health }],
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.pending = 'q1';
@@ -270,6 +316,15 @@ export const zaahen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Dreaded Return', physical: rankValue(W_BASE1, rank) + 0.5 * bonus(ctx.sheet, 'ad'), aoe: true },
+          { source: 'W · Dreaded Return (return)', physical: rankValue(W_BASE2, rank) + 0.3 * bonus(ctx.sheet, 'ad'), aoe: true },
+        ],
+        hits: 2,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_OUT / 2, () => {
           if (!sim.target.targetable) return;
@@ -302,6 +357,17 @@ export const zaahen: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       // No attacks while dashing; The Darkin Glaive stays castable (wiki).
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => {
+          const sweet = ctx.opt<boolean>('eSweetSpot');
+          return [
+            { source: 'E · Aureate Rush', physical: eDamage(rank, ctx.sheet, sweet), aoe: true },
+            { source: 'E · Aureate Rush (edge)', magic: sweet ? rankValue(E_PCT, rank) * ctx.target.maxHealth : 0, aoe: true },
+          ];
+        },
+        dash: 1,
+        lockout: () => E_DASH,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.blockAttacks(E_DASH);
@@ -331,6 +397,12 @@ export const zaahen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LOCKOUT,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'heal', amount: 0.33 * rDamage(rank, ctx.sheet) }],
+      },
       cast(sim, rank) {
         sim.schedule(0.5, () => sim.dash());
         sim.schedule(R_LOCKOUT, () => {
