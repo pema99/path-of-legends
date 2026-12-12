@@ -2,6 +2,7 @@
  * Poppy — numbers from CommunityDragon game data (reference/kits/Poppy.json, 16.24),
  * mechanics from the League Wiki.
  */
+import { attackProcs } from '../../engine/analytic';
 import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
@@ -51,6 +52,13 @@ const effect: Effect = {
   id: ID,
   name: 'Poppy',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Iron Ambassador', magic: attackProcs(w, bucklerCd(ctx.level), ctx.opt<boolean>('bucklerReady')) * bucklerDamage(ctx.level) }],
+    restore: (ctx, w) =>
+      ctx.opt<boolean>('bucklerShield')
+        ? [{ type: 'shield', source: 'Passive · Iron Ambassador', amount: attackProcs(w, bucklerCd(ctx.level), ctx.opt<boolean>('bucklerReady')) * bucklerShield(ctx.sheet), inEhp: true }]
+        : [],
+  },
   assumptions: ['selfHealthPct'],
   options: [
     {
@@ -147,6 +155,12 @@ export const poppy: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet, ctx.target.maxHealth) * (ctx.opt<boolean>('qSecondHit') ? 2 : 1) }),
+        aoe: true,
+        hits: 2,
+        cc: 1,
+      },
       cast(sim, rank) {
         const strike = (source: string) => {
           if (!sim.target.targetable) return;
@@ -174,6 +188,7 @@ export const poppy: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -190,6 +205,13 @@ export const poppy: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim && !sim.opt<boolean>(ID, 'eWall') ? E_HIT : E_HIT + E_WALL),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) * (ctx.opt<boolean>('eWall') ? 2 : 1) }),
+        hits: (_rank, ctx) => (ctx.opt<boolean>('eWall') ? 2 : 1),
+        dash: 1,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_HIT, () => {
@@ -217,6 +239,12 @@ export const poppy: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim?.opt<boolean>(ID, 'rCharged') ? R_CHARGE + R_CAST : R_CAST),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) * (ctx.opt<boolean>('rCharged') ? 1 : R_QUICK_RATIO) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const charged = sim.opt<boolean>(ID, 'rCharged');
         sim.schedule(charged ? R_CHARGE + R_CAST : R_CAST, () => {

@@ -75,6 +75,7 @@ export const pyke: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_LOCKOUT, () => {
           if (!sim.target.targetable) return;
@@ -95,6 +96,7 @@ export const pyke: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -111,6 +113,7 @@ export const pyke: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => sim.dash());
         sim.schedule(E_CAST + E_RETURN, () => {
@@ -133,6 +136,25 @@ export const pyke: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // Executes at or below the threshold; otherwise half of it as physical damage.
+        damage: (_rank, ctx, w) => {
+          const thr = rThreshold(ctx.sheet);
+          const max = ctx.target.maxHealth;
+          const t = w.castTimes?.R?.[0];
+          if (t !== undefined) {
+            const hp = ctx.targetHpAt(t) * max;
+            return hp <= thr ? [{ source: 'R · Death from Below (execute)', true: hp, aoe: true }] : [{ source: 'R · Death from Below', physical: R_REDUCED * thr, aoe: true }];
+          }
+          const below = ctx.targetBelow(thr / max);
+          return [
+            // Below the threshold the target has half of it left on average.
+            { source: 'R · Death from Below (execute)', true: (below * thr) / 2, aoe: true },
+            { source: 'R · Death from Below', physical: (1 - below) * R_REDUCED * thr, aoe: true },
+          ];
+        },
+        dash: 1,
+      },
       cast(sim) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
