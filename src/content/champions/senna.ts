@@ -2,7 +2,7 @@
  * Senna — numbers from CommunityDragon game data (reference/kits/Senna.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, totalCritDamage, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, totalCritDamage, type ChampionKit, type Effect, type EffectContext, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -84,10 +84,49 @@ const qDamage = (rank: number, s: StatSheet) => rankValue(Q_BASE, rank) + Q_BONU
 const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + W_BONUS_AD * bonus(s, 'ad');
 const rDamage = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + R_BONUS_AD * bonus(s, 'ad') + R_AP * s.total.ap;
 
+/**
+ * Weakened Soul: a hit marks the target, the next one takes a share of its current health, then
+ * it is immune for a while. Followed along a combo; in a rotation a cycle is the immunity plus
+ * a hit and a half.
+ */
+function souls(ctx: AnalyticContext, w: AnalyticWindow) {
+  const imm = immunity(ctx.level);
+  if (!w.castTimes) {
+    const n = w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.R ?? 0);
+    if (!(n > 0)) return 0;
+    return (w.duration / (imm + (1.5 * w.duration) / n)) * soulPct(ctx.level) * ctx.targetHp * ctx.target.maxHealth;
+  }
+  const ts = [
+    ...(w.autoTimes ?? []),
+    ...(w.castTimes.Q ?? []).map((t) => t + Q_CAST),
+    ...(w.castTimes.W ?? []).map((t) => t + W_CAST + W_TRAVEL),
+    ...(w.castTimes.R ?? []).map((t) => t + R_CAST),
+  ].sort((a, b) => a - b);
+  let marked = false;
+  let immuneUntil = -1;
+  let sum = 0;
+  for (const t of ts) {
+    if (marked) {
+      marked = false;
+      immuneUntil = t + imm;
+      sum += soulPct(ctx.level) * ctx.targetHpAt(t) * ctx.target.maxHealth;
+    } else if (t >= immuneUntil) marked = true;
+  }
+  return sum;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Senna',
   kind: 'kit',
+  analytic: {
+    // Senna's crits deal 80% of the usual crit damage.
+    autoAttack: (ctx) => ctx.sheet.total.ad * (1 + Math.min(1, ctx.sheet.total.critChance / 100) * (sennaCritDamage(ctx.sheet) - 1)),
+    damage: (ctx, w) => [
+      { source: 'P · Relic Cannon', physical: (w.autos + (w.castsBySlot.Q ?? 0)) * RELIC_AD * ctx.sheet.total.ad, onHit: true },
+      { source: 'P · Weakened Soul', physical: souls(ctx, w) },
+    ],
+  },
   assumptions: ['gameMinute'],
   options: [
     {
@@ -180,6 +219,14 @@ export const senna: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: (_rank, _sheet, sim) => qCast(sim),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        attacks: 1,
+        // Each attack takes 1 s off it.
+        period: (_rank, ctx, cd) => cd / (1 + Q_CDR_PER_ATTACK * attacksPerSecond(ctx.sheet)),
+        restore: (rank, ctx) => [{ type: 'heal', amount: [40, 60, 80, 100, 120][rank - 1] + 0.35 * ctx.sheet.total.ap + 0.4 * bonus(ctx.sheet, 'ad'), ally: true }],
+      },
       cast(sim, rank) {
         sim.schedule(qCast(sim), () => {
           // Applies on-attack and on-hit effects to its target (wiki), so it counts as an attack.
@@ -201,6 +248,7 @@ export const senna: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -222,6 +270,7 @@ export const senna: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -238,6 +287,11 @@ export const senna: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rShield(rank, ctx.sheet), ally: true }],
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           shield(sim, 'Senna', 'R', 'R · Dawning Shadow', rShield(rank, sim.sheet), { ally: true });

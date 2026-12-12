@@ -2,7 +2,7 @@
  * Seraphine — numbers from CommunityDragon game data (reference/kits/Seraphine.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -77,10 +77,59 @@ function withEcho(sim: SimApi, effect: (echo: boolean) => void) {
   } else st.echo++;
 }
 
+/**
+ * Echoes (every third basic ability casts twice) per cast of each slot, and the notes the attacks
+ * spend (one per cast and echo, up to 4, 6 s). Followed along a combo; a third of casts in a rotation.
+ */
+function echoes(ctx: AnalyticContext, w: AnalyticWindow) {
+  const basics = ['Q', 'W', 'E'] as const;
+  if (!w.castTimes) {
+    const echoed = basics.reduce((a, s) => a + (w.castsBySlot[s] ?? 0), 0) / (ECHO_AT + 1);
+    const notes = w.casts + echoed;
+    return { Q: 1 / (ECHO_AT + 1), W: 1 / (ECHO_AT + 1), E: 1 / (ECHO_AT + 1), notes: Math.min(notes, NOTE_MAX * w.autos) };
+  }
+  const ev: { t: number; s: string }[] = [];
+  for (const s of [...basics, 'R'] as const) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
+  for (const t of w.autoTimes ?? []) ev.push({ t, s: 'AA' });
+  ev.sort((a, b) => a.t - b.t);
+  let counter = Math.max(0, Math.min(ECHO_AT, Math.round(ctx.opt<number>('startEcho'))));
+  let notes = 0;
+  let until = -1;
+  let spent = 0;
+  const n = { Q: 0, W: 0, E: 0 };
+  const e = { Q: 0, W: 0, E: 0 };
+  const note = (t: number) => {
+    if (t > until) notes = 0;
+    notes = Math.min(NOTE_MAX, notes + 1);
+    until = t + NOTE_DURATION;
+  };
+  for (const x of ev) {
+    if (x.s === 'AA') {
+      if (x.t <= until) spent += notes;
+      notes = 0;
+      continue;
+    }
+    note(x.t);
+    if (x.s === 'R') continue;
+    const s = x.s as 'Q' | 'W' | 'E';
+    n[s]++;
+    if (counter >= ECHO_AT) {
+      counter = 0;
+      e[s]++;
+      note(x.t + ECHO_DELAY);
+    } else counter++;
+  }
+  const f = (s: 'Q' | 'W' | 'E') => e[s] / Math.max(1, n[s]);
+  return { Q: f('Q'), W: f('W'), E: f('E'), notes: spent };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Seraphine',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Stage Presence', magic: echoes(ctx, w).notes * noteDamage(ctx.sheet), onHit: true }],
+  },
   options: [
     {
       id: 'startEcho',
@@ -158,6 +207,14 @@ export const seraphine: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const ts = w.castTimes?.Q;
+          const amp = ts?.length ? ts.reduce((a, t) => a + qAmp(ctx.targetHpAt(t + Q_CAST + Q_TRAVEL)), 0) / ts.length : qAmp(ctx.targetHp);
+          return { magic: (1 + echoes(ctx, w).Q) * qBase(rank, ctx.sheet) * amp };
+        },
+        aoe: true,
+      },
       cast(sim, rank) {
         withEcho(sim, () =>
           sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -181,6 +238,14 @@ export const seraphine: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [
+          { type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<string>('wShield') !== 'off' },
+          { type: 'shield', amount: wShield(rank, ctx.sheet), ally: true },
+        ],
+      },
       // No damage, but it counts toward the echo and gives a note.
       cast(sim, rank) {
         shield(sim, 'Seraphine', 'W', 'W · Surround Sound', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -201,6 +266,11 @@ export const seraphine: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: (1 + echoes(ctx, w).E) * eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         withEcho(sim, () =>
           sim.schedule(E_CAST, () => {
@@ -226,6 +296,7 @@ export const seraphine: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;
