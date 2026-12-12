@@ -2,7 +2,7 @@
  * Veigar — values from CommunityDragon veigar.bin.json (reference/kits/Veigar.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, EffectContext, StatSheet } from '../../engine/types';
+import type { AnalyticContext, ChampionKit, Effect, EffectContext, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -43,6 +43,16 @@ const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + rankVa
 const rMin = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + rankValue(R_RATIO, rank) * s.total.ap;
 /** +1.5% per 1% missing health, capped at +100% (66.67% missing health). */
 export const rMultiplier = (hpFraction: number) => 1 + Math.min(1, 1.5 * Math.max(0, 1 - hpFraction));
+
+/** Primordial Burst's multiplier: at the hit in a combo; averaged over the target's health in a rotation. */
+function burstMult(ctx: AnalyticContext, t?: number) {
+  if (t !== undefined) return rMultiplier(ctx.targetHpAt(t));
+  // 1 + E[min(1, 1.5 × missing)] = 1 + ∫ P(missing > u / 1.5) du.
+  let sum = 0;
+  const n = 12;
+  for (let i = 0; i < n; i++) sum += ctx.targetBelow(1 - (i + 0.5) / n / 1.5);
+  return 1 + sum / n;
+}
 
 const effect: Effect = {
   id: ID,
@@ -118,6 +128,7 @@ export const veigar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Baleful Strike', 'magic', qDamage(rank, sim.sheet)));
@@ -138,6 +149,7 @@ export const veigar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (_rank, sheet) => wCooldown(sheet),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(W_DELAY, () => {
           if (sim.target.targetable)
@@ -158,6 +170,7 @@ export const veigar: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + E_DELAY, () => {
           if (sim.target.targetable) sim.applyCC('stun', rankValue(E_STUN, rank));
@@ -177,6 +190,13 @@ export const veigar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const rs = w.castTimes?.R;
+          const m = rs?.length ? rs.reduce((a, t) => a + burstMult(ctx, t + CAST - 0.01), 0) / rs.length : burstMult(ctx);
+          return { magic: rMin(rank, ctx.sheet) * m };
+        },
+      },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           if (!sim.target.targetable) return;

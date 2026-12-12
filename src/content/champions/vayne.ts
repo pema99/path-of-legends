@@ -2,7 +2,8 @@
  * Vayne — numbers from CommunityDragon game data (reference/kits/Vayne.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -51,10 +52,47 @@ function silverStack(sim: SimApi, deal: (raw: number) => void) {
   deal(silverBolts(rank, sim.target.maxHp));
 }
 
+/** Silver Bolts: every third hit (attacks and Condemn) within 3.5 s. */
+function bolts(w: AnalyticWindow) {
+  if (!w.castTimes) return (w.autos + (w.castsBySlot.E ?? 0)) / 3;
+  const ts = [...(w.autoTimes ?? []), ...(w.castTimes.E ?? []).map((t) => t + E_CAST + E_TRAVEL)].sort((a, b) => a - b);
+  let n = 0;
+  let stacks = 0;
+  let last = -Infinity;
+  for (const t of ts) {
+    if (t > last + SILVER_DURATION) stacks = 0;
+    last = t;
+    if (++stacks >= 3) {
+      stacks = 0;
+      n++;
+    }
+  }
+  return n;
+}
+const finalHourUp = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, rankValue(R_DURATION, ctx.rank('R'))) : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Vayne',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      return r > 0 ? [{ source: 'W · Silver Bolts', true: bolts(w) * silverBolts(r, ctx.target.maxHealth), onHit: true }] : [];
+    },
+    stats: (ctx, w) => {
+      const up = finalHourUp(ctx, w);
+      return up > 0 ? [{ stat: 'ad', op: 'add', value: up * rankValue(R_AD, ctx.rank('R')), kind: 'kit', source: 'Final Hour' }] : [];
+    },
+    // Final Hour shortens Tumble's cooldown.
+    cooldownRate: (ctx, slot) => {
+      const r = ctx.rank('R');
+      if (slot !== 'Q' || r <= 0) return 1;
+      const cd = (rankValue(R_CD, r) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste);
+      const up = Math.min(1, rankValue(R_DURATION, r) / cd);
+      return 1 / (1 - up * rankValue(R_Q_CDR, r));
+    },
+  },
   options: [
     {
       id: 'eWall',
@@ -107,6 +145,13 @@ export const vayne: ChampionKit = {
       cooldown: (rank, _sheet, sim) =>
         rankValue(Q_CD, rank) * (sim?.hasBuff(R_BUFF) ? 1 - rankValue(R_Q_CDR, sim.rank('R')) : 1),
       lockout: () => 0,
+      analytic: {
+        // The next attack's bonus (counted even with no attack after it).
+        damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
+        // It resets the attack timer, but the dash delays the attack as much.
+        dash: 1,
+        lockout: () => Q_DASH,
+      },
       cast(sim, rank) {
         const st = sim.state(qState);
         const castAt = sim.t;
@@ -137,6 +182,7 @@ export const vayne: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, _sheet, target) {
@@ -155,6 +201,11 @@ export const vayne: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet, ctx.opt<boolean>('eWall')) }),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const wall = sim.opt<boolean>(ID, 'eWall');
         sim.schedule(E_CAST + E_TRAVEL, () => {
@@ -178,6 +229,7 @@ export const vayne: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         // Tumbles cast during Final Hour get the shorter cooldown (Q's cooldown reads the buff).
         sim.setBuff(R_BUFF, [{ stat: 'ad', op: 'add', value: rankValue(R_AD, rank), kind: 'kit', source: 'Final Hour' }], rankValue(R_DURATION, rank));

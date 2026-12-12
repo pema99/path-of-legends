@@ -2,7 +2,7 @@
  * Varus — numbers from CommunityDragon game data (reference/kits/Varus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { ATTACK_SPEED_CAP, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { ATTACK_SPEED_CAP, attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AbilitySlot, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -83,10 +83,84 @@ function detonate(sim: SimApi, mult = 1) {
 
 const minionAs = (level: number) => (level >= 13 ? 20 : level >= 7 ? 15 : 10);
 
+const chargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('qCharge'));
+/**
+ * Blight along a combo: attacks add a stack (up to 3, 6 s); Piercing Arrow, Hail of Arrows and
+ * Chain of Corruption detonate them (the arrow by its charge), and the chain adds three after.
+ * Returns the stacks detonated by each slot per cast, and Blighted Quiver's empowered arrows.
+ * A rotation detonates three stacks each time.
+ */
+function blight(ctx: AnalyticContext, w: AnalyticWindow) {
+  const charge = chargeOf(ctx);
+  if (!w.castTimes) {
+    // Detonations share the stacks attacks build.
+    const d = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
+    const per = d > 0 ? Math.min(BLIGHT_MAX, (w.autos + BLIGHT_MAX * (w.castsBySlot.R ?? 0)) / d) : 0;
+    return { Q: per, E: per, R: per, empowered: (w.castsBySlot.W ?? 0) / Math.max(1e-9, w.castsBySlot.Q ?? 0) };
+  }
+  const ev: { t: number; s: string }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' }));
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + charge + Q_TRAVEL, s: 'Q' });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_CAST + E_LAND, s: 'E' });
+  for (const t of w.castTimes.R ?? []) {
+    ev.push({ t: t + R_CAST + R_TRAVEL, s: 'R' });
+    for (const d of R_STACK_TIMES) ev.push({ t: t + R_CAST + R_TRAVEL + d, s: 'AA' });
+  }
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let last = -Infinity;
+  const det = { Q: 0, E: 0, R: 0 } as Record<string, number>;
+  for (const e of ev) {
+    if (e.t > last + BLIGHT_DURATION) stacks = 0;
+    if (e.s === 'AA') {
+      stacks = Math.min(BLIGHT_MAX, stacks + 1);
+      last = e.t;
+    } else {
+      det[e.s] += stacks;
+      stacks = 0;
+    }
+  }
+  const per = (s: 'Q' | 'E' | 'R') => det[s] / Math.max(1, w.castTimes?.[s]?.length ?? 0);
+  // Blighted Quiver: Piercing Arrows released within 5.5 s of it.
+  const ws = w.castTimes.W ?? [];
+  const qs = w.castTimes.Q ?? [];
+  const empowered = qs.filter((t) => ws.some((x) => x <= t + charge && t + charge <= x + W_EMPOWER_WINDOW)).length / Math.max(1, qs.length);
+  return { Q: per('Q'), E: per('E'), R: per('R'), empowered };
+}
+/** Cooldown rates from detonation refunds (11% of the total per stack, the arrow's by its charge). */
+function refundRates(ctx: AnalyticContext) {
+  const haste = (s: AbilitySlot) =>
+    100 / (100 + ctx.sheet.total.abilityHaste + (s === 'R' ? ctx.sheet.total.ultimateHaste : ctx.sheet.total.basicAbilityHaste));
+  const cds: Record<string, number> = {
+    Q: ctx.rank('Q') > 0 ? rankValue(Q_CD, ctx.rank('Q')) * haste('Q') : Infinity,
+    W: ctx.rank('W') > 0 ? W_CD * haste('W') : Infinity,
+    E: ctx.rank('E') > 0 ? rankValue(E_CD, ctx.rank('E')) * haste('E') : Infinity,
+    R: ctx.rank('R') > 0 ? rankValue(R_CD, ctx.rank('R')) * haste('R') : Infinity,
+  };
+  const mult = { Q: chargeMult(chargeOf(ctx)), E: 1, R: 1 };
+  // Detonations share the stacks attacks build (most of the attack rate: arrows take time to charge).
+  const stacks = 0.9 * attacksPerSecond(ctx.sheet);
+  const r: Record<string, number> = { Q: 1, W: 1, E: 1, R: 1 };
+  for (let i = 0; i < 5; i++) {
+    const rates = (['Q', 'E', 'R'] as const).map((s) => r[s] / cds[s]);
+    const d = rates.reduce((a, x) => a + x, 0);
+    const per = d > 0 ? Math.min(BLIGHT_MAX, stacks / d) : 0;
+    const drain = (['Q', 'E', 'R'] as const).reduce((a, s, i) => a + rates[i] * W_CDR_PER_STACK * per * mult[s], 0);
+    for (const s of ['Q', 'W', 'E'] as const) if (cds[s] < Infinity) r[s] = 1 + cds[s] * drain;
+  }
+  return r;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Varus',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = ctx.rank('W');
+      return r > 0 ? [{ source: 'W · Blighted Quiver', magic: w.autos * onHit(r, ctx.sheet), onHit: true }] : [];
+    },
+    cooldownRate: (ctx, slot) => (slot === 'R' || ctx.rank('W') <= 0 ? 1 : refundRates(ctx)[slot]),
+  },
   options: [
     {
       id: 'qCharge',
@@ -171,6 +245,23 @@ export const varus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => chargeTime(sim),
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const b = blight(ctx, w);
+          const charge = chargeOf(ctx);
+          const mult = chargeMult(charge);
+          const wr = ctx.rank('W');
+          const qs = w.castTimes?.Q;
+          const missing = qs?.length ? qs.reduce((a, t) => a + (1 - ctx.targetHpAt(t + charge)), 0) / qs.length : 1 - ctx.targetHp;
+          return [
+            { source: 'Q · Piercing Arrow', physical: qDamage(rank, ctx.sheet, charge) },
+            { source: 'W · Blight detonation', magic: wr > 0 ? b.Q * mult * blightPerStack(wr, ctx.sheet) * ctx.target.maxHealth : 0 },
+            { source: 'W · Blighted Quiver (empowered Q)', magic: wr > 0 ? Math.min(1, b.empowered) * rankValue(W_EMPOWER, wr) * mult * missing * ctx.target.maxHealth : 0 },
+          ];
+        },
+        lockout: (_rank, ctx) => chargeOf(ctx),
+        cycleExtra: (_rank, ctx) => chargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = chargeTime(sim);
         // The cooldown starts on release.
@@ -207,6 +298,7 @@ export const varus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       // Used when Piercing Arrow is (nearly) ready, so the empowerment isn't wasted.
       canCast: (sim) => sim.rank('Q') > 0 && sim.cooldownRemaining('Q') <= 1,
       cast(sim) {
@@ -231,6 +323,16 @@ export const varus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const wr = ctx.rank('W');
+          return [
+            { source: 'E · Hail of Arrows', physical: eDamage(rank, ctx.sheet), aoe: true },
+            { source: 'W · Blight detonation', magic: wr > 0 ? blight(ctx, w).E * blightPerStack(wr, ctx.sheet) * ctx.target.maxHealth : 0 },
+          ];
+        },
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_LAND, () => {
           if (!sim.target.targetable) return;
@@ -253,6 +355,17 @@ export const varus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const wr = ctx.rank('W');
+          return [
+            { source: 'R · Chain of Corruption', magic: rDamage(rank, ctx.sheet) },
+            { source: 'W · Blight detonation', magic: wr > 0 ? blight(ctx, w).R * blightPerStack(wr, ctx.sheet) * ctx.target.maxHealth : 0 },
+          ];
+        },
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;
