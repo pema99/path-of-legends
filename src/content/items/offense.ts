@@ -3,6 +3,8 @@
  * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
  */
 import { bonus, simState, type SimApi, type SimHooks } from '../../engine/types';
+import { covered, procs, rampStacks } from '../../engine/analytic';
+import type { AnalyticWindow, EffectAnalytic } from '../../engine/types';
 import type { ItemBehavior } from './types';
 
 const eid = (id: number) => `item:${id}`;
@@ -35,6 +37,10 @@ export const heartsteel: ItemBehavior = {
   ],
   notes: ['Health gained from a proc during the fight is not added until the next fight.'],
   modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stackHp'), kind: 'item' }],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: procs(w.attacks, w, 30, ctx.opt<boolean>('charged')) * (70 + 0.06 * ctx.sheet.total.health) }),
+  },
   hooks: {
     onAttack(sim, hit) {
       const st = sim.state(heartsteelState);
@@ -61,6 +67,8 @@ const immolate = (id: number, base: number, ratio: number): ItemBehavior => {
       'Immolate is assumed active for the whole fight, with the target always in range. First tick at 1 s.',
       'Ticks are skipped while the target is untargetable (e.g. Devoured).',
     ],
+    // A tick every second (the first at 1 s).
+    analytic: { aoe: true, damage: (ctx, w) => ({ magic: (w.fresh ? Math.floor(w.duration) : w.duration) * (base + ratio * bonus(ctx.sheet, 'health')) }) },
     hooks: {
       periodic: {
         interval: 1,
@@ -90,10 +98,18 @@ export const hollowRadiance: ItemBehavior = {
   ],
 };
 
+/** Unending Despair drains in the window (every 4 s, the first at 4 s). */
+const drains = (w: AnalyticWindow) => (w.fresh ? Math.floor(w.duration / 4) : w.duration / 4);
+
 // "Every 4 seconds after entering combat with champions ... deal magic damage equal to 3% of your bonus health"
 export const unendingDespair: ItemBehavior = {
   id: 2502,
   notes: ['First drain at 4 s into combat.'],
+  analytic: {
+    aoe: true,
+    damage: (ctx, w) => ({ magic: drains(w) * 0.03 * bonus(ctx.sheet, 'health') }),
+    restore: (ctx, w) => [{ type: 'heal', amount: 2.5 * ctx.mult('magic') * drains(w) * 0.03 * bonus(ctx.sheet, 'health') }],
+  },
   hooks: {
     periodic: {
       interval: 4,
@@ -130,6 +146,11 @@ export const bloodlettersCurse: ItemBehavior = {
       affects: ['damage'],
     },
   ],
+  analytic: {
+    // Pre-applied: 4 stacks. Built: a stack per ability hit, each lasting 6 s (hits per second × 6, up to 4).
+    shred: (ctx, type, w) =>
+      type === 'magic' ? { pct: 0.075 * (ctx.opt<string>('mode') === 'pre' ? 4 : Math.min(4, (w.abilityHits / Math.max(1e-9, w.duration)) * 6)) } : undefined,
+  },
   hooks: {
     resistReduction(sim, type) {
       if (type !== 'magic') return undefined;
@@ -180,6 +201,10 @@ export const liandrys: ItemBehavior = {
       help: 'Seconds of combat already built up before the combo (one stack each); one more each second in combat.',
     }],
   notes: ['Burn refreshes on re-application (no stacking), matching in-game behavior.'],
+  analytic: {
+    amp: (ctx, w) => ({ all: 0.02 * rampStacks(w, ctx.opt<number>('startStacks'), 3) }),
+    damage: (ctx, w) => ({ magic: 2 * 0.01 * ctx.target.maxHealth * covered(w.abilityHits, w, 3) }),
+  },
   hooks: {
     amp: (sim) => 0.02 * Math.min(3, sim.opt<number>(LIANDRYS, 'startStacks') + Math.floor(sim.combatTime)),
     onDamage(sim, d) {
@@ -223,6 +248,15 @@ export const riftmaker: ItemBehavior = {
     },
   ],
   modifiers: () => [{ stat: 'ap', op: 'add', stage: 3, kind: 'item', value: (s) => 0.02 * bonus(s, 'health') }],
+  analytic: {
+    amp: (ctx, w) => ({ all: 0.02 * rampStacks(w, ctx.opt<number>('startStacks'), 4) }),
+    // Omnivamp once at 4 stacks: the share of the window spent there.
+    stats: (ctx, w) => {
+      const start = ctx.opt<number>('startStacks');
+      const full = w.fresh ? Math.max(0, w.duration - Math.max(0, 4 - start)) / Math.max(1e-9, w.duration) : 1;
+      return full > 0 ? [{ stat: 'omnivamp', op: 'add', value: (ctx.isMelee ? 10 : 6) * full, kind: 'buff', source: 'Riftmaker' }] : [];
+    },
+  },
   hooks: {
     amp: (sim) => 0.02 * Math.min(4, sim.opt<number>(RIFTMAKER, 'startStacks') + Math.floor(sim.combatTime)),
     onDamage(sim, d) {
@@ -242,6 +276,7 @@ export const rabadons: ItemBehavior = {
 export const abyssalMask: ItemBehavior = {
   id: 8020,
   notes: ['Target assumed within 700 units.'],
+  analytic: { amp: () => ({ magic: 0.12 }) },
   hooks: {
     amp: (_sim, inst) => (inst.type === 'magic' ? 0.12 : 0),
   },
@@ -255,6 +290,14 @@ export const titanicHydra: ItemBehavior = {
   notes: [
     'Titanic Crescent (active) empowers the next attack within 10 s; its cooldown starts after that attack. Cleave splash to other enemies is ignored.',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const k = ctx.isMelee ? 1 : 0.5;
+      const empowered = Math.min(w.attacks, w.itemActions[`item:${3748}`] ?? 0);
+      return { physical: (0.01 * w.attacks + 0.03 * empowered) * k * ctx.sheet.total.health };
+    },
+  },
   active: {
     name: 'Titanic Crescent',
     cooldown: 10,
@@ -287,6 +330,7 @@ export const titanicHydra: ItemBehavior = {
 const NASHORS = eid(3115);
 export const nashors: ItemBehavior = {
   id: 3115,
+  analytic: { onHit: true, damage: (ctx, w) => ({ magic: w.attacks * (15 + 0.15 * ctx.sheet.total.ap) }) },
   hooks: {
     onAttack(sim, hit) {
       hit.addOnHit({
@@ -299,6 +343,15 @@ export const nashors: ItemBehavior = {
     },
   },
 };
+
+/** Spellblade procs over a window: an attack after each cast, at most one per 1.5 s. */
+export const spellbladeProcs = (w: AnalyticWindow) => procs(Math.min(w.casts, w.attacks), w, 1.5);
+
+/** Spellblade's closed form: `ratio` × base AD physical per proc. */
+export const spellbladeAnalytic = (ratio: number): EffectAnalytic => ({
+  onHit: true,
+  damage: (ctx, w) => ({ physical: spellbladeProcs(w) * ratio * ctx.sheet.base.ad }),
+});
 
 /** Spellblade: after an ability, the next attack within 10 s gets bonus on-hit (1.5 s cooldown). */
 function spellblade(
@@ -335,12 +388,18 @@ function spellblade(
 export const icebornGauntlet: ItemBehavior = {
   id: 6662,
   notes: ['The frost field slow is not part of any metric, but counts as a slow for slow-triggered effects.'],
+  analytic: spellbladeAnalytic(1.5),
   hooks: spellblade(6662, 'Iceborn Gauntlet', 1.5, (sim) => sim.applyCC('slow', 2)),
 };
 
 // Bloodsong: Spellblade 100% base AD; inflicts Expose Weakness (8% melee / 5% ranged increased damage) for 4 s.
 export const bloodsong: ItemBehavior = {
   id: 3877,
+  analytic: {
+    ...spellbladeAnalytic(1.0),
+    // Expose Weakness: +8% (melee) / 5% damage for 4 s after each proc.
+    amp: (ctx, w) => ({ all: (ctx.isMelee ? 0.08 : 0.05) * Math.min(1, covered(spellbladeProcs(w), w, 4) / Math.max(1e-9, w.duration)) }),
+  },
   hooks: {
     // Expose Weakness is inflicted by the hit, so it amplifies later damage, not the hit itself.
     ...spellblade(3877, 'Bloodsong', 1.0, (sim) => sim.schedule(0, () => sim.target.setDebuff('exposeWeakness', 4))),
@@ -364,6 +423,10 @@ export const deadMansPlate: ItemBehavior = {
     },
   ],
   notes: ['Only the first attack uses Momentum; it does not rebuild during the fight.'],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: w.fresh && w.attacks > 0 ? (ctx.opt<number>('momentum') / 100) * (40 + ctx.sheet.base.ad) : 0 }),
+  },
   hooks: {
     onAttack(sim, hit) {
       if (!hit.isFirstAttack) return;
@@ -384,6 +447,12 @@ export const deadMansPlate: ItemBehavior = {
 export const bandlepipes: ItemBehavior = {
   id: 2524,
   notes: ['Ally attack speed and the movement speed bonus are not modeled.'],
+  analytic: {
+    stats: (ctx, w) => {
+      const up = Math.min(1, covered(w.cc, w, ctx.isMelee ? 8 : 4) / Math.max(1e-9, w.duration));
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: (ctx.isMelee ? 30 : 20) * up, kind: 'buff', source: 'Bandlepipes' }] : [];
+    },
+  },
   hooks: {
     onCC(sim, kind) {
       if (kind === 'silence') return; // "slowing or immobilizing"

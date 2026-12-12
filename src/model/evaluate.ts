@@ -8,6 +8,7 @@ import { Simulator, type SheetMemo, type SimConfig, type SimResult } from '../en
 import { baseSheet, SheetResolver, statAtLevel, statsToBlock } from '../engine/stats';
 import type {
   AbilitySlot,
+  ActionId,
   ChampionKit,
   DefenseContribution,
   Effect,
@@ -18,6 +19,7 @@ import type {
   TargetProfile,
 } from '../engine/types';
 import costsJson from '../data/generated/costs.json';
+import { analyticEvaluate, analyticOom, analyticReady } from '../engine/analytic';
 import { expressionCombo, expressionDps } from './expression';
 import { settingDefault } from './settings';
 import type { CalcInput, RunePage } from './types';
@@ -210,6 +212,7 @@ export function makeEvaluator(input: CalcInput) {
   // DPS window (setting): the default 240 s stretches to several cycles of the longest cooldown
   // (up to 600 s); shorter is a fixed window (faster, less precise), longer a longer minimum.
   const windowSetting = Number(setting('dpsWindow')) || 240;
+  const nearbyEnemies = Math.max(0, Math.round(Number(setting('nearbyEnemies')) || 0));
   const dpsWindow = windowSetting < 240 ? { minWindow: windowSetting, maxHorizon: windowSetting } : { minWindow: windowSetting };
 
   function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
@@ -261,17 +264,24 @@ export function makeEvaluator(input: CalcInput) {
       attackTravel: st.range && st.missileSpeed ? st.range / st.missileSpeed : 0,
       opt,
       setting: settingOf,
-      nearbyEnemies: Math.max(0, Math.round(Number(setting('nearbyEnemies')) || 0)),
+      nearbyEnemies,
     });
 
     const expr = want.mode === 'expr';
+    // Analytical: the closed-form model when every ability and effect in play has a formula;
+    // otherwise the measured model.
+    const closedForm = (actions: ActionId[]) => analyticReady(simConfig(), actions);
     if (want.combo)
       out.combo = expr
-        ? expressionCombo(simConfig(), input.scenario.combo, { dotTail: !!setting('dotTail') })
+        ? closedForm(input.scenario.combo)
+          ? analyticEvaluate(simConfig(), { combo: input.scenario.combo })
+          : expressionCombo(simConfig(), input.scenario.combo, { dotTail: !!setting('dotTail') })
         : new Simulator(simConfig()).runCombo(input.scenario.combo, { dotTail: !!setting('dotTail') });
     if (want.dps)
       out.dps = expr
-        ? expressionDps(simConfig(), input.scenario.priority)
+        ? closedForm(input.scenario.priority)
+          ? analyticEvaluate(simConfig(), { dps: input.scenario.priority })
+          : expressionDps(simConfig(), input.scenario.priority)
         : new Simulator(simConfig()).runSteadyState(input.scenario.priority, want.dps === true ? dpsWindow : want.dps);
     if (want.oom) {
       // Mana: the pool, base regeneration (per 5 s, scaled by bonus regeneration) per second, ability costs.
@@ -279,7 +289,10 @@ export function makeEvaluator(input: CalcInput) {
       const costs = (costsJson as Record<string, Partial<Record<AbilitySlot, number[]>>>)[input.champion] ?? {};
       const mp5 = champ?.stats.mp5 ? statAtLevel(champ.stats.mp5, input.level) : 0;
       const mana = { max: sheet.total.mana, regen: (mp5 * (1 + sheet.total.manaRegen / 100)) / 5, costs };
-      out.oom = new Simulator({ ...simConfig(), mana }).runUntilOom(input.scenario.priority);
+      out.oom =
+        expr && closedForm(input.scenario.priority)
+          ? analyticOom(simConfig(), input.scenario.priority, mana)
+          : new Simulator({ ...simConfig(), mana }).runUntilOom(input.scenario.priority);
     }
     if (want.ehp) {
       const contributions: DefenseContribution[] = [];

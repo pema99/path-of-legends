@@ -5,16 +5,21 @@
 import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import {
+  attacksPerSecond,
   bonus,
   simState,
+  type AnalyticContext,
   type AttackHit,
+  type TargetProfile,
   type DamageTag,
   type Modifier,
   type SimApi,
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
+import { procs, stacksOf, uptime } from '../../engine/analytic';
 import { fmt } from '../util';
-import { energizedAttack, onEnergizedConsume } from './energized';
+import { energizedAttack, energizedProcs, onEnergizedConsume } from './energized';
+import { spellbladeProcs } from './offense';
 import type { ItemBehavior } from './types';
 
 const BOTRK = 'item:3153';
@@ -92,6 +97,10 @@ export const bladeOfTheRuinedKing: ItemBehavior = {
   notes: [
     'Clawing Shadows applies its slow (it can trigger slow-based effects such as Bandlepipes).',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: w.attacks * (ctx.isMelee ? 0.09 : 0.06) * ctx.targetHp * ctx.target.maxHealth }),
+  },
   hooks: {
     init: registerOnHit(botrkOnHit),
     onAttack: botrkOnHit,
@@ -111,6 +120,15 @@ export const krakenSlayer: ItemBehavior = {
     'The missing-health bonus is linear (0% at full health, 75% at 0 health), using health before the attack lands.',
     "Guinsoo's Phantom Hit grants a stack but never the empowered hit (wiki).",
   ],
+  analytic: {
+    onHit: true,
+    basic: true,
+    // Every 3rd attack.
+    damage: (ctx, w) => {
+      const n = w.fresh ? Math.floor(w.attacks / 3) : w.attacks / 3;
+      return { physical: n * (ctx.isMelee ? 1 : 0.8) * fromLevel9(150, 5, ctx.level, 20) * (1 + 0.75 * (1 - ctx.targetHp)) };
+    },
+  },
   hooks: {
     init: registerOnHit((sim) => {
       const st = sim.state(krakenState);
@@ -191,6 +209,20 @@ export const guinsoosRageblade: ItemBehavior = {
   notes: [
     'Phantom Hit re-applies on-hit damage: on-hit items from the marksman set are fully re-applied (including their stacks); other on-hit damage of the triggering attack is repeated as dealt, without side effects such as champion passive stacks. One-shot procs (Spellblade, Energized) are not repeated.',
   ],
+  analytic: {
+    onHit: true,
+    late: true,
+    // Wrath on every attack; Phantom Hit every 3rd attack after 4 stacks repeats the attack's on-hit damage.
+    damage: (ctx, w) => {
+      const phantom = w.fresh ? Math.max(0, Math.floor((w.attacks - 4) / 3)) : w.attacks / 3;
+      const perAttack = w.attacks > 0 ? ctx.dealtOnHit / w.attacks : 0;
+      return { magic: (w.attacks + phantom) * 30, true: (phantom * perAttack) / ctx.mult('true') };
+    },
+    stats: (_ctx, w) => {
+      const n = stacksOf(w.attacks, w, 4, 4);
+      return n > 0 ? [{ stat: 'attackSpeed', op: 'add', value: 8 * n, kind: 'buff', source: "Guinsoo's Rageblade" }] : [];
+    },
+  },
   hooks: {
     init: registerOnHit(wrath),
     onAttack(sim, hit) {
@@ -301,6 +333,15 @@ export const terminus: ItemBehavior = {
     'Juxtaposition ramps during the fight, starting with a Light hit; each bonus applies after the hit that grants it.',
     'Dark penetration stacks multiplicatively with other % penetration.',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ magic: w.attacks * (30 + 0.1 * bonus(ctx.sheet, 'ad') + 0.1 * ctx.sheet.total.ap) }),
+    // Dark: every other attack, 10% penetration per stack (5 s, up to 3).
+    stats: (_ctx, w) => {
+      const n = stacksOf(w.attacks / 2, w, 5, 3);
+      return n > 0 ? penMods(10 * n) : [];
+    },
+  },
   hooks: {
     init: registerOnHit(terminusOnHit),
     onAttack: terminusOnHit,
@@ -320,6 +361,7 @@ const witsOnHit: OnHitFn = (_sim, out) =>
 export const witsEnd: ItemBehavior = {
   id: 3091,
   notes: ['Tenacity is not part of any metric.'],
+  analytic: { onHit: true, damage: (_ctx, w) => ({ magic: 45 * w.attacks }) },
   hooks: { init: registerOnHit(witsOnHit), onAttack: witsOnHit },
 };
 
@@ -332,6 +374,7 @@ export const statikkShiv: ItemBehavior = {
   id: 3087,
   assumptions: ['movement'],
   notes: ['Chain lightning bounces to other targets are not part of a single-target fight.'],
+  analytic: { onHit: true, damage: (ctx, w) => ({ magic: 60 * energizedProcs(ctx, w, 9) }) },
   hooks: {
     init(sim) {
       onEnergizedConsume(sim, (s) => s.deal({ source: 'Statikk Shiv', effectId: STATIKK, type: 'magic', raw: 60, tags: ['item', 'proc'] }));
@@ -349,6 +392,7 @@ export const rapidFirecannon: ItemBehavior = {
   id: 3094,
   assumptions: ['movement'],
   notes: ['The bonus range is not part of any metric.'],
+  analytic: { onHit: true, damage: (ctx, w) => ({ magic: 40 * energizedProcs(ctx, w) }) },
   hooks: {
     init(sim) {
       onEnergizedConsume(sim, (s) => s.deal({ source: 'Rapid Firecannon', effectId: RFC, type: 'magic', raw: 40, tags: ['item', 'proc'] }));
@@ -366,6 +410,7 @@ export const stormrazor: ItemBehavior = {
   id: 3095,
   assumptions: ['movement'],
   notes: ['The movement speed burst is not modeled (it would only speed up Energize charging while moving).'],
+  analytic: { onHit: true, damage: (ctx, w) => ({ magic: 100 * energizedProcs(ctx, w) }) },
   hooks: {
     init(sim) {
       onEnergizedConsume(sim, (s) => s.deal({ source: 'Stormrazor', effectId: STORMRAZOR, type: 'magic', raw: 100, tags: ['item', 'proc'] }));
@@ -398,6 +443,15 @@ function reduceRemaining(sim: SimApi, slot: (typeof BASIC_SLOTS)[number], fracti
 }
 export const navoriFlickerblade: ItemBehavior = {
   id: 6675,
+  analytic: {
+    // Each attack cuts 15% of the remaining basic cooldown: with attacks at rate a, the remaining R
+    // falls as dR/dt = −1 − kR (k = −a ln 0.85), clearing a cooldown C in ln(1 + kC)/k seconds.
+    cooldownRate: (ctx, slot, _imm, cd) => {
+      if (slot === 'R' || !(cd > 0)) return 1;
+      const k = -attacksPerSecond(ctx.sheet) * Math.log(0.85);
+      return k > 0 ? (k * cd) / Math.log(1 + k * cd) : 1;
+    },
+  },
   hooks: {
     onAttack(sim) {
       for (const slot of BASIC_SLOTS) reduceRemaining(sim, slot, 0.15);
@@ -409,15 +463,16 @@ export const navoriFlickerblade: ItemBehavior = {
 
 // Giant Slayer: "Deal 0%–15% (1% per 100 bonus health, up to 15% at 1500 bonus health) increased
 //  damage against enemy champions."
-const ldrState = simState((sim) => {
-  const p = sim.target.profile;
+function giantSlayer(p: TargetProfile) {
   const c = champions[p.champion];
   const bonusHp = c ? p.maxHealth - statAtLevel(c.stats.hp, p.level) : 0;
-  return { amp: Math.min(0.15, Math.max(0, bonusHp) / 10000) };
-});
+  return Math.min(0.15, Math.max(0, bonusHp) / 10000);
+}
+const ldrState = simState((sim) => ({ amp: giantSlayer(sim.target.profile) }));
 export const lordDominiksRegards: ItemBehavior = {
   id: 3036,
   notes: ["Giant Slayer is continuous (1% per 100 of the enemy's bonus health, set under Enemy)."],
+  analytic: { amp: (ctx) => ({ all: giantSlayer(ctx.target) }) },
   hooks: { amp: (sim) => sim.state(ldrState).amp },
 };
 
@@ -452,6 +507,26 @@ export const yunTalWildarrows: ItemBehavior = {
   ],
   notes: ['Flurry cooldown reduction uses the expected value of critical strikes (1 s per hit, 2 s per crit).'],
   modifiers: (ctx) => [{ stat: 'critChance', op: 'add', value: Math.min(YUN_TAL_CAP, ctx.opt<number>('critGained')) }],
+  analytic: {
+    stats: (ctx, w) => {
+      const mods: Modifier[] = [];
+      // Practice Makes Lethal during the fight: the average over the window.
+      const room = Math.max(0, YUN_TAL_CAP - ctx.opt<number>('critGained'));
+      const per = ctx.isMelee ? 0.4 : 0.2;
+      if (room > 0 && w.attacks > 0) {
+        const gained = w.fresh ? Math.min(room, (per * w.attacks) / 2) : room;
+        mods.push({ stat: 'critChance', op: 'add', value: gained, kind: 'buff', source: 'Yun Tal Wildarrows' });
+      }
+      // Flurry: 6 s of attack speed; its 30 s cooldown drops by 1 s per attack (2 s per crit).
+      if (w.attacks > 0) {
+        const rate = w.attacks / Math.max(1e-9, w.duration);
+        const cycle = 30 / (1 + rate * (1 + Math.min(1, ctx.sheet.total.critChance / 100)));
+        const up = uptime(w.fresh ? 1 + Math.floor(w.duration / cycle) : w.duration / cycle, w, 6);
+        mods.push({ stat: 'attackSpeed', op: 'add', value: 30 * up, kind: 'buff', source: 'Yun Tal Wildarrows' });
+      }
+      return mods;
+    },
+  },
   hooks: {
     onAttack(sim) {
       const st = sim.state(yunTalState);
@@ -478,6 +553,16 @@ export const yunTalWildarrows: ItemBehavior = {
 //  struck, it instead critically strikes for 100% of critical strike damage and deals bonus true
 //  damage equal to 15% of the triggering attack's damage pre-mitigation."
 const barrageMods: Modifier[] = [{ stat: 'attackSpeed', op: 'add', value: 50, kind: 'buff', source: 'Fiendhunter Bolts' }];
+/** Opening Barrage's empowered attacks: forced crits (80% of total crit damage) or +15% true damage. */
+function fiendhunterHit(ctx: AnalyticContext, n: number) {
+  const s = ctx.sheet.total;
+  const chance = Math.min(1, s.critChance / 100);
+  const critDamage = BASE_CRIT_DAMAGE + s.critDamage / 100;
+  return {
+    physical: n * s.ad * (1 - chance) * Math.max(0, 0.8 * critDamage - 1),
+    true: n * 0.15 * chance * s.ad * critDamage,
+  };
+}
 const fiendhunterState = simState(() => ({ charges: 0, until: -1, readyAt: 0 }));
 export const fiendhunterBolts: ItemBehavior = {
   id: 2512,
@@ -485,6 +570,13 @@ export const fiendhunterBolts: ItemBehavior = {
     'Critical strikes use expected values: attacks that would not crit are forced to crit for 80% of total critical damage; attacks that would crit add 15% of their damage as true damage.',
   ],
   modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 30 }],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const n = Math.min(w.attacks, 3 * procs(w.castsBySlot.R ?? 0, w, 45));
+      return fiendhunterHit(ctx, n);
+    },
+  },
   hooks: {
     onCast(sim, slot) {
       if (slot !== 'R') return;
@@ -551,6 +643,12 @@ export const hexopticsC44: ItemBehavior = {
     'Amplifies basic attack damage, Kraken Slayer and the Fiendhunter Bolts crit (basic damage). Linear in distance.',
     'Arcane Aim (range after a takedown) is not modeled.',
   ],
+  analytic: {
+    amp: (ctx) => {
+      const d = ctx.opt<number>('distance');
+      return { basic: Math.min(0.1, Math.max(0, ctx.isMelee ? Math.min(d, MELEE_MAX_DISTANCE) : d) / 5000) };
+    },
+  },
   hooks: {
     amp(sim, inst) {
       if (inst.tags !== KRAKEN_TAGS && inst.tags !== FIENDHUNTER_CRIT_TAGS && !inst.tags.includes('basic')) return 0;
@@ -568,6 +666,10 @@ const reaverState = simState(() => ({ armedUntil: -1, readyAt: 0 }));
 export const essenceReaver: ItemBehavior = {
   id: 3508,
   notes: ['Mana restored is not part of any metric.'],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: spellbladeProcs(w) * (1.25 * ctx.sheet.base.ad + 0.5 * Math.min(100, ctx.sheet.total.critChance)) }),
+  },
   hooks: {
     onCast(sim) {
       const st = sim.state(reaverState);

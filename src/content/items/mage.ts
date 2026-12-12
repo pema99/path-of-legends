@@ -14,7 +14,9 @@ import {
   type SimHooks,
   type StatSheet,
 } from '../../engine/types';
+import { covered, procs, uptime } from '../../engine/analytic';
 import { byLevel, fmt } from '../util';
+import { spellbladeProcs } from './offense';
 import type { ItemBehavior } from './types';
 
 const eid = (id: number) => `item:${id}`;
@@ -67,6 +69,10 @@ export const manamune: ItemBehavior = {
       { stat: 'mana', op: 'add', value: transformed ? 1000 - 500 : flow, kind: 'item' },
       { stat: 'ad', op: 'add', stage: MANA_CONVERSION_STAGE, kind: 'item', value: (s) => 0.02 * s.total.mana },
     ];
+  },
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: ctx.opt<number>('manaflow') < MANAFLOW_MAX ? 0 : w.attacks * 0.012 * ctx.sheet.total.mana }),
   },
   hooks: {
     onAttack(sim, hit) {
@@ -167,6 +173,12 @@ export const whisperingCirclet: ItemBehavior = {
       harmony,
     ];
   },
+  analytic: {
+    restore: (ctx, w) =>
+      ctx.opt<number>('manaflow') < MANAFLOW_MAX
+        ? []
+        : [{ type: 'heal', ally: true, amount: (w.fresh ? Math.floor(w.duration) : w.duration) * 0.008 * ctx.sheet.total.mana }],
+  },
   hooks: {
     periodic: {
       interval: 1,
@@ -234,6 +246,12 @@ export const ludensEcho: ItemBehavior = {
     'Single target: all 6 Echo stacks hit the target (primary hit, then 5 extra hits 0.25 s apart).',
     'Charged at fight start; recharges 12 s after each proc.',
   ],
+  analytic: {
+    damage: (ctx, w) => {
+      const ap = ctx.sheet.total.ap;
+      return { magic: procs(w.abilityHits, w, 12) * (75 + 0.05 * ap + 5 * (15 + 0.01 * ap)) };
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       if (!d.tags.includes('ability')) return;
@@ -278,6 +296,11 @@ export const malignance: ItemBehavior = {
   id: 3118,
   notes: ['The target stays in the Hatefog zone for its whole duration (12 ticks).'],
   modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 20, kind: 'item' }],
+  analytic: {
+    // Each ultimate: a 3 s zone, ticking every 0.25 s from the start (12 ticks), shredding 10 MR.
+    damage: (ctx, w) => ({ magic: 4 * covered(w.castsBySlot.R ?? 0, w, 3) * (15 + 0.0125 * ctx.sheet.total.ap) }),
+    shred: (_ctx, type, w) => (type === 'magic' ? { flat: 10 * uptime(w.castsBySlot.R ?? 0, w, 3) } : undefined),
+  },
   hooks: {
     onDamage(sim, d) {
       if (d.slot !== 'R' || !d.tags.includes('ability')) return;
@@ -300,6 +323,12 @@ export const malignance: ItemBehavior = {
 export const shadowflame: ItemBehavior = {
   id: 4645,
   notes: ['Uses simulated target health (see Enemy → starting health).'],
+  analytic: {
+    amp: (ctx) => {
+      const k = 0.2 * (1 + ctx.sheet.total.critDamage / 100) * ctx.targetBelow(0.4);
+      return { magic: k, true: k };
+    },
+  },
   hooks: {
     amp(sim, inst) {
       if (inst.type === 'physical' || sim.target.hp >= 0.4 * sim.target.maxHp) return 0;
@@ -333,6 +362,15 @@ const stormsurgeState = simState((sim) => {
 export const stormsurge: ItemBehavior = {
   id: 4646,
   notes: ['Counts post-mitigation damage from every source. The kill effect (electric field) is ignored.'],
+  analytic: {
+    late: true,
+    // Squall when 25% of max health is dealt within 2.5 s (at the window's average rate), every 30 s at most.
+    damage: (ctx, w) => {
+      const need = 0.25 * ctx.target.maxHealth;
+      const burst = w.fresh && w.duration <= 2.5 ? ctx.dealt : (ctx.dealt / Math.max(1e-9, w.duration)) * 2.5;
+      return { magic: burst >= need ? procs(1, w, 30) * (125 + 0.1 * ctx.sheet.total.ap) : 0 };
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       const st = sim.state(stormsurgeState);
@@ -399,6 +437,14 @@ const blackfireState = simState((sim) => {
 export const blackfireTorch: ItemBehavior = {
   id: 2503,
   notes: ['Burn refreshes on re-application (no stacking). Single target: Blackfire gives at most +4% AP.'],
+  analytic: {
+    // The burn ticks every 0.5 s while ability damage keeps refreshing it (3 s); Blackfire's AP for as long.
+    damage: (ctx, w) => ({ magic: 2 * covered(w.abilityHits, w, 3) * (10 + 0.01 * ctx.sheet.total.ap) }),
+    stats: (_ctx, w) => {
+      const up = uptime(w.abilityHits, w, 3);
+      return up > 0 ? [{ stat: 'ap', op: 'add', stage: 5, kind: 'buff', value: (s) => up * 0.04 * apBeforeMultipliers(s) }] : [];
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       if (!d.tags.includes('ability')) return;
@@ -436,6 +482,13 @@ export const horizonFocus: ItemBehavior = {
       help: 'When on, every champion ability hit marks the target.',
     },
   ],
+  analytic: {
+    amp: (ctx, w) => {
+      const mode = ctx.opt<string>('hypershot');
+      const on = mode === 'always' || (mode === 'ranged' && !ctx.isMelee);
+      return { all: on ? 0.1 * uptime(w.abilityHits, w, 6) : 0 };
+    },
+  },
   hooks: {
     amp(sim, inst) {
       const st = sim.state(horizonState);
@@ -494,6 +547,10 @@ const LICH_BANE_AS_MODS: Modifier[] = [{ stat: 'attackSpeed', op: 'add', value: 
 export const lichBane: ItemBehavior = {
   id: 3100,
   notes: ['Movement speed is not part of any metric.'],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ magic: spellbladeProcs(w) * (0.75 * ctx.sheet.base.ad + 0.45 * ctx.sheet.total.ap) }),
+  },
   hooks: magicSpellblade(3100, 'Lich Bane', 0.75, 0.45, {
     onArm: (sim) => sim.setBuff(LICH_BANE_AS, LICH_BANE_AS_MODS, 10),
     onProc: (sim) => sim.clearBuff(LICH_BANE_AS),
@@ -516,6 +573,13 @@ export const duskAndDawn: ItemBehavior = {
   notes: [
     'The repeat application re-deals the on-hit damage of the empowered attack (same amounts, 0.2 s later); side effects such as stacks are not repeated, nor are once-per-cooldown procs.',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ magic: spellbladeProcs(w) * (0.75 * ctx.sheet.base.ad + 0.1 * ctx.sheet.total.ap) }),
+    restore: (ctx, w) => [
+      { type: 'heal', amount: spellbladeProcs(w) * (0.1 * ctx.sheet.total.ap + 0.03 * (ctx.sheet.total.health - ctx.sheet.base.health)) },
+    ],
+  },
   hooks: {
     ...duskSpellblade,
     onDamage(sim, d) {
@@ -537,10 +601,12 @@ const GUNBLADE = eid(3146);
 const ACTIVE_TAGS: DamageTag[] = ['item'];
 export const hextechGunblade: ItemBehavior = {
   id: 3146,
+  analytic: { damage: (ctx, w) => ({ magic: (w.itemActions['item:3146'] ?? 0) * (byLevel(175, 253, ctx.level) + 0.3 * ctx.sheet.total.ap) }) },
   active: {
     name: 'Lightning Bolt',
     cooldown: 60,
     targetsEnemy: true,
+    cc: 1,
     cast(sim) {
       sim.deal({
         source: 'Hextech Gunblade',
@@ -562,6 +628,7 @@ const ROCKET_TAGS: DamageTag[] = ['item', 'aoe'];
 export const hextechRocketbelt: ItemBehavior = {
   id: 3152,
   notes: ['The rockets are assumed to hit. The basic attack reset is not modeled.'],
+  analytic: { aoe: true, damage: (ctx, w) => ({ magic: (w.itemActions['item:3152'] ?? 0) * (135 + 0.15 * ctx.sheet.total.ap) }) },
   active: {
     name: 'Supersonic',
     cooldown: 50,
@@ -593,6 +660,17 @@ export const actualizer: ItemBehavior = {
     'Mana costs are ignored (mana is not a constraint).',
     'Faster cooldown progress is applied as a cooldown refund when a basic ability is cast during, or is on cooldown at the start of, Mana Made Real.',
   ],
+  analytic: {
+    amp: (ctx, w) => ({
+      ability: (0.15 + 0.005 * (bonus(ctx.sheet, 'mana') / 100)) * uptime(w.itemActions['item:2522'] ?? 0, w, ACTUALIZER_DURATION),
+    }),
+    // Basic cooldowns progress 30% faster for 8 s of every use (on cooldown, after item haste).
+    cooldownRate: (ctx, slot) => {
+      if (slot === 'R') return 1;
+      const cd = (60 * 100) / (100 + ctx.sheet.total.itemHaste);
+      return 1 + (ACTUALIZER_RATE - 1) * Math.min(1, ACTUALIZER_DURATION / cd);
+    },
+  },
   active: {
     name: 'Mana Made Real',
     cooldown: 60,
@@ -647,6 +725,16 @@ export const imperialMandate: ItemBehavior = {
     'Control: an ability counts as immobilizing once it has immobilized the target in this fight; the cast that does so is refunded at that moment.',
     'Command: re-immobilizing refreshes Vulnerable to 4 s.',
   ],
+  analytic: {
+    amp: (_ctx, w) => ({ all: 0.07 * uptime(w.immobilizes, w, 4) }),
+    // Control: immobilizing abilities get the cooldown of +20 ability haste.
+    cooldownRate: (ctx, slot, immobilizes) => {
+      if (!immobilizes) return 1;
+      const s = ctx.sheet.total;
+      const h = 100 + s.abilityHaste + (slot === 'R' ? s.ultimateHaste : s.basicAbilityHaste);
+      return (h + 20) / h;
+    },
+  },
   hooks: {
     onCast(sim, slot) {
       if (!isAbilitySlot(slot)) return;

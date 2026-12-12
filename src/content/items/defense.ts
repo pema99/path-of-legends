@@ -170,6 +170,7 @@ export const immortalPath: ItemBehavior = {
   assumptions: ['selfHealthPct'],
   notes: ['Slay (omnivamp on takedowns) is not part of any metric.'],
   modifiers: (ctx) => (ctx.selfHealthPct < 50 ? [{ stat: 'shieldReceived', op: 'add', value: 12, kind: 'item' }] : []),
+  analytic: { amp: (ctx) => ({ all: ctx.setting<number>('selfHealthPct') > 50 ? 0.04 : 0 }) },
   hooks: {
     amp: (sim) => (sim.setting<number>('selfHealthPct') > 50 ? 0.04 : 0),
   },

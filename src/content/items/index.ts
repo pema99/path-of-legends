@@ -100,6 +100,7 @@ export function itemEffect(id: number): Effect {
     hooks: b?.hooks,
     defense: b?.defense,
     active: b?.active,
+    analytic: b?.analytic,
   };
   effectCache.set(id, effect);
   return effect;

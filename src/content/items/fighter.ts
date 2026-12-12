@@ -6,15 +6,19 @@ import {
   bonus,
   simState,
   type ActiveDef,
+  type AnalyticWindow,
   type DamageInstance,
   type DamageTag,
+  type EffectAnalytic,
   type Modifier,
   type SimApi,
   type SimHooks,
   BASE_CRIT_DAMAGE,
 } from '../../engine/types';
 import { fmt } from '../util';
-import { energizedAttack, energizedConsume, onEnergizedConsume } from './energized';
+import { procs, stacksOf } from '../../engine/analytic';
+import { energizedAttack, energizedConsume, energizedProcs, onEnergizedConsume } from './energized';
+import { spellbladeAnalytic } from './offense';
 import { abilityDamageSlow } from './slows';
 import type { ItemBehavior } from './types';
 
@@ -60,6 +64,13 @@ export const blackCleaver: ItemBehavior = {
     'At most one Carve stack per moment: an attack and its on-hit effects add one stack (in game some on-hit effects add their own).',
     'Fervor movement speed is not part of any metric.',
   ],
+  analytic: {
+    // Pre-applied: 5 stacks. Built: a stack per attack or ability hit (6 s, up to 5).
+    shred: (ctx, type, w) =>
+      type === 'physical'
+        ? { pct: 0.06 * (ctx.opt<string>('mode') === 'pre' ? 5 : stacksOf(w.attacks + w.abilityHits, w, 6, 5)) }
+        : undefined,
+  },
   hooks: {
     resistReduction(sim, type) {
       if (type !== 'physical') return undefined;
@@ -110,6 +121,7 @@ function spellblade(id: number, name: string, baseAdRatio: number): Pick<SimHook
 export const trinityForce: ItemBehavior = {
   id: 3078,
   notes: ['Quicken movement speed is not part of any metric.'],
+  analytic: spellbladeAnalytic(2.0),
   hooks: spellblade(3078, 'Trinity Force', 2.0),
 };
 
@@ -126,6 +138,19 @@ export const sunderedSky: ItemBehavior = {
     'The empowered crit is added on top of the attack’s expected crit damage, never lowering it (with crit chance above 80% the game may deal slightly less).',
     'The excess-heal bonus health is not part of any metric.',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const s = ctx.sheet.total;
+      const critDamage = BASE_CRIT_DAMAGE + s.critDamage / 100;
+      const expected = 1 + Math.min(1, s.critChance / 100) * (critDamage - 1);
+      return { physical: procs(w.attacks, w, 10) * Math.max(0, 0.8 * critDamage - expected) * s.ad };
+    },
+    restore: (ctx, w) => {
+      const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
+      return [{ type: 'heal', amount: procs(w.attacks, w, 10) * ((ctx.isMelee ? 0.9 : 0.45) * ctx.sheet.base.ad + 0.04 * missing) }];
+    },
+  },
   hooks: {
     onAttack(sim, hit) {
       if (!hit.basic) return; // basic attacks only, not abilities that apply on-hit effects
@@ -247,6 +272,14 @@ export const hullbreaker: ItemBehavior = {
     'Every 5th attack on the champion consumes Skipper (4 stacks, then the empowered attack).',
     'Structure damage and Boarding Party (minion resistances) are not modeled.',
   ],
+  analytic: {
+    onHit: true,
+    // Every 5th attack (counting the stacks at fight start).
+    damage: (ctx, w) => {
+      const n = w.fresh ? Math.floor((w.attacks + ctx.opt<number>('startStacks')) / 5) : w.attacks / 5;
+      return { physical: n * (ctx.isMelee ? 1 : 0.7) * (1.2 * ctx.sheet.base.ad + 0.05 * ctx.sheet.total.health) };
+    },
+  },
   hooks: {
     onAttack(sim, hit) {
       const st = sim.state(skipperState);
@@ -300,6 +333,12 @@ function eclipseStack(sim: SimApi) {
   const ad = bonus(sim.sheet, 'ad');
   sim.shield(sim.isMelee ? 150 + 0.4 * ad : 75 + 0.2 * ad, { source: 'Eclipse', effectId: ECLIPSE, inEhp: sim.opt<boolean>(ECLIPSE, 'shield') });
 }
+/** Eclipse procs: two stacking hits within 2 s, then a 6 s cooldown (attacks, ability hits and crowd control stack). */
+function eclipseProcs(w: AnalyticWindow) {
+  const events = w.attacks + w.abilityHits + w.cc;
+  if (events < 2) return 0;
+  return procs(events / 2, w, 6 + w.duration / events);
+}
 export const eclipse: ItemBehavior = {
   id: 6692,
   options: [
@@ -310,6 +349,14 @@ export const eclipse: ItemBehavior = {
     'The proc lands just after the hit that triggered it (in game, just before).',
     'eHP counts one shield (2 s duration, 6 s cooldown).',
   ],
+  analytic: {
+    damage: (ctx, w) => ({ physical: eclipseProcs(w) * (ctx.isMelee ? 0.08 : 0.05) * ctx.target.maxHealth }),
+    restore: (ctx, w) => {
+      const ad = bonus(ctx.sheet, 'ad');
+      const amount = eclipseProcs(w) * (ctx.isMelee ? 150 + 0.4 * ad : 75 + 0.2 * ad);
+      return [{ type: 'shield', amount, inEhp: ctx.opt<boolean>('shield') }];
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       if (d.effectId === ECLIPSE || d.tags.includes('proc') || d.tags.includes('dot')) return;
@@ -336,6 +383,7 @@ function crescent(id: number, itemName: string, activeName: string, cooldown: nu
     name: activeName,
     cooldown,
     targetsEnemy: true,
+    cc: slowFor ? 1 : 0,
     cast(sim) {
       sim.deal({ source, effectId, type: 'physical', raw: 0.8 * sim.sheet.total.ad, tags: ITEM_AOE });
       if (slowFor) sim.applyCC('slow', slowFor);
@@ -348,9 +396,14 @@ const HYDRA_NOTES = [
 ];
 
 // Ravenous Crescent (10 s) + Cleave.
+const crescentAnalytic = (id: number): EffectAnalytic => ({
+  aoe: true,
+  damage: (ctx, w) => ({ physical: (w.itemActions[`item:${id}`] ?? 0) * 0.8 * ctx.sheet.total.ad }),
+});
 export const ravenousHydra: ItemBehavior = {
   id: 3074,
   notes: HYDRA_NOTES,
+  analytic: crescentAnalytic(3074),
   active: crescent(3074, 'Ravenous Hydra', 'Ravenous Crescent', 10),
 };
 
@@ -358,6 +411,7 @@ export const ravenousHydra: ItemBehavior = {
 export const profaneHydra: ItemBehavior = {
   id: 6698,
   notes: HYDRA_NOTES,
+  analytic: crescentAnalytic(6698),
   active: crescent(6698, 'Profane Hydra', 'Heretical Cleave', 10),
 };
 
@@ -366,6 +420,7 @@ export const profaneHydra: ItemBehavior = {
 export const stridebreaker: ItemBehavior = {
   id: 6631,
   notes: [...HYDRA_NOTES, 'Breaking Shockwave applies its slow (triggers slow-based effects); the movement speed is not part of any metric.'],
+  analytic: crescentAnalytic(6631),
   active: crescent(6631, 'Stridebreaker', 'Breaking Shockwave', 15, 3),
 };
 
@@ -383,6 +438,13 @@ export const experimentalHexplate: ItemBehavior = {
   id: 3073,
   notes: ['Overdrive movement speed is not part of any metric.'],
   modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 30, kind: 'item' }],
+  analytic: {
+    // Overdrive's uptime: 8 s per ultimate cast, at most one per 30 s.
+    stats: (ctx, w) => {
+      const up = Math.min(1, (8 * procs(w.castsBySlot.R ?? 0, w, 30)) / Math.max(1e-9, w.duration));
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: (ctx.isMelee ? 50 : 25) * up, kind: 'buff' }] : [];
+    },
+  },
   hooks: {
     onCast(sim, slot) {
       if (slot !== 'R') return;
@@ -423,6 +485,10 @@ export const spearOfShojin: ItemBehavior = {
     'A hit does not benefit from the stack it generates (as in game).',
   ],
   modifiers: () => [{ stat: 'basicAbilityHaste', op: 'add', value: 25, kind: 'item' }],
+  analytic: {
+    // A stack per ability cast (6 s, up to 4); a hit doesn't benefit from its own stack.
+    amp: (ctx, w) => ({ ability: 0.03 * stacksOf(w.casts, w, 6, 4, ctx.opt<number>('startStacks')) }),
+  },
   hooks: {
     amp(sim, inst) {
       if (!fromAbilityCast(inst)) return 0;
@@ -520,6 +586,15 @@ export const voltaicCyclosword: ItemBehavior = {
     'Energized: charged at fight start; movement charges it only under the "Moving" setting.',
     'Galvanize: Firmament triggered by ability damage lands just after that hit (in game, just before).',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ physical: energizedProcs(ctx, w, 0, true) * (ctx.isMelee ? 0.08 : 0.06) * ctx.targetHp * ctx.target.maxHealth }),
+    // Firmament's lethality: 4 s per proc.
+    stats: (ctx, w) => {
+      const up = Math.min(1, (4 * energizedProcs(ctx, w, 0, true)) / Math.max(1e-9, w.duration));
+      return up > 0 ? [{ stat: 'lethality', op: 'add', value: (ctx.isMelee ? 15 : 12) * up, kind: 'buff' }] : [];
+    },
+  },
   hooks: {
     init(sim) {
       onEnergizedConsume(sim, (s) => {
@@ -559,6 +634,10 @@ export const umbralGlaive: ItemBehavior = {
     },
   ],
   notes: ['Nightstalker empowers at most the first attack of the fight. Blackout (wards) is not modeled.'],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => ({ true: w.fresh && w.attacks > 0 && ctx.opt<boolean>('unseen') ? 50 + 1.5 * ctx.sheet.total.lethality : 0 }),
+  },
   hooks: {
     onAttack(sim, hit) {
       if (!hit.isFirstAttack || !sim.state(nightstalkerState).on) return;
@@ -583,6 +662,12 @@ const shapedChargeState = simState(() => ({ readyAt: 0 }));
 export const bastionbreaker: ItemBehavior = {
   id: 2520,
   notes: ['Sabotage (turret/epic monster damage after a takedown) is not modeled.'],
+  analytic: {
+    damage: (ctx, w) => {
+      const l = ctx.sheet.total.lethality;
+      return { true: procs(w.abilityHits, w, 20) * (ctx.isMelee ? 40 + 1.5 * l : 20 + 0.75 * l) };
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       if (!fromAbilityCast(d)) return;

@@ -7,6 +7,7 @@
  * wards don't count anywhere.
  */
 import { simState, type DamageTag, type SimApi } from '../../engine/types';
+import { procs } from '../../engine/analytic';
 import { byLevel, fmt } from '../util';
 import type { ItemBehavior } from './types';
 
@@ -45,6 +46,10 @@ export const zazZaksRealmspike: ItemBehavior = {
     'The explosion uses AP at detonation (0.5 s later) and misses if the target is untargetable by then (e.g. Devoured); the cooldown is still spent.',
     'Wards are not part of any metric.',
   ],
+  analytic: {
+    aoe: true,
+    damage: (ctx, w) => ({ magic: procs(w.abilityHits, w, 10) * (10 + 0.15 * ctx.sheet.total.ap + 0.03 * ctx.target.maxHealth) }),
+  },
   hooks: {
     onDamage(sim, d) {
       if (!d.tags.includes('ability')) return;
@@ -106,6 +111,7 @@ export const ardentCenser: ItemBehavior = {
     'The buff to allies is not part of any metric.',
   ],
   modifiers: (ctx) => (ctx.opt<boolean>('sanctify') ? [{ stat: 'attackSpeed', op: 'add', value: 25 }] : []),
+  analytic: { onHit: true, damage: (ctx, w) => ({ magic: ctx.opt<boolean>('sanctify') ? 20 * w.attacks : 0 }) },
   hooks: {
     onAttack(sim, hit) {
       if (!sim.state(censerState).on) return;
@@ -137,6 +143,13 @@ export const redemption: ItemBehavior = {
     'Intervention is aimed at the target, which is assumed to stay in the beam; it lands 2.5 s after use and misses an untargetable target.',
     'The ally heal assumes an ally of your level in the beam.',
   ],
+  analytic: {
+    aoe: true,
+    damage: (ctx, w) => ({ true: (w.itemActions['item:3107'] ?? 0) * 0.1 * ctx.target.maxHealth }),
+    restore: (ctx, w) => [
+      { type: 'heal', ally: true, amount: (w.itemActions['item:3107'] ?? 0) * (150 + (200 * (Math.min(18, ctx.level) - 1)) / 17) },
+    ],
+  },
   active: {
     name: 'Intervention',
     cooldown: 90,
@@ -179,6 +192,11 @@ export const zekesConvergence: ItemBehavior = {
     'Ticks are skipped while the target is untargetable (e.g. Devoured). The 30% slow is applied once per storm (it triggers slow effects such as Bandlepipes).',
   ],
   modifiers: () => [{ stat: 'ultimateHaste', op: 'add', value: 15 }],
+  analytic: {
+    aoe: true,
+    // A 5 s storm (20 ticks) per ultimate, at most one per 45 s.
+    damage: (_ctx, w) => ({ magic: 20 * procs(w.castsBySlot.R ?? 0, w, 45) * (30 / 4) }),
+  },
   hooks: {
     onCast(sim, slot) {
       if (slot !== 'R') return;
@@ -200,6 +218,12 @@ export const devotionShield = (level: number) => 290 + 7 * Math.max(0, Math.min(
 export const locket: ItemBehavior = {
   id: 3190,
   notes: ['Devotion shields you and one ally of your level.'],
+  analytic: {
+    restore: (ctx, w) => {
+      const s = (w.itemActions['item:3190'] ?? 0) * devotionShield(ctx.level);
+      return [{ type: 'shield', amount: s }, { type: 'shield', amount: s, ally: true }];
+    },
+  },
   active: {
     name: 'Devotion',
     cooldown: 90,
@@ -217,6 +241,9 @@ export const locket: ItemBehavior = {
 export const mikaelsBlessing: ItemBehavior = {
   id: 3222,
   notes: ['Purify heals an ally of your level.'],
+  analytic: {
+    restore: (ctx, w) => [{ type: 'heal', ally: true, amount: (w.itemActions['item:3222'] ?? 0) * byLevel(100, 250, ctx.level) }],
+  },
   active: {
     name: 'Purify',
     cooldown: 120,
@@ -233,6 +260,15 @@ export const mikaelsBlessing: ItemBehavior = {
 const heliaState = simState(() => ({ charges: 0 }));
 export const echoesOfHelia: ItemBehavior = {
   id: 6620,
+  analytic: {
+    late: true,
+    // Soul shards from 30% of damage dealt (up to a cap) are spent by each heal or shield on an ally.
+    restore: (ctx) => {
+      const n = ctx.allyRestores.count;
+      if (!(n > 0)) return [];
+      return [{ type: 'heal', ally: true, power: true, amount: Math.min(0.3 * ctx.dealt, n * byLevel(80, 250, ctx.level)) }];
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       const st = sim.state(heliaState);
@@ -256,6 +292,13 @@ const moonstoneState = simState(() => ({ chaining: false }));
 export const moonstoneRenewer: ItemBehavior = {
   id: 6617,
   notes: ['Starlit Grace adds 30% of each ally heal and 35% of each ally shield, as already amplified.'],
+  analytic: {
+    late: true,
+    restore: (ctx) => [
+      { type: 'heal', ally: true, power: false, amount: 0.3 * ctx.allyRestores.heal },
+      { type: 'shield', ally: true, power: false, amount: 0.35 * ctx.allyRestores.shield },
+    ],
+  },
   hooks: {
     onRestore(sim, type, amount, ally) {
       const st = sim.state(moonstoneState);

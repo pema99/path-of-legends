@@ -1,0 +1,392 @@
+/**
+ * The Analytical model: closed-form expected values instead of a simulation.
+ *
+ * Every ability and effect describes itself as a formula (`AbilityDef.analytic`,
+ * `Effect.analytic`): damage per use, the damage an effect adds given how many attacks, casts
+ * and seconds a stretch of fight has (`AnalyticWindow`), average stats from buff uptimes,
+ * amplifiers and resist shred. Evaluating a build is arithmetic: no event queue, no hooks run.
+ *
+ * DPS: one second of steady state. Each ability in the rotation is cast once per (hasted)
+ * cooldown; attacks fill the time not spent casting; effects add their expected damage per
+ * second. Combo: the combo's actions counted, from a fresh start.
+ *
+ * It's an approximation by design (fast, not exact): order-dependent interactions are averaged.
+ * The Simulated model is the reference.
+ */
+import { effectiveResistOf, expectedCritMultiplier, resistMultiplier } from './damage';
+import type { BreakdownRow, SimConfig, SimResult } from './sim';
+import {
+  attacksPerSecond,
+  isItemAction,
+  type AbilitySlot,
+  type ActionId,
+  type ItemActionId,
+  type AnalyticContext,
+  type AnalyticRestore,
+  type AnalyticWindow,
+  type DamageAmounts,
+  type DamageType,
+  type Effect,
+  type Modifier,
+  type StatSheet,
+} from './types';
+
+const TYPES: DamageType[] = ['physical', 'magic', 'true'];
+const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
+
+/**
+ * Proc count of an effect with an internal cooldown: at most one per `icd` seconds. From a
+ * fresh start a `charged` effect procs right away, otherwise first after `icd`.
+ */
+export function procs(n: number, w: AnalyticWindow, icd: number, charged = true) {
+  if (!(icd > 0)) return n;
+  if (!w.fresh) return Math.min(n, w.duration / icd);
+  return Math.min(n, Math.floor(w.duration / icd) + (charged ? 1 : 0));
+}
+
+/**
+ * Average stacks of an effect that gains one per second in combat (Liandry's, Riftmaker): full
+ * in steady state; from a fresh start, the average over the window from `start` stacks.
+ */
+export function rampStacks(w: AnalyticWindow, start: number, max: number) {
+  if (!w.fresh) return max;
+  const T = w.duration;
+  if (!(T > 0)) return Math.min(start, max);
+  const reach = Math.max(0, max - start); // seconds until full
+  if (T <= reach) return start + T / 2;
+  return (reach * (start + max) / 2 + (T - reach) * max) / T;
+}
+
+/**
+ * Seconds an effect lasting `lasts` is up when `events` refresh it over the window: in steady
+ * state, refreshes at random times (1 − e^(−rate × lasts) of the time); from a fresh start, from
+ * the first event, until `lasts` after the last (capped at the window plus its tail).
+ */
+export function covered(events: number, w: AnalyticWindow, lasts: number) {
+  if (!(events > 0)) return 0;
+  if (!w.fresh) return w.duration * (1 - Math.exp((-events / w.duration) * lasts));
+  return Math.min(w.duration + lasts, events * lasts);
+}
+
+/**
+ * Average stacks of a debuff or buff gaining one per event (up to `max`, each refreshing it for
+ * `lasts` s), as seen by the events: from a fresh start, event i sees min(max, start + i); in
+ * steady state, with events at random times, stacks reset when a gap exceeds `lasts`.
+ */
+export function stacksOf(events: number, w: AnalyticWindow, lasts: number, max: number, start = 0) {
+  if (!(events > 0)) return w.fresh ? Math.min(max, start) : 0;
+  if (w.fresh) {
+    const n = events;
+    const k = Math.max(0, Math.min(n, max - start));
+    return (k * start + (k * (k - 1)) / 2 + (n - k) * max) / n;
+  }
+  const q = Math.exp((-events / w.duration) * lasts); // chance a gap outlasts the stacks
+  const chain = 1 / Math.max(q, 1e-9);
+  return (1 - q) * Math.min(max, (chain + 1) / 2);
+}
+
+/** Expected damage multiplier of a basic attack from critical strikes. */
+export const critFactor = (sheet: StatSheet) => expectedCritMultiplier(sheet.total.critChance, sheet.total.critDamage);
+
+/** Can the Analytical model evaluate this setup (every ability used and every active effect has a formula)? */
+export function analyticReady(cfg: Pick<SimConfig, 'kit' | 'ranks' | 'effects'>, actions: ActionId[]): boolean {
+  for (const a of actions) {
+    if (a === 'AA' || isItemAction(a)) continue;
+    if (cfg.ranks[a] > 0 && !cfg.kit.abilities[a].analytic) return false;
+  }
+  // Effects that act in the simulation (hooks, actives) need a formula; stat-only effects don't.
+  for (const e of cfg.effects) if ((e.hooks || e.active) && !e.analytic) return false;
+  return true;
+}
+
+interface Rows {
+  add(source: string, effectId: string, slot: string | undefined, amounts: DamageAmounts, count: number, flags?: { onHit?: boolean; aoe?: boolean; basic?: boolean }): void;
+  restore(r: AnalyticRestore, fallbackSource: string, effectId: string, slot: string | undefined, count: number): void;
+}
+
+/** The counts of a DPS second (rates) or a combo, at a given sheet. */
+function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | { combo: ActionId[] }): AnalyticWindow {
+  const ctx = context(cfg, sheet, cfg.kit.effect.id, 'dps' in mode);
+  const actions = 'dps' in mode ? mode.dps : mode.combo;
+  const castsBySlot: Partial<Record<AbilitySlot, number>> = {};
+  const itemActions: Partial<Record<ItemActionId, number>> = {};
+  let attacks = 0;
+  let duration: number;
+  const aps = attacksPerSecond(sheet);
+  const lockout = (slot: AbilitySlot) => {
+    const ab = cfg.kit.abilities[slot];
+    const rank = cfg.ranks[slot];
+    return ab.lockout(rank, sheet) + (ab.recast?.lockout?.(rank, sheet) ?? 0);
+  };
+  const actives = new Map(cfg.effects.filter((e) => e.active).map((e) => [e.id as ItemActionId, e.active!]));
+  if ('dps' in mode) {
+    let busy = 0;
+    for (const a of new Set(actions)) {
+      if (a === 'AA' || isItemAction(a) || !(cfg.ranks[a] > 0)) continue;
+      const cd = cooldown(cfg, ctx, a);
+      if (!(cd > 0) || !Number.isFinite(cd)) continue;
+      castsBySlot[a] = 1 / cd;
+      busy += lockout(a) / cd;
+    }
+    // Item actives: on cooldown (item haste) unless the setting ignores them, or when in the rotation.
+    for (const [id, act] of actives) {
+      if (cfg.setting('itemActives') !== 'auto' && !actions.includes(id)) continue;
+      const cd = (act.cooldown * 100) / (100 + sheet.total.itemHaste);
+      if (!(cd > 0)) continue;
+      itemActions[id] = 1 / cd;
+      busy += (act.lockout ?? 0) / cd;
+    }
+    attacks = actions.includes('AA') ? aps * Math.max(0, 1 - busy) : 0;
+    duration = 1;
+  } else {
+    duration = 0;
+    for (const a of actions) {
+      if (a === 'AA') {
+        attacks++;
+        duration += 1 / aps;
+      } else if (isItemAction(a)) {
+        const act = actives.get(a);
+        if (!act) continue;
+        itemActions[a] = (itemActions[a] ?? 0) + 1;
+        duration += act.lockout ?? 0;
+      } else if (cfg.ranks[a] > 0) {
+        castsBySlot[a] = (castsBySlot[a] ?? 0) + 1;
+        duration += lockout(a);
+      }
+    }
+  }
+  let casts = 0;
+  let abilityHits = 0;
+  let cc = 0;
+  let immobilizes = 0;
+  for (const slot of SLOTS) {
+    const n = castsBySlot[slot] ?? 0;
+    const an = cfg.kit.abilities[slot].analytic;
+    casts += n;
+    abilityHits += n * (an?.hits ?? 1);
+    cc += n * (an?.cc ?? 0);
+    immobilizes += n * (an?.immobilize ?? 0);
+  }
+  for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
+  return { duration, fresh: !('dps' in mode), attacks, casts, castsBySlot, abilityHits, cc, immobilizes, itemActions };
+}
+
+/** Closed-form evaluation of the DPS rotation (per second) or a combo (once). */
+export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }): AnalyticResult {
+  // Average stats over the fight (buff uptimes), from the counts at the starting sheet; then the
+  // counts again at the averaged sheet.
+  const w0 = windowOf(cfg, cfg.sheet, mode);
+  const mods: Modifier[] = [];
+  for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode), w0));
+  const sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
+  const w = mods.length ? windowOf(cfg, sheet, mode) : w0;
+  const { attacks, castsBySlot, duration } = w;
+  // Each effect reads its own options; the kit's abilities read the kit's. Once resists and amps
+  // are known, contexts carry the post-mitigation multipliers.
+  let resolved: Record<DamageType, number> | undefined;
+  const ctxOf = (e: Effect) => context(cfg, sheet, e.id, 'dps' in mode, resolved);
+  const s = sheet.total;
+
+  // Resists after shred and our penetration, and amplifiers: the same rules as the simulation.
+  let flat = { physical: 0, magic: 0 };
+  let pct = { physical: 0, magic: 0 };
+  const amp: Record<DamageType, number> = { physical: 1, magic: 1, true: 1 };
+  let abilityAmp = 1;
+  let basicAmp = 1;
+  for (const e of cfg.effects) {
+    const a = e.analytic;
+    if (!a) continue;
+    for (const type of ['physical', 'magic'] as const) {
+      const r = a.shred?.(ctxOf(e), type, w);
+      if (!r) continue;
+      flat = { ...flat, [type]: flat[type] + (r.flat ?? 0) };
+      pct = { ...pct, [type]: 1 - (1 - pct[type]) * (1 - (r.pct ?? 0)) };
+    }
+    const m = a.amp?.(ctxOf(e), w);
+    if (m) {
+      for (const type of TYPES) amp[type] *= 1 + (m.all ?? 0) + (m[type] ?? 0);
+      if (m.ability) abilityAmp *= 1 + m.ability;
+      if (m.basic) basicAmp *= 1 + m.basic;
+    }
+  }
+  const mult: Record<DamageType, number> = (resolved = {
+    physical: amp.physical * resistMultiplier(effectiveResistOf(cfg.target.armor, flat.physical, pct.physical, s.armorPenPct / 100, s.lethality)),
+    magic: amp.magic * resistMultiplier(effectiveResistOf(cfg.target.mr, flat.magic, pct.magic, s.magicPenPct / 100, s.magicPenFlat)),
+    true: amp.true,
+  });
+
+  // Damage rows, post-mitigation; area damage also hits the nearby enemies (rows marked nearby).
+  const nearby = cfg.nearbyEnemies ?? 0;
+  const map = new Map<string, BreakdownRow>();
+  const restores: BreakdownRow[] = [];
+  const restoreAmps = cfg.effects.filter((e) => e.analytic?.restoreAmp);
+  let damage = 0;
+  let onHitDamage = 0;
+  let onHitExtra = 0;
+  let nearbyDamage = 0;
+  const rows: Rows = {
+    add(source, effectId, slot, amounts, count, flags = {}) {
+      const k0 = (slot && slot !== 'P' ? abilityAmp : 1) * (flags.basic ? basicAmp : 1);
+      for (const type of TYPES) {
+        const raw = (amounts[type] ?? 0) * k0;
+        if (!(raw > 0)) continue;
+        const add = (key: string, k: number, isNearby: boolean) => {
+          let row = map.get(key);
+          if (!row) map.set(key, (row = { source, effectId, type, slot, total: 0, raw: 0, count: 0, ...(isNearby ? { nearby: true } : {}) }));
+          row.raw += raw * k;
+          row.total += raw * k * mult[type];
+          row.count += count * k;
+        };
+        add(`${source}\u0000${type}`, 1, false);
+        damage += raw * mult[type];
+        if (flags.onHit) onHitDamage += raw * mult[type];
+        if (flags.onHit && source !== 'Basic Attack') onHitExtra += raw * mult[type];
+        if (flags.aoe && nearby > 0) {
+          add(`nearby\u0000${source}\u0000${type}`, nearby, true);
+          nearbyDamage += nearby * raw * mult[type];
+        }
+      }
+    },
+    restore(r, fallbackSource, effectId, slot, count) {
+      if (!(r.amount > 0)) return;
+      let v = r.amount;
+      if (r.power !== false) v *= 1 + s.healShieldPower / 100;
+      for (const e of restoreAmps) v *= 1 + e.analytic!.restoreAmp!(ctxOf(e), r.type, !!r.ally, w);
+      if (!r.ally) v *= 1 + s.shieldReceived / 100;
+      restores.push({ source: r.source ?? fallbackSource, effectId, type: r.type, slot, total: v, raw: v, count, ally: r.ally, inEhp: r.inEhp });
+    },
+  };
+  const kctx = ctxOf(cfg.kit.effect);
+  if (attacks > 0) rows.add('Basic Attack', cfg.kit.effect.id, undefined, { physical: attacks * s.ad * critFactor(sheet) }, attacks, { onHit: true, basic: true });
+  for (const slot of SLOTS) {
+    const n = castsBySlot[slot];
+    if (!n) continue;
+    const ab = cfg.kit.abilities[slot];
+    const an = ab.analytic!;
+    const name = `${slot} · ${ab.name}`;
+    rows.add(name, cfg.kit.effect.id, slot, scale(an.damage(cfg.ranks[slot], kctx), n), n, { aoe: an.aoe });
+    for (const r of an.restore?.(cfg.ranks[slot], kctx) ?? []) rows.restore({ ...r, amount: r.amount * n }, name, cfg.kit.effect.id, slot, n);
+  }
+  // Effects reacting to the damage dealt (Stormsurge) come last and see it.
+  for (const late of [false, true]) {
+    const dealt = damage;
+    const dealtOnHit = onHitExtra;
+    const allyRestores = { heal: 0, shield: 0, count: 0 };
+    for (const r of restores)
+      if (r.ally) {
+        allyRestores[r.type as 'heal' | 'shield'] += r.total;
+        allyRestores.count += r.count;
+      }
+    for (const e of cfg.effects) {
+      const a = e.analytic;
+      if (!a || !!a.late !== late) continue;
+      const name = e.kind === 'kit' ? 'Passive' : e.name;
+      const slot = e.kind === 'kit' ? 'P' : undefined;
+      const c = late ? { ...ctxOf(e), dealt, dealtOnHit, allyRestores } : ctxOf(e);
+      const d = a.damage?.(c, w);
+      if (d) rows.add(name, e.id, slot, d, 1, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
+      for (const r of a.restore?.(c, w) ?? []) rows.restore(r, name, e.id, slot, 1);
+    }
+  }
+  // Life steal heals from attacks and on-hits, omnivamp from all damage (nearby enemies too).
+  if (s.lifeSteal > 0) rows.restore({ type: 'heal', amount: (onHitDamage * s.lifeSteal) / 100, source: 'Life steal', power: false }, 'Life steal', 'stat:lifeSteal', undefined, 1);
+  if (s.omnivamp > 0) rows.restore({ type: 'heal', amount: ((damage + nearbyDamage) * s.omnivamp) / 100, source: 'Omnivamp', power: false }, 'Omnivamp', 'stat:omnivamp', undefined, 1);
+
+  const rank = (r: BreakdownRow) => (r.type === 'heal' || r.type === 'shield' ? 2 : r.nearby ? 1 : 0);
+  const breakdown = [...map.values(), ...restores].filter((r) => r.total > 1e-9).sort((x, y) => rank(x) - rank(y) || y.total - x.total);
+  const dps = 'dps' in mode;
+  const result: AnalyticResult = {
+    total: damage,
+    duration: dps ? 1 : duration,
+    dps: dps ? damage : duration > 0 ? damage / duration : 0,
+    breakdown,
+    timeline: [],
+    notes: [],
+    window: w,
+  };
+  // Cooldowns after haste and cooldown effects (items: after item haste).
+  result.cooldownOf = (a) => {
+    if (a === 'AA') return 0;
+    if (isItemAction(a)) {
+      const act = cfg.effects.find((e) => e.id === a)?.active;
+      return act ? (act.cooldown * 100) / (100 + s.itemHaste) : 0;
+    }
+    return cfg.ranks[a] > 0 ? cooldown(cfg, ctxOf(cfg.kit.effect), a) : 0;
+  };
+  return result;
+}
+
+/** An analytic result, with the counts it was computed from. */
+export type AnalyticResult = SimResult & { window: AnalyticWindow };
+
+/**
+ * Out of mana in closed form: the DPS rotation spends mana at its cast rates while it
+ * regenerates; it runs out after pool ÷ (spending − regeneration), at most `cap` seconds.
+ */
+export function analyticOom(
+  cfg: SimConfig,
+  priority: ActionId[],
+  mana: { max: number; regen: number; costs: Partial<Record<AbilitySlot, number[]>> },
+  cap = 180,
+): SimResult & { outOfMana: boolean } {
+  const r = analyticEvaluate(cfg, { dps: priority }) as AnalyticResult;
+  let spend = 0;
+  for (const slot of SLOTS) spend += (r.window.castsBySlot[slot] ?? 0) * (mana.costs[slot]?.[cfg.ranks[slot] - 1] ?? 0);
+  const net = spend - mana.regen;
+  const time = net > 0 ? Math.min(cap, mana.max / net) : cap;
+  return {
+    total: r.total * time,
+    duration: time,
+    dps: r.total,
+    breakdown: r.breakdown.map((row) => ({ ...row, total: row.total * time, raw: row.raw * time, count: row.count * time })),
+    timeline: [],
+    notes: [],
+    outOfMana: net > 0 && mana.max / net < cap,
+  };
+}
+
+const scale = (d: DamageAmounts, k: number): DamageAmounts => ({
+  physical: (d.physical ?? 0) * k,
+  magic: (d.magic ?? 0) * k,
+  true: (d.true ?? 0) * k,
+});
+
+function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolean, mult?: Record<DamageType, number>): AnalyticContext {
+  return {
+    sheet,
+    target: cfg.target,
+    level: sheet.level,
+    isMelee: cfg.isMelee,
+    rank: (slot) => cfg.ranks[slot],
+    opt: <T,>(optionId: string) => cfg.opt(effectId, optionId) as T,
+    setting: <T,>(id: string) => cfg.setting(id) as T,
+    mult: (type) => mult?.[type] ?? 1,
+    // DPS: the target respawns (health cycles from full to 0) unless frozen; combos start at the set health.
+    targetHp: dps && cfg.setting('dpsTargetHealth') !== 'frozen' ? 0.5 : cfg.target.startHealthPct,
+    targetBelow: (f) => (dps && cfg.setting('dpsTargetHealth') !== 'frozen' ? f : cfg.target.startHealthPct < f ? 1 : 0),
+    dealt: 0,
+    dealtOnHit: 0,
+    allyRestores: { heal: 0, shield: 0, count: 0 },
+  };
+}
+
+/** An ability's average cooldown after haste. */
+function cooldown(cfg: SimConfig, ctx: AnalyticContext, slot: AbilitySlot) {
+  const ab = cfg.kit.abilities[slot];
+  const rank = cfg.ranks[slot];
+  const base = ab.analytic?.cooldown?.(rank, ctx) ?? ab.cooldown(rank, ctx.sheet);
+  const s = ctx.sheet.total;
+  const ult = slot === 'R' && !cfg.kit.ranks?.ultIsBasic;
+  const cd = ab.noHaste ? base : (base * 100) / (100 + s.abilityHaste + (ult ? s.ultimateHaste : s.basicAbilityHaste));
+  let rate = 1;
+  for (const e of cfg.effects)
+    if (e.analytic?.cooldownRate) rate *= e.analytic.cooldownRate({ ...ctx, opt: (id) => cfg.opt(e.id, id) as never }, slot, !!ab.analytic?.immobilize, cd);
+  return cd / rate;
+}
+
+export type { Effect };
+
+/** Share of the window an effect lasting `lasts` after each of `events` is up (0–1). */
+export function uptime(events: number, w: AnalyticWindow, lasts: number) {
+  return w.duration > 0 ? Math.min(1, covered(events, w, lasts) / w.duration) : 0;
+}

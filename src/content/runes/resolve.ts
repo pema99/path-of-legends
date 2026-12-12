@@ -1,4 +1,5 @@
 /** Resolve tree. Values from the wiki's Template:Rune_data_* pages. */
+import { procs } from '../../engine/analytic';
 import { bonus, isImmobilize, simState } from '../../engine/types';
 import { byLevel, fmt } from '../util';
 import { adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
@@ -23,6 +24,15 @@ export const resolve: Record<number, RuneBehavior> = {
     ],
     notes: ['Re-charges after 4 s of continuous combat.'],
     modifiers: (ctx) => [{ stat: 'health', op: 'add', value: ctx.opt<number>('stacks') * (ctx.isMelee ? 5 : 2), kind: 'rune' }],
+    analytic: {
+      onHit: true,
+      damage: (ctx, w) => ({
+        magic: procs(w.attacks, w, 4, ctx.opt<boolean>('charged')) * (ctx.isMelee ? 0.035 : 0.014) * ctx.sheet.total.health,
+      }),
+      restore: (ctx, w) => [
+        { type: 'heal', amount: procs(w.attacks, w, 4, ctx.opt<boolean>('charged')) * (ctx.isMelee ? 0.013 : 0.0052) * ctx.sheet.total.health },
+      ],
+    },
     hooks: {
       onAttack(sim, hit) {
         const st = sim.state(graspState);

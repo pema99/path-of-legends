@@ -409,6 +409,112 @@ export interface EffectContext {
   setting<T extends OptionValue>(id: string): T;
 }
 
+// ----------------------------------------------------------------- analytical (closed form)
+
+/**
+ * What happens over a stretch of fight, as counts: closed-form effects scale with them. The DPS
+ * model uses one second of steady state (counts are rates); combos use the combo's own counts,
+ * from a fresh start (cooldowns and charges ready).
+ */
+export interface AnalyticWindow {
+  /** Seconds covered (1 for the steady state). */
+  duration: number;
+  /** Fight start (combo) rather than steady state (DPS). */
+  fresh: boolean;
+  /** Basic attacks. */
+  attacks: number;
+  /** Champion ability casts, in total and by slot. */
+  casts: number;
+  castsBySlot: Partial<Record<AbilitySlot, number>>;
+  /** Ability damage instances (on-ability-hit effects). */
+  abilityHits: number;
+  /** Crowd control applied (slows and immobilizes), and immobilizes alone. */
+  cc: number;
+  immobilizes: number;
+  /** Item active uses. */
+  itemActions: Partial<Record<ItemActionId, number>>;
+}
+
+/** Pre-mitigation damage by type. */
+export type DamageAmounts = Partial<Record<DamageType, number>>;
+
+/** A heal or shield in closed form (before heal and shield power, like RestoreOpts). */
+export interface AnalyticRestore {
+  type: 'heal' | 'shield';
+  amount: number;
+  /** Row label (defaults to the ability's or effect's name). */
+  source?: string;
+  ally?: boolean;
+  /** Already counted in eHP. */
+  inEhp?: boolean;
+  /** Scaled by heal and shield power (default true). */
+  power?: boolean;
+}
+
+export interface AnalyticContext {
+  sheet: StatSheet;
+  target: TargetProfile;
+  level: number;
+  isMelee: boolean;
+  rank(slot: AbilitySlot): number;
+  opt<T extends OptionValue>(optionId: string): T;
+  setting<T extends OptionValue>(id: string): T;
+  /** Post-mitigation multiplier of a damage type (resists, shred, penetration, amps); 1 while those are being computed. */
+  mult(type: DamageType): number;
+  /** The target's average health over the window, as a fraction of max. */
+  targetHp: number;
+  /** Share of the window the target spends below a fraction of its max health. */
+  targetBelow(fraction: number): number;
+  /** Post-mitigation damage of the other rows over the window, and of their on-hit effects (not the attacks themselves), for `late` effects; 0 otherwise. */
+  dealt: number;
+  dealtOnHit: number;
+  /** Heals and shields on allies so far (amounts after power, and how many), for `late` effects. */
+  allyRestores: { heal: number; shield: number; count: number };
+}
+
+/** An effect's closed-form contribution: expected values, not a simulation. */
+export interface EffectAnalytic {
+  /** Average stat changes over the fight (buff uptime × buff), applied before everything else. */
+  stats?(ctx: AnalyticContext, w: AnalyticWindow): Modifier[];
+  /** Pre-mitigation damage this effect adds over the window (on-hits, procs, burns, immolates). */
+  damage?(ctx: AnalyticContext, w: AnalyticWindow): DamageAmounts;
+  /** Evaluated after the other effects, reading `ctx.dealt`. */
+  late?: boolean;
+  /** Its damage is on-hit (life steal applies) / area damage (hits nearby enemies too). */
+  onHit?: boolean;
+  aoe?: boolean;
+  /** Heals and shields over the window. */
+  restore?(ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
+  /** Amplifies heals and shields (like the `restoreAmp` hook). */
+  restoreAmp?(ctx: AnalyticContext, type: 'heal' | 'shield', ally: boolean, w: AnalyticWindow): number;
+  /** How much faster an ability's cooldown (`cd` s after haste) progresses on average (1 = normal). */
+  cooldownRate?(ctx: AnalyticContext, slot: AbilitySlot, immobilizes: boolean, cd: number): number;
+  /** Its damage is basic attack damage (amplified like basic attacks). */
+  basic?: boolean;
+  /** Damage amplification as fractions, by type or for all damage. */
+  /** Damage amplification; `ability` applies to the champion's ability damage only, `basic` to basic attack damage. */
+  amp?(ctx: AnalyticContext, w: AnalyticWindow): Partial<Record<DamageType | 'all' | 'ability' | 'basic', number>>;
+  /** Average resist reduction on the target. */
+  shred?(ctx: AnalyticContext, type: 'physical' | 'magic', w: AnalyticWindow): { flat?: number; pct?: number } | undefined;
+}
+
+/** A champion ability in closed form. */
+export interface AbilityAnalytic {
+  /** Pre-mitigation damage of one full use (recasts included), on average. */
+  damage(rank: number, ctx: AnalyticContext): DamageAmounts;
+  /** Damage instances per use (on-ability-hit effects). Default 1. */
+  hits?: number;
+  /** Area damage: hits nearby enemies too. */
+  aoe?: boolean;
+  /** Slows and immobilizes applied per use, and how many of them immobilize. */
+  cc?: number;
+  immobilize?: number;
+  /** Heals and shields of one use. */
+  restore?(rank: number, ctx: AnalyticContext): AnalyticRestore[];
+  /** Average cooldown before haste, when not `cooldown` (refunds, charges). */
+  cooldown?(rank: number, ctx: AnalyticContext): number;
+}
+
 export interface Effect {
   id: string;
   name: string;
@@ -424,6 +530,8 @@ export interface Effect {
   defense?(ctx: DefenseContext): DefenseContribution | undefined;
   /** An activated effect (item actives). Usable as an action: `item:<id>`. */
   active?: ActiveDef;
+  /** Closed-form description for the Analytical model (see AnalyticWindow). */
+  analytic?: EffectAnalytic;
 }
 
 /**
@@ -439,6 +547,8 @@ export interface ActiveDef {
   lockout?: number;
   /** Needs a targetable enemy (damaging actives). */
   targetsEnemy: boolean;
+  /** Slows and immobilizes it applies (closed-form Analytical). */
+  cc?: number;
   cast(sim: SimApi): void;
 }
 
@@ -490,6 +600,8 @@ export interface AbilityDef {
   /** False for casts that don't count as casting an ability (Jayce/Nidalee/Elise form swaps): no Spellblade, no onCast hooks. */
   isCast?: boolean;
   recast?: RecastDef;
+  /** Closed-form description for the Analytical model. */
+  analytic?: AbilityAnalytic;
   /** Per-form names and icons, for champions whose abilities change with form (display only). */
   forms?: { name: string; icon: string }[];
   canCast?(sim: SimApi, rank: number): boolean;

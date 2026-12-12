@@ -12,6 +12,8 @@ export const abilityDamageSlow = (
 ): ItemBehavior => ({
   id,
   notes: [note],
+  // A slow per ability hit: crowd control for slow-triggered effects, no damage.
+  analytic: {},
   hooks: {
     onDamage(sim, d) {
       if (!d.tags.includes('ability') || !sim.target.targetable || !when(sim.target)) return;

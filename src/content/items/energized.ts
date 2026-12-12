@@ -10,7 +10,7 @@
  * stacks under the global "movement" setting ('moving' = moving at full speed the whole
  * fight, which is optimistic; 'still' = attacks only).
  */
-import { simState, type AttackHit, type SimApi } from '../../engine/types';
+import { simState, type AnalyticContext, type AnalyticWindow, type AttackHit, type SimApi } from '../../engine/types';
 
 const MAX = 100;
 const PER_ATTACK = 6;
@@ -77,4 +77,18 @@ export function energizedConsume(sim: SimApi): boolean {
   st.stacks = 0;
   for (const effect of st.effects) effect(sim);
   return true;
+}
+
+/**
+ * Energized procs over a window in closed form: charge comes from attacks (6 + the item's own
+ * bonus each) and, under "Moving", from movement; every 100 is a proc. A fight starts charged
+ * (one proc on the first attack). `galvanize`: ability hits spend charges too (Voltaic Cyclosword).
+ */
+export function energizedProcs(ctx: AnalyticContext, w: AnalyticWindow, bonusStacks = 0, galvanize = false) {
+  const spenders = w.attacks + (galvanize ? w.abilityHits : 0);
+  if (!(spenders > 0)) return 0;
+  const s = ctx.sheet.total;
+  const moving = ctx.setting<string>('movement') === 'moving' ? (s.moveSpeed * (1 + s.moveSpeedPct / 100)) / UNITS_PER_STACK : 0;
+  const charge = w.attacks * (PER_ATTACK + bonusStacks) + moving * w.duration;
+  return Math.min(spenders, (w.fresh ? 1 : 0) + charge / MAX);
 }

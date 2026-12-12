@@ -113,6 +113,11 @@ const effect: Effect = {
     'Tongue Lash hits at the end of its cast (no travel time).',
     'Tongue Lash checks for 3 stacks before adding its own.',
   ],
+  analytic: {
+    // An Acquired Taste on every attack.
+    onHit: true,
+    damage: (ctx, w) => ({ magic: w.attacks * passiveDamage(ctx.sheet) }),
+  },
   hooks: {
     onAttack(sim, hit) {
       hit.addOnHit({
@@ -165,6 +170,14 @@ export const tahmKench: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        hits: 2,
+        damage: (rank, ctx) => ({ magic: rankValue(Q_BASE, rank) + ctx.sheet.total.ap + passiveDamage(ctx.sheet) }),
+        restore: (rank, ctx) => {
+          const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
+          return [{ type: 'heal', amount: rankValue(Q_HEAL, rank) + rankValue(Q_HEAL_MISSING, rank) * missing }];
+        },
+      },
       cast(sim, rank) {
         sim.schedule(0.25, () => {
           const empowered = sim.target.getStacks(AAT) >= AAT_MAX;
@@ -209,6 +222,12 @@ export const tahmKench: ChampionKit = {
       maxRank: 5,
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
+      analytic: {
+        aoe: true,
+        damage: (rank, ctx) => ({ magic: rankValue(W_BASE, rank) + 1.5 * ctx.sheet.total.ap }),
+        // Hitting a champion refunds part of the cooldown.
+        cooldown: (rank, ctx) => rankValue(W_CD, rank) * (ctx.opt<boolean>('wHitsChampion') ? 1 - rankValue(W_REFUND, rank) : 1),
+      },
       lockout: () => 2.0, // 1.35 s channel + 0.15 s delay + 0.65 s lockout ≈ TotalTime 2.0 (CDragon)
       cast(sim, rank) {
         sim.schedule(1.5, () => {
@@ -257,6 +276,17 @@ export const tahmKench: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        // On an enemy: Regurgitate. On an ally: a shield (no damage).
+        damage: (rank, ctx) =>
+          ctx.opt<string>('devourTarget') === 'ally'
+            ? {}
+            : { magic: rankValue(R_BASE, rank) + (0.15 + 0.07 * (ctx.sheet.total.ap / 100)) * ctx.target.maxHealth },
+        restore: (rank, ctx) =>
+          ctx.opt<string>('devourTarget') === 'ally'
+            ? [{ type: 'shield', amount: rankValue(R_ALLY_SHIELD, rank) + ctx.sheet.total.ap, source: 'R · Devour (ally)', ally: true }]
+            : [],
+      },
       canCast(sim) {
         if (sim.opt<string>(ID, 'devourTarget') === 'ally') return true;
         return sim.target.getStacks(AAT) >= AAT_MAX || sim.state(devourWindow).devourUntil >= sim.t;
