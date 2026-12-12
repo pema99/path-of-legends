@@ -1,5 +1,5 @@
 import { isMeleeAt } from '../content/champions';
-import { buyableBy, canBuyBoots, itemInfo, pseudoItem } from '../content/items';
+import { buyableBy, canBuyBoots, itemCost, itemInfo, pseudoItem } from '../content/items';
 import { getItem } from '../data';
 import type { StatKey } from '../engine/types';
 import { makeEvaluator, type EvalMode } from './evaluate';
@@ -20,6 +20,11 @@ export interface OptimizeRequest {
   pruning?: boolean;
   /** Top-N screening of large pools (default on). Off is only useful for verification. */
   screening?: boolean;
+  /**
+   * Skip the results' context metrics (left empty): parallel searches fill them once, for the
+   * merged top builds only, instead of every shard for its own.
+   */
+  noContext?: boolean;
 }
 
 export interface BuildResult {
@@ -144,6 +149,18 @@ export function buildScorer(req: Pick<OptimizeRequest, 'input' | 'metric' | 'per
 }
 
 /** Scores for a list of builds (a worker's share of the screening). */
+/** A build's cost and context metrics (every result variable, plus what the ranked metric needs). */
+function contextOf(req: Pick<OptimizeRequest, 'input' | 'metric' | 'mode'>, ids: number[], evaluator = makeEvaluator(req.input)) {
+  const e = evaluator(ids, { ...ALL_METRICS_WANT, ...metricDef(req.metric).want, mode: req.mode });
+  return { cost: e.cost, metrics: baseMetrics(e) };
+}
+
+/** Context metrics for builds (a worker job: the merged results of a parallel search). */
+export const contextMetrics = (req: Pick<OptimizeRequest, 'input' | 'metric' | 'mode'>, builds: number[][]) => {
+  const evaluator = makeEvaluator(req.input);
+  return builds.map((ids) => contextOf(req, ids, evaluator).metrics);
+};
+
 export const scoreBuilds = (req: Pick<OptimizeRequest, 'input' | 'metric' | 'perGold' | 'mode'>, builds: number[][]) => {
   const score = buildScorer(req);
   return builds.map((ids) => score(ids));
@@ -515,10 +532,8 @@ function optimizeOne(req: OptimizeRequest, onProgress: ((done: number, total: nu
     for (const ids of beam) top.push(score([...locked, ...ids]), [...locked, ...ids]);
   }
 
-  const results: BuildResult[] = top.items.map(({ value, ids }) => {
-    const e = evalItems(ids, { ...ALL_METRICS_WANT, ...metricDef(req.metric).want, mode: req.mode });
-    const metrics = baseMetrics(e);
-    return { items: ids, cost: e.cost, value, metrics };
-  });
+  const results: BuildResult[] = req.noContext
+    ? top.items.map(({ value, ids }) => ({ items: ids, cost: ids.reduce((s, id) => s + itemCost(id), 0), value, metrics: {} }))
+    : top.items.map(({ value, ids }) => ({ items: ids, value, ...contextOf(req, ids, evalItems) }));
   return { results, evaluated, method, pruned: plan.pruned };
 }

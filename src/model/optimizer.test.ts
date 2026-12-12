@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANY_BOOTS, ANY_SUPPORT, defaultPool, itemInfo, recommendedPool } from '../content/items';
 import { defaultInput } from './defaults';
-import { MAX_CANDIDATES, optimize, planSearch, planSearchWith, scoreBuilds } from './optimizer';
+import { contextMetrics, MAX_CANDIDATES, optimize, planSearch, planSearchWith, scoreBuilds } from './optimizer';
 
 describe('recommended pool', () => {
   it("contains what players build on Tahm Kench, within the modeled, buyable items", () => {
@@ -127,5 +127,17 @@ describe('pseudo-items', () => {
     for (const r of c.results) expect(boots(r.items)).toBe(0);
     const none = optimize({ input: defaultInput(), pool: [3068, 3084], locked: [ANY_BOOTS], slots: 2, metric: 'ehp', perGold: false, topK: 3 });
     expect(none.error).toMatch(/boots/i);
+  });
+});
+
+describe('context metrics after the search', () => {
+  it('noContext leaves them out; contextMetrics fills the same values', () => {
+    const req = { input: defaultInput(), pool: [3068, 3084, 3075, 3143, 3065], locked: [3047], slots: 3, metric: 'combo' as const, perGold: false, topK: 4 };
+    const full = optimize(req);
+    const bare = optimize({ ...req, noContext: true });
+    expect(bare.results.map((r) => r.items)).toEqual(full.results.map((r) => r.items));
+    expect(bare.results.map((r) => r.cost)).toEqual(full.results.map((r) => r.cost));
+    for (const r of bare.results) expect(r.metrics).toEqual({});
+    expect(contextMetrics(req, bare.results.map((r) => r.items))).toEqual(full.results.map((r) => r.metrics));
   });
 });

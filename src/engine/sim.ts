@@ -475,15 +475,22 @@ class RunResult implements SimResult {
   cooldownOf?: (action: ActionId) => number;
   flat?: { total: number; breakdown: BreakdownRow[] }[];
   readonly #actions: ActionLog;
+  // Sorted on first read: optimizer scoring of damage metrics only reads the total.
+  readonly #rows: Breakdown;
+  #sorted: BreakdownRow[] | undefined;
   constructor(
     public total: number,
     public duration: number,
     public dps: number,
-    public breakdown: BreakdownRow[],
+    rows: Breakdown,
     public notes: string[],
     actions: ActionLog,
   ) {
+    this.#rows = rows;
     this.#actions = actions;
+  }
+  get breakdown() {
+    return (this.#sorted ??= this.#rows.sorted());
   }
   get timeline() {
     return this.#actions.toArray();
@@ -1103,7 +1110,7 @@ export class Simulator implements SimApi {
   }
 
   private result(duration: number): SimResult {
-    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown.sorted(), this.notes, this.actionLog);
+    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown, this.notes, this.actionLog);
     result.cooldownOf = (action) => this.effectiveCooldown(action);
     return result;
   }
@@ -1226,7 +1233,7 @@ export class Simulator implements SimApi {
     }
     this.advanceTo(horizon);
 
-    const result = new RunResult(window.total, window.duration, window.total / window.duration, window.breakdown.sorted(), this.notes, this.actionLog);
+    const result = new RunResult(window.total, window.duration, window.total / window.duration, window.breakdown, this.notes, this.actionLog);
     result.flat = flat?.map((f) => ({ total: f.total, breakdown: f.breakdown.sorted() }));
     return result;
   }
@@ -1281,7 +1288,7 @@ export class Simulator implements SimApi {
     }
     if (outAt === Infinity) this.advanceTo(end);
     const duration = Math.min(outAt, end) - start;
-    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown.sorted(), this.notes, this.actionLog);
+    const result = new RunResult(this.totalDamage, duration, duration > 0 ? this.totalDamage / duration : 0, this.breakdown, this.notes, this.actionLog);
     return Object.assign(result, { outOfMana: outAt < Infinity });
   }
 }

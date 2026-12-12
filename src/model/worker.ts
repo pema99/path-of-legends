@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
 import { bestBuildOrder, type OrderRequest } from './buildOrder';
-import { optimize, scoreBuilds, type OptimizeRequest, type SearchPlan, type Shard } from './optimizer';
+import { contextMetrics, optimize, scoreBuilds, type OptimizeRequest, type SearchPlan, type Shard } from './optimizer';
 import { searchRunes, type RuneSearchRequest } from './runeSearch';
 import { statValues, type StatValueRequest } from './statValue';
 
 export type WorkerJob =
   | { kind: 'optimize'; req: OptimizeRequest; shard: Shard; plan?: SearchPlan }
   | { kind: 'score'; req: OptimizeRequest; builds: number[][] }
+  | { kind: 'context'; req: OptimizeRequest; builds: number[][] }
   | { kind: 'runes'; req: RuneSearchRequest }
   | { kind: 'order'; req: OrderRequest }
   | { kind: 'values'; req: StatValueRequest };
@@ -29,6 +30,8 @@ self.onmessage = (ev: MessageEvent<WorkerTask>) => {
         ? optimize(task.req, progress, task.shard, task.plan)
         : task.kind === 'score'
           ? scoreBuilds(task.req, task.builds)
+          : task.kind === 'context'
+            ? contextMetrics(task.req, task.builds)
           : task.kind === 'runes'
             ? searchRunes(task.req, progress)
             : task.kind === 'order'

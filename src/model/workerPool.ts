@@ -116,6 +116,20 @@ class WorkerPool {
     return builds.map((_, j) => scores[j % n][Math.floor(j / n)]);
   }
 
+  /** Context metrics of builds, spread over the workers (in the builds' order). */
+  async context(req: OptimizeRequest, builds: number[][]): Promise<Record<string, number>[]> {
+    const n = Math.min(this.size, builds.length);
+    const parts = await Promise.all(
+      Array.from({ length: n }, (_, i) => this.runJob<Record<string, number>[] | object>({ kind: 'context', req, builds: builds.filter((_, j) => j % n === i) })),
+    );
+    const out: Record<string, number>[][] = [];
+    for (const p of parts) {
+      if (!Array.isArray(p)) throw new Error((p as { error?: string }).error ?? 'Context failed');
+      out.push(p);
+    }
+    return builds.map((_, j) => out[j % n][Math.floor(j / n)]);
+  }
+
   /**
    * Abort everything in flight: busy workers are terminated (replaced on the next job), idle ones
    * kept, so rapid re-runs don't start a burst of new workers.
@@ -149,13 +163,25 @@ const mergeTop = (lists: BuildResult[][], k: number) =>
  * then shard exhaustive searches across all workers.
  */
 export async function optimizeParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
+  // Shards skip the results' context metrics; they're filled once, for the merged top builds.
+  const res = await searchParallel({ ...req, noContext: true }, onProgress);
+  if (req.noContext || !res.results.length || res.error === 'Cancelled') return res;
+  try {
+    const metrics = await pool.context(req, res.results.map((r) => r.items));
+    return { ...res, results: res.results.map((r, i) => ({ ...r, metrics: metrics[i] })) };
+  } catch (err) {
+    return { ...res, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+async function searchParallel(req: OptimizeRequest, onProgress?: Progress): Promise<OptimizeResponse> {
   // "Any boots" / "any support item": one search per real choice, one after another.
   const expanded = expandPseudo(req);
   if (expanded) {
     if (expanded.error) return { results: [], evaluated: 0, method: 'exhaustive', error: expanded.error };
     const n = expanded.requests.length;
     const parts: OptimizeResponse[] = [];
-    for (const [i, r] of expanded.requests.entries()) parts.push(await optimizeParallel(r, (p) => onProgress?.((i + p) / n)));
+    for (const [i, r] of expanded.requests.entries()) parts.push(await searchParallel(r, (p) => onProgress?.((i + p) / n)));
     return mergeResults(parts, req.topK);
   }
   let plan: SearchPlan;
