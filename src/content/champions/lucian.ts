@@ -2,7 +2,8 @@
  * Lucian — numbers from CommunityDragon game data (reference/kits/Lucian.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Lucian/*).
  */
-import { bonus, isImmobilize, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, nextAttacks } from '../../engine/analytic';
+import { bonus, isImmobilize, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -52,10 +53,26 @@ function lightslingerHit(sim: SimApi) {
   sim.setCooldownRemaining('E', sim.cooldownRemaining('E') - P_E_REFUND);
 }
 
+/** Lightslinger: the attack after a cast fires a second shot. */
+const secondShots = (w: AnalyticWindow) => nextAttacks(w.casts, w);
+/** Vigilance: two empowered hits per immobilize (and one pair at the start). */
+const vigilance = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  Math.min(w.autos + secondShots(w), V_CHARGES * (w.immobilizes + (w.fresh && ctx.opt<boolean>('vigilanceStart') ? 1 : 0)));
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+
 const effect: Effect = {
   id: ID,
   name: 'Lucian',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'P · Lightslinger', physical: secondShots(w) * secondShotRatio(ctx.level) * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true, onHit: true },
+      { source: 'P · Vigilance', magic: vigilance(ctx, w) * vigilanceDamage(ctx.sheet) },
+    ],
+    adjust: (_ctx, w) => {
+      w.attacks += secondShots(w);
+    },
+  },
   options: [
     {
       id: 'vigilanceStart',
@@ -141,6 +158,7 @@ export const lucian: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => qCast(sheet),
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, lockout: (_rank, ctx) => qCast(ctx.sheet) },
       cast(sim, rank) {
         sim.schedule(qCast(sim.sheet), () => {
           if (!sim.target.targetable) return;
@@ -160,6 +178,7 @@ export const lucian: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -180,6 +199,17 @@ export const lucian: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        dash: 1,
+        resets: 1,
+        // Each Lightslinger shot (two per cast) takes 2 s off it.
+        period: (_rank, ctx, cd) => {
+          const casts = (ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0) + (ctx.rank('W') > 0 ? 1 / haste(ctx, rankValue(W_CD, ctx.rank('W'))) : 0);
+          return cd / (1 + 2 * P_E_REFUND * casts);
+        },
+      },
       cast(sim) {
         sim.dash();
         sim.resetAttack();
@@ -198,6 +228,10 @@ export const lucian: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DURATION,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: R_SHOTS * rShot(rank, ctx.sheet) * critFactor(ctx.sheet) * Math.min(1, Math.max(0, ctx.opt<number>('rShotsHit') / 100)) }),
+        hits: R_SHOTS,
+      },
       cast(sim, rank) {
         sim.blockAttacks(R_DURATION);
         const share = Math.min(1, Math.max(0, sim.opt<number>(ID, 'rShotsHit') / 100));

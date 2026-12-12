@@ -2,7 +2,7 @@
  * Lissandra — numbers from CommunityDragon game data (reference/kits/Lissandra.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Lissandra/*).
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import type { AnalyticContext, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -38,6 +38,8 @@ const wDamage = (rank: number, sheet: StatSheet) => rankValue(W_BASE, rank) + 0.
 const eDamage = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + 0.6 * sheet.total.ap;
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + 0.75 * sheet.total.ap;
 
+const selfTomb = (ctx: AnalyticContext) => ctx.opt<boolean>('rSelf');
+
 const effect: Effect = {
   id: ID,
   name: 'Lissandra',
@@ -71,6 +73,7 @@ export const lissandra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -92,6 +95,7 @@ export const lissandra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.deal(hit(ID, 'W', 'W · Ring of Frost', 'magic', wDamage(rank, sim.sheet), ['ability', 'aoe']));
         sim.applyCC('root', rankValue(W_ROOT, rank));
@@ -110,6 +114,7 @@ export const lissandra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, dash: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -136,6 +141,17 @@ export const lissandra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: selfTomb(ctx) ? 0 : rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        lockout: (_rank, ctx) => (selfTomb(ctx) ? 2.5 : R_CAST),
+        restore: (rank, ctx) =>
+          selfTomb(ctx)
+            ? [{ type: 'heal', amount: ([100, 150, 200][rank - 1] + 0.55 * ctx.sheet.total.ap) * (2 - ctx.setting<number>('selfHealthPct') / 100) }]
+            : [],
+      },
       cast(sim, rank) {
         if (sim.opt<boolean>(ID, 'rSelf')) {
           sim.blockAttacks(2.5);

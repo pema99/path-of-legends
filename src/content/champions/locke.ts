@@ -2,7 +2,8 @@
  * Locke — numbers from CommunityDragon game data (reference/kits/Locke.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Locke/*, V26.22).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -82,10 +83,33 @@ function executeCheck(sim: SimApi) {
   s.executing = false;
 }
 
+const nailsOf = (ctx: AnalyticContext) => Math.min(Q_NAILS, Math.max(1, Math.round(ctx.opt<number>('qNails'))));
+const thresholdOf = (ctx: AnalyticContext) => executeThreshold(Math.max(1, ctx.rank('R')), ctx.opt<number>('sealed'));
+
 const effect: Effect = {
   id: ID,
   name: 'Locke',
   kind: 'kit',
+  analytic: {
+    late: true,
+    damage: (ctx, w) => {
+      const parts = [{ source: 'P · Silver Stake', magic: w.attacks * silverStake(ctx.sheet, Math.max(0, 1 - ctx.targetHp)), onHit: true }];
+      // Purgatory: executes below the threshold while marked (5 s).
+      const r = w.castsBySlot.R ?? 0;
+      if (ctx.rank('R') > 0 && r > 0) {
+        const thr = thresholdOf(ctx);
+        const execute = w.fresh
+          ? ctx.targetHpEnd <= thr ? ctx.targetHpEnd * ctx.target.maxHealth : 0
+          : (thr * ctx.dealt * uptime(r, w, R_MARK_DURATION)) / Math.max(1e-9, 1 - thr);
+        parts.push({ source: 'R · Execute', true: execute } as never);
+      }
+      return parts;
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('W') > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * byLevel(40, 70, ctx.level), kind: 'buff', source: 'Soul Ignition' }] : [];
+    },
+  },
   options: [
     {
       id: 'qNails',
@@ -161,6 +185,17 @@ export const locke: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => Q_CAST + ((sim ? nailsThrown(sim) : Q_NAILS) - 1) * Q_GAP,
+      analytic: {
+        // The nails, then their marks detonated by the next attack.
+        damage: (rank, ctx) => [
+          { source: 'Q · Ritual Nails', magic: nailsOf(ctx) * nailDamage(rank, ctx.sheet), aoe: true },
+          { source: 'Q · Soul Nails', magic: markDamage(rank, ctx.sheet, nailsOf(ctx)) },
+        ],
+        hits: (_rank, ctx) => nailsOf(ctx),
+        cc: 1,
+        lockout: (_rank, ctx) => Q_CAST + (nailsOf(ctx) - 1) * Q_GAP,
+        period: (_rank, ctx, cd) => Math.max(0.5, cd - (Q_NAILS - nailsOf(ctx)) * byLevel(0.1, 0.4, ctx.level) * cd),
+      },
       cast(sim, rank) {
         const n = nailsThrown(sim);
         const unused = Q_NAILS - n;
@@ -190,6 +225,7 @@ export const locke: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         const as = byLevel(40, 70, sim.level);
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: as, kind: 'buff', source: 'Soul Ignition' }], W_DURATION);
@@ -209,6 +245,15 @@ export const locke: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST + E_DASH_DELAY,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Ashen Pursuit (blink)', magic: blinkDamage(rank, ctx.sheet), aoe: true },
+          { source: 'E · Ashen Pursuit (dash)', magic: dashDamage(rank, ctx.sheet) },
+        ],
+        hits: 2,
+        attacks: 1,
+        dash: 2,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           sim.dash();
@@ -238,6 +283,7 @@ export const locke: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_IMPACT, () => {
           if (!sim.target.targetable) return;

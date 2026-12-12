@@ -2,7 +2,8 @@
  * Lulu — numbers from CommunityDragon game data (reference/kits/Lulu.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Lulu/*).
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import type { AnalyticContext, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -37,10 +38,20 @@ const qDamage = (rank: number, sheet: StatSheet) => rankValue(Q_BASE, rank) + 0.
 const eValue = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + 0.5 * sheet.total.ap;
 const rHealth = (rank: number, sheet: StatSheet) => rankValue(R_HEALTH, rank) + 0.55 * sheet.total.ap;
 
+const wSelf = (ctx: AnalyticContext) => ctx.opt<string>('wTarget') === 'self';
+
 const effect: Effect = {
   id: ID,
   name: 'Lulu',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Pix', magic: w.autos * PIX_BOLTS * pixBolt(ctx.sheet) }],
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 && wSelf(ctx) ? uptime(w.castsBySlot.W ?? 0, w, rankValue(W_AS_DURATION, r)) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Whimsy' }] : [];
+    },
+  },
   options: [
     {
       id: 'eTarget',
@@ -135,6 +146,11 @@ export const lulu: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) * (1 + (ctx.opt<boolean>('qBothBolts') ? Q_SECOND_BOLT : 0)) }),
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -160,6 +176,7 @@ export const lulu: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: (_rank, _sheet, sim) => (sim && sim.opt<string>(ID, 'wTarget') === 'self' ? 0 : W_CAST_ENEMY),
+      analytic: { damage: () => ({}), hits: 0, cc: 1, lockout: (_rank, ctx) => (wSelf(ctx) ? 0 : W_CAST_ENEMY) },
       cast(sim, rank) {
         if (sim.opt<string>(ID, 'wTarget') === 'self') {
           sim.setBuff(
@@ -190,6 +207,10 @@ export const lulu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<string>('eTarget') === 'ally' ? 0 : eValue(rank, ctx.sheet) }),
+        restore: (rank, ctx) => (ctx.opt<string>('eTarget') === 'ally' ? [{ type: 'shield', amount: eValue(rank, ctx.sheet), ally: true }] : []),
+      },
       cast(sim, rank) {
         if (sim.opt<string>(ID, 'eTarget') === 'ally') shield(sim, 'Lulu', 'E', 'E · Help, Pix!', eValue(rank, sim.sheet), { ally: true });
         else sim.deal(hit(ID, 'E', 'E · Help, Pix!', 'magic', eValue(rank, sim.sheet)));
@@ -208,6 +229,7 @@ export const lulu: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (sim.opt<boolean>(ID, 'rSelf'))
