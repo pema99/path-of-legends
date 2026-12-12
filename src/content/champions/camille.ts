@@ -242,9 +242,13 @@ export const camille: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => qAttacks(rank, ctx),
         hits: 2,
-        resets: 2,
-        // Attacks wait for the recast to empower (1.5 s after the first); the cooldown starts when the first lands.
-        lockout: (_rank, ctx) => Math.max(0, Q_EMPOWER_DELAY - 1 / attacksPerSecond(ctx.sheet)),
+        resets: 1,
+        // Attacks wait for the recast to empower (1.5 s after the first), once per use (a use's
+        // lockout is split over its two presses); the cooldown starts when the first lands.
+        lockout: (_rank, ctx) => {
+          const wait = Math.max(0, Q_EMPOWER_DELAY - 1 / attacksPerSecond(ctx.sheet));
+          return wait > 0 ? wait + 0.4 / attacksPerSecond(ctx.sheet) : 0;
+        },
         cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
       },
       cast(sim) {

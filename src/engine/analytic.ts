@@ -156,9 +156,11 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         cd += k < 1.5 ? Math.min(1, k) * windup : (aps * windup * windup) / 2;
       }
       castsBySlot[a] = 1 / cd;
+      // Each press is its own cast between attacks (a use's lockout is split over its presses).
+      const per = an?.presses ?? (cfg.kit.abilities[a].recast ? 2 : 1);
       // A reset right after an attack's windup and this cast: the next attack comes that much sooner.
-      resets += ((an?.resets ?? 0) * Math.max(0, 1 - (cfg.windupFraction ?? 0.25) - lockout(a) * aps)) / cd;
-      busy += lost(lockout(a)) / cd;
+      resets += ((an?.resets ?? 0) * Math.max(0, 1 - (cfg.windupFraction ?? 0.25) - (lockout(a) / per) * aps)) / cd;
+      busy += (per * lost(lockout(a) / per)) / cd;
     }
     // Item actives: on cooldown (item haste) unless the setting ignores them, or when in the rotation.
     for (const [id, act] of actives) {

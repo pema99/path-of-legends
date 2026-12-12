@@ -199,7 +199,7 @@ export const riven: ChampionKit = {
         aoe: true,
         hits: 3,
         presses: 3,
-        lockout: () => Q_LOCK,
+        lockout: () => 3 * Q_LOCK,
         cc: 1,
         immobilize: 1,
         dash: 3,

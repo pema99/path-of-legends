@@ -1,4 +1,4 @@
-// Analytical vs simulated, per champion: DPS, combo and heal/shield totals at level 18 (ITEMS=id,id for a build).
+// Analytical vs simulated, per champion: DPS, combo and heal/shield totals (LEVEL=n, default 18; ITEMS=id,id for a build).
 // Usage: vite-node scripts/analytic-check.ts [Champion...] [-q]
 import { kits } from '../src/content/champions';
 import { restoreTotals } from '../src/engine/sim';
@@ -16,8 +16,9 @@ for (const champion of names.length ? names : Object.keys(kits)) {
   if (kit.effect.hooks && !kit.effect.analytic) missing.unshift('P' as never);
   const i = defaultInput();
   i.champion = champion;
-  i.level = 18;
-  i.ranks = autoRanks(18, kit.defaultMaxOrder, kit);
+  const level = Number(process.env.LEVEL ?? 18);
+  i.level = level;
+  i.ranks = autoRanks(level, kit.defaultMaxOrder, kit);
   i.items = items;
   i.scenario.combo = [...kit.defaultCombo];
   i.scenario.priority = [...kit.defaultPriority];
