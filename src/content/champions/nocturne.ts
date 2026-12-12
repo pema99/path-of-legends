@@ -2,7 +2,8 @@
  * Nocturne — numbers from CommunityDragon game data (reference/kits/Nocturne.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, procs, uptime } from '../../engine/analytic';
+import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
 
@@ -54,10 +55,31 @@ const pState = simState(() => ({ readyAt: 0 }));
 export const umbraMultiplier = (critChance: number, critDamage: number) =>
   P_AD * (1 - critChance) + P_AD_CRIT * critDamage * critChance;
 
+/** Umbra Blades: an attack every 12 s, 3 s sooner per other attack. */
+const umbras = (w: AnalyticWindow) => (w.autos > 0 ? procs(w.autos, w, P_CD / (1 + P_CHAMP_CDR * (w.autos / w.duration))) : 0);
+const umbraExtra = (ctx: AnalyticContext) => {
+  const s = ctx.sheet;
+  return s.total.ad * (umbraMultiplier(Math.min(1, s.total.critChance / 100), totalCritDamage(s)) - critFactor(s));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Nocturne',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Umbra Blades', physical: umbras(w) * umbraExtra(ctx), basic: true }],
+    restore: (ctx, w) => [{ type: 'heal', source: 'Passive · Umbra Blades', amount: umbras(w) * (byLevel(13, 32, ctx.level) + 0.3 * ctx.sheet.total.ap) }],
+    stats: (ctx, w) => {
+      const mods = [];
+      const q = ctx.rank('Q');
+      const trail = q > 0 && ctx.opt<boolean>('onTrail') ? uptime(w.castsBySlot.Q ?? 0, w, Q_CAST + Q_TRAVEL + Q_TRAIL_DURATION) : 0;
+      if (trail > 0) mods.push({ stat: 'ad' as const, op: 'add' as const, value: trail * rankValue(Q_TRAIL_AD, q), kind: 'buff' as const, source: 'Dusk Trail' });
+      const r = ctx.rank('W');
+      const shroud = r > 0 && ctx.opt<boolean>('wBlocks') ? uptime(w.castsBySlot.W ?? 0, w, W_DOUBLE_DURATION) : 0;
+      if (shroud > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: shroud * rankValue(W_AS, r), kind: 'buff' as const, source: 'Shroud of Darkness' });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'onTrail',
@@ -139,6 +161,7 @@ export const nocturne: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -169,6 +192,7 @@ export const nocturne: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => sim.opt<boolean>(ID, 'wBlocks'),
       cast(sim, rank) {
         if (!sim.opt<boolean>(ID, 'wBlocks')) return;
@@ -192,6 +216,7 @@ export const nocturne: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), hits: E_TICKS, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         dot(sim, hit(ID, 'E', 'E · Unspeakable Horror', 'magic', eDamage(rank, sim.sheet) / E_TICKS), E_TICKS, E_INTERVAL);
         sim.schedule(E_TICKS * E_INTERVAL, () => {
@@ -214,6 +239,7 @@ export const nocturne: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_RECAST_DELAY + R_DASH,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         launch(sim, rank);
       },

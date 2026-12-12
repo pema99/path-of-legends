@@ -2,7 +2,8 @@
  * Nilah — numbers from CommunityDragon game data (reference/kits/Nilah.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -74,6 +75,12 @@ const effect: Effect = {
   id: ID,
   name: 'Nilah',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w: AnalyticWindow) => {
+      const up = ctx.rank('Q') > 0 ? uptime(w.castsBySlot.Q ?? 0, w, Q_BUFF_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * byLevel(10, 60, ctx.level), kind: 'kit', source: 'Formless Blade' }] : [];
+    },
+  },
   options: [
     {
       id: 'wMagicDr',
@@ -143,6 +150,7 @@ export const nilah: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: (_rank, sheet) => (sheet ? qCastTime(sheet) : 0.35),
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), aoe: true, lockout: (_rank, ctx) => qCastTime(ctx.sheet) },
       cast(sim, rank) {
         sim.schedule(qCastTime(sim.sheet), () => {
           if (!sim.target.targetable) return;
@@ -167,6 +175,7 @@ export const nilah: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -184,6 +193,7 @@ export const nilah: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(E_RECHARGE, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), dash: 1, resets: 1, charges: E_CHARGES },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const st = updateCharges(sim, rank);
@@ -211,6 +221,21 @@ export const nilah: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DURATION,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Apotheosis (whirl)', physical: R_TICKS * rTick(rank, ctx.sheet), aoe: true },
+          { source: 'R · Apotheosis', physical: rBurst(rank, ctx.sheet), aoe: true },
+        ],
+        hits: R_TICKS + 1,
+        cc: 1,
+        // Heals for a share of its damage.
+        restore: (rank, ctx) => [
+          {
+            type: 'heal',
+            amount: (0.2 + (0.1 * Math.min(100, ctx.sheet.total.critChance)) / 100) * (R_TICKS * rTick(rank, ctx.sheet) + rBurst(rank, ctx.sheet)) * ctx.mult('physical'),
+          },
+        ],
+      },
       cast(sim, rank) {
         for (let i = 1; i <= R_TICKS; i++)
           sim.schedule(i * R_TICK_INTERVAL, () => {
