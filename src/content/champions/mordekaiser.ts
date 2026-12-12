@@ -2,7 +2,7 @@
  * Mordekaiser — values from CommunityDragon game data (reference/kits/Mordekaiser.json, 16.24),
  * mechanics from the League Wiki (V26.24).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -59,10 +59,30 @@ function addStack(sim: SimApi) {
   s.lastHit = sim.t;
 }
 
+/** Darkness Rise is up after 3 hits (attacks, Obliterate, Death's Grasp) within 4 s, while they keep coming. */
+function auraTime(w: AnalyticWindow) {
+  if (w.castTimes) {
+    const hits = [...(w.autoTimes ?? []), ...(w.castTimes.Q ?? []).map((t) => t + Q_CAST), ...(w.castTimes.E ?? []).map((t) => t + E_CAST + E_DELAY)].sort((a, b) => a - b);
+    if (hits.length < P_STACKS) return 0;
+    // It ticks until the combo ends (as long as hits keep coming within 4 s).
+    return Math.max(0, Math.min(w.duration, hits[hits.length - 1] + P_STACK_DURATION) - hits[P_STACKS - 1]);
+  }
+  const rate = (w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0)) / w.duration;
+  return w.duration * Math.min(1, (rate * P_STACK_DURATION) / P_STACKS);
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Mordekaiser',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Passive · Darkness Rise on-hit', magic: w.autos * P_ONHIT_AP * ctx.sheet.total.ap, onHit: true },
+      { source: 'Passive · Darkness Rise aura', magic: auraTime(w) * auraPerSecond(ctx.sheet, ctx.target.maxHealth), aoe: true },
+    ],
+    // Realm of Death: the target loses 10% of its resistances.
+    shred: (_ctx, _type, w) => ({ pct: R_STEAL * Math.min(1, ((w.castsBySlot.R ?? 0) * R_DURATION) / Math.max(1e-9, w.duration)) }),
+  },
   options: [
     {
       id: 'qIsolated',
@@ -147,6 +167,10 @@ export const mordekaiser: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) * (ctx.opt<boolean>('qIsolated') ? rankValue(Q_ISOLATED, rank) : 1) }),
+        aoe: true,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -170,6 +194,14 @@ export const mordekaiser: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (_rank, ctx) => {
+          const pct = Math.max(W_MIN, Math.min(W_MAX, ctx.opt<number>('wShield')));
+          return [{ type: 'shield', amount: (pct / 100) * ctx.sheet.total.health, inEhp: ctx.opt<number>('wShield') > 0 }];
+        },
+      },
       cast(sim) {
         const pct = Math.max(W_MIN, Math.min(W_MAX, sim.opt<number>(ID, 'wShield')));
         shield(sim, 'Mordekaiser', 'W', 'W · Indestructible', (pct / 100) * sim.sheet.total.health, { inEhp: sim.opt<number>(ID, 'wShield') > 0 });
@@ -188,6 +220,7 @@ export const mordekaiser: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -210,6 +243,7 @@ export const mordekaiser: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.schedule(R_CAST, () => sim.target.setDebuff(R_DEBUFF, R_DURATION));
       },

@@ -2,7 +2,8 @@
  * Wukong — values from CommunityDragon game data (reference/kits/MonkeyKing.json, 16.24),
  * mechanics from the League Wiki (V26.24).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -122,10 +123,36 @@ function cyclone(sim: SimApi, rank: number) {
     });
 }
 
+const cloneFights = (ctx: AnalyticContext) => ctx.opt<boolean>('cloneFights');
+const clonePct = (ctx: AnalyticContext) => rankValue(W_CLONE_DAMAGE, Math.max(1, ctx.rank('W')));
+const cloneAttacks = (ctx: AnalyticContext) => Math.floor(W_CLONE_DURATION * attacksPerSecond(ctx.sheet) + 1e-9);
+/** A combo's Cyclone spins while the clone is out (it spins along instead of attacking). */
+const cloneSpins = (w: AnalyticWindow) => {
+  const wt = w.castTimes?.W ?? [];
+  return (w.castTimes?.R ?? []).filter((r) => wt.some((t) => r >= t && r <= t + W_CLONE_DURATION)).length;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Wukong',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const spinning = w.fresh ? Math.min(W_CLONE_DURATION, cloneSpins(w) * R_SPIN) * attacksPerSecond(ctx.sheet) : 0;
+      const n = cloneFights(ctx) ? Math.max(0, (w.castsBySlot.W ?? 0) * cloneAttacks(ctx) - spinning) : 0;
+      return [{ source: 'W · Clone attacks', physical: n * clonePct(ctx) * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true }];
+    },
+    shred: (ctx, type, w) =>
+      type === 'physical' && ctx.rank('Q') > 0 ? { pct: rankValue(Q_SHRED, ctx.rank('Q')) * uptime(w.castsBySlot.Q ?? 0, w, Q_SHRED_DURATION) } : undefined,
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_AS_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(E_AS, r), kind: 'buff', source: 'Nimbus Strike' }] : [];
+    },
+    adjust: (ctx, w) => {
+      if (cloneFights(ctx) && ctx.opt<boolean>('cloneOnHit')) w.attacks += (w.castsBySlot.W ?? 0) * cloneAttacks(ctx) * clonePct(ctx);
+    },
+  },
   options: [
     {
       id: 'stoneSkinStacks',
@@ -213,6 +240,12 @@ export const monkeyKing: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
+        resets: 1,
+        // Each attack takes 0.5 s off it; it starts after the empowered attack.
+        period: (_rank, ctx, cd) => cd / (1 + Q_CDR_PER_ATTACK * attacksPerSecond(ctx.sheet)) + 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -248,6 +281,7 @@ export const monkeyKing: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         summonClone(sim, rank);
@@ -267,6 +301,7 @@ export const monkeyKing: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_DASH, () => {
@@ -295,6 +330,21 @@ export const monkeyKing: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       // Casting a basic ability ends the spin early; the kit always spins fully.
       lockout: () => R_SPIN,
+      analytic: {
+        // Two spins (the recast), with the clone spinning along if it is out.
+        damage: (rank, ctx, w) => {
+          const spin = R_TICKS * rTick(rank, ctx.sheet, ctx.target.maxHealth);
+          const clone = !cloneFights(ctx) ? 0 : w.fresh ? (clonePct(ctx) * cloneSpins(w)) / Math.max(1, w.castsBySlot.R ?? 1) : 2 * clonePct(ctx) * uptime(w.castsBySlot.W ?? 0, w, W_CLONE_DURATION);
+          return [
+            { source: 'R · Cyclone', physical: 2 * spin, aoe: true },
+            { source: 'R · Clone Cyclone', physical: clone * spin, aoe: true },
+          ];
+        },
+        hits: 2 * R_TICKS,
+        cc: 2,
+        immobilize: 2,
+        lockout: () => 2 * R_SPIN,
+      },
       cast(sim, rank) {
         cyclone(sim, rank);
       },

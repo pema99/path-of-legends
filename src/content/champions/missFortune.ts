@@ -2,7 +2,8 @@
  * Miss Fortune — numbers from CommunityDragon game data (reference/kits/MissFortune.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, hit, kitIcon } from './shared';
 
@@ -67,10 +68,31 @@ const waveTimes = (rank: number) => {
   return Array.from({ length: n }, (_, i) => R_FIRST + ((R_LAST - R_FIRST) * i) / (n - 1));
 };
 
+const qMode = (ctx: AnalyticContext) => ctx.opt<string>('qMode');
+/** Love Taps: every attack ('always'), else the first and the first after each bouncing Double Up. */
+const loveTaps = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (ctx.opt<string>('loveTap') === 'always') return w.autos;
+  const resets = qMode(ctx) === 'direct' ? 0 : (w.castsBySlot.Q ?? 0);
+  return Math.min(w.autos, resets + (w.fresh ? 1 : 0));
+};
+const rWavesOf = (rank: number, ctx: AnalyticContext) => {
+  const until = Math.max(0, Math.min(R_CHANNEL, ctx.opt<number>('rSeconds')));
+  return waveTimes(rank).filter((t) => t <= until + 1e-9).length;
+};
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+
 const effect: Effect = {
   id: ID,
   name: 'Miss Fortune',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Love Tap', physical: loveTaps(ctx, w) * loveTap(ctx.sheet) }],
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Strut' }] : [];
+    },
+  },
   options: [
     {
       id: 'loveTap',
@@ -163,6 +185,17 @@ export const missFortune: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const mode = qMode(ctx);
+          const s = ctx.sheet;
+          if (mode === 'direct') return { physical: qDamage(rank, s) };
+          const c = Math.min(1, s.total.critChance / 100);
+          const crit = mode === 'bounceKill' ? bounceCrit(s) : 1 + c * (bounceCrit(s) - 1);
+          return [{ source: 'Q · Double Up (bounce)', physical: qDamage(rank, s) * crit }];
+        },
+        attacks: 1,
+      },
       cast(sim, rank) {
         const mode = sim.opt<string>(ID, 'qMode');
         if (mode === 'direct') {
@@ -198,6 +231,15 @@ export const missFortune: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        // Each Love Tap takes 2 s off it.
+        period: (_rank, ctx, cd) => {
+          const taps = ctx.opt<string>('loveTap') === 'always' ? attacksPerSecond(ctx.sheet) : ctx.rank('Q') > 0 && qMode(ctx) !== 'direct' ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0;
+          return cd / (1 + P_W_REFUND * taps);
+        },
+      },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Strut' }], W_DURATION);
       },
@@ -214,6 +256,12 @@ export const missFortune: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: Math.max(0, Math.min(E_TICKS, Math.round(ctx.opt<number>('eTicks')))) * eTick(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => Math.max(0, Math.min(E_TICKS, Math.round(ctx.opt<number>('eTicks')))),
+        cc: 1,
+      },
       cast(sim, rank) {
         const ticks = Math.max(0, Math.min(E_TICKS, Math.round(sim.opt<number>(ID, 'eTicks'))));
         sim.schedule(E_CAST + E_DELAY, () => {
@@ -241,6 +289,15 @@ export const missFortune: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => Math.max(R_FIRST, rSeconds(sim)),
+      analytic: {
+        damage: (rank, ctx) => {
+          const c = Math.min(1, ctx.sheet.total.critChance / 100);
+          return { physical: rWavesOf(rank, ctx) * rWave(rank, ctx.sheet) * (1 + c * (rCrit(ctx.sheet) - 1)) };
+        },
+        aoe: true,
+        hits: (rank, ctx) => rWavesOf(rank, ctx),
+        lockout: (_rank, ctx) => Math.max(R_FIRST, Math.max(0, Math.min(R_CHANNEL, ctx.opt<number>('rSeconds')))),
+      },
       cast(sim, rank) {
         const until = rSeconds(sim);
         for (const t of waveTimes(rank)) {

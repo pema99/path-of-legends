@@ -3,7 +3,8 @@
  * mechanics from the League Wiki. Only what touches Milio himself is modelled: ally effects
  * are out of scope.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { nextAttacks } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon, shield } from './shared';
 
@@ -84,10 +85,40 @@ function updateCharges(sim: SimApi, rank: number) {
   }
 }
 
+/** Fired Up! enchantments: self-cast Warm Hugs, and the campfire (on summon and every 3 s) — spent by the next attack or kick. */
+const firedUp = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  // A combo: each enchantment is spent by the first attack or kick landing after it.
+  if (w.castTimes) {
+    const enchants = [
+      ...(ctx.opt<boolean>('eSelf') ? (w.castTimes.E ?? []) : []),
+      ...(ctx.opt<boolean>('wInZone') ? (w.castTimes.W ?? []).flatMap((t) => [t + W_CAST, t + W_CAST + W_REENCHANT]) : []),
+    ].sort((a, b) => a - b);
+    const hits = [...(w.autoTimes ?? []), ...(w.castTimes.Q ?? []).map((t) => t + Q_CAST + Q_TRAVEL + Q_FALL)].sort((a, b) => a - b);
+    let n = 0;
+    let i = 0;
+    for (const e of enchants) {
+      while (i < hits.length && hits[i] < e) i++;
+      if (i < hits.length) {
+        n++;
+        i++;
+      }
+    }
+    return n;
+  }
+  const n = (ctx.opt<boolean>('eSelf') ? (w.castsBySlot.E ?? 0) : 0) + (ctx.opt<boolean>('wInZone') ? (w.castsBySlot.W ?? 0) * (W_DURATION / W_REENCHANT) : 0);
+  return nextAttacks(n, w, w.autos + (w.castsBySlot.Q ?? 0));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Milio',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'P · Fired Up!', magic: firedUp(ctx, w) * burst(ctx.sheet) },
+      { source: 'P · Fired Up! burn', magic: firedUp(ctx, w) * burnTotal(ctx.sheet) },
+    ],
+  },
   options: [
     {
       id: 'eSelf',
@@ -147,6 +178,7 @@ export const milio: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (sim.target.targetable) sim.applyCC('knockup', 0.25); // knockback
@@ -172,6 +204,14 @@ export const milio: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: wHeal(rank, ctx.sheet), ally: true },
+          ...(ctx.opt<boolean>('wInZone') ? [{ type: 'heal' as const, amount: wHeal(rank, ctx.sheet) }] : []),
+        ],
+      },
       cast(sim, rank) {
         // Heals allied champions near it (Milio counts) every 0.25 s.
         const inZone = sim.opt<boolean>(ID, 'wInZone');
@@ -200,6 +240,13 @@ export const milio: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        charges: E_CHARGES,
+        period: (rank, ctx) => (rankValue(E_RECHARGE, rank) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste),
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), ally: !ctx.opt<boolean>('eSelf') }],
+      },
       canCast(sim, rank) {
         updateCharges(sim, rank);
         return sim.state(st).charges > 0;
@@ -228,6 +275,14 @@ export const milio: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const amount = [150, 250, 350][rank - 1] + 0.5 * ctx.sheet.total.ap;
+          return [{ type: 'heal', amount }, { type: 'heal', amount, ally: true }];
+        },
+      },
       cast(sim, rank) {
         const amount = [150, 250, 350][rank - 1] + 0.5 * sim.sheet.total.ap;
         heal(sim, 'Milio', 'R', 'R · Breath of Life', amount);
