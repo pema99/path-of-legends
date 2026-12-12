@@ -21,6 +21,8 @@ export const inspiration: Record<number, RuneBehavior> = {
       'The target is assumed to stay in the icy zone: it is slowed for 3 s plus the immobilize duration (this matters for Cheap Shot and slow-triggered items).',
       'The damage reduction only protects allies, not you.',
     ],
+    // Its slow only feeds slow-triggered effects; no damage.
+    analytic: {},
     hooks: {
       onCC(sim, kind, duration) {
         if (!isImmobilize(kind)) return;
@@ -40,6 +42,12 @@ export const inspiration: Record<number, RuneBehavior> = {
       'Active for the first 3 s after your first damage of the fight, so it only affects combo damage (one fight, so the cooldown never comes back).',
       'The 7% is of damage after amplifiers, and amplifiers apply again to the bonus. The gold is not modeled.',
     ],
+    analytic: {
+      late: true,
+      // 7% of the damage of the first 3 s of a fight, as true damage (amplified again).
+      damage: (ctx, w) =>
+        w.fresh && ctx.opt<boolean>('strikeFirst') && w.duration > 0 ? { true: 0.07 * ctx.dealt * Math.min(1, 3 / w.duration) } : {},
+    },
     hooks: {
       // Create the state at fight start (it reads the start time).
       init: (sim) => void sim.state(firstStrikeState),

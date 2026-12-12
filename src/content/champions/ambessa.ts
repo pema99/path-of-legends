@@ -2,7 +2,8 @@
  * Ambessa — numbers from CommunityDragon game data (reference/kits/Ambessa.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -66,10 +67,29 @@ const maxim = simState(() => ({ stacks: 0, until: -1 }));
 
 const dashes = (sim: SimApi) => sim.opt<boolean>(ID, 'dash');
 
+/** Medarda Maxim: a stack per ability cast (Cunning Sweep and its recast count twice), each empowering an attack. */
+const maximAttacks = (w: AnalyticWindow) =>
+  Math.min(w.autos, 2 * (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0));
+const dashing = (ctx: AnalyticContext) => (ctx.opt<boolean>('dash') ? 1 : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Ambessa',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    late: true,
+    damage: (ctx, w) => [{ source: 'Passive · Medarda Maxim', physical: maximAttacks(w) * maximDamage(ctx.sheet) * critFactor(ctx.sheet) }],
+    stats: (_ctx, w) => {
+      const up = w.autos > 0 ? maximAttacks(w) / w.autos : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: P_AS * up, kind: 'buff', source: 'Medarda Maxim' }] : [];
+    },
+    // Public Execution's passive: heals a share of ability damage.
+    restore: (ctx) =>
+      ctx.rank('R') > 0
+        ? [{ type: 'heal', source: 'R · Public Execution (passive)', power: false, amount: (rankValue(R_HEAL, ctx.rank('R')) + (0.5 * ctx.sheet.total.lifeSteal) / 100) * ctx.dealtAbility }]
+        : [],
+  },
   options: [
     {
       id: 'dash',
@@ -179,6 +199,15 @@ export const ambessa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Cunning Sweep', physical: (ctx.opt<boolean>('qEdge') ? 1 : Q_MIN_RATIO) * q1Damage(rank, ctx.sheet, ctx.target.maxHealth), aoe: true },
+          { source: 'Q · Sundering Slam', physical: q2Damage(rank, ctx.sheet, ctx.target.maxHealth) },
+        ],
+        hits: 2,
+        dash: 2,
+        lockout: () => 2 * Q_CAST,
+      },
       cast(sim, rank) {
         if (dashes(sim)) sim.schedule(Q_CAST, () => sim.dash());
         sim.schedule(Q_CAST, () => {
@@ -216,6 +245,12 @@ export const ambessa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_BRACE,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: (ctx.opt<boolean>('wBlocked') ? W_HIGH : 1) * wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+        restore: (_rank, ctx) => [{ type: 'shield', amount: wShield(ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Ambessa', 'W', 'W · Repudiation', wShield(sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         if (dashes(sim)) sim.schedule(W_BRACE, () => sim.dash());
@@ -242,6 +277,13 @@ export const ambessa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        // Lacerate strikes again after the dash.
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) * (1 + dashing(ctx)) }),
+        hits: 2,
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         const strike = () => {
           if (!sim.target.targetable) return;
@@ -268,6 +310,7 @@ export const ambessa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_SUPPRESS,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), cc: 2, immobilize: 2, dash: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.dash();

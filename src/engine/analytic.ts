@@ -22,6 +22,7 @@ import {
   type ActionId,
   type ItemActionId,
   type AnalyticContext,
+  type AnalyticDamage,
   type AnalyticRestore,
   type AnalyticWindow,
   type DamageAmounts,
@@ -35,13 +36,22 @@ const TYPES: DamageType[] = ['physical', 'magic', 'true'];
 const SLOTS: AbilitySlot[] = ['Q', 'W', 'E', 'R'];
 
 /**
- * Proc count of an effect with an internal cooldown: at most one per `icd` seconds. From a
- * fresh start a `charged` effect procs right away, otherwise first after `icd`.
+ * Proc count of an effect with an internal cooldown: at most one per `icd` seconds, triggered by
+ * `n` events spread evenly over the window. In steady state each proc waits the cooldown plus
+ * half the gap between events; from a fresh start a `charged` effect procs on the first event,
+ * otherwise on the first one after `icd`, then about every icd / gap + 1/2 events.
  */
 export function procs(n: number, w: AnalyticWindow, icd: number, charged = true) {
+  if (!(n > 0)) return 0;
   if (!(icd > 0)) return n;
-  if (!w.fresh) return Math.min(n, w.duration / icd);
-  return Math.min(n, Math.floor(w.duration / icd) + (charged ? 1 : 0));
+  if (!Number.isFinite(n)) return w.fresh ? Math.floor(w.duration / icd) + (charged ? 1 : 0) : w.duration / icd;
+  const gap = w.duration / n;
+  if (!w.fresh) return Math.min(n, w.duration / (icd + 0.5 * gap));
+  if (!(gap > 0)) return charged ? 1 : 0;
+  // Smoothed: events are only roughly even, so a proc takes icd / gap + 1/2 events on average.
+  const step = Math.max(1, icd / gap + 0.5);
+  const first = charged ? 0 : Math.max(0, icd / gap - 0.5);
+  return first >= n ? 0 : Math.min(n, 1 + (n - 1 - first) / step);
 }
 
 /**
@@ -102,6 +112,8 @@ export function analyticReady(cfg: Pick<SimConfig, 'kit' | 'ranks' | 'effects'>,
 interface Rows {
   add(source: string, effectId: string, slot: string | undefined, amounts: DamageAmounts, count: number, flags?: { onHit?: boolean; aoe?: boolean; basic?: boolean }): void;
   restore(r: AnalyticRestore, fallbackSource: string, effectId: string, slot: string | undefined, count: number): void;
+  /** Damage of one use (or a window) times `n`, split into its parts' rows. */
+  parts(d: AnalyticDamage, source: string, effectId: string, slot: string | undefined, n: number, flags: { onHit?: boolean; aoe?: boolean; basic?: boolean }): void;
 }
 
 /** The counts of a DPS second (rates) or a combo, at a given sheet. */
@@ -116,16 +128,21 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
   const lockout = (slot: AbilitySlot) => {
     const ab = cfg.kit.abilities[slot];
     const rank = cfg.ranks[slot];
-    return ab.lockout(rank, sheet) + (ab.recast?.lockout?.(rank, sheet) ?? 0);
+    const own = ab.analytic?.lockout?.(rank, ctx);
+    return own ?? ab.lockout(rank, sheet) + (ab.recast?.lockout?.(rank, sheet) ?? 0);
   };
   const actives = new Map(cfg.effects.filter((e) => e.active).map((e) => [e.id as ItemActionId, e.active!]));
   if ('dps' in mode) {
     let busy = 0;
+    let resets = 0;
     for (const a of new Set(actions)) {
       if (a === 'AA' || isItemAction(a) || !(cfg.ranks[a] > 0)) continue;
-      const cd = cooldown(cfg, ctx, a);
+      const an = cfg.kit.abilities[a].analytic;
+      const hasted = cooldown(cfg, ctx, a) + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
+      const cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, undefined) : hasted;
       if (!(cd > 0) || !Number.isFinite(cd)) continue;
       castsBySlot[a] = 1 / cd;
+      resets += (an?.resets ?? 0) / cd;
       busy += lockout(a) / cd;
     }
     // Item actives: on cooldown (item haste) unless the setting ignores them, or when in the rotation.
@@ -136,11 +153,27 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       itemActions[id] = 1 / cd;
       busy += (act.lockout ?? 0) / cd;
     }
-    attacks = actions.includes('AA') ? aps * Math.max(0, 1 - busy) : 0;
+    attacks = actions.includes('AA') ? aps * Math.max(0, 1 - busy) + 0.8 * resets : 0;
     duration = 1;
   } else {
     duration = 0;
+    // Pressing an ability again waits for its cooldown (a recast press doesn't).
+    const readyAt: Partial<Record<AbilitySlot, number[]>> = {};
+    const pressed: Partial<Record<AbilitySlot, number>> = {};
     for (const a of actions) {
+      if (a !== 'AA' && !isItemAction(a) && cfg.ranks[a] > 0) {
+        const ab = cfg.kit.abilities[a];
+        const per = ab.analytic?.presses ?? (ab.recast ? 2 : 1);
+        const n = (pressed[a] = (pressed[a] ?? 0) + 1);
+        if ((n - 1) % per === 0) {
+          // Each charge recharges on its own (the earliest one is used).
+          const charges = (readyAt[a] ??= new Array(Math.max(1, ab.analytic?.charges ?? 1)).fill(0));
+          let i = 0;
+          for (let j = 1; j < charges.length; j++) if (charges[j] < charges[i]) i = j;
+          duration = Math.max(duration, charges[i]);
+          charges[i] = duration + cooldown(cfg, ctx, a);
+        }
+      }
       if (a === 'AA') {
         attacks++;
         duration += 1 / aps;
@@ -150,41 +183,71 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         itemActions[a] = (itemActions[a] ?? 0) + 1;
         duration += act.lockout ?? 0;
       } else if (cfg.ranks[a] > 0) {
-        castsBySlot[a] = (castsBySlot[a] ?? 0) + 1;
-        duration += lockout(a);
+        // A recast press completes a use: each press is a share of it.
+        const ab = cfg.kit.abilities[a];
+        const per = ab.analytic?.presses ?? (ab.recast ? 2 : 1);
+        castsBySlot[a] = (castsBySlot[a] ?? 0) + 1 / per;
+        duration += lockout(a) / per;
       }
     }
   }
+  const autos = attacks;
   let casts = 0;
   let abilityHits = 0;
   let cc = 0;
   let immobilizes = 0;
+  let dashes = 0;
   for (const slot of SLOTS) {
     const n = castsBySlot[slot] ?? 0;
     const an = cfg.kit.abilities[slot].analytic;
     casts += n;
-    abilityHits += n * (an?.hits ?? 1);
+    const rank = cfg.ranks[slot];
+    const num = (v: number | ((rank: number, ctx: AnalyticContext) => number) | undefined, d: number) => (v === undefined ? d : typeof v === 'number' ? v : v(rank, ctx));
+    abilityHits += n * num(an?.hits, 1);
     cc += n * (an?.cc ?? 0);
     immobilizes += n * (an?.immobilize ?? 0);
+    dashes += n * (an?.dash ?? 0);
+    attacks += n * num(an?.attacks, 0);
   }
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  return { duration, fresh: !('dps' in mode), attacks, casts, castsBySlot, abilityHits, cc, immobilizes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
+  return w;
 }
 
 /** Closed-form evaluation of the DPS rotation (per second) or a combo (once). */
+/**
+ * Closed-form evaluation of the DPS rotation (per second) or a combo (once). A combo is
+ * evaluated twice: the second time with the target's health falling by the first pass's damage
+ * (executes, missing-health scaling).
+ */
 export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }): AnalyticResult {
+  const first = evaluateOnce(cfg, mode);
+  if ('dps' in mode || !(first.total > 0)) return first;
+  const start = cfg.target.startHealthPct;
+  const end = cfg.target.undying ? Math.max(1 / cfg.target.maxHealth, start - first.total / cfg.target.maxHealth) : Math.max(0, start - first.total / cfg.target.maxHealth);
+  return evaluateOnce(cfg, mode, { start, end });
+}
+
+/** The target's health over a combo: falling linearly from `start` to `end` (fractions of max). */
+interface HealthPath {
+  start: number;
+  end: number;
+}
+
+function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }, hp?: HealthPath): AnalyticResult {
   // Average stats over the fight (buff uptimes), from the counts at the starting sheet; then the
   // counts again at the averaged sheet.
   const w0 = windowOf(cfg, cfg.sheet, mode);
   const mods: Modifier[] = [];
-  for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode), w0));
+  for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode, undefined, hp), w0));
   const sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
   const w = mods.length ? windowOf(cfg, sheet, mode) : w0;
-  const { attacks, castsBySlot, duration } = w;
+  const { castsBySlot, duration } = w;
   // Each effect reads its own options; the kit's abilities read the kit's. Once resists and amps
   // are known, contexts carry the post-mitigation multipliers.
   let resolved: Record<DamageType, number> | undefined;
-  const ctxOf = (e: Effect) => context(cfg, sheet, e.id, 'dps' in mode, resolved);
+  const ctxOf = (e: Effect) => context(cfg, sheet, e.id, 'dps' in mode, resolved, hp);
   const s = sheet.total;
 
   // Resists after shred and our penetration, and amplifiers: the same rules as the simulation.
@@ -193,6 +256,8 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
   const amp: Record<DamageType, number> = { physical: 1, magic: 1, true: 1 };
   let abilityAmp = 1;
   let basicAmp = 1;
+  let ultAmp = 1;
+  let ultAoeAmp = 1;
   for (const e of cfg.effects) {
     const a = e.analytic;
     if (!a) continue;
@@ -207,6 +272,8 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
       for (const type of TYPES) amp[type] *= 1 + (m.all ?? 0) + (m[type] ?? 0);
       if (m.ability) abilityAmp *= 1 + m.ability;
       if (m.basic) basicAmp *= 1 + m.basic;
+      if (m.R) ultAmp *= 1 + m.R;
+      if (m.Raoe) ultAoeAmp *= 1 + m.Raoe;
     }
   }
   const mult: Record<DamageType, number> = (resolved = {
@@ -223,10 +290,12 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
   let damage = 0;
   let onHitDamage = 0;
   let onHitExtra = 0;
+  let abilityDamage = 0;
+  const rawByType: Record<DamageType, number> = { physical: 0, magic: 0, true: 0 };
   let nearbyDamage = 0;
   const rows: Rows = {
     add(source, effectId, slot, amounts, count, flags = {}) {
-      const k0 = (slot && slot !== 'P' ? abilityAmp : 1) * (flags.basic ? basicAmp : 1);
+      const k0 = (slot && slot !== 'P' ? abilityAmp : 1) * (flags.basic ? basicAmp : 1) * (slot === 'R' ? (flags.aoe ? ultAoeAmp : ultAmp) : 1);
       for (const type of TYPES) {
         const raw = (amounts[type] ?? 0) * k0;
         if (!(raw > 0)) continue;
@@ -239,6 +308,8 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
         };
         add(`${source}\u0000${type}`, 1, false);
         damage += raw * mult[type];
+        rawByType[type] += raw;
+        if (slot && slot !== 'P') abilityDamage += raw * mult[type];
         if (flags.onHit) onHitDamage += raw * mult[type];
         if (flags.onHit && source !== 'Basic Attack') onHitExtra += raw * mult[type];
         if (flags.aoe && nearby > 0) {
@@ -247,44 +318,57 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
         }
       }
     },
+    parts(d, source, effectId, slot, n, flags) {
+      if (!Array.isArray(d)) return rows.add(source, effectId, slot, scale(d, n), n, flags);
+      for (const p of d)
+        rows.add(p.source ?? source, effectId, slot, scale(p, n), n, {
+          onHit: p.onHit ?? flags.onHit,
+          aoe: p.aoe ?? flags.aoe,
+          basic: p.basic ?? flags.basic,
+        });
+    },
     restore(r, fallbackSource, effectId, slot, count) {
       if (!(r.amount > 0)) return;
       let v = r.amount;
       if (r.power !== false) v *= 1 + s.healShieldPower / 100;
-      for (const e of restoreAmps) v *= 1 + e.analytic!.restoreAmp!(ctxOf(e), r.type, !!r.ally, w);
+      for (const e of restoreAmps) v *= 1 + e.analytic!.restoreAmp!(ctxOf(e), r.type, !!r.ally, w, slot);
       if (!r.ally) v *= 1 + s.shieldReceived / 100;
       restores.push({ source: r.source ?? fallbackSource, effectId, type: r.type, slot, total: v, raw: v, count, ally: r.ally, inEhp: r.inEhp });
     },
   };
   const kctx = ctxOf(cfg.kit.effect);
-  if (attacks > 0) rows.add('Basic Attack', cfg.kit.effect.id, undefined, { physical: attacks * s.ad * critFactor(sheet) }, attacks, { onHit: true, basic: true });
+  if (w.autos > 0) rows.add('Basic Attack', cfg.kit.effect.id, undefined, { physical: w.autos * s.ad * critFactor(sheet) }, w.autos, { onHit: true, basic: true });
   for (const slot of SLOTS) {
     const n = castsBySlot[slot];
     if (!n) continue;
     const ab = cfg.kit.abilities[slot];
     const an = ab.analytic!;
     const name = `${slot} · ${ab.name}`;
-    rows.add(name, cfg.kit.effect.id, slot, scale(an.damage(cfg.ranks[slot], kctx), n), n, { aoe: an.aoe });
-    for (const r of an.restore?.(cfg.ranks[slot], kctx) ?? []) rows.restore({ ...r, amount: r.amount * n }, name, cfg.kit.effect.id, slot, n);
+    rows.parts(an.damage(cfg.ranks[slot], kctx, w), name, cfg.kit.effect.id, slot, n, { aoe: an.aoe });
+    for (const r of an.restore?.(cfg.ranks[slot], kctx, w) ?? []) rows.restore({ ...r, amount: r.amount * n }, name, cfg.kit.effect.id, slot, n);
   }
   // Effects reacting to the damage dealt (Stormsurge) come last and see it.
   for (const late of [false, true]) {
     const dealt = damage;
     const dealtOnHit = onHitExtra;
     const allyRestores = { heal: 0, shield: 0, count: 0 };
+    const selfShields = { amount: 0, count: 0 };
     for (const r of restores)
       if (r.ally) {
         allyRestores[r.type as 'heal' | 'shield'] += r.total;
         allyRestores.count += r.count;
+      } else if (r.type === 'shield') {
+        selfShields.amount += r.total;
+        selfShields.count += r.count;
       }
     for (const e of cfg.effects) {
       const a = e.analytic;
       if (!a || !!a.late !== late) continue;
       const name = e.kind === 'kit' ? 'Passive' : e.name;
       const slot = e.kind === 'kit' ? 'P' : undefined;
-      const c = late ? { ...ctxOf(e), dealt, dealtOnHit, allyRestores } : ctxOf(e);
+      const c = late ? { ...ctxOf(e), dealt, dealtOnHit, allyRestores, selfShields, dealtAbility: abilityDamage, dealtRaw: { ...rawByType } } : ctxOf(e);
       const d = a.damage?.(c, w);
-      if (d) rows.add(name, e.id, slot, d, 1, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
+      if (d) rows.parts(d, name, e.id, slot, 1, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
       for (const r of a.restore?.(c, w) ?? []) rows.restore(r, name, e.id, slot, 1);
     }
   }
@@ -351,7 +435,10 @@ const scale = (d: DamageAmounts, k: number): DamageAmounts => ({
   true: (d.true ?? 0) * k,
 });
 
-function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolean, mult?: Record<DamageType, number>): AnalyticContext {
+function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolean, mult?: Record<DamageType, number>, hp?: HealthPath): AnalyticContext {
+  const respawn = dps && cfg.setting('dpsTargetHealth') !== 'frozen';
+  const start = hp?.start ?? cfg.target.startHealthPct;
+  const end = hp?.end ?? start;
   return {
     sheet,
     target: cfg.target,
@@ -362,11 +449,16 @@ function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolea
     setting: <T,>(id: string) => cfg.setting(id) as T,
     mult: (type) => mult?.[type] ?? 1,
     // DPS: the target respawns (health cycles from full to 0) unless frozen; combos start at the set health.
-    targetHp: dps && cfg.setting('dpsTargetHealth') !== 'frozen' ? 0.5 : cfg.target.startHealthPct,
-    targetBelow: (f) => (dps && cfg.setting('dpsTargetHealth') !== 'frozen' ? f : cfg.target.startHealthPct < f ? 1 : 0),
+    targetHp: respawn ? 0.5 : (start + end) / 2,
+    targetHpEnd: respawn ? 0.5 : end,
+    // Health falls linearly from start to end: the share of the way spent below f.
+    targetBelow: (f) => (respawn ? f : start <= f ? 1 : end >= f ? 0 : (f - end) / (start - end)),
     dealt: 0,
     dealtOnHit: 0,
+    dealtAbility: 0,
+    dealtRaw: { physical: 0, magic: 0, true: 0 },
     allyRestores: { heal: 0, shield: 0, count: 0 },
+    selfShields: { amount: 0, count: 0 },
   };
 }
 

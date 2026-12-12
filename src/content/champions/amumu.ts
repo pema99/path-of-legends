@@ -2,7 +2,8 @@
  * Amumu — numbers from CommunityDragon game data (reference/kits/Amumu.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -73,10 +74,35 @@ function curse(sim: SimApi) {
   sim.target.setDebuff(CURSE, CURSE_DURATION);
 }
 
+/** Despair ticks over the window (every 0.5 s while toggled on). */
+const despairTicks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.rank('W') > 0 && ctx.opt<boolean>('despair') ? (w.fresh ? Math.floor(w.duration / W_TICK) : w.duration / W_TICK) : 0;
+/** Curse uptime: attacks and the ultimate apply it for 3 s; Despair keeps it up once applied. */
+const curseUp = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const appliers = w.autos + (w.castsBySlot.R ?? 0);
+  if (!(appliers > 0)) return 0;
+  if (despairTicks(ctx, w) > 0) return w.fresh ? Math.max(0, 1 - 0.5 / appliers) : 1;
+  return uptime(appliers, w, CURSE_DURATION);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Amumu',
   kind: 'kit',
+  analytic: {
+    late: true,
+    damage: (ctx, w) => [
+      { source: 'W · Despair', magic: despairTicks(ctx, w) * despairTick(ctx.rank('W'), ctx.sheet.total.ap, ctx.target.maxHealth), aoe: true },
+      // Cursed Touch: 10% of magic damage (before resistances) as true damage, Despair's included.
+      {
+        source: 'Passive · Cursed Touch',
+        true: CURSE_TRUE * curseUp(ctx, w) * (ctx.dealtRaw.magic + despairTicks(ctx, w) * despairTick(ctx.rank('W'), ctx.sheet.total.ap, ctx.target.maxHealth)),
+      },
+    ],
+    adjust: (ctx, w) => {
+      w.abilityHits += despairTicks(ctx, w);
+    },
+  },
   options: [
     {
       id: 'despair',
@@ -163,6 +189,7 @@ export const amumu: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(Q_RECHARGE, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.ap) }), cc: 1, immobilize: 1, dash: 1, lockout: () => Q_CAST + Q_TRAVEL + Q_PULL, charges: Q_CHARGES },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const st = updateCharges(sim, rank);
@@ -192,6 +219,7 @@ export const amumu: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 1,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet, target) {
@@ -209,6 +237,7 @@ export const amumu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet.total.ap) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -232,6 +261,7 @@ export const amumu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet.total.ap) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

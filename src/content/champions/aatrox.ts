@@ -2,7 +2,8 @@
  * Aatrox — numbers from CommunityDragon game data (reference/kits/Aatrox.json, 16.24),
  * mechanics from the League Wiki (Aatrox page, V26.24).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -81,6 +82,17 @@ function qHit(sim: SimApi, rank: number, cast: number) {
 /** Wait before Q2 can start: 1 s after Q1. */
 const qGapLeft = (sim: SimApi) => Math.max(0, sim.state(st).qAt + Q_GAP - sim.t);
 
+/** World Ender's uptime and its healing multiplier. */
+const rUp = (w: AnalyticWindow) => uptime(w.castsBySlot.R ?? 0, w, R_DURATION);
+const healAmp = (ctx: AnalyticContext, w: AnalyticWindow) => 1 + rankValue(R_HEAL_AMP, ctx.rank('R')) * rUp(w);
+/** Deathbringer Stance procs: its cooldown falls 2 s per attack or ability hit besides time. */
+function passiveProcs(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!(w.autos > 0)) return 0;
+  const hitsPerSecond = (w.autos + w.abilityHits) / w.duration;
+  const period = passiveCooldown(ctx.level) / (1 + P_HIT_REDUCTION * hitsPerSecond) + w.duration / w.autos;
+  return procs(w.autos, w, period, ctx.opt<boolean>('passiveReady'));
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Aatrox',
@@ -118,6 +130,27 @@ const effect: Effect = {
   notes: [
     'The second Q press casts Q2 and then Q3 one second later; only Q2 triggers on-cast effects (Sheen...).',
   ],
+  analytic: {
+    onHit: true,
+    late: true,
+    damage: (ctx, w) => [{ source: 'P · Deathbringer Stance', magic: passiveProcs(ctx, w) * passiveRatio(ctx.level) * ctx.target.maxHealth }],
+    // World Ender's AD.
+    stats: (ctx, w) => {
+      const up = rUp(w);
+      return up > 0 ? [{ stat: 'ad', op: 'mul', value: 1 + rankValue(R_AD_AMP, ctx.rank('R')) * up, kind: 'buff', source: 'World Ender' }] : [];
+    },
+    // The passive heals its damage; Umbral Dash heals a share of all damage.
+    restore: (ctx, w) => {
+      const amp = healAmp(ctx, w);
+      const passive = passiveProcs(ctx, w) * passiveRatio(ctx.level) * ctx.target.maxHealth * ctx.mult('magic');
+      const out = [{ type: 'heal' as const, source: 'P · Deathbringer Stance', amount: P_HEAL_RATIO * passive * amp }];
+      if (ctx.rank('E') > 0) {
+        const vamp = E_VAMP + E_VAMP_PER_HP * (ctx.sheet.total.health - ctx.sheet.base.health);
+        out.push({ type: 'heal', source: 'E · Umbral Dash', amount: vamp * (ctx.dealt + passive) * amp, power: false } as never);
+      }
+      return out;
+    },
+  },
   hooks: {
     onDamage(sim, d) {
       const amp = sim.hasBuff(R_BUFF) ? 1 + rankValue(R_HEAL_AMP, sim.rank('R')) : 1;
@@ -171,6 +204,18 @@ export const aatrox: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // Q1, Q2 and Q3 (1 s apart); the cooldown restarts on Q3.
+        damage: (rank, ctx) => {
+          const sweet = ctx.opt<string>('qSweetSpot');
+          const m = (cast: number) => Q_CAST_MULT[cast - 1] * (sweet === 'all' || (sweet === 'q3' && cast === 3) ? Q_SWEET : 1);
+          return { physical: qDamage(rank, ctx.sheet) * (m(1) + m(2) + m(3)) };
+        },
+        hits: 3,
+        aoe: true,
+        lockout: () => Q_CAST + 2 * Q_GAP,
+        cycleExtra: () => 2 * Q_GAP,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.qAt = sim.t;
@@ -213,6 +258,11 @@ export const aatrox: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) * (ctx.opt<boolean>('wPull') ? 2 : 1) }),
+        hits: 2,
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -243,6 +293,7 @@ export const aatrox: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, dash: 1, resets: 1 },
       cast(sim) {
         sim.dash();
         sim.resetAttack();
@@ -263,6 +314,7 @@ export const aatrox: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(
           R_BUFF,

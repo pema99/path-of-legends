@@ -1,7 +1,8 @@
 /** Domination tree. Values from the wiki's Template:Rune_data_* pages. */
-import { bonus, simState, type Modifier, type SimApi, type CCKind } from '../../engine/types';
+import { bonus, simState, type AnalyticWindow, type Modifier, type SimApi, type CCKind } from '../../engine/types';
+import { procs } from '../../engine/analytic';
 import { byLevel } from '../util';
-import { adaptiveType, isNonProc, notesOnly, rid, variableType, type RuneBehavior } from './shared';
+import { adaptiveOf, adaptiveType, isNonProc, notesOnly, rid, variableType, type RuneBehavior } from './shared';
 
 const ELECTROCUTE = rid(8112);
 const DARK_HARVEST = rid(8128);
@@ -58,6 +59,13 @@ function hailOnHit(sim: SimApi) {
   };
 }
 
+/** Hail of Blades cycles: 3 attacks, then 10 s of cooldown. */
+function hailCycles(w: AnalyticWindow) {
+  if (!(w.attacks > 0)) return 0;
+  const gap = w.duration / w.attacks;
+  return procs(w.attacks / 3, w, 10 + 3 * gap);
+}
+
 const CC_KINDS: CCKind[] = ['slow', 'silence', 'stun', 'knockup', 'suppress', 'root', 'fear', 'charm', 'taunt', 'sleep'];
 
 export const domination: Record<number, RuneBehavior> = {
@@ -69,6 +77,20 @@ export const domination: Record<number, RuneBehavior> = {
     notes: [
       'Stacks: one per basic attack, one per ability or item-active cast (all its hits, ticks and pets count once), one per item effect hit. Crowd control alone adds no stacks.',
     ],
+    analytic: {
+      // 3 stacks within 3 s, then 20 s of cooldown.
+      damage: (ctx, w) => {
+        let events = w.attacks + w.casts;
+        for (const k in w.itemActions) events += w.itemActions[k as keyof typeof w.itemActions] ?? 0;
+        if (events < (w.fresh ? 3 : 1e-9)) return {};
+        const gap = w.duration / events;
+        if (2 * gap > 3) return {};
+        const s = ctx.sheet;
+        const adPart = 0.1 * bonus(s, 'ad');
+        const apPart = 0.05 * s.total.ap;
+        return { [variableType(adPart, apPart)]: procs(events / 3, w, 20 + 2 * gap) * (byLevel(70, 240, ctx.level) + adPart + apPart) };
+      },
+    },
     hooks: {
       onDamage(sim, d) {
         const st = sim.state(electrocuteState);
@@ -105,6 +127,15 @@ export const domination: Record<number, RuneBehavior> = {
     notes: [
       'Uses simulated target health (see Enemy → starting health). Souls reaped during the fight count; the takedown cooldown reset does not (DESIGN §8 #24).',
     ],
+    analytic: {
+      // Every 35 s while the target is below 50% health.
+      damage: (ctx, w) => {
+        if (!(ctx.targetBelow(0.5) > 0) || !(w.attacks + w.abilityHits > 0)) return {};
+        const s = ctx.sheet;
+        const n = procs(Infinity, w, 35);
+        return { [adaptiveOf(s)]: n * (30 + 11 * ctx.opt<number>('souls') + 0.1 * bonus(s, 'ad') + 0.05 * s.total.ap) };
+      },
+    },
     hooks: {
       onDamage(sim, d) {
         const st = sim.state(darkHarvestState);
@@ -134,6 +165,22 @@ export const domination: Record<number, RuneBehavior> = {
       'The attack speed applies from the attack after the triggering one landed until the last stack is consumed on landing (attack timers are set when an attack starts).',
       'The attack speed cap is not lifted, and attack resets do not add stacks.',
     ],
+    analytic: {
+      onHit: true,
+      damage: (ctx, w) => {
+        const s = ctx.sheet;
+        const hits = Math.min(w.attacks, 3 * hailCycles(w));
+        return { true: hits * (byLevel(2, 20, ctx.level) + 0.12 * bonus(s, 'ad') + 0.1 * s.total.ap) };
+      },
+      // The attack speed covers the two attacks after the first.
+      stats: (ctx, w) => {
+        if (!(w.attacks > 0)) return [];
+        const boost = ctx.isMelee ? 90 : 60;
+        const fast = (2 * (w.duration / w.attacks)) / (1 + boost / 100);
+        const up = Math.min(1, (hailCycles(w) * fast) / w.duration);
+        return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: boost * up, kind: 'buff' }] : [];
+      },
+    },
     hooks: {
       onAttack(sim, hit) {
         const st = sim.state(hailState);
@@ -165,6 +212,10 @@ export const domination: Record<number, RuneBehavior> = {
   // 4 s cooldown.
   8126: {
     notes: ['Triggers on slows and immobilizes applied by your own kit (blinds, silences etc. are not tracked).'],
+    analytic: {
+      // A hit on a crowd-controlled target: about one per crowd control, at most one per 4 s.
+      damage: (ctx, w) => ({ true: procs(Math.min(w.cc, w.attacks + w.abilityHits), w, 4) * byLevel(10, 45, ctx.level) }),
+    },
     hooks: {
       onDamage(sim, d) {
         const st = sim.state(cheapShotState);
@@ -181,6 +232,14 @@ export const domination: Record<number, RuneBehavior> = {
   // Does not trigger at full health." 20 s cooldown.
   8139: {
     assumptions: ['selfHealthPct'],
+    analytic: {
+      restore: (ctx, w) => {
+        if (ctx.setting<number>('selfHealthPct') >= 100) return [];
+        const s = ctx.sheet;
+        const n = procs(w.attacks + w.abilityHits, w, 20);
+        return [{ type: 'heal', amount: n * (byLevel(16, 40, ctx.level) + 0.1 * bonus(s, 'ad') + 0.05 * s.total.ap) }];
+      },
+    },
     hooks: {
       onDamage(sim) {
         if (sim.setting<number>('selfHealthPct') >= 100) return;
@@ -211,6 +270,19 @@ export const domination: Record<number, RuneBehavior> = {
         help: 'Simulated: triggered by abilities that dash or blink (e.g. Abyssal Dive). The other choices assume a dash or stealth you do outside the rotation.',
       },
     ],
+    analytic: {
+      damage: (ctx, w) => {
+        const hits = w.attacks + w.abilityHits;
+        if (!(hits > 0)) return {};
+        const mode = ctx.opt<string>('trigger');
+        const n =
+          mode === 'dash' ? procs(Math.min(w.dashes, hits), w, 10)
+          : mode === 'cooldown' ? procs(hits, w, 10)
+          : mode === 'opener' && w.fresh ? 1
+          : 0;
+        return { true: n * byLevel(20, 80, ctx.level) };
+      },
+    },
     hooks: {
       onDash(sim) {
         const st = sim.state(suddenImpactState);

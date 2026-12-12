@@ -1,7 +1,8 @@
 /** Sorcery tree. Values from the wiki's Template:Rune_data_* pages. */
 import { bonus, simState, type DamageInstance, type SimApi } from '../../engine/types';
+import { covered, procs } from '../../engine/analytic';
 import { byLevel } from '../util';
-import { adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
+import { adaptiveOf, adaptiveType, notesOnly, rid, variableType, type RuneBehavior } from './shared';
 
 const AERY = rid(8214);
 const DEATHFIRE = rid(8992);
@@ -67,6 +68,17 @@ export const sorcery: Record<number, RuneBehavior> = {
       'Aery is sent again 0.45 s (pounce) + 2 s (linger) + return flight after each pounce. The return flight is 0 for melee and 350 units at the level-based return speed for ranged champions (550 range, picked up at 200 units).',
       'The ally shield is not modeled.',
     ],
+    analytic: {
+      damage: (ctx, w) => {
+        let events = w.attacks + w.abilityHits;
+        for (const k in w.itemActions) events += w.itemActions[k as keyof typeof w.itemActions] ?? 0;
+        if (!(events > 0)) return {};
+        const away = 0.45 + 2 + (ctx.isMelee ? 0 : 350 / aeryReturnSpeed(ctx.level));
+        const s = ctx.sheet;
+        const n = procs(events, w, away + (w.fresh ? 0 : 0.5 * (w.duration / events)));
+        return { [adaptiveOf(s)]: n * (byLevel(10, 50, ctx.level) + 0.1 * bonus(s, 'ad') + 0.05 * s.total.ap) };
+      },
+    },
     hooks: {
       onDamage(sim, d) {
         const st = sim.state(aeryState);
@@ -83,6 +95,16 @@ export const sorcery: Record<number, RuneBehavior> = {
   8229: {
     options: [{ id: 'distance', label: 'Distance bonus (%)', type: 'number', default: 0, min: 0, max: 100, step: 10, affects: ['damage'] }],
     notes: ['The comet is assumed to hit.'],
+    analytic: {
+      damage: (ctx, w) => {
+        const s = ctx.sheet;
+        const adPart = 0.1 * bonus(s, 'ad');
+        const apPart = 0.05 * s.total.ap;
+        const mult = 1 + ctx.opt<number>('distance') / 100;
+        const n = procs(w.abilityHits, w, byLevel(20, 8, ctx.level));
+        return { [variableType(adPart, apPart)]: n * (byLevel(15, 100, ctx.level) + adPart + apPart) * mult };
+      },
+    },
     hooks: {
       onDamage(sim, d) {
         if (!d.tags.includes('ability')) return;
@@ -116,6 +138,20 @@ export const sorcery: Record<number, RuneBehavior> = {
       "Burn duration from the damage's tags: damage over time 1 s, area 2 s, otherwise 4 s. A refresh never shortens the burn.",
       'Ticks are skipped while the target is untargetable (e.g. Devoured).',
     ],
+    analytic: {
+      // Burns (4 s) refreshed by ability hits, ticking every 0.5 s; +75% once a burn has lasted 3 s.
+      damage: (ctx, w) => {
+        const hits = w.abilityHits;
+        if (!(hits > 0)) return {};
+        const up = covered(hits, w, 4);
+        const chains = w.fresh ? 1 : Math.max(1e-9, hits * Math.exp((-hits / w.duration) * 4));
+        const len = up / chains;
+        const late = len > 3 ? (len - 3) / len : 0;
+        const s = ctx.sheet;
+        const tick = byLevel(1.5, 6, ctx.level) + 0.035 * bonus(s, 'ad') + 0.0125 * s.total.ap;
+        return { magic: 2 * up * tick * (1 + 0.75 * late) };
+      },
+    },
     hooks: {
       onDamage(sim, d) {
         const tags = d.tags;
@@ -135,6 +171,10 @@ export const sorcery: Record<number, RuneBehavior> = {
   // abilities), healing and shielding." Wiki notes: "will not amplify self-healing effects".
   8224: {
     notes: ['The takedown cooldown refund is not modeled (DESIGN §8 #24).'],
+    analytic: {
+      amp: () => ({ R: 0.12, Raoe: 0.08 }),
+      restoreAmp: (_ctx, type, ally, _w, slot) => (slot === 'R' && (type === 'shield' || ally) ? 0.12 : 0),
+    },
     hooks: {
       amp: (_sim, inst) => (inst.slot === 'R' ? (inst.tags.includes('aoe') ? 0.08 : 0.12) : 0),
       restoreAmp: (_sim, type, o) => (o.slot === 'R' && (type === 'shield' || o.ally) ? 0.12 : 0),
@@ -165,6 +205,7 @@ export const sorcery: Record<number, RuneBehavior> = {
   },
   // Scorch: ability damage burns for 20–40 magic damage after 1 s. 10 s cooldown.
   8237: {
+    analytic: { damage: (ctx, w) => ({ magic: procs(w.abilityHits, w, 10) * byLevel(20, 40, ctx.level) }) },
     hooks: {
       onDamage(sim, d) {
         if (!d.tags.includes('ability')) return;

@@ -2,7 +2,8 @@
  * Akshan — numbers from CommunityDragon game data (reference/kits/Akshan.json, 16.24),
  * mechanics from the League Wiki (Akshan page, Template:Data_Akshan/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { procs } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -113,10 +114,32 @@ function swingShot(sim: SimApi, rank: number, source: string) {
 
 const secondShotDelay = (sheet: StatSheet) => Math.max(0.1, SECOND_SHOT_DELAY - (0.075 * Math.max(0, sheet.total.attackSpeed)) / 100);
 
+/** Dirty Fighting: every 3rd hit (attacks and their second shots, ability hits). */
+const dfProcs = (w: AnalyticWindow) => {
+  const hits = 2 * w.autos + w.abilityHits;
+  return w.fresh ? Math.floor(hits / 3) : hits / 3;
+};
+const eShots = (ctx: AnalyticContext) => Math.max(0, Math.round(ctx.opt<number>('eShots'))) + 1;
+/** Expected multiplier of a shot that crits for a share `mod` of the bonus crit damage. */
+const shotCrit = (sheet: StatSheet, mod: number) => 1 + mod * Math.min(1, sheet.total.critChance / 100) * (totalCritDamage(sheet) - 1);
+
 const effect: Effect = {
   id: ID,
   name: 'Akshan',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'P · Second shot', physical: w.autos * SECOND_SHOT_AD * ctx.sheet.total.ad * shotCrit(ctx.sheet, 1), basic: true, onHit: true },
+      { source: 'P · Dirty Fighting', magic: dfProcs(w) * dfDamage(ctx.sheet) },
+    ],
+    restore: (ctx, w) => [
+      { type: 'shield', source: 'P · Dirty Fighting', amount: procs(dfProcs(w), w, DF_SHIELD_DURATION + atLevel(DF_LEVELS, DF_SHIELD_CD, ctx.level)) * dfShield(ctx.sheet), inEhp: ctx.opt<boolean>('dfShield') },
+    ],
+    // The second shot applies on-hit effects again.
+    adjust: (_ctx, w) => {
+      w.attacks += w.autos;
+    },
+  },
   options: [
     {
       id: 'qReturn',
@@ -198,6 +221,11 @@ export const akshan: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) * (ctx.opt<boolean>('qReturn') ? 2 : 1) }),
+        hits: (_rank, ctx) => (ctx.opt<boolean>('qReturn') ? 2 : 1),
+        aoe: true,
+      },
       cast(sim, rank) {
         const pass = (source: string) => () => {
           if (!sim.target.targetable) return;
@@ -221,6 +249,7 @@ export const akshan: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0.5,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -240,6 +269,13 @@ export const akshan: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_HOOK,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eShots(ctx) * eShot(rank, ctx.sheet) * shotCrit(ctx.sheet, E_CRIT_MOD) }),
+        hits: (_rank, ctx) => eShots(ctx),
+        attacks: (_rank, ctx) => E_ON_HIT * eShots(ctx),
+        dash: 2,
+        lockout: (_rank, ctx) => E_HOOK + (eShots(ctx) - 1) * E_SHOT_INTERVAL + E_JUMP,
+      },
       cast(sim, rank) {
         const shots = Math.max(0, Math.round(sim.opt<number>(ID, 'eShots')));
         const swing = E_HOOK + shots * E_SHOT_INTERVAL;
@@ -275,6 +311,12 @@ export const akshan: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (rank) => R_CHANNEL + rankValue(R_BULLETS, rank) * R_PER_BULLET,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rankValue(R_BULLETS, rank) * rBullet(rank, ctx.sheet) * rMissingMultiplier(1 - ctx.targetHpEnd) }),
+        hits: (rank) => rankValue(R_BULLETS, rank),
+        attacks: (rank) => R_ON_HIT * rankValue(R_BULLETS, rank),
+        cycleExtra: (rank) => R_CHANNEL + rankValue(R_BULLETS, rank) * R_PER_BULLET,
+      },
       cast(sim, rank) {
         const n = rankValue(R_BULLETS, rank);
         // Post-effect cooldown: it starts once the bullets are fired.

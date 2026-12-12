@@ -2,7 +2,7 @@
  * Ahri — numbers from CommunityDragon game data (reference/kits/Ahri.json, 16.24), mechanics
  * from the League Wiki (Ahri page, Template:Data_Ahri/*).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type AnalyticContext, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -61,6 +61,8 @@ function spiritRush(sim: SimApi, rank: number) {
     sim.deal(hit(ID, 'R', 'R · Spirit Rush', 'magic', rDamage(rank, sim.sheet)));
   });
 }
+
+const rDashes = (ctx: AnalyticContext) => Math.min(3, Math.max(1, Math.round(ctx.opt<number>('rDashes'))));
 
 const rGapLeft = (sim: SimApi) => Math.max(0, sim.state(st).rAt + R_GAP - sim.t);
 
@@ -131,6 +133,11 @@ export const ahri: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet), true: ctx.opt<boolean>('qReturn') ? qDamage(rank, ctx.sheet) : 0 }),
+        hits: 2,
+        aoe: true,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_OUT, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Orb of Deception', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -157,6 +164,13 @@ export const ahri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const flames = Math.min(3, Math.max(1, Math.round(ctx.opt<number>('wFlames'))));
+          return { magic: wDamage(rank, ctx.sheet) * (1 + W_REPEAT * (flames - 1)) };
+        },
+        hits: 3,
+      },
       cast(sim, rank) {
         const flames = Math.min(3, Math.max(1, Math.round(sim.opt<number>(ID, 'wFlames'))));
         for (let i = 0; i < flames; i++)
@@ -180,6 +194,7 @@ export const ahri: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -204,6 +219,13 @@ export const ahri: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, sheet) => rDashTime(sheet),
+      analytic: {
+        // Every dash fires a bolt; the 2nd press dashes twice, 1 s apart.
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * rDashes(ctx) }),
+        hits: 3,
+        dash: 3,
+        lockout: (_rank, ctx) => rDashTime(ctx.sheet) * Math.min(2, rDashes(ctx)) + (rDashes(ctx) > 1 ? Math.max(0, R_GAP - rDashTime(ctx.sheet)) : 0),
+      },
       cast(sim, rank) {
         sim.state(st).rAt = sim.t;
         spiritRush(sim, rank);

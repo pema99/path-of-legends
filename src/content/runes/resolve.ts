@@ -2,7 +2,7 @@
 import { procs } from '../../engine/analytic';
 import { bonus, isImmobilize, simState } from '../../engine/types';
 import { byLevel, fmt } from '../util';
-import { adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
+import { adaptiveOf, adaptiveType, notesOnly, rid, type RuneBehavior } from './shared';
 
 const SHIELD_BASH = rid(8401);
 
@@ -54,6 +54,10 @@ export const resolve: Record<number, RuneBehavior> = {
   // then 25–120 (+8% bonus health) magic damage. 20 s cooldown.
   8439: {
     options: [{ id: 'activeInEhp', label: 'Resist bonus active in eHP', type: 'boolean', default: false, affects: ['ehp'] }],
+    analytic: {
+      aoe: true,
+      damage: (ctx, w) => ({ magic: procs(w.immobilizes, w, 20) * (byLevel(25, 120, ctx.level) + 0.08 * bonus(ctx.sheet, 'health')) }),
+    },
     hooks: {
       onCC(sim, kind) {
         if (!isImmobilize(kind)) return;
@@ -101,6 +105,12 @@ export const resolve: Record<number, RuneBehavior> = {
   // Font of Life: "Slowing or immobilizing an enemy champion heals you and the nearest and most wounded
   // allied champion within 1000 units for 10–50 (ranged: 70%)" (level). 20 s cooldown.
   8463: {
+    analytic: {
+      restore: (ctx, w) => {
+        const heal = procs(w.cc, w, 20) * byLevel(10, 50, ctx.level) * (ctx.isMelee ? 1 : 0.7);
+        return [{ type: 'heal', amount: heal }, { type: 'heal', amount: heal, ally: true }];
+      },
+    },
     hooks: {
       onCC(sim, kind) {
         if (kind !== 'slow' && !isImmobilize(kind)) return;
@@ -121,6 +131,19 @@ export const resolve: Record<number, RuneBehavior> = {
       { id: 'shieldAmount', label: 'That shield', type: 'number', default: 0, min: 0, max: 2000, step: 10, affects: ['damage'] },
     ],
     notes: ['Arms on every shield the simulation gives you (kit, items, runes), with that shield\'s size.'],
+    analytic: {
+      onHit: true,
+      late: true,
+      // The next attack after each shield on you.
+      damage: (ctx, w) => {
+        const pre = w.fresh && ctx.opt<boolean>('charged') ? 1 : 0;
+        const n = Math.min(w.attacks, ctx.selfShields.count + pre);
+        if (!(n > 0)) return {};
+        const shields = ctx.selfShields.amount + pre * ctx.opt<number>('shieldAmount');
+        const avg = shields / Math.max(1e-9, ctx.selfShields.count + pre);
+        return { [adaptiveOf(ctx.sheet)]: n * (byLevel(5, 30, ctx.level) + 0.025 * bonus(ctx.sheet, 'health') + 0.15 * avg) };
+      },
+    },
     hooks: {
       onRestore(sim, type, amount, ally) {
         if (type !== 'shield' || ally) return;

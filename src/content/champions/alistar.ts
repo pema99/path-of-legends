@@ -2,7 +2,7 @@
  * Alistar — numbers from CommunityDragon game data (reference/kits/Alistar.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -54,10 +54,23 @@ const ROAR_STACKS = 7;
 const ROAR_SELF = 0.05;
 const ROAR_ALLY = 0.07;
 
+const eHits = (ctx: AnalyticContext) => Math.max(0, Math.min(E_TICKS, Math.round(ctx.opt<number>('eTicks'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Alistar',
   kind: 'kit',
+  analytic: {
+    // Triumphant Roar: every 7 stuns or knock-ups.
+    restore: (ctx, w) => {
+      const n = w.fresh ? Math.floor(w.immobilizes / ROAR_STACKS) : w.immobilizes / ROAR_STACKS;
+      const hp = ctx.sheet.total.health;
+      return [
+        { type: 'heal', source: 'P · Triumphant Roar', amount: n * ROAR_SELF * hp },
+        { type: 'heal', source: 'P · Triumphant Roar', amount: n * ROAR_ALLY * hp, ally: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'eTicks',
@@ -135,6 +148,12 @@ export const alistar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rankValue(Q_BASE, rank) + Q_AP * ctx.sheet.total.ap }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -156,6 +175,12 @@ export const alistar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rankValue(W_BASE, rank) + W_AP * ctx.sheet.total.ap }),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(W_DASH, () => {
@@ -179,6 +204,16 @@ export const alistar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // Ticks, then (5 hits) the empowered attack's damage and stun.
+        damage: (rank, ctx) => [
+          { source: 'E · Trample', magic: eHits(ctx) * eTick(rank, ctx.sheet.total.ap), aoe: true },
+          { source: 'E · Trample (empowered attack)', magic: eHits(ctx) >= E_MAX_STACKS ? trampleProc(ctx.level) : 0 },
+        ],
+        hits: (_rank, ctx) => eHits(ctx),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const st = sim.state(eState);
         const cast = ++st.cast;
@@ -217,6 +252,7 @@ export const alistar: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {

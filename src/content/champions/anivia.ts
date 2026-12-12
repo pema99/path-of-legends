@@ -2,7 +2,8 @@
  * Anivia — numbers from CommunityDragon game data (reference/kits/Anivia.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -69,10 +70,29 @@ function stormTickFn(sim: SimApi) {
   sim.applyCC('slow', formed ? R_CHILL : 1);
 }
 
+/** Glacial Storm ticks (0.5 s) once toggled on: all of a DPS rotation using it, a combo from the start. */
+const stormOn = (ctx: AnalyticContext, w: AnalyticWindow) => ctx.rank('R') > 0 && w.used.has('R') && ctx.opt<number>('stormUptime') > 0;
+const stormTicks = (w: AnalyticWindow) => (w.fresh ? Math.floor(w.duration / R_TICK) : w.duration / R_TICK);
+/** Formed (×3) after 1.5 s: the first 3 ticks of a combo are not. */
+const stormDamage = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (!stormOn(ctx, w)) return 0;
+  const n = stormTicks(w);
+  const early = w.fresh ? Math.min(n, R_GROWTH / R_TICK) : 0;
+  return stormTick(ctx.rank('R'), ctx.sheet.total.ap) * (early + R_FORMED * (n - early)) * (Math.min(100, ctx.opt<number>('stormUptime')) / 100);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Anivia',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'R · Glacial Storm', magic: stormDamage(ctx, w), aoe: true }],
+    adjust: (ctx, w) => {
+      if (!stormOn(ctx, w)) return;
+      w.abilityHits += stormTicks(w);
+      w.cc += stormTicks(w);
+    },
+  },
   options: [
     {
       id: 'stormUptime',
@@ -145,6 +165,15 @@ export const anivia: ChampionKit = {
       cooldown: (rank) => rankValue(Q_CD, rank),
       // Anivia follows the sphere to detonate it on the target (recast), then follows up.
       lockout: () => Q_CAST + Q_TRAVEL,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Flash Frost', magic: qPass(rank, ctx.sheet.total.ap) },
+          { source: 'Q · Flash Frost (detonation)', magic: qBlast(rank, ctx.sheet.total.ap), aoe: true },
+        ],
+        hits: 2,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -172,6 +201,7 @@ export const anivia: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 17,
       lockout: () => 0.25,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -188,6 +218,13 @@ export const anivia: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        // Doubled on an Iced target: hit by Flash Frost in the last 3 s, or in the formed storm.
+        damage: (rank, ctx, w) => {
+          const iced = stormOn(ctx, w) ? (w.fresh ? Math.max(0, 1 - R_GROWTH / Math.max(1e-9, w.duration)) : 1) : uptime(w.castsBySlot.Q ?? 0, w, Q_ICED);
+          return { magic: eDamage(rank, ctx.sheet.total.ap) * (1 + iced) };
+        },
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -212,6 +249,7 @@ export const anivia: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       canCast: (sim) => sim.state(storm).since === null,
       cast(sim) {
         sim.state(storm).since = sim.t;

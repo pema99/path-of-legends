@@ -2,7 +2,7 @@
  * Akali — numbers from CommunityDragon game data (reference/kits/Akali.json, 16.24), mechanics
  * from the League Wiki (Akali page, Template:Data_Akali/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, simState, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -121,6 +121,26 @@ function mark(sim: SimApi) {
   s.empoweredUntil = sim.t + P_EMPOWER;
 }
 
+/** Abilities hits that arm the empowered attack (one stored at a time). */
+const armings = (w: AnalyticWindow) =>
+  (w.castsBySlot.Q ?? 0) + 2 * (w.castsBySlot.E ?? 0) + 2 * (w.castsBySlot.R ?? 0);
+const empoweredAttacks = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.opt<boolean>('passiveExit') ? Math.min(w.autos, armings(w)) : 0;
+
+/**
+ * Five Point Strike's time between casts under energy: 10/s, +100 per Twilight Shroud, minus
+ * Shuriken Flip's 30 per use; about one empowered attack (+10–20) per Q.
+ */
+function qPeriod(rank: number, ctx: AnalyticContext, cd: number) {
+  if (!ctx.opt<boolean>('energy')) return cd;
+  const haste = (base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+  const wRate = ctx.rank('W') > 0 ? 1 / haste(rankValue(W_CD, ctx.rank('W'))) : 0;
+  const eRate = ctx.rank('E') > 0 ? 1 / haste(rankValue(E_CD, ctx.rank('E'))) : 0;
+  const income = ENERGY_REGEN + W_ENERGY * wRate - E_COST * eRate;
+  const cost = rankValue(Q_COST, rank) - (ctx.opt<boolean>('passiveExit') ? passiveEnergy(ctx.level) : 0);
+  return income > 0 ? Math.max(cd, cost / income) : Infinity;
+}
+
 const rGapLeft = (sim: SimApi) => Math.max(0, sim.state(st).rAt + R_GAP - sim.t);
 
 const effect: Effect = {
@@ -148,6 +168,10 @@ const effect: Effect = {
     'Leaving the passive ring takes no time: the empowered attack is ready right after the ability hits.',
     'Energy is the only resource tracked (Q’s real cooldown); other costs are ignored.',
   ],
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => [{ source: 'P · Assassin’s Mark', magic: empoweredAttacks(ctx, w) * passiveDamage(ctx.sheet) }],
+  },
   hooks: {
     onAttack(sim, h) {
       const s = sim.state(st);
@@ -185,6 +209,12 @@ export const akali: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: (_rank, sheet) => qCastTime(sheet),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        period: (rank, ctx, cd) => qPeriod(rank, ctx, cd),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.qNaturalAt = sim.t + sim.cooldownRemaining('Q');
@@ -209,6 +239,7 @@ export const akali: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => sim.opt<boolean>(ID, 'energy'),
       cast(sim) {
         changeEnergy(sim, W_ENERGY);
@@ -230,6 +261,15 @@ export const akali: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Shuriken Flip', magic: E1_SHARE * eTotal(rank, ctx.sheet) },
+          { source: 'E · Shuriken Flip (recast)', magic: E2_SHARE * eTotal(rank, ctx.sheet) },
+        ],
+        hits: 2,
+        dash: 2,
+        lockout: () => E_CAST + E2_TIME,
+      },
       cast(sim, rank) {
         sim.state(st).eMarkedUntil = -1;
         changeEnergy(sim, -E_COST);
@@ -275,6 +315,17 @@ export const akali: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R1_CAST + R1_DASH,
+      analytic: {
+        // The recast scales with the target's missing health when it lands (the end of a combo).
+        damage: (rank, ctx) => [
+          { source: 'R · Perfect Execution', magic: r1Damage(rank, ctx.sheet) },
+          { source: 'R · Perfect Execution (recast)', magic: r2Min(rank, ctx.sheet) * r2Multiplier(1 - ctx.targetHpEnd) },
+        ],
+        hits: 2,
+        dash: 2,
+        lockout: () => R1_CAST + R1_DASH + R2_DASH,
+        cycleExtra: () => R_GAP,
+      },
       cast(sim, rank) {
         sim.state(st).rAt = sim.t;
         sim.schedule(R1_CAST, () => sim.dash());

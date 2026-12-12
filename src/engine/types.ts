@@ -421,8 +421,9 @@ export interface AnalyticWindow {
   duration: number;
   /** Fight start (combo) rather than steady state (DPS). */
   fresh: boolean;
-  /** Basic attacks. */
+  /** Basic attacks, counting attacks abilities perform (on-hit applications); `autos`: plain attacks only. */
   attacks: number;
+  autos: number;
   /** Champion ability casts, in total and by slot. */
   casts: number;
   castsBySlot: Partial<Record<AbilitySlot, number>>;
@@ -431,12 +432,25 @@ export interface AnalyticWindow {
   /** Crowd control applied (slows and immobilizes), and immobilizes alone. */
   cc: number;
   immobilizes: number;
+  /** Dashes and blinks. */
+  dashes: number;
+  /** Actions in the rotation or combo. */
+  used: ReadonlySet<ActionId>;
   /** Item active uses. */
   itemActions: Partial<Record<ItemActionId, number>>;
 }
 
 /** Pre-mitigation damage by type. */
 export type DamageAmounts = Partial<Record<DamageType, number>>;
+
+/** Damage of one row: its own label and flags. */
+export interface AnalyticPart extends DamageAmounts {
+  source?: string;
+  aoe?: boolean;
+  onHit?: boolean;
+  basic?: boolean;
+}
+export type AnalyticDamage = DamageAmounts | AnalyticPart[];
 
 /** A heal or shield in closed form (before heal and shield power, like RestoreOpts). */
 export interface AnalyticRestore {
@@ -461,15 +475,21 @@ export interface AnalyticContext {
   setting<T extends OptionValue>(id: string): T;
   /** Post-mitigation multiplier of a damage type (resists, shred, penetration, amps); 1 while those are being computed. */
   mult(type: DamageType): number;
-  /** The target's average health over the window, as a fraction of max. */
+  /** The target's average health over the window, and at its end, as fractions of max. */
   targetHp: number;
+  targetHpEnd: number;
   /** Share of the window the target spends below a fraction of its max health. */
   targetBelow(fraction: number): number;
   /** Post-mitigation damage of the other rows over the window, and of their on-hit effects (not the attacks themselves), for `late` effects; 0 otherwise. */
   dealt: number;
   dealtOnHit: number;
+  /** Of it: champion ability damage (Q/W/E/R rows), and pre-mitigation damage by type. */
+  dealtAbility: number;
+  dealtRaw: Record<DamageType, number>;
   /** Heals and shields on allies so far (amounts after power, and how many), for `late` effects. */
   allyRestores: { heal: number; shield: number; count: number };
+  /** Shields on yourself so far (amount after power, and how many), for `late` effects. */
+  selfShields: { amount: number; count: number };
 }
 
 /** An effect's closed-form contribution: expected values, not a simulation. */
@@ -477,7 +497,7 @@ export interface EffectAnalytic {
   /** Average stat changes over the fight (buff uptime × buff), applied before everything else. */
   stats?(ctx: AnalyticContext, w: AnalyticWindow): Modifier[];
   /** Pre-mitigation damage this effect adds over the window (on-hits, procs, burns, immolates). */
-  damage?(ctx: AnalyticContext, w: AnalyticWindow): DamageAmounts;
+  damage?(ctx: AnalyticContext, w: AnalyticWindow): AnalyticDamage;
   /** Evaluated after the other effects, reading `ctx.dealt`. */
   late?: boolean;
   /** Its damage is on-hit (life steal applies) / area damage (hits nearby enemies too). */
@@ -485,34 +505,52 @@ export interface EffectAnalytic {
   aoe?: boolean;
   /** Heals and shields over the window. */
   restore?(ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
+  /** Adjusts the window's counts (a kit's extra attacks, hits...). */
+  adjust?(ctx: AnalyticContext, w: AnalyticWindow): void;
   /** Amplifies heals and shields (like the `restoreAmp` hook). */
-  restoreAmp?(ctx: AnalyticContext, type: 'heal' | 'shield', ally: boolean, w: AnalyticWindow): number;
+  restoreAmp?(ctx: AnalyticContext, type: 'heal' | 'shield', ally: boolean, w: AnalyticWindow, slot?: string): number;
   /** How much faster an ability's cooldown (`cd` s after haste) progresses on average (1 = normal). */
   cooldownRate?(ctx: AnalyticContext, slot: AbilitySlot, immobilizes: boolean, cd: number): number;
   /** Its damage is basic attack damage (amplified like basic attacks). */
   basic?: boolean;
   /** Damage amplification as fractions, by type or for all damage. */
-  /** Damage amplification; `ability` applies to the champion's ability damage only, `basic` to basic attack damage. */
-  amp?(ctx: AnalyticContext, w: AnalyticWindow): Partial<Record<DamageType | 'all' | 'ability' | 'basic', number>>;
+  /** Damage amplification; `ability` applies to the champion's ability damage only, `basic` to basic attack damage, `R`/`Raoe` to the ultimate's (single-target / area). */
+  amp?(ctx: AnalyticContext, w: AnalyticWindow): Partial<Record<DamageType | 'all' | 'ability' | 'basic' | 'R' | 'Raoe', number>>;
   /** Average resist reduction on the target. */
   shred?(ctx: AnalyticContext, type: 'physical' | 'magic', w: AnalyticWindow): { flat?: number; pct?: number } | undefined;
 }
 
 /** A champion ability in closed form. */
 export interface AbilityAnalytic {
-  /** Pre-mitigation damage of one full use (recasts included), on average. */
-  damage(rank: number, ctx: AnalyticContext): DamageAmounts;
+  /** Pre-mitigation damage of one full use (recasts included), on average; parts for separate rows. */
+  damage(rank: number, ctx: AnalyticContext, w: AnalyticWindow): AnalyticDamage;
   /** Damage instances per use (on-ability-hit effects). Default 1. */
-  hits?: number;
+  hits?: number | ((rank: number, ctx: AnalyticContext) => number);
+  /** Basic attacks (on-hit applications) the ability performs per use, besides its own damage. */
+  attacks?: number | ((rank: number, ctx: AnalyticContext) => number);
+  /** Time locked out per use, when not the ability's `lockout` (channels, recasts). */
+  lockout?(rank: number, ctx: AnalyticContext): number;
   /** Area damage: hits nearby enemies too. */
   aoe?: boolean;
   /** Slows and immobilizes applied per use, and how many of them immobilize. */
   cc?: number;
   immobilize?: number;
+  /** Dashes or blinks per use. */
+  dash?: number;
   /** Heals and shields of one use. */
-  restore?(rank: number, ctx: AnalyticContext): AnalyticRestore[];
+  restore?(rank: number, ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
   /** Average cooldown before haste, when not `cooldown` (refunds, charges). */
   cooldown?(rank: number, ctx: AnalyticContext): number;
+  /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. */
+  period?(rank: number, ctx: AnalyticContext, cd: number, w: AnalyticWindow | undefined): number;
+  /** Seconds added to the time between uses, not affected by haste (cooldown starting late). */
+  cycleExtra?(rank: number, ctx: AnalyticContext): number;
+  /** Charges (a combo can use them back to back; DPS: the cooldown is the recharge time). */
+  charges?: number;
+  /** Combo presses per full use (default: 2 with a recast, else 1). */
+  presses?: number;
+  /** Attack timer resets per use: cast right after an attack, each adds most of an attack (DPS). */
+  resets?: number;
 }
 
 export interface Effect {

@@ -19,7 +19,8 @@
  *   the weapon abilities scale with champion level (game data `levelBreakpoints` at levels
  *   1/3/5/7/9/11/13), and R ranks up by itself at 6/11/16.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { critFactor } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow, type AnalyticPart } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -195,10 +196,66 @@ function spend(sim: SimApi, st: AphState, n: number) {
 const qReady = (sim: SimApi, st: AphState, w: Weapon) =>
   st.qReadyAt[w] <= sim.t + 1e-9 && (w !== 'gravitum' || sim.target.getStacks(GRAV) > 0);
 
+/** The weapons in play: both when Phase swaps between them (each Q at its own cooldown), else the main hand. */
+function weapons(ctx: AnalyticContext, w: AnalyticWindow): Weapon[] {
+  const [main, off] = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'));
+  return w.used.has('W') ? [main, off] : [main];
+}
+const qHasted = (ctx: AnalyticContext, wp: Weapon) =>
+  (qCooldown(wp, ctx.level) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Each weapon's share of Q casts (by its cast rate). */
+function qShares(ctx: AnalyticContext, w: AnalyticWindow): [Weapon, number][] {
+  const ws = weapons(ctx, w);
+  const rates = ws.map((wp) => 1 / qHasted(ctx, wp));
+  const sum = rates.reduce((a, b) => a + b, 0);
+  return ws.map((wp, i) => [wp, rates[i] / sum]);
+}
+/** One Q of a weapon (its off hand is the other weapon in play). */
+function qOf(ctx: AnalyticContext, wp: Weapon, off: Weapon): AnalyticPart[] {
+  const s = ctx.sheet;
+  switch (wp) {
+    case 'calibrum':
+      return [{ source: 'Q · Moonshot', physical: moonshotDamage(s) }, { source: 'Calibrum · mark', physical: markDamage(s), onHit: true }];
+    case 'gravitum':
+      return [{ source: 'Q · Binding Eclipse', magic: eclipseDamage(s) }];
+    case 'infernum':
+      return [
+        { source: 'Q · Duskwave', physical: duskwaveDamage(s), aoe: true },
+        { source: `Q · Duskwave (${NAMES[off]})`, physical: s.total.ad * critFactor(s), basic: true, onHit: true },
+      ];
+    case 'crescendum': {
+      const n = Math.ceil(Math.max(0, ctx.opt<number>('sentryTime')) * attacksPerSecond(s) - 1e-9);
+      return [{ source: `Q · Sentry (${NAMES[off]})`, physical: n * sentryDamage(s) * critFactor(s) }];
+    }
+    case 'severum': {
+      const n = onslaughtHits(s);
+      const parts: AnalyticPart[] = [{ source: 'Q · Onslaught', physical: n * onslaughtRatio(ctx.level) * s.total.ad * critFactor(s) }];
+      if (off === 'calibrum') parts.push({ source: 'Calibrum · mark', physical: markDamage(s), onHit: true });
+      return parts;
+    }
+  }
+}
+/** The main hand when the ultimate is cast, with its share: a combo's Phase presses swap it; a DPS rotation using Phase has each half the time. */
+function rMains(ctx: AnalyticContext, w: AnalyticWindow): [Weapon, number][] {
+  const [main, off] = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'));
+  if (!w.used.has('W')) return [[main, 1]];
+  if (w.fresh) return [[Math.round(w.castsBySlot.W ?? 0) % 2 === 1 ? off : main, 1]];
+  return [[main, 0.5], [off, 0.5]];
+}
+const qLockout = (wp: Weapon) => (wp === 'severum' ? ONSLAUGHT_DURATION : wp === 'infernum' ? Q_CAST.infernum + 0.25 : Q_CAST[wp]);
+
 const effect: Effect = {
   id: ID,
   name: 'Aphelios',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      // Attacks split between the weapons in play: Infernum's are 10% stronger.
+      const ws = weapons(ctx, w);
+      const share = ws.filter((wp) => wp === 'infernum').length / ws.length;
+      return [{ source: 'Infernum', physical: w.autos * share * (INFERNUM_MULT - 1) * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true }];
+    },
+  },
   options: [
     {
       id: 'mainWeapon',
@@ -408,6 +465,33 @@ export const aphelios: ChampionKit = {
       targetsEnemy: true,
       cooldown: (_rank, sheet, sim) => qCooldown(sim ? sim.state(aphState).main : 'calibrum', sheet?.level ?? 1),
       lockout: (_rank, _sheet, sim) => Q_CAST[sim ? sim.state(aphState).main : 'calibrum'],
+      analytic: {
+        damage: (_rank, ctx, w) => {
+          const ws = weapons(ctx, w);
+          const out: AnalyticPart[] = [];
+          for (const [wp, share] of qShares(ctx, w)) {
+            const off = ws.find((x) => x !== wp) ?? startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'))[1];
+            for (const p of qOf(ctx, wp, off)) out.push({ ...p, physical: (p.physical ?? 0) * share, magic: (p.magic ?? 0) * share });
+          }
+          return out;
+        },
+        attacks: (_rank, ctx) => {
+          const main = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'))[0];
+          return main === 'severum' ? ONSLAUGHT_ON_HIT * onslaughtHits(ctx.sheet) : main === 'infernum' ? 1 : 0;
+        },
+        cc: 1,
+        // Both weapons' Qs: the time between casts is 1 / (sum of their rates).
+        period: (_rank, ctx) => {
+          const [main, off] = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'));
+          return 1 / (1 / qHasted(ctx, main) + 1 / qHasted(ctx, off));
+        },
+        lockout: (_rank, ctx) => {
+          const [main, off] = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'));
+          const a = 1 / qHasted(ctx, main);
+          const b = 1 / qHasted(ctx, off);
+          return (a * qLockout(main) + b * qLockout(off)) / (a + b);
+        },
+      },
       canCast(sim) {
         const st = sim.state(aphState);
         return sim.t >= st.onslaughtUntil && (st.main !== 'gravitum' || sim.target.getStacks(GRAV) > 0);
@@ -428,6 +512,7 @@ export const aphelios: ChampionKit = {
       isCast: false,
       cooldown: () => 0.8,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       canCast(sim) {
         const st = sim.state(aphState);
         if (sim.t < st.onslaughtUntil || sim.t < st.assemblingUntil) return false;
@@ -453,6 +538,7 @@ export const aphelios: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {
@@ -472,6 +558,24 @@ export const aphelios: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.5, // game data cast time (wiki: 0.6)
       canCast: (sim) => sim.t >= sim.state(aphState).onslaughtUntil,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const s = ctx.sheet;
+          const crit = 1 + Math.min(1, s.total.critChance / 100) * R_CRIT_MOD * (totalCritDamage(s) - 1);
+          const parts: AnalyticPart[] = [{ source: 'R · Moonlight Vigil', physical: rankValue(R_BASE, rank) + 0.2 * bAd(s) + s.total.ap, aoe: true }];
+          for (const [main, k] of rMains(ctx, w)) {
+            parts.push({ source: `R · ${NAMES[main]} attack`, physical: k * s.total.ad * (main === 'infernum' ? INFERNUM_MULT : 1) * crit, basic: true, onHit: true });
+            if (main === 'infernum') parts.push({ source: 'R · Moonlight Vigil (Infernum)', physical: k * (rankValue(R_INFERNUM, rank) + 0.25 * bAd(s)), aoe: true });
+            if (main === 'calibrum') parts.push({ source: 'Calibrum · mark', physical: k * (markDamage(s) + rankValue(R_CALIBRUM_MARK, rank)), onHit: true });
+          }
+          return parts;
+        },
+        attacks: 1,
+        restore: (rank, ctx, w) => {
+          const k = rMains(ctx, w).find(([wp]) => wp === 'severum')?.[1] ?? 0;
+          return k > 0 ? [{ type: 'heal', amount: k * [250, 350, 450][rank - 1] }] : [];
+        },
+      },
       cast: (sim, rank) => castR(sim, rank),
       describe(rank, sheet) {
         return [

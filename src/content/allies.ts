@@ -3,6 +3,7 @@
  * built them and kept them on you (buffs at full uptime, shred at full stacks, shields and heals
  * once per fight in eHP).
  */
+import { procs } from '../engine/analytic';
 import { simState, type Effect } from '../engine/types';
 import { kitIcon } from './champions/shared';
 import { devotionShield } from './items/support';
@@ -24,6 +25,7 @@ export const ALLY_ITEMS: AllyItem[] = [
   // Sanctify: "granting 25% bonus attack speed and 20 bonus magic damage on-hit on basic attacks."
   ally(3504, 'Ardent Censer', {
     modifiers: () => [{ stat: 'attackSpeed', op: 'add', value: 25, kind: 'buff', source: 'Ally Ardent Censer' }],
+    analytic: { onHit: true, damage: (_ctx, w) => ({ magic: 20 * w.attacks }) },
     hooks: {
       onAttack(_sim, h) {
         if (h.basic) h.addOnHit({ source: 'Ally Ardent Censer', effectId: eid(3504), type: 'magic', raw: 20, tags: ['onHit'] });
@@ -39,14 +41,17 @@ export const ALLY_ITEMS: AllyItem[] = [
   }),
   // Carve: "up to 30% armor reduction at 5 stacks."
   ally(3071, 'Black Cleaver', {
+    analytic: { shred: (_ctx, type) => (type === 'physical' ? { pct: 0.3 } : undefined) },
     hooks: { resistReduction: (_sim, type) => (type === 'physical' ? { pct: 0.3 } : undefined) },
   }),
   // Vile Decay: "up to 30% magic resistance reduction at 4 stacks."
   ally(8010, "Bloodletter's Curse", {
+    analytic: { shred: (_ctx, type) => (type === 'magic' ? { pct: 0.3 } : undefined) },
     hooks: { resistReduction: (_sim, type) => (type === 'magic' ? { pct: 0.3 } : undefined) },
   }),
   // Unmake: cursed enemies "receive 12% increased magic damage post-mitigation from all sources."
   ally(8020, 'Abyssal Mask', {
+    analytic: { amp: () => ({ magic: 0.12 }) },
     hooks: { amp: (_sim, inst) => (inst.type === 'magic' ? 0.12 : 0) },
   }),
   // Devotion: "a shield for 290 – 360 (based on target's level)". The ally's heal and shield power
@@ -129,6 +134,11 @@ const chargeBuff = (champion: string, slot: AllyBuff['slot'], name: string, char
       id,
       name: `Ally ${name}`,
       kind: 'buff',
+      analytic: {
+        onHit: true,
+        // `charges` attacks every `interval` s.
+        damage: (_ctx, w) => ({ magic: damage * Math.min(w.attacks, charges * procs(Infinity, w, interval)) }),
+      },
       hooks: {
         onAttack(sim, h) {
           if (!h.basic) return;
