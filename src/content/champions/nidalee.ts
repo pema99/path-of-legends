@@ -8,7 +8,7 @@
  * Human abilities use their own ranks; Cougar abilities scale with Aspect of the Cougar's rank
  * (R: free, ranks at levels 1/6/11/16).
  */
-import { uptime } from '../../engine/analytic';
+import { formShare, uptime } from '../../engine/analytic';
 import { bonus, simState, type AbilityDef, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, formIcon, heal, hit, kitIcon } from './shared';
@@ -395,6 +395,8 @@ function perUse(ctx: AnalyticContext, w: AnalyticWindow, slot: Basic, humanCd: n
 }
 const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
 nidalee.effect.analytic = {
+  // Cougar Form is melee.
+  meleeShare: (ctx, w) => formShare(w, startForm(ctx) === 'cougar', w.castTimes?.R) ?? (w.used.has('R') ? 0.5 : startForm(ctx) === 'cougar' ? 1 : 0),
   stats: (ctx, w) => {
     const e = ctx.rank('E');
     const up = e > 0 ? perUse(ctx, w, 'E', 1).human * uptime(w.castsBySlot.E ?? 0, w, PS_DURATION) : 0;

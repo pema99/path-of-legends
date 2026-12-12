@@ -418,7 +418,9 @@ export const shaco: ChampionKit = {
           ];
         },
         hits: (_rank, ctx) => 1 + R_MINIBOXES * boxN(ctx, MINIBOX_MAX_ATTACKS),
-        attacks: (_rank, ctx) => (ctx.opt<boolean>('cloneOnHit') ? R_CLONE_AD * cloneAttacks(ctx) : 0),
+        attacks: (_rank, ctx) => (ctx.opt<boolean>('cloneOnHit') ? cloneAttacks(ctx) : 0),
+        onHitScale: R_CLONE_AD,
+        attackSpacing: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
         cc: 1,
         immobilize: 1,
         dash: 1,

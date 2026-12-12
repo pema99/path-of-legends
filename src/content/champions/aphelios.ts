@@ -477,8 +477,10 @@ export const aphelios: ChampionKit = {
         },
         attacks: (_rank, ctx) => {
           const main = startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'))[0];
-          return main === 'severum' ? ONSLAUGHT_ON_HIT * onslaughtHits(ctx.sheet) : main === 'infernum' ? 1 : 0;
+          return main === 'severum' ? onslaughtHits(ctx.sheet) : main === 'infernum' ? 1 : 0;
         },
+        onHitScale: (_rank, ctx) => (startingPair(ctx.opt<string>('mainWeapon'), ctx.opt<string>('offWeapon'))[0] === 'severum' ? ONSLAUGHT_ON_HIT : 1),
+        attackSpacing: (_rank, ctx) => ONSLAUGHT_DURATION / Math.max(1, onslaughtHits(ctx.sheet)),
         cc: 1,
         // Both weapons' Qs: the time between casts is 1 / (sum of their rates).
         period: (_rank, ctx) => {

@@ -139,6 +139,10 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
   // The attack timer runs during a cast: cast right after an attack, a lockout only costs attack
   // time beyond the rest of that attack's cooldown (on average, 0.4 of an attack interval).
   const lost = (lockout: number) => Math.max(0, lockout - 0.4 / aps);
+  const blockOf = (a: AbilitySlot) => {
+    const b = cfg.kit.abilities[a].analytic?.blocksAttacks;
+    return b === undefined ? 0 : typeof b === 'number' ? b : b(cfg.ranks[a], ctx);
+  };
   if ('dps' in mode) {
     let busy = 0;
     let resets = 0;
@@ -160,7 +164,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       const per = an?.presses ?? (cfg.kit.abilities[a].recast ? 2 : 1);
       // A reset right after an attack's windup and this cast: the next attack comes that much sooner.
       resets += ((an?.resets ?? 0) * Math.max(0, 1 - (cfg.windupFraction ?? 0.25) - (lockout(a) / per) * aps)) / cd;
-      busy += (per * lost(lockout(a) / per)) / cd;
+      busy += (per * lost(lockout(a) / per) + lost(blockOf(a))) / cd;
     }
     // Item actives: on cooldown (item haste) unless the setting ignores them, or when in the rotation.
     for (const [id, act] of actives) {
@@ -195,7 +199,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
           duration = Math.max(duration, charges[i]);
           // The cooldown (and any late start); refunds and resets in its period shorten the wait.
           const an = ab.analytic;
-          const hasted = cooldown(cfg, ctx, a) + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
+          const cd = an?.comboCooldown ? cooldown(cfg, ctx, a, an.comboCooldown(cfg.ranks[a], ctx, Math.floor((n - 1) / per))) : cooldown(cfg, ctx, a);
+          const hasted = cd + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
           charges[i] = duration + (an?.period ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted);
         }
       }
@@ -221,11 +226,12 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         duration += lockout(a) / per;
         // (resets: 0 still resets the timer in a combo; it only adds nothing in a rotation.)
         if (ab.analytic?.resets !== undefined) attackReady = Math.min(attackReady, duration);
+        attackReady = Math.max(attackReady, (castTimes[a]?.at(-1) ?? duration) + blockOf(a));
       }
     }
   }
   const autos = attacks;
-  const attackTimes = autoTimes ? [...autoTimes] : undefined;
+  const strikes: [number, number][] | undefined = autoTimes?.map((t) => [t, 1]);
   let casts = 0;
   let abilityHits = 0;
   let cc = 0;
@@ -241,14 +247,32 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     cc += n * (an?.cc ?? 0);
     immobilizes += n * (an?.immobilize ?? 0);
     dashes += n * (an?.dash ?? 0);
-    attacks += n * num(an?.attacks, 0);
-    // Attacks within abilities (strikes) join a combo's attack timeline at the cast.
-    const k = Math.floor(num(an?.attacks, 0) + 1e-9);
-    if (attackTimes && k > 0) for (const t of castTimes?.[slot] ?? []) for (let i = 0; i < k; i++) attackTimes.push(t);
+    // Attacks within abilities (strikes): on-hit effects at their effectiveness; on a combo's
+    // attack timeline from the cast, spaced.
+    const count = num(an?.attacks, 0);
+    const k = Math.floor(count + 1e-9);
+    const sc = an?.onHitScale === undefined ? 1 : typeof an.onHitScale === 'number' ? an.onHitScale : an.onHitScale(rank, ctx);
+    const scaleOf = (i: number) => (typeof sc === 'number' ? sc : (sc[Math.min(i, sc.length - 1)] ?? 1));
+    let weighted = count;
+    if (typeof sc === 'number') weighted = count * sc;
+    else if (k > 0) {
+      weighted = 0;
+      for (let i = 0; i < k; i++) weighted += scaleOf(i);
+    }
+    attacks += n * weighted;
+    const gap = num(an?.attackSpacing, 0);
+    const delay = num(an?.attackDelay, 0);
+    // Once per use, from its last press (the recast that fires them).
+    const per = an?.presses ?? (cfg.kit.abilities[slot].recast ? 2 : 1);
+    const ts = castTimes?.[slot] ?? [];
+    const anchors = ts.filter((_, j) => j % per === per - 1 || j === ts.length - 1);
+    if (strikes && k > 0) for (const t of anchors) for (let i = 0; i < k; i++) strikes.push([t + delay + i * gap, scaleOf(i)]);
   }
-  attackTimes?.sort((a, b) => a - b);
+  strikes?.sort((a, b) => a[0] - b[0]);
+  const attackTimes = strikes?.map((x) => x[0]);
+  const attackWeights = strikes?.map((x) => x[1]);
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, attackWeights, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }
@@ -325,9 +349,17 @@ function evaluateOnce(
   let sheet: StatSheet;
   if (prep) ({ w, sheet } = prep);
   else {
+    meleeNow = undefined;
+    meleeShareNow = undefined;
     // Average stats over the fight (buff uptimes), from the counts at the starting sheet; then the
     // counts again at the averaged sheet.
     const w0 = windowOf(cfg, cfg.sheet, mode);
+    // Form swappers: items and runes see the form most attacks are made in.
+    const melee = cfg.kit.effect.analytic?.meleeShare;
+    if (melee) {
+      meleeShareNow = Math.min(1, Math.max(0, melee(context(cfg, cfg.sheet, cfg.kit.effect.id, 'dps' in mode, undefined, hp), w0)));
+      meleeNow = meleeShareNow >= 0.5;
+    }
     const mods: Modifier[] = [];
     for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode, undefined, hp), w0));
     sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
@@ -481,9 +513,20 @@ function evaluateOnce(
       const slot = e.kind === 'kit' ? 'P' : undefined;
       // (Copies keep the health getters lazy: reading them marks a health-dependent formula.)
       const c = late ? Object.assign(Object.create(ctxOf(e)) as AnalyticContext, { dealt, dealtOnHit, allyRestores, selfShields, dealtAbility: abilityDamage, dealtRaw: { ...rawByType } }) : ctxOf(e);
-      const d = a.damage?.(c, w);
-      if (d) rows.parts(d, name, e.id, slot, 1, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
-      for (const r of a.restore?.(c, w) ?? []) rows.restore(r, name, e.id, slot, 1);
+      // Items and runes of a form swapper: melee and ranged values by the share of attacks in each.
+      const m = meleeShareNow;
+      const forms: [AnalyticContext, number][] =
+        e.kind !== 'kit' && m !== undefined && m > 0 && m < 1
+          ? [
+              [Object.assign(Object.create(c) as AnalyticContext, { isMelee: true }), m],
+              [Object.assign(Object.create(c) as AnalyticContext, { isMelee: false }), 1 - m],
+            ]
+          : [[c, 1]];
+      for (const [fc, k] of forms) {
+        const d = a.damage?.(fc, w);
+        if (d) rows.parts(d, name, e.id, slot, k, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
+        for (const r of a.restore?.(fc, w) ?? []) rows.restore(k === 1 ? r : { ...r, amount: r.amount * k }, name, e.id, slot, k);
+      }
     }
   }
   // Life steal heals from attacks and on-hits, omnivamp from all damage (nearby enemies too).
@@ -556,6 +599,9 @@ const scale = (d: DamageAmounts, k: number): DamageAmounts => ({
 
 /** Reads of the target's health by formulas (a combo's second pass is needed only if any). */
 let hpReads = 0;
+/** A form swapper's majority form for this evaluation (melee or not), if it reports one. */
+let meleeNow: boolean | undefined;
+let meleeShareNow: number | undefined;
 
 function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolean, mult?: Record<DamageType, number>, hp?: HealthPath): AnalyticContext {
   const respawn = dps && cfg.setting('dpsTargetHealth') !== 'frozen';
@@ -565,7 +611,7 @@ function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolea
     sheet,
     target: cfg.target,
     level: sheet.level,
-    isMelee: cfg.isMelee,
+    isMelee: meleeNow ?? cfg.isMelee,
     rank: (slot: AbilitySlot) => cfg.ranks[slot],
     opt: <T,>(optionId: string) => cfg.opt(effectId, optionId) as T,
     setting: <T,>(id: string) => cfg.setting(id) as T,
@@ -604,10 +650,10 @@ function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolea
 }
 
 /** An ability's average cooldown after haste. */
-function cooldown(cfg: SimConfig, ctx: AnalyticContext, slot: AbilitySlot) {
+function cooldown(cfg: SimConfig, ctx: AnalyticContext, slot: AbilitySlot, baseOverride?: number) {
   const ab = cfg.kit.abilities[slot];
   const rank = cfg.ranks[slot];
-  const base = ab.analytic?.cooldown?.(rank, ctx) ?? ab.cooldown(rank, ctx.sheet);
+  const base = baseOverride ?? ab.analytic?.cooldown?.(rank, ctx) ?? ab.cooldown(rank, ctx.sheet);
   const s = ctx.sheet.total;
   const ult = slot === 'R' && !cfg.kit.ranks?.ultIsBasic;
   const cd = ab.noHaste ? base : (base * 100) / (100 + s.abilityHaste + (ult ? s.ultimateHaste : s.basicAbilityHaste));
@@ -633,6 +679,30 @@ export function unfollowed(w: AnalyticWindow, slot: AbilitySlot) {
   if (!ts?.length) return 0;
   const autos = w.autoTimes ?? [];
   return ts.filter((t, i) => !autos.some((a) => a >= t && a < (ts[i + 1] ?? Infinity))).length / ts.length;
+}
+
+/**
+ * Share of a window's damage under a buff lasting `lasts` from each of `from` (cast times): in a
+ * combo, the share of its hits (attacks, and casts 0.25 s in) landing inside; in a rotation, the
+ * buff's uptime at `n` uses.
+ */
+export function hitShare(w: AnalyticWindow, from: readonly number[] | undefined, lasts: number, n = from?.length ?? 0) {
+  if (!w.castTimes) return uptime(n, w, lasts);
+  if (!from?.length) return 0;
+  const hits = [...(w.attackTimes ?? w.autoTimes ?? []), ...Object.values(w.castTimes).flatMap((ts) => (ts ?? []).map((t) => t + 0.25))];
+  if (!hits.length) return 0;
+  return hits.filter((t) => from.some((b) => t >= b && t <= b + lasts)).length / hits.length;
+}
+
+/**
+ * Share of a combo's attacks made in the form toggled by `swaps` (cast times), starting in it or
+ * not; undefined in a rotation.
+ */
+export function formShare(w: AnalyticWindow, startsIn: boolean, swaps: readonly number[] | undefined) {
+  const ts = w.attackTimes ?? w.autoTimes;
+  if (!w.castTimes || !ts) return undefined;
+  if (!ts.length) return startsIn ? 1 : 0;
+  return ts.filter((t) => startsIn !== ((swaps ?? []).filter((r) => r <= t).length % 2 === 1)).length / ts.length;
 }
 
 /** Share of the window an effect lasting `lasts` after each of `events` is up (0–1). */
@@ -668,13 +738,15 @@ export function timesCovered(times: readonly number[] | undefined, by: readonly 
  */
 export function attackProcs(w: AnalyticWindow, icd: number, charged = true, n = w.attacks) {
   const times = w.attackTimes ?? w.autoTimes;
-  if (!w.fresh || !times || (times.length !== Math.round(w.attacks) && times.length !== Math.round(w.autos))) return procs(n, w, icd, charged);
+  if (!w.fresh || !times) return procs(n, w, icd, charged);
+  // Each proc at the effectiveness of the attack that triggers it.
   let ready = charged ? -Infinity : icd;
   let count = 0;
-  for (const t of times)
+  times.forEach((t, i) => {
     if (t >= ready - 1e-9) {
-      count++;
+      count += w.attackWeights?.[i] ?? 1;
       ready = t + icd;
     }
+  });
   return Math.min(n, count);
 }

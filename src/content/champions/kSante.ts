@@ -2,7 +2,7 @@
  * K'Sante — numbers from CommunityDragon game data (reference/kits/KSante.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { nextAttacks, uptime } from '../../engine/analytic';
+import { hitShare, nextAttacks } from '../../engine/analytic';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
@@ -106,7 +106,8 @@ function mark(sim: SimApi) {
 const aoUp = (ctx: AnalyticContext, w?: AnalyticWindow) => {
   const r = ctx.rank('R');
   if (r <= 0) return 0;
-  if (w) return uptime(w.castsBySlot.R ?? 0, w, R_CAST + R_PULL + R_DURATION);
+  // In a combo, the hits during it (from the landing).
+  if (w) return hitShare(w, w.castTimes?.R?.map((t) => t + R_CAST + R_PULL), R_DURATION, w.castsBySlot.R ?? 0);
   return Math.min(1, (R_DURATION * (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste)) / (100 * rankValue(R_CD, r)));
 };
 const aoHit = (ctx: AnalyticContext, w: AnalyticWindow) => aoUp(ctx, w) * allOutPct(ctx.sheet) * ctx.target.maxHealth;

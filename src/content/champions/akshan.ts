@@ -272,7 +272,10 @@ export const akshan: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: eShots(ctx) * eShot(rank, ctx.sheet) * shotCrit(ctx.sheet, E_CRIT_MOD) }),
         hits: (_rank, ctx) => eShots(ctx),
-        attacks: (_rank, ctx) => E_ON_HIT * eShots(ctx),
+        attacks: (_rank, ctx) => eShots(ctx),
+        onHitScale: E_ON_HIT,
+        attackSpacing: E_SHOT_INTERVAL,
+        attackDelay: E_HOOK + E_SHOT_INTERVAL,
         dash: 2,
         lockout: (_rank, ctx) => E_HOOK + (eShots(ctx) - 1) * E_SHOT_INTERVAL + E_JUMP,
       },
@@ -314,7 +317,10 @@ export const akshan: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: rankValue(R_BULLETS, rank) * rBullet(rank, ctx.sheet) * rMissingMultiplier(1 - ctx.targetHpEnd) }),
         hits: (rank) => rankValue(R_BULLETS, rank),
-        attacks: (rank) => R_ON_HIT * rankValue(R_BULLETS, rank),
+        attacks: (rank) => rankValue(R_BULLETS, rank),
+        onHitScale: R_ON_HIT,
+        attackSpacing: R_PER_BULLET,
+        attackDelay: (rank) => R_CHANNEL + rankValue(R_BULLETS, rank) * R_PER_BULLET,
         cycleExtra: (rank) => R_CHANNEL + rankValue(R_BULLETS, rank) * R_PER_BULLET,
       },
       cast(sim, rank) {

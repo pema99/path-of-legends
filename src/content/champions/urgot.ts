@@ -201,8 +201,12 @@ export const urgot: ChampionKit = {
         // Shots for 4 s, with on-hit effects at 50%; no attacks meanwhile.
         damage: (rank, ctx) => ({ physical: shotsOf(rank) * boltDamage(rank, ctx.sheet) }),
         hits: 0,
-        attacks: (rank) => W_ON_HIT * shotsOf(rank),
-        lockout: () => W_DURATION,
+        attacks: (rank) => shotsOf(rank),
+        onHitScale: W_ON_HIT,
+        attackSpacing: 1 / W_RATE,
+        // Attacks wait, casting doesn't.
+        lockout: () => 0,
+        blocksAttacks: () => W_DURATION,
         cycleExtra: () => W_DURATION,
       },
       cast(sim, rank) {

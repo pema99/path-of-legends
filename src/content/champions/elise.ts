@@ -11,7 +11,7 @@
  * summons the stored ones (at full health), which attack the target until killed (an option)
  * or stored again when Elise turns Human.
  */
-import { uptime } from '../../engine/analytic';
+import { formShare, uptime } from '../../engine/analytic';
 import { simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { formIcon, heal, hit, kitIcon } from './shared';
@@ -158,6 +158,8 @@ const effect: Effect = {
   name: 'Elise',
   kind: 'kit',
   analytic: {
+    // Spider Form is melee.
+    meleeShare: (ctx, w) => formShare(w, ctx.opt<string>('startForm') === 'spider', w.castTimes?.R) ?? spiderShare(ctx, w),
     damage: (ctx, w) => {
       const r = Math.max(1, ctx.rank('R'));
       const share = spiderShare(ctx, w);

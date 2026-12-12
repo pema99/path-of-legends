@@ -2,7 +2,7 @@
  * Lee Sin — values from CommunityDragon game data (reference/kits/LeeSin.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Lee_Sin/*).
  */
-import { uptime } from '../../engine/analytic';
+import { hitShare } from '../../engine/analytic';
 import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, type AnalyticContext, type Modifier } from '../../engine/types';
@@ -71,7 +71,9 @@ const effect: Effect = {
       const mods: Modifier[] = share > 0 ? [{ stat: 'attackSpeed', op: 'add', value: FLURRY_AS * share, kind: 'buff', source: 'Flurry' }] : [];
       // Iron Will (Safeguard's recast): omnivamp for 4 s.
       const wr = _ctx.rank('W');
-      const up = wr > 0 ? uptime(w.castsBySlot.W ?? 0, w, 4) : 0;
+      // In a combo, from each recast (the second press of a use) on.
+      const recasts = w.castTimes?.W?.filter((_, i) => i % 2 === 1);
+      const up = wr > 0 ? hitShare(w, recasts, 4, w.castsBySlot.W ?? 0) : 0;
       if (up > 0) mods.push({ stat: 'omnivamp', op: 'add', value: up * [10, 14, 18, 22, 26][wr - 1], kind: 'buff', source: 'Iron Will' });
       return mods;
     },

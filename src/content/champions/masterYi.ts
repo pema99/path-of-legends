@@ -163,7 +163,11 @@ export const masterYi: ChampionKit = {
         damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) * Q_TOTAL * critFactor(ctx.sheet) }),
         aoe: true,
         hits: Q_MARKS,
-        attacks: Q_ON_HIT * Q_TOTAL,
+        // The first mark applies on-hit at 75%, the others at 18.75%.
+        attacks: Q_MARKS,
+        onHitScale: () => Array.from({ length: Q_MARKS }, (_, i) => Q_ON_HIT * (i === 0 ? 1 : Q_SUBSEQUENT)),
+        attackSpacing: Q_MARK_INTERVAL,
+        attackDelay: Q_MARK_INTERVAL,
         dash: 1,
         // Each attack takes 1 s off it.
         period: (_rank, ctx, cd) => cd / (1 + Q_ATTACK_REFUND * attacksPerSecond(ctx.sheet) * (1 + 1 / P_ATTACKS)),

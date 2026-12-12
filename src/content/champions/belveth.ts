@@ -318,7 +318,9 @@ export const belveth: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: eStrikes(ctx.sheet) * eStrike(rank, ctx.sheet) * eMissing(ctx) }),
         hits: (_rank, ctx) => eStrikes(ctx.sheet),
-        attacks: (_rank, ctx) => eStrikes(ctx.sheet) * E_ON_HIT * eMissing(ctx),
+        attacks: (_rank, ctx) => eStrikes(ctx.sheet),
+        onHitScale: (_rank, ctx) => E_ON_HIT * eMissing(ctx),
+        attackSpacing: (_rank, ctx) => E_DURATION / Math.max(1, eStrikes(ctx.sheet)),
         // Life steal on its strikes, plus the bonus during the channel.
         restore: (rank, ctx) => [
           {

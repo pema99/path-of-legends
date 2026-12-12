@@ -199,6 +199,8 @@ const effect: Effect = {
   name: 'Gnar',
   kind: 'kit',
   analytic: {
+    // Mega Gnar is melee.
+    meleeShare: (ctx, w) => megaShare(ctx, w),
     damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Hyper', magic: hyperProcs(ctx, w) * hyperDamage(ctx.rank('W'), ctx.sheet, ctx.target.maxHealth) }] : {}),
     // Mega Gnar's stats for its share of the time.
     stats: (ctx, w) => {

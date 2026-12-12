@@ -355,20 +355,21 @@ export function spellbladeProcs(w: AnalyticWindow) {
     const c = nextAttacks(w.casts, w, w.attacks) / w.duration;
     return (w.duration * c) / (1 + 1.5 * c);
   }
-  const ev: [number, boolean][] = w.attackTimes.map((t) => [t, true]);
-  for (const ts of Object.values(w.castTimes)) for (const t of ts ?? []) ev.push([t, false]);
+  // Attacks carry their on-hit effectiveness (a strike at 50% procs it at 50%).
+  const ev: [number, number][] = w.attackTimes.map((t, i) => [t, w.attackWeights?.[i] ?? 1]);
+  for (const ts of Object.values(w.castTimes)) for (const t of ts ?? []) ev.push([t, 0]);
   // Ties: the cast comes first (an attack right after a cast at the same moment is empowered).
-  ev.sort((a, b) => a[0] - b[0] || Number(a[1]) - Number(b[1]));
+  ev.sort((a, b) => a[0] - b[0] || Number(a[1] > 0) - Number(b[1] > 0));
   let armedUntil = -1;
   let readyAt = 0;
   let n = 0;
-  for (const [t, attack] of ev)
-    if (!attack) {
+  for (const [t, weight] of ev)
+    if (weight === 0) {
       if (t >= readyAt) armedUntil = t + 10;
     } else if (t <= armedUntil) {
       armedUntil = -1;
       readyAt = t + 1.5;
-      n++;
+      n += weight;
     }
   return n;
 }

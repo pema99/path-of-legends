@@ -439,8 +439,9 @@ export interface AnalyticWindow {
   /** A combo's timeline: when each press and plain attack starts (s). */
   castTimes?: Partial<Record<AbilitySlot, number[]>>;
   autoTimes?: number[];
-  /** A combo's attacks, plain and within abilities (strikes), by start time. */
+  /** A combo's attacks, plain and within abilities (strikes), by start time, and their on-hit effectiveness. */
   attackTimes?: number[];
+  attackWeights?: number[];
   /** A combo's presses in order (attacks as 'AA'), with their start times. */
   presses?: { a: ActionId; t: number }[];
   /** Item active uses. */
@@ -518,6 +519,8 @@ export interface EffectAnalytic {
   autoAttack?(ctx: AnalyticContext, w: AnalyticWindow): number | AnalyticPart;
   /** Adjusts the window's counts (a kit's extra attacks, hits...). */
   adjust?(ctx: AnalyticContext, w: AnalyticWindow): void;
+  /** A form-swapping kit's share of attacks made in melee form (items and runes then use its majority). */
+  meleeShare?(ctx: AnalyticContext, w: AnalyticWindow): number;
   /** Amplifies heals and shields (like the `restoreAmp` hook). */
   restoreAmp?(ctx: AnalyticContext, type: 'heal' | 'shield', ally: boolean, w: AnalyticWindow, slot?: string): number;
   /** How much faster an ability's cooldown (`cd` s after haste) progresses on average (1 = normal). */
@@ -539,6 +542,13 @@ export interface AbilityAnalytic {
   hits?: number | ((rank: number, ctx: AnalyticContext) => number);
   /** Basic attacks (on-hit applications) the ability performs per use, besides its own damage. */
   attacks?: number | ((rank: number, ctx: AnalyticContext) => number);
+  /** Their on-hit effectiveness (default 1: Urgot's Purge 50%), or one per attack in order. */
+  onHitScale?: number | ((rank: number, ctx: AnalyticContext) => number | number[]);
+  /** Seconds between them, and from the cast to the first (a combo's attack timeline; default 0). */
+  attackSpacing?: number | ((rank: number, ctx: AnalyticContext) => number);
+  attackDelay?: number | ((rank: number, ctx: AnalyticContext) => number);
+  /** Seconds from the cast that basic attacks are blocked while casting stays free (Purge). */
+  blocksAttacks?: number | ((rank: number, ctx: AnalyticContext) => number);
   /** Time locked out per use, when not the ability's `lockout` (channels, recasts). */
   lockout?(rank: number, ctx: AnalyticContext): number;
   /** Area damage: hits nearby enemies too. */
@@ -552,6 +562,8 @@ export interface AbilityAnalytic {
   restore?(rank: number, ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
   /** Average cooldown before haste, when not `cooldown` (refunds, charges). */
   cooldown?(rank: number, ctx: AnalyticContext): number;
+  /** In a combo, the base cooldown after its `use`-th use (0-based), when it changes along the way (Rampage stacks). */
+  comboCooldown?(rank: number, ctx: AnalyticContext, use: number): number;
   /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. `w`: a first estimate of the window, when there is one. */
   period?(rank: number, ctx: AnalyticContext, cd: number, w: AnalyticWindow | undefined): number;
   /** Seconds added to the time between uses, not affected by haste (cooldown starting late). */

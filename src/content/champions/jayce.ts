@@ -12,7 +12,7 @@
  * Transform has a single rank; its values step up at levels 6/11/16 (game data
  * `levelBreakpoints`), so it is modeled as rank 1 from level 1, free, scaling with level.
  */
-import { critFactor, uptime } from '../../engine/analytic';
+import { critFactor, formShare, uptime } from '../../engine/analytic';
 import { bonus, simState, type AbilityDef, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, formIcon, hit, kitIcon } from './shared';
@@ -387,6 +387,8 @@ const formCycle = (ctx: AnalyticContext, cd: number) =>
   Math.max(cd, (2 * R_CD * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste));
 const gated = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.opt<boolean>('gateQ') && inForm(ctx, w, 'cannon') && ctx.rank('E') > 0 ? CQ_GATE_MULT : 1);
 jayce.effect.analytic = {
+  // Hammer stance is melee.
+  meleeShare: (ctx, w) => formShare(w, ctx.opt<string>('startForm') === 'hammer', w.castTimes?.R) ?? (switching(ctx, w) ? 0.5 : ctx.opt<string>('startForm') === 'hammer' ? 1 : 0),
   // Each transform empowers the next attack: into the hammer, bonus magic damage; into the cannon, armor shred for 5 s.
   damage: (ctx, w) => {
     const r = w.castsBySlot.R ?? 0;

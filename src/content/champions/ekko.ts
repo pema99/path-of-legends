@@ -103,9 +103,9 @@ const effect: Effect = {
       // In a combo, each attack at the target's health then.
       const ts = w.attackTimes;
       const missing = ts
-        ? ts.reduce((a, t) => {
+        ? ts.reduce((a, t, i) => {
             const hp = ctx.targetHpAt(t);
-            return a + (hp < W_THRESHOLD ? 1 - hp : 0);
+            return a + (hp < W_THRESHOLD ? (1 - hp) * (w.attackWeights?.[i] ?? 1) : 0);
           }, 0)
         : w.attacks * below * (1 - W_THRESHOLD / 2);
       return [

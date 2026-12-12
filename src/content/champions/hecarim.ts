@@ -2,7 +2,7 @@
  * Hecarim — numbers from CommunityDragon game data (reference/kits/Hecarim.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { uptime } from '../../engine/analytic';
+import { hitShare } from '../../engine/analytic';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
@@ -98,7 +98,7 @@ const effect: Effect = {
   analytic: {
     late: true,
     // Spirit of Dread heals for 25% of damage dealt while it's up.
-    restore: (ctx, w) => (ctx.rank('W') > 0 ? [{ type: 'heal', source: 'W · Spirit of Dread', amount: 0.25 * ctx.dealt * uptime(w.castsBySlot.W ?? 0, w, W_DURATION) }] : []),
+    restore: (ctx, w) => (ctx.rank('W') > 0 ? [{ type: 'heal', source: 'W · Spirit of Dread', amount: 0.25 * ctx.dealt * hitShare(w, w.castTimes?.W, W_DURATION, w.castsBySlot.W ?? 0) }] : []),
   },
   options: [
     {
@@ -196,6 +196,8 @@ export const hecarim: ChampionKit = {
         aoe: true,
         // Each stack takes 0.75 s off its cooldown (3 in a rotation).
         cooldown: () => Q_CD - Q_CDR_PER_STACK * Q_MAX_STACKS,
+        // In a combo, the stacks held at each cast: one more each time.
+        comboCooldown: (_rank, _ctx, use) => Q_CD - Q_CDR_PER_STACK * Math.min(Q_MAX_STACKS, use),
       },
       cast(sim, rank) {
         const stacks = rampageStacks(sim);

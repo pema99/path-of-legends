@@ -226,7 +226,9 @@ export const katarina: ChampionKit = {
           ];
         },
         hits: (_rank, ctx) => Math.round(channelOf(ctx) * R_RATE),
-        attacks: (rank, ctx) => Math.round(channelOf(ctx) * R_RATE) * rankValue(R_ON_HIT, rank),
+        attacks: (_rank, ctx) => Math.round(channelOf(ctx) * R_RATE),
+        onHitScale: (rank) => rankValue(R_ON_HIT, rank),
+        attackSpacing: 1 / R_RATE,
         lockout: (_rank, ctx) => channelOf(ctx),
       },
       cast(sim, rank) {
