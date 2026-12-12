@@ -2,7 +2,8 @@
  * Lillia — values from CommunityDragon game data (reference/kits/Lillia.json, patch 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { covered } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -96,10 +97,24 @@ function wake(sim: SimApi) {
   applyDust(sim); // the Lullaby's triggered damage applies Dream Dust
 }
 
+/** Dream Dust: 3 s burns, refreshed by each ability hit (and the Lullaby's wake-up). */
+const dustTime = (w: AnalyticWindow) => covered(w.casts, w, P_DURATION);
+const dustHeal = (ctx: AnalyticContext) => {
+  const x = Math.min(18, ctx.level) - 1;
+  return 6 + (84 / 17) * x * (0.7025 + 0.0175 * x) + 0.3 * ctx.sheet.total.ap;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Lillia',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Dream Dust', magic: (dustTime(w) / P_DURATION) * dustTotalPct(ctx.sheet) * ctx.target.maxHealth }],
+    restore: (ctx, w) => [{ type: 'heal', source: 'Passive · Dream Dust', amount: (dustTime(w) / P_DURATION) * dustHeal(ctx) }],
+    adjust: (_ctx, w) => {
+      w.abilityHits += (dustTime(w) / P_DURATION) * P_TICKS;
+    },
+  },
   options: [
     {
       id: 'qOuter',
@@ -157,6 +172,10 @@ export const lillia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet), true: ctx.opt<boolean>('qOuter') ? qDamage(rank, ctx.sheet) : 0 }),
+        aoe: true,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -180,6 +199,11 @@ export const lillia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DELAY,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) * (ctx.opt<boolean>('wCenter') ? W_SWEET_SPOT : 1) }),
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(W_DELAY, () => {
@@ -204,6 +228,7 @@ export const lillia: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -228,6 +253,7 @@ export const lillia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), cc: 2, immobilize: 1 },
       canCast: (sim) => sim.state(st).dustUntil >= sim.t,
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {

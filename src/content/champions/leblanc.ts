@@ -2,7 +2,7 @@
  * LeBlanc — values from CommunityDragon game data (reference/kits/Leblanc.json, patch 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -91,10 +91,37 @@ function chains(sim: SimApi, slot: 'E' | 'R', initial: number, delayed: () => nu
   });
 }
 
+/**
+ * Share of Sigil marks popped by another ability hit within 3.5 s: in a combo, from the timeline;
+ * in a rotation, by the rate of the other abilities.
+ */
+function popped(w: AnalyticWindow, slot: 'Q' | 'R') {
+  const others = (['Q', 'W', 'E', 'R'] as const).filter((k) => k !== slot);
+  if (w.castTimes) {
+    const mine = w.castTimes[slot] ?? [];
+    if (!mine.length) return 0;
+    const after = others.flatMap((k) => w.castTimes?.[k] ?? []);
+    return mine.filter((t) => after.some((a) => a > t && a <= t + MARK_DURATION)).length / mine.length;
+  }
+  const rate = others.reduce((a, k) => a + (w.castsBySlot[k] ?? 0), 0) / w.duration;
+  return 1 - Math.exp(-rate * MARK_DURATION);
+}
+/** Mimic copies the last basic ability cast: in a combo, the one before it; in a rotation, Sigil of Malice. */
+function mimic(w: AnalyticWindow): 'Q' | 'W' | 'E' {
+  const r = w.castTimes?.R?.[0];
+  if (r === undefined) return 'Q';
+  let best: 'Q' | 'W' | 'E' = 'Q';
+  let at = -Infinity;
+  for (const k of ['Q', 'W', 'E'] as const) for (const t of w.castTimes?.[k] ?? []) if (t < r && t > at) [best, at] = [k, t];
+  return best;
+}
+const tether = (ctx: AnalyticContext) => ctx.opt<boolean>('eTether');
+
 const effect: Effect = {
   id: ID,
   name: 'LeBlanc',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'eTether',
@@ -148,6 +175,7 @@ export const leblanc: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx, w) => [{ source: 'Q · Sigil of Malice', magic: qDamage(rank, ctx.sheet) }, { source: 'Q · Sigil of Malice (mark)', magic: popped(w, 'Q') * qDamage(rank, ctx.sheet) }], hits: 2 },
       cast(sim, rank) {
         sim.state(st).last = 'Q';
         sim.schedule(Q_CAST, () => {
@@ -169,6 +197,7 @@ export const leblanc: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, dash: 1 },
       cast(sim, rank) {
         sim.state(st).last = 'W';
         distortion(sim, 'W', wDamage(rank, sim.sheet));
@@ -189,6 +218,12 @@ export const leblanc: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eInitial(rank, ctx.sheet) + (tether(ctx) ? eDelayed(rank, ctx.sheet) : 0) }),
+        hits: 2,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.state(st).last = 'E';
         chains(sim, 'E', eInitial(rank, sim.sheet), () => eDelayed(rank, sim.sheet));
@@ -210,6 +245,22 @@ export const leblanc: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim && sim.state(st).last === 'W' ? W_DASH : Q_CAST),
+      analytic: {
+        damage: (rank, ctx, w) => {
+          switch (mimic(w)) {
+            case 'W':
+              return [{ source: 'R · Mimic: Distortion', magic: rwDamage(rank, ctx.sheet), aoe: true }];
+            case 'E':
+              return [{ source: 'R · Mimic: Ethereal Chains', magic: reInitial(rank, ctx.sheet) + (tether(ctx) ? reDelayed(rank, ctx.sheet) : 0) }];
+            default:
+              return [
+                { source: 'R · Mimic: Sigil of Malice', magic: rqOrb(rank, ctx.sheet) },
+                { source: 'R · Mimic: Sigil of Malice (mark)', magic: popped(w, 'R') * rqMark(rank, ctx.sheet) },
+              ];
+          }
+        },
+        hits: 2,
+      },
       cast(sim, rank) {
         const last = sim.state(st).last;
         if (last === 'W') distortion(sim, 'R', rwDamage(rank, sim.sheet));

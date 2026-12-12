@@ -2,9 +2,10 @@
  * Lee Sin — values from CommunityDragon game data (reference/kits/LeeSin.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Lee_Sin/*).
  */
+import { uptime } from '../../engine/analytic';
 import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, type AnalyticContext, type Modifier } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -57,10 +58,24 @@ function grantFlurry(sim: SimApi) {
   sim.state(st).flurry = FLURRY_ATTACKS;
 }
 
+const missingOf = (ctx: AnalyticContext) => Math.min(1, Math.max(0, 1 - ctx.targetHp));
+
 const effect: Effect = {
   id: ID,
   name: 'Lee Sin',
   kind: 'kit',
+  analytic: {
+    // Flurry: after each cast, the next 2 attacks have +40% attack speed.
+    stats: (_ctx, w) => {
+      const share = w.autos > 0 ? Math.min(1, (FLURRY_ATTACKS * w.casts) / w.autos) : 0;
+      const mods: Modifier[] = share > 0 ? [{ stat: 'attackSpeed', op: 'add', value: FLURRY_AS * share, kind: 'buff', source: 'Flurry' }] : [];
+      // Iron Will (Safeguard's recast): omnivamp for 4 s.
+      const wr = _ctx.rank('W');
+      const up = wr > 0 ? uptime(w.castsBySlot.W ?? 0, w, 4) : 0;
+      if (up > 0) mods.push({ stat: 'omnivamp', op: 'add', value: up * [10, 14, 18, 22, 26][wr - 1], kind: 'buff', source: 'Iron Will' });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'wShield',
@@ -133,6 +148,14 @@ export const leeSin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Sonic Wave', physical: qDamage(rank, ctx.sheet) },
+          { source: 'Q · Resonating Strike', physical: qDamage(rank, ctx.sheet) * (1 + missingOf(ctx)) },
+        ],
+        hits: 2,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.state(st).qHit = false;
         sim.schedule(Q_CAST, () => {
@@ -171,6 +194,11 @@ export const leeSin: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rankValue(W_SHIELD, rank) + 0.8 * ctx.sheet.total.ap, inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'LeeSin', 'W', 'W · Safeguard', rankValue(W_SHIELD, rank) + 0.8 * sim.sheet.total.ap, { inEhp: sim.opt<boolean>(ID, 'wShield') });
       },
@@ -199,6 +227,7 @@ export const leeSin: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.state(st).eHit = false;
         sim.schedule(E_CAST, () => {
@@ -232,6 +261,11 @@ export const leeSin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) + (ctx.opt<boolean>('rCollision') ? rankValue(R_COLLISION_PCT, rank) * targetBonusHealth(ctx.target) : 0) }),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

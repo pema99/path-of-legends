@@ -2,7 +2,7 @@
  * Leona — values from CommunityDragon game data (reference/kits/Leona.json, patch 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -60,10 +60,16 @@ function shieldOfDaybreak(sim: SimApi) {
   sunlight(sim);
 }
 
+/** Sunlight: an ally's hit on a target Leona's abilities hit (when allies follow up). */
+const sunlights = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.opt<boolean>('allyProcs') ? w.casts : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Leona',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Sunlight', magic: sunlights(ctx, w) * sunlightDamage(ctx.level) }],
+  },
   options: [
     {
       id: 'wEclipse',
@@ -139,6 +145,13 @@ export const leona: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qBonus(rank, ctx.sheet) }),
+        resets: 1,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(qState);
         const castAt = sim.t;
@@ -171,6 +184,7 @@ export const leona: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(W_DURATION, () => {
           if (!sim.target.targetable) return;
@@ -194,6 +208,7 @@ export const leona: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1, dash: 1, lockout: () => E_CAST + E_FLIGHT },
       cast(sim, rank) {
         sim.blockAttacks(E_CAST + E_FLIGHT);
         sim.schedule(E_CAST + E_FLIGHT, () => {
@@ -220,6 +235,12 @@ export const leona: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_DELAY, () => {
           if (!sim.target.targetable) return;
