@@ -243,27 +243,32 @@ metric by build cost (× 1000).
 
 - *Simulated* runs the combo or rotation through the combat simulator, so every
   interaction is modeled.
-- *Analytical* (`model/expression.ts`):
-  - **Combo** runs the combo in order through the simulator, ignoring only cast conditions
-    (Devour without stacks still counts). A short fixed sequence is cheap to simulate, so
-    every interaction is kept: Spellblade, Electrocute, passive stacks, item cooldowns.
-  - **DPS** simulates the priority rotation over a short steady-state window (60 s after a
-    5 s warmup, against 240 s or more for Simulated), so every interaction between actions is
-    kept. Abilities and item actives with a cooldown over 30 s (ultimates, Redemption, Locket)
-    would only be cast in the warmup: the window is run once without them, and once for each of
-    them cast alone at its start; what it adds, weighted 1 from the cast to the shorter of its
-    cooldown and the window (fading out over the last 10 s), counts once per its cooldown. An effect still adding damage in both of the window's last two 10 s blocks (over
-    5% of the base damage each) is taken to persist, and its rate there is extended to the full
-    cooldown (Ragnarok kept up by attacks, Dragon Form by Fury). Cast conditions are honored
-    (unlike Analytical combos).
-  - This replaced a closed-form per-action model (isolated casts ÷ cooldown, autos, one auto
-    after each cast, proc caps from a saturation probe) that missed buffs over several attacks
-    and kit passives with internal cooldowns: a third of the champions were off by over 15%.
-    The short window is within 5% of the full simulation for every champion without items, and
-    for all but two with four popular items (Warwick, Sona at 6%), and faster (about 0.38 ms against 0.57 ms
-    per DPS evaluation). The cost: a 60 s window samples the beat between the attack timer and
-    cooldowns, a few % noise per DPS, more on the difference between two builds (item values
-    within ~25% of the simulation's).
+- *Analytical* (`engine/analytic.ts`): closed-form expected values, no simulation. Every
+  ability, kit passive, item and rune declares its contribution (`analytic` on abilities and
+  effects), from which:
+  - **The window.** In a rotation, casts per second at the hasted cooldown (or an ability's own
+    period: charges, refunds, resources, post-effect cooldowns), attacks in the time left
+    (lockouts, attack-timer resets), item actives on their cooldowns. In a combo, a timeline of
+    the presses: cooldowns and charges, an attack starting when the attack timer allows, the
+    next action after its windup; attacks within abilities (strikes) join the attack timeline.
+  - **Stats** from buffs are averaged over the window (uptimes), resolved once, and the window
+    is counted again at that sheet.
+  - **Damage** per cast and per window: proc counts under internal cooldowns, stacks, uptimes,
+    empowered attacks. Where order matters (stacks consumed by the next hit, marks, charges),
+    formulas walk the combo timeline; in a rotation they use steady-state rates.
+  - **Mitigation** as in the simulation: shred and penetration, amplifiers, life steal and
+    omnivamp, heal and shield power. Effects reading the damage dealt (Stormsurge, Death Mark,
+    Soul Unbound) come last.
+  - **Target health**: a rotation's target respawns (health uniform over the fight) unless the
+    setting freezes it; a combo's falls along the timeline, so formulas reading it (executes,
+    missing-health damage) get a second pass, only when one reads it.
+  - Cast conditions are ignored (Devour without stacks still counts).
+  - Accuracy: against the simulation at level 18 without items, a mean error of 2.5% (DPS) and
+    2.2% (combo); 144 and 141 of 173 champions within 5%. Speed: about 0.2–0.3 ms per DPS
+    evaluation against 1.3–6.6 ms simulated; a combo, a short sequence, is cheap to simulate
+    either way (0.3 ms against 0.2 ms).
+  - Content without formulas falls back to the measured model (`model/expression.ts`: the
+    simulation over a short steady-state window).
 
 **eHP**: with incoming split `p/m/t` and effective resists after enemy penetration,
 `raw damage to kill = (HP + shields) / (p·mulA·(1−DRphys) + m·mulM·(1−DRmag) + t·(1−DRtrue))`.
@@ -483,8 +488,14 @@ const st = sim.state(procState); // fresh per simulation, array slot lookup (no 
 Keep per-hit hook code allocation-free where practical. Hooks run for every damage
 instance in long DPS simulations.
 
+An effect with hooks or an active also needs `analytic` (its closed form, §4.5): damage, stats
+from its buffs as uptimes, shred, amplifiers, restores. Without it, Analytical mode falls back
+to the measured model for builds containing it.
+
 ### 7.2 Adding a champion kit
 See `docs/KITS.md`. A kit is one module in `content/champions/`, registered automatically;
+every ability (and the passive, if it has hooks) declares its `analytic` closed form, checked
+against the simulation per champion;
 `npm run sync-kits` refreshes the reference data it is written from. Any champion (or the
 Practice Tool target dummy) can be the **enemy**, since enemies only need base stats.
 
@@ -596,8 +607,9 @@ as settings.
     one target, and it starts charged.
 48. **Imperial Mandate**: re-immobilizing refreshes Vulnerable to 4 s (the wiki's
     "extend" is ambiguous).
-49. **Analytical mode** (DPS) is a 60 s simulation (§4.5): a few % noise from the beat between
-    the attack timer and cooldowns, and ultimates counted from one cast per cooldown (fixed).
+49. **Analytical mode** is closed-form expected values (§4.5): buff uptimes, proc rates and
+    stacks are averages, and a combo's timeline approximates the simulation's (effects at the
+    edge of a window can land on either side).
 50. **% penetration from several sources** combines multiplicatively, as in the game:
     1 − (1 − a)(1 − b), e.g. 40% + 40% = 64% (fixed).
 51. **Dark Harvest** checks the target's health *after* the triggering hit, using simulated

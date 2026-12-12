@@ -255,8 +255,12 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
  * (executes, missing-health scaling).
  */
 export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }): AnalyticResult {
+  hpReads = 0;
   const first = evaluateOnce(cfg, mode);
-  if ('dps' in mode || !(first.total > 0)) return first;
+  // A second pass only when something reads the target's health; it reuses the window and
+  // averaged sheet unless they read it too.
+  if ('dps' in mode || !(first.total > 0) || hpReads === 0) return first;
+  const prep = prepReads === 0 ? lastPrep : undefined;
   const start = cfg.target.startHealthPct;
   const max = cfg.target.maxHealth;
   const floor = cfg.target.undying ? 1 / max : 0;
@@ -278,8 +282,12 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
     for (const [ht, d] of hits) if (ht <= t) dealt += d;
     return Math.max(floor, start - dealt / max);
   };
-  return evaluateOnce(cfg, mode, { start, end, duration: w.duration, at });
+  return evaluateOnce(cfg, mode, { start, end, duration: w.duration, at }, prep);
 }
+
+/** The window and averaged sheet of the last pass, and the health reads made building them. */
+let lastPrep: { w: AnalyticWindow; sheet: StatSheet } | undefined;
+let prepReads = 0;
 
 /** The target's health over a combo, from `start` to `end` (fractions of max). */
 interface HealthPath {
@@ -290,19 +298,38 @@ interface HealthPath {
   at(t: number): number;
 }
 
-function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: ActionId[] }, hp?: HealthPath): AnalyticResult {
-  // Average stats over the fight (buff uptimes), from the counts at the starting sheet; then the
-  // counts again at the averaged sheet.
-  const w0 = windowOf(cfg, cfg.sheet, mode);
-  const mods: Modifier[] = [];
-  for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode, undefined, hp), w0));
-  const sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
-  const w = windowOf(cfg, sheet, mode, w0);
+function evaluateOnce(
+  cfg: SimConfig,
+  mode: { dps: ActionId[] } | { combo: ActionId[] },
+  hp?: HealthPath,
+  prep?: { w: AnalyticWindow; sheet: StatSheet },
+): AnalyticResult {
+  let w: AnalyticWindow;
+  let sheet: StatSheet;
+  if (prep) ({ w, sheet } = prep);
+  else {
+    // Average stats over the fight (buff uptimes), from the counts at the starting sheet; then the
+    // counts again at the averaged sheet.
+    const w0 = windowOf(cfg, cfg.sheet, mode);
+    const mods: Modifier[] = [];
+    for (const e of cfg.effects) if (e.analytic?.stats) mods.push(...e.analytic.stats(context(cfg, cfg.sheet, e.id, 'dps' in mode, undefined, hp), w0));
+    sheet = mods.length ? cfg.resolver!.resolve(mods) : cfg.sheet;
+    // Again at the averaged sheet, or for periods that read the first estimate.
+    w = mods.length || SLOTS.some((a) => cfg.kit.abilities[a].analytic?.period) ? windowOf(cfg, sheet, mode, w0) : w0;
+    lastPrep = { w, sheet };
+    prepReads = hpReads;
+  }
   const { castsBySlot, duration } = w;
   // Each effect reads its own options; the kit's abilities read the kit's. Once resists and amps
   // are known, contexts carry the post-mitigation multipliers.
   let resolved: Record<DamageType, number> | undefined;
-  const ctxOf = (e: Effect) => context(cfg, sheet, e.id, 'dps' in mode, resolved, hp);
+  // One context per effect (made again once resists and amps are known).
+  const contexts = new Map<string, AnalyticContext>();
+  const ctxOf = (e: Effect) => {
+    let c = contexts.get(e.id);
+    if (!c) contexts.set(e.id, (c = context(cfg, sheet, e.id, 'dps' in mode, resolved, hp)));
+    return c;
+  };
   const s = sheet.total;
 
   // Resists after shred and our penetration, and amplifiers: the same rules as the simulation.
@@ -331,6 +358,7 @@ function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: Actio
       if (m.Raoe) ultAoeAmp *= 1 + m.Raoe;
     }
   }
+  contexts.clear();
   const mult: Record<DamageType, number> = (resolved = {
     physical: amp.physical * resistMultiplier(effectiveResistOf(cfg.target.armor, flat.physical, pct.physical, s.armorPenPct / 100, s.lethality)),
     magic: amp.magic * resistMultiplier(effectiveResistOf(cfg.target.mr, flat.magic, pct.magic, s.magicPenPct / 100, s.magicPenFlat)),
@@ -426,7 +454,8 @@ function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: Actio
       if (!a || !!a.late !== late) continue;
       const name = e.kind === 'kit' ? 'Passive' : e.name;
       const slot = e.kind === 'kit' ? 'P' : undefined;
-      const c = late ? { ...ctxOf(e), dealt, dealtOnHit, allyRestores, selfShields, dealtAbility: abilityDamage, dealtRaw: { ...rawByType } } : ctxOf(e);
+      // (Copies keep the health getters lazy: reading them marks a health-dependent formula.)
+      const c = late ? Object.assign(Object.create(ctxOf(e)) as AnalyticContext, { dealt, dealtOnHit, allyRestores, selfShields, dealtAbility: abilityDamage, dealtRaw: { ...rawByType } }) : ctxOf(e);
       const d = a.damage?.(c, w);
       if (d) rows.parts(d, name, e.id, slot, 1, { onHit: a.onHit, aoe: a.aoe, basic: a.basic });
       for (const r of a.restore?.(c, w) ?? []) rows.restore(r, name, e.id, slot, 1);
@@ -495,31 +524,52 @@ const scale = (d: DamageAmounts, k: number): DamageAmounts => ({
   true: (d.true ?? 0) * k,
 });
 
+/** Reads of the target's health by formulas (a combo's second pass is needed only if any). */
+let hpReads = 0;
+
 function context(cfg: SimConfig, sheet: StatSheet, effectId: string, dps: boolean, mult?: Record<DamageType, number>, hp?: HealthPath): AnalyticContext {
   const respawn = dps && cfg.setting('dpsTargetHealth') !== 'frozen';
   const start = hp?.start ?? cfg.target.startHealthPct;
   const end = hp?.end ?? start;
-  return {
+  const base = {
     sheet,
     target: cfg.target,
     level: sheet.level,
     isMelee: cfg.isMelee,
-    rank: (slot) => cfg.ranks[slot],
+    rank: (slot: AbilitySlot) => cfg.ranks[slot],
     opt: <T,>(optionId: string) => cfg.opt(effectId, optionId) as T,
     setting: <T,>(id: string) => cfg.setting(id) as T,
-    mult: (type) => mult?.[type] ?? 1,
-    // DPS: the target respawns (health cycles from full to 0) unless frozen; combos start at the set health.
-    targetHp: respawn ? 0.5 : (start + end) / 2,
-    targetHpEnd: respawn ? 0.5 : end,
-    targetHpAt: (t) => (respawn ? 0.5 : hp ? hp.at(t) : start),
-    // Health falls linearly from start to end: the share of the way spent below f.
-    targetBelow: (f) => (respawn ? f : start <= f ? 1 : end >= f ? 0 : (f - end) / (start - end)),
+    mult: (type: DamageType) => mult?.[type] ?? 1,
     dealt: 0,
     dealtOnHit: 0,
     dealtAbility: 0,
     dealtRaw: { physical: 0, magic: 0, true: 0 },
     allyRestores: { heal: 0, shield: 0, count: 0 },
     selfShields: { amount: 0, count: 0 },
+  };
+  // DPS: the target respawns (health cycles from full to 0) unless frozen: plain values.
+  if (dps)
+    return {
+      ...base,
+      targetHp: respawn ? 0.5 : start,
+      targetHpEnd: respawn ? 0.5 : start,
+      targetHpAt: () => (respawn ? 0.5 : start),
+      targetBelow: (f: number) => (respawn ? f : start <= f ? 1 : 0),
+    };
+  // Combos start at the set health and fall along the path; reads are counted (see hpReads).
+  return {
+    ...base,
+    get targetHp() {
+      hpReads++;
+      return (start + end) / 2;
+    },
+    get targetHpEnd() {
+      hpReads++;
+      return end;
+    },
+    targetHpAt: (t: number) => (hpReads++, hp ? hp.at(t) : start),
+    // Health falls linearly from start to end: the share of the way spent below f.
+    targetBelow: (f: number) => (hpReads++, start <= f ? 1 : end >= f ? 0 : (f - end) / (start - end)),
   };
 }
 
@@ -533,7 +583,12 @@ function cooldown(cfg: SimConfig, ctx: AnalyticContext, slot: AbilitySlot) {
   const cd = ab.noHaste ? base : (base * 100) / (100 + s.abilityHaste + (ult ? s.ultimateHaste : s.basicAbilityHaste));
   let rate = 1;
   for (const e of cfg.effects)
-    if (e.analytic?.cooldownRate) rate *= e.analytic.cooldownRate({ ...ctx, opt: (id) => cfg.opt(e.id, id) as never }, slot, !!ab.analytic?.immobilize, cd);
+    if (e.analytic?.cooldownRate) {
+      // (A combo's context keeps its health getters lazy: a prototype copy, not a spread.)
+      const c = Object.getOwnPropertyDescriptor(ctx, 'targetHp')?.get ? (Object.create(ctx) as AnalyticContext) : { ...ctx };
+      c.opt = (id) => cfg.opt(e.id, id) as never;
+      rate *= e.analytic.cooldownRate(c, slot, !!ab.analytic?.immobilize, cd);
+    }
   return cd / rate;
 }
 
