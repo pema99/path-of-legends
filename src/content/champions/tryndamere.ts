@@ -2,7 +2,7 @@
  * Tryndamere — numbers from CommunityDragon game data (reference/kits/Tryndamere.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -57,10 +57,40 @@ function setFury(sim: SimApi, fury: number) {
 
 const critChance = (sim: SimApi) => Math.min(1, Math.max(0, sim.sheet.total.critChance / 100));
 
+/**
+ * Battle Fury above the starting amount (crit chance from it is in the sheet): along a combo, its
+ * average from attacks (5, 10 on a crit), Spinning Slash and Undying Rage; full in a rotation.
+ */
+function furyGain(ctx: AnalyticContext, w: AnalyticWindow) {
+  const start = startFury(ctx.opt<number>('fury'));
+  if (!w.presses) return FURY_MAX - start;
+  const p = Math.min(1, ctx.sheet.total.critChance / 100);
+  let fury = start;
+  let last = 0;
+  let area = 0;
+  for (const x of w.presses) {
+    area += (fury - start) * (x.t - last);
+    last = x.t;
+    if (x.a === 'AA') fury += FURY_PER_ATTACK + (FURY_PER_CRIT - FURY_PER_ATTACK) * p;
+    else if (x.a === 'E') fury += E_FURY;
+    else if (x.a === 'R') fury += rankValue(R_FURY, Math.max(1, ctx.rank('R')));
+    else if (x.a === 'Q') fury = 0;
+    fury = Math.min(FURY_MAX, fury);
+  }
+  area += (fury - start) * Math.max(0, w.duration - last);
+  return w.duration > 0 ? area / w.duration : 0;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Tryndamere',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const g = furyGain(ctx, w);
+      return g !== 0 ? [{ stat: 'critChance', op: 'add', value: g * CRIT_PER_FURY, kind: 'buff', source: 'Battle Fury' }] : [];
+    },
+  },
   assumptions: ['selfHealthPct'],
   options: [
     {
@@ -78,7 +108,6 @@ const effect: Effect = {
   notes: [
     'Fury gain from attacks uses the expected crit chance; Fury does not decay in combat.',
     "Undying Rage's health floor is not part of eHP.",
-    'Analytical DPS ignores the cooldown that critical strikes take off Spinning Slash.',
   ],
   modifiers(ctx) {
     const fury = startFury(ctx.opt<number>('fury'));
@@ -125,6 +154,15 @@ export const tryndamere: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => {
+          const ap = ctx.sheet.total.ap;
+          const fury = startFury(ctx.opt<number>('fury'));
+          return [{ type: 'heal', amount: [30, 40, 50, 60, 70][rank - 1] + 0.3 * ap + fury * ([0.5, 0.95, 1.4, 1.85, 2.3][rank - 1] + 0.012 * ap) }];
+        },
+      },
       cast(sim, rank) {
         const fury = sim.state(furyState).fury;
         const ap = sim.sheet.total.ap;
@@ -144,6 +182,7 @@ export const tryndamere: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -160,6 +199,13 @@ export const tryndamere: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+        // Critical strikes take 1.5 s off it.
+        period: (_rank, ctx, cd) => cd / (1 + E_CRIT_REFUND * attacksPerSecond(ctx.sheet) * Math.min(1, ctx.sheet.total.critChance / 100)),
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_DASH, () => {
@@ -181,6 +227,7 @@ export const tryndamere: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         setFury(sim, sim.state(furyState).fury + rankValue(R_FURY, rank));
       },

@@ -2,7 +2,8 @@
  * Trundle — numbers from CommunityDragon game data (reference/kits/Trundle.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type DamageTag, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type DamageTag, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -52,10 +53,43 @@ function chompLands(sim: SimApi) {
   sim.applyCC('slow', 0.1);
 }
 
+/** Share of the window under a buff lasting `lasts` after each of `n` casts: recast in time, it stays up. */
+const steadyUp = (n: number, w: AnalyticWindow, lasts: number) => (w.fresh ? uptime(n, w, lasts) : Math.min(1, (n * lasts) / Math.max(1e-9, w.duration)));
+/** Subjugate's shred, averaged over the window (in a combo, from its cast on). */
+function shredOf(w: AnalyticWindow) {
+  const rs = w.castTimes?.R;
+  if (!rs) return R_SHRED_AVG * uptime(w.castsBySlot.R ?? 0, w, R_SHRED_DURATION);
+  if (!(w.duration > 0)) return 0;
+  let area = 0;
+  for (const t of rs) {
+    const from = t + R_CAST;
+    const at = (x: number) => Math.max(0, Math.min(w.duration, x) - Math.min(w.duration, from));
+    // 20% at once, +5% per second for 4 s, then 40% until 8 s.
+    for (let i = 0; i < R_TICKS; i++) area += (R_SHRED / 2 + (R_SHRED / 2 / R_TICKS) * i) * (at(from + i + 1) - at(from + i));
+    area += R_SHRED * (at(from + R_SHRED_DURATION) - at(from + R_TICKS));
+  }
+  return Math.min(R_SHRED, area / w.duration);
+}
+/** Subjugate's shred over its 8 s: 20%, +5% per drain tick, up to 40%. */
+const R_SHRED_AVG = (R_SHRED / 2 + (R_SHRED / 2 / R_TICKS) * (0 + 1 + 2 + 3) / R_TICKS + R_SHRED * (R_SHRED_DURATION - R_TICKS) / R_TICKS) / (1 + (R_SHRED_DURATION - R_TICKS) / R_TICKS);
+
 const effect: Effect = {
   id: ID,
   name: 'Trundle',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const mods = [];
+      const q = ctx.rank('Q');
+      const upQ = q > 0 ? steadyUp(w.castsBySlot.Q ?? 0, w, Q_AD_DURATION) : 0;
+      if (upQ > 0) mods.push({ stat: 'ad' as const, op: 'add' as const, value: upQ * rankValue(Q_AD_GAIN, q), kind: 'buff' as const, source: 'Chomp' });
+      const r = ctx.rank('W');
+      const upW = r > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      if (upW > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: upW * rankValue(W_AS, r), kind: 'buff' as const, source: 'Frozen Domain' });
+      return mods;
+    },
+    shred: (ctx, _type, w) => (ctx.rank('R') > 0 ? { pct: shredOf(w) } : undefined),
+  },
   options: [
     {
       id: 'rStolen',
@@ -121,6 +155,12 @@ export const trundle: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
+        resets: 1,
+        // Its cooldown starts after the empowered attack.
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -154,6 +194,7 @@ export const trundle: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Frozen Domain' }], W_DURATION);
       },
@@ -171,6 +212,7 @@ export const trundle: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1 },
       cast(sim) {
         // Usually placed behind the target to slow it (no knock-back).
         sim.schedule(E_CAST, () => {
@@ -192,6 +234,11 @@ export const trundle: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rPct(rank, ctx.sheet) * ctx.target.maxHealth }),
+        hits: 1 + R_TICKS,
+        restore: (rank, ctx) => [{ type: 'heal', amount: rPct(rank, ctx.sheet) * ctx.target.maxHealth }],
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

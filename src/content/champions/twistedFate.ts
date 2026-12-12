@@ -2,7 +2,8 @@
  * Twisted Fate — numbers from CommunityDragon game data (reference/kits/TwistedFate.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, unfollowed } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -58,10 +59,27 @@ function cardEffect(sim: SimApi, card: Card, rank: number) {
   else if (card === 'red') sim.applyCC('slow', RED_SLOW);
 }
 
+const cardOfCtx = (ctx: AnalyticContext) => ctx.opt<string>('card') as Card;
+/** Card attacks replacing an attack (a card no attack follows is thrown anyway). */
+const cardAttacks = (w: AnalyticWindow) => (w.castsBySlot.W ?? 0) * (1 - unfollowed(w, 'W'));
+
 const effect: Effect = {
   id: ID,
   name: 'Twisted Fate',
   kind: 'kit',
+  analytic: {
+    // Cards replace attacks.
+    autoAttack: (ctx, w) => ctx.sheet.total.ad * critFactor(ctx.sheet) * (w.autos > 0 ? Math.max(0, 1 - cardAttacks(w) / w.autos) : 1),
+    // Stacked Deck: every fourth attack.
+    damage: (ctx, w) => {
+      const r = ctx.rank('E');
+      if (r <= 0) return [];
+      const start = Math.min(E_MAX_STACKS, Math.max(0, Math.round(ctx.opt<number>('deckStacks'))));
+      const attacks = w.autos + (w.castsBySlot.W ?? 0) * unfollowed(w, 'W');
+      const n = w.fresh ? Math.floor((attacks + start) / (E_MAX_STACKS + 1)) : attacks / (E_MAX_STACKS + 1);
+      return [{ source: 'E · Stacked Deck', magic: n * eDamage(r, ctx.sheet), onHit: true }];
+    },
+  },
   options: [
     {
       id: 'card',
@@ -141,6 +159,7 @@ export const twistedFate: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Wild Cards', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -162,6 +181,12 @@ export const twistedFate: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => [{ source: `W · ${CARDS[cardOfCtx(ctx)].name}`, magic: cardDamage(cardOfCtx(ctx), rank, ctx.sheet), basic: true }],
+        resets: 1,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const card = cardOf(sim);
@@ -193,6 +218,7 @@ export const twistedFate: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -208,6 +234,7 @@ export const twistedFate: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
