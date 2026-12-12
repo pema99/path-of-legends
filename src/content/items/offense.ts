@@ -356,7 +356,10 @@ export function spellbladeProcs(w: AnalyticWindow) {
     return (w.duration * c) / (1 + 1.5 * c);
   }
   // Attacks carry their on-hit effectiveness (a strike at 50% procs it at 50%).
-  const ev: [number, number][] = w.attackTimes.map((t, i) => [t, w.attackWeights?.[i] ?? 1]);
+  // Attacks spend it when they land (a cast while one is in flight arms it for that one).
+  const land = w.attackLand ?? 0;
+  const autos = new Set(w.autoTimes ?? []);
+  const ev: [number, number][] = w.attackTimes.map((t, k) => [autos.has(t) ? t + land : t, w.attackWeights?.[k] ?? 1]);
   for (const ts of Object.values(w.castTimes)) for (const t of ts ?? []) ev.push([t, 0]);
   // Ties: the cast comes first (an attack right after a cast at the same moment is empowered).
   ev.sort((a, b) => a[0] - b[0] || Number(a[1] > 0) - Number(b[1] > 0));

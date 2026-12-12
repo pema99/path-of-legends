@@ -272,7 +272,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
   const attackTimes = strikes?.map((x) => x[0]);
   const attackWeights = strikes?.map((x) => x[1]);
   for (const [id, n] of Object.entries(itemActions) as [ItemActionId, number][]) cc += n * (actives.get(id)?.cc ?? 0);
-  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, attackWeights, presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
+  const w: AnalyticWindow = { used: new Set(actions), castTimes, autoTimes, attackTimes, attackWeights, attackLand: cfg.isMelee ? 0 : (cfg.attackTravel ?? 0), presses: castTimes ? presses : undefined, duration, fresh: !('dps' in mode), attacks, autos, casts, castsBySlot, abilityHits, cc, immobilizes, dashes, itemActions };
   for (const e of cfg.effects) e.analytic?.adjust?.(context(cfg, sheet, e.id, 'dps' in mode), w);
   return w;
 }

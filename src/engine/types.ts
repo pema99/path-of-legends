@@ -442,6 +442,8 @@ export interface AnalyticWindow {
   /** A combo's attacks, plain and within abilities (strikes), by start time, and their on-hit effectiveness. */
   attackTimes?: number[];
   attackWeights?: number[];
+  /** A ranged attack's travel after its windup (the timeline's next action starts at the windup's end). */
+  attackLand?: number;
   /** A combo's presses in order (attacks as 'AA'), with their start times. */
   presses?: { a: ActionId; t: number }[];
   /** Item active uses. */
