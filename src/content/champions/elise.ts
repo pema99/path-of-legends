@@ -459,11 +459,13 @@ elise.abilities.Q.analytic = {
   hits: 2,
   // Switching forms, a combo presses it once per form.
   presses: 2,
+  charges: 2,
 };
 elise.abilities.W.analytic = {
   damage: (rank, ctx, w) => ({ magic: spiderShare(ctx, w) < 1 ? hwDamage(rank, ctx.sheet) : 0 }),
   aoe: true,
   presses: 2,
+  charges: 2,
 };
 elise.abilities.E.analytic = { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 };
 elise.abilities.R.analytic = { damage: () => ({}), hits: 0 };

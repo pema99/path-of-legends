@@ -8,7 +8,8 @@
  * Human abilities use their own ranks; Cougar abilities scale with Aspect of the Cougar's rank
  * (R: free, ranks at levels 1/6/11/16).
  */
-import { bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type AbilityDef, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, totalCritDamage } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, formIcon, heal, hit, kitIcon } from './shared';
 
@@ -370,3 +371,79 @@ export const nidalee: ChampionKit = {
     },
   },
 };
+
+// Closed forms (Analytical). A combo: each press is in the form Nidalee is in then (Aspect of the
+// Cougar presses switch it). A rotation switching forms: each human cast comes with cougar casts
+// at their 6 s cooldown. Javelin and Bushwhack hits Hunt the target: Takedown deals 30% more.
+const cougarR = (ctx: AnalyticContext) => Math.max(1, ctx.rank('R'));
+const startForm = (ctx: AnalyticContext): Form => (ctx.opt<string>('startForm') === 'cougar' ? 'cougar' : 'human');
+/** Human and cougar casts per use of a slot (a use being a press in a combo, a human cast in a rotation). */
+function perUse(ctx: AnalyticContext, w: AnalyticWindow, slot: Basic, humanCd: number) {
+  if (w.castTimes) {
+    const presses = w.castTimes[slot] ?? [];
+    if (!presses.length) return { human: 0, cougar: 0 };
+    const swaps = w.castTimes.R ?? [];
+    let cougar = 0;
+    for (const t of presses) {
+      const n = swaps.filter((r) => r <= t).length;
+      if ((startForm(ctx) === 'cougar') !== (n % 2 === 1)) cougar++;
+    }
+    return { human: (presses.length - cougar) / presses.length, cougar: cougar / presses.length };
+  }
+  if (!w.used.has('R')) return startForm(ctx) === 'cougar' ? { human: 0, cougar: 1 } : { human: 1, cougar: 0 };
+  return { human: 1, cougar: humanCd / COUGAR_CD };
+}
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+nidalee.effect.analytic = {
+  stats: (ctx, w) => {
+    const e = ctx.rank('E');
+    const up = e > 0 ? perUse(ctx, w, 'E', 1).human * uptime(w.castsBySlot.E ?? 0, w, PS_DURATION) : 0;
+    return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(PS_AS, e), kind: 'buff', source: 'Primal Surge' }] : [];
+  },
+  // Takedown replaces an attack.
+  adjust: (ctx, w) => {
+    w.autos = Math.max(0, w.autos - (w.castsBySlot.Q ?? 0) * perUse(ctx, w, 'Q', JAV_CD).cougar);
+  },
+};
+nidalee.abilities.Q.analytic = {
+  damage: (rank, ctx, w) => {
+    const s = ctx.sheet;
+    const k = perUse(ctx, w, 'Q', haste(ctx, JAV_CD));
+    const crit = Math.min(1, s.total.critChance / 100) * (totalCritDamage(s) - 1) * s.total.ad;
+    return [
+      { source: 'Q · Javelin Toss', magic: k.human * javMin(rank, s) * javelinMult(ctx.opt<number>('javelinDistance')) },
+      { source: 'Q · Takedown (Hunted)', magic: k.cougar * takedownDamage(cougarR(ctx), s, Math.max(0, 1 - ctx.targetHp), w.used.has('R')), basic: true, onHit: true },
+      { source: 'Q · Takedown (Hunted)', physical: k.cougar * crit, basic: true },
+    ];
+  },
+  hits: 2,
+  presses: 1,
+  // Each form keeps its own cooldown.
+  charges: 2,
+  resets: 1,
+};
+nidalee.abilities.W.analytic = {
+  damage: (rank, ctx, w) => {
+    const k = perUse(ctx, w, 'W', haste(ctx, rankValue(BW_CD, rank)));
+    return [
+      { source: 'W · Bushwhack', magic: k.human * (ctx.opt<boolean>('trapHits') ? BW_TICKS * bwTick(rank, ctx.sheet) : 0) },
+      { source: 'W · Pounce', magic: k.cougar * pnDamage(cougarR(ctx), ctx.sheet), aoe: true },
+    ];
+  },
+  hits: 1 + BW_TICKS,
+  presses: 1,
+  // Each form keeps its own cooldown.
+  charges: 2,
+  dash: 1,
+};
+nidalee.abilities.E.analytic = {
+  damage: (_rank, ctx, w) => [{ source: 'E · Swipe', magic: perUse(ctx, w, 'E', haste(ctx, PS_CD)).cougar * swDamage(cougarR(ctx), ctx.sheet), aoe: true }],
+  presses: 1,
+  // Each form keeps its own cooldown.
+  charges: 2,
+  restore: (rank, ctx, w) => {
+    const amp = 1 + Math.min(1, (100 - ctx.setting<number>('selfHealthPct')) / 95);
+    return [{ type: 'heal', amount: perUse(ctx, w, 'E', 1).human * ([50, 75, 100, 125, 150][rank - 1] + 0.35 * ctx.sheet.total.ap) * amp }];
+  },
+};
+nidalee.abilities.R.analytic = { damage: () => ({}), hits: 0 };

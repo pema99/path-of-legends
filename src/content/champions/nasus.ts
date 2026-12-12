@@ -2,7 +2,8 @@
  * Nasus — numbers from CommunityDragon game data (reference/kits/Nasus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, hit, kitIcon } from './shared';
 
@@ -54,10 +55,24 @@ function startQCooldown(sim: SimApi, castAt: number) {
 const qInstance = (sim: SimApi) =>
   hit(ID, 'Q', 'Q · Siphoning Strike', 'physical', qBonus(sim.rank('Q'), sim.opt<number>(ID, 'qStacks'), sim.critMultiplier()));
 
+const eSecondsOf = (ctx: AnalyticContext) => Math.min(E_DURATION, Math.max(0, Math.round(ctx.opt<number>('eSeconds'))));
+const stacksOf = (ctx: AnalyticContext) => ctx.opt<number>('qStacks');
+/** Fury of the Sands' uptime, from its cooldown (Siphoning Strike's cooldown halves during it). */
+const rUpEst = (ctx: AnalyticContext) => {
+  const r = ctx.rank('R');
+  return r > 0 ? Math.min(1, (R_DURATION * (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste)) / (100 * rankValue(R_CD, r))) : 0;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Nasus',
   kind: 'kit',
+  analytic: {
+    shred: (ctx, type, w) =>
+      type === 'physical' && ctx.rank('E') > 0
+        ? { pct: rankValue(E_SHRED, ctx.rank('E')) * uptime(w.castsBySlot.E ?? 0, w, E_CAST + E_DELAY + eSecondsOf(ctx) + E_LINGER) }
+        : undefined,
+  },
   options: [
     {
       id: 'qStacks',
@@ -153,6 +168,12 @@ export const nasus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qBonus(rank, stacksOf(ctx), critFactor(ctx.sheet)) }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        period: (_rank, ctx, cd) => cd * (1 - R_Q_CDR * rUpEst(ctx)),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -186,6 +207,7 @@ export const nasus: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0.25,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -203,6 +225,16 @@ export const nasus: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const ap = ctx.sheet.total.ap;
+          return [
+            { source: 'E · Spirit Fire', magic: rankValue(E_INITIAL, rank) + E_INITIAL_AP * ap, aoe: true },
+            { source: 'E · Spirit Fire (burn)', magic: eSecondsOf(ctx) * (rankValue(E_DOT, rank) + E_DOT_AP * ap), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => 1 + eSecondsOf(ctx),
+      },
       cast(sim, rank) {
         const seconds = eSeconds(sim);
         sim.schedule(E_CAST + E_DELAY, () => {
@@ -238,6 +270,11 @@ export const nasus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: (R_DURATION / R_TICK) * Math.min(R_CAP_PER_SECOND, rPctPerSecond(rank, ctx.sheet) * ctx.target.maxHealth) * R_TICK }),
+        aoe: true,
+        hits: R_DURATION / R_TICK,
+      },
       cast(sim, rank) {
         sim.state(st).rUntil = sim.t + R_CAST + R_DURATION;
         sim.schedule(R_CAST, () => {

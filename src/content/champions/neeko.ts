@@ -2,7 +2,7 @@
  * Neeko — numbers from CommunityDragon game data (reference/kits/Neeko.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -53,10 +53,17 @@ const rShield = (rank: number, ap: number) =>
 /** Shapesplitter passive stacks (attacks since the last empowered one). */
 const wState = simState(() => ({ stacks: 0 }));
 
+const bloomsOf = (ctx: AnalyticContext) => Math.max(1, Math.min(3, Math.round(ctx.opt<number>('qBlooms'))));
+/** Shapesplitter: every 3rd attack. */
+const splits = (w: AnalyticWindow) => (w.fresh ? Math.floor(w.autos / (W_STACKS + 1)) : w.autos / (W_STACKS + 1));
+
 const effect: Effect = {
   id: ID,
   name: 'Neeko',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Shapesplitter', magic: splits(w) * shapesplitter(ctx.rank('W'), ctx.sheet), onHit: true }] : {}),
+  },
   options: [
     {
       id: 'qBlooms',
@@ -123,6 +130,11 @@ export const neeko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qZone(rank, ctx.sheet.total.ap) + (bloomsOf(ctx) - 1) * qBloom(rank, ctx.sheet.total.ap) }),
+        aoe: true,
+        hits: (_rank, ctx) => bloomsOf(ctx),
+      },
       cast(sim, rank) {
         const blooms = Math.max(1, Math.min(3, Math.round(sim.opt<number>(ID, 'qBlooms'))));
         for (let i = 0; i < blooms; i++)
@@ -147,6 +159,7 @@ export const neeko: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -163,6 +176,7 @@ export const neeko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet.total.ap) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -185,6 +199,14 @@ export const neeko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet.total.ap) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 2,
+        lockout: () => R_WINDUP + R_LEAP,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rShield(rank, ctx.sheet.total.ap), inEhp: ctx.opt<boolean>('rShield') }],
+      },
       cast(sim, rank) {
         sim.blockAttacks(R_WINDUP + R_LEAP);
         sim.schedule(R_WINDUP, () => {

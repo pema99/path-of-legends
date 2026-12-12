@@ -2,7 +2,8 @@
  * Nautilus — numbers from CommunityDragon game data (reference/kits/Nautilus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { attackProcs } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -54,10 +55,31 @@ const wShield = (rank: number, sheet: StatSheet) => rankValue(W_SHIELD, rank) + 
 /** Titan's Wrath shield (and empowered attacks) active until. */
 const wState = simState(() => ({ until: -1 }));
 
+/** Titan's Wrath: attacks in its 6 s deal its damage (in two halves), at most one per 1.25 s. */
+const wrathHits = (_ctx: AnalyticContext, w: AnalyticWindow) => {
+  const wc = w.castsBySlot.W ?? 0;
+  if (!(wc > 0) || !(w.autos > 0)) return 0;
+  const perAttack = w.duration / w.autos;
+  const per = Math.min(W_DURATION / Math.max(perAttack, W_SECOND), w.fresh ? w.autos / wc : W_DURATION / perAttack);
+  return Math.min(w.autos, wc * per);
+};
+const eWavesOf = (ctx: AnalyticContext) => Math.max(1, Math.min(3, Math.round(ctx.opt<number>('eWaves'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Nautilus',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Passive · Staggering Blow', physical: attackProcs(w, P_CD) * staggeringBlow(ctx.level), onHit: true },
+      { source: 'W · Pain of Wrath', magic: wrathHits(ctx, w) * wDamage(Math.max(1, ctx.rank('W')), ctx.sheet.total.ap), aoe: true },
+    ],
+    adjust: (_ctx, w) => {
+      const roots = attackProcs(w, P_CD);
+      w.cc += roots;
+      w.immobilizes += roots;
+    },
+  },
   options: [
     {
       id: 'eWaves',
@@ -138,6 +160,7 @@ export const nautilus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.ap) }), cc: 1, immobilize: 1, dash: 1, lockout: () => Q_CAST + Q_TRAVEL + Q_PULL },
       cast(sim, rank) {
         sim.blockAttacks(Q_CAST + Q_TRAVEL + Q_PULL);
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -162,6 +185,12 @@ export const nautilus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        resets: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Nautilus', 'W', "W · Titan's Wrath", wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         sim.state(wState).until = sim.t + W_DURATION;
@@ -184,6 +213,12 @@ export const nautilus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet.total.ap) * (1 + E_REPEAT * (eWavesOf(ctx) - 1)) }),
+        aoe: true,
+        hits: (_rank, ctx) => eWavesOf(ctx),
+        cc: 1,
+      },
       cast(sim, rank) {
         const waves = Math.max(1, Math.min(3, Math.round(sim.opt<number>(ID, 'eWaves'))));
         for (let i = 0; i < waves; i++)
@@ -209,6 +244,7 @@ export const nautilus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet.total.ap) }), cc: 2, immobilize: 2 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

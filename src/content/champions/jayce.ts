@@ -407,6 +407,7 @@ jayce.abilities.Q.analytic = {
   ],
   hits: 2,
   presses: 2,
+  charges: 2,
   period: (_rank, ctx, cd) => formCycle(ctx, cd),
   cc: 1,
   dash: 1,
@@ -420,11 +421,13 @@ jayce.abilities.W.analytic = {
   hits: HW_TICKS,
   attacks: CW_ATTACKS,
   presses: 2,
+  charges: 2,
   period: (_rank, ctx, cd) => formCycle(ctx, cd),
 };
 jayce.abilities.E.analytic = {
   damage: (rank, ctx, w) => [{ source: 'E · Thundering Blow', magic: inForm(ctx, w, 'hammer') * heDamage(rank, ctx.sheet, ctx.target.maxHealth) }],
   presses: 2,
+  charges: 2,
   period: (_rank, ctx, cd) => formCycle(ctx, cd),
   cc: 1,
   immobilize: 1,
