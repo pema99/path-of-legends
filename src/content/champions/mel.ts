@@ -3,7 +3,7 @@
  * mechanics from the League Wiki.
  */
 import { effectiveResistOf, resistMultiplier } from '../../engine/damage';
-import { simState, type ChampionKit, type DealtDamage, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type DealtDamage, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { dot, hit, kitIcon, shield } from './shared';
 
@@ -120,10 +120,34 @@ function applyOverwhelm(sim: SimApi, d: DealtDamage) {
   sim.target.addStacks(OVERWHELM, 1, Infinity, OW_DURATION);
 }
 
+const qHitsOf = (rank: number, ctx: AnalyticContext) => Math.max(1, Math.min(rankValue(Q_COUNT, rank), Math.round(ctx.opt<number>('qHits'))));
+const wBoltsOf = (ctx: AnalyticContext) => Math.max(0, Math.min(W_MAX_BOLTS, Math.round(ctx.opt<number>('wBolts'))));
+const rRankOf = (ctx: AnalyticContext) => (ctx.level >= 16 ? 3 : ctx.level >= 11 ? 2 : ctx.level >= 6 ? 1 : 0);
+/** Overwhelm stacks: one per damage instance (attacks, bolts...), lasting 5 s from the latest. */
+const hitsOf = (w: AnalyticWindow) => w.autos + w.abilityHits;
+
 const effect: Effect = {
   id: ID,
   name: 'Mel',
   kind: 'kit',
+  analytic: {
+    late: true,
+    damage: (ctx, w) => {
+      // Searing Brilliance: 3 projectiles per cast (up to 9), fired with the next attack.
+      const projectiles = w.autos > 0 ? Math.min(P_MAX * w.autos, P_PER_CAST * w.casts) : 0;
+      const parts = [{ source: P_SOURCE, magic: projectiles * projectileDamage(ctx.sheet) }];
+      // Overwhelm executes when its stored damage exceeds the target's health.
+      if (ctx.opt<boolean>('execute')) {
+        const hits = hitsOf(w);
+        const stacks = w.fresh ? hits : (hits / w.duration) * Math.min(P_DURATION * 3, ctx.target.maxHealth / Math.max(1e-9, ctx.dealt / w.duration));
+        const stored = overwhelmDamage(stacks, rRankOf(ctx), ctx.sheet) * ctx.mult('magic');
+        const thr = Math.min(0.95, stored / ctx.target.maxHealth);
+        const extra = w.fresh ? (stored >= ctx.targetHpEnd * ctx.target.maxHealth ? ctx.targetHpEnd * ctx.target.maxHealth : 0) : (thr * ctx.dealt) / (1 - thr);
+        parts.push({ source: OW_SOURCE, magic: extra / ctx.mult('magic') });
+      }
+      return parts;
+    },
+  },
   options: [
     {
       id: 'execute',
@@ -233,6 +257,13 @@ export const mel: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qFirst(ctx.sheet) + (qHitsOf(rank, ctx) - 1) * qNext(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (rank, ctx) => qHitsOf(rank, ctx),
+        // Hitting takes 0.5–1 s off it.
+        period: (_rank, ctx, cd) => Math.max(Q_CAST, cd - byLevel(0.5, 1, ctx.level)),
+      },
       cast(sim, rank) {
         const count = rankValue(Q_COUNT, rank);
         const hits = Math.max(1, Math.min(count, Math.round(sim.opt<number>(ID, 'qHits'))));
@@ -266,6 +297,15 @@ export const mel: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => {
+          const n = wBoltsOf(ctx);
+          const ap = ctx.sheet.total.ap;
+          return { magic: n > 0 ? rankValue(W_FIRST, rank) + W_FIRST_AP * ap + (n - 1) * (rankValue(W_NEXT, rank) + W_NEXT_AP * ap) : 0 };
+        },
+        hits: (_rank, ctx) => wBoltsOf(ctx),
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Mel', 'W', 'W · Rebuttal', wShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'wShield') });
         const bolts = Math.max(0, Math.min(W_MAX_BOLTS, Math.round(sim.opt<number>(ID, 'wBolts'))));
@@ -296,6 +336,18 @@ export const mel: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const ticks = Math.max(0, Math.floor(ctx.opt<number>('eFieldTime') / E_TICK + 1e-9));
+          return [
+            { source: 'E · Solar Snare', magic: eOrb(rank, ctx.sheet), aoe: true },
+            { source: 'E · Solar Snare field', magic: ticks * eTick(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => 1 + Math.max(0, Math.floor(ctx.opt<number>('eFieldTime') / E_TICK + 1e-9)),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const impact = E_CAST + E_TRAVEL;
         sim.schedule(impact, () => {
@@ -330,6 +382,22 @@ export const mel: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // Grows with the Overwhelm stacks on the target: hits so far in a combo, about 5 s of hits in a rotation.
+        damage: (rank, ctx, w) => {
+          const t = w.castTimes?.R?.[0];
+          let stacks = (hitsOf(w) / w.duration) * P_DURATION;
+          if (t !== undefined) {
+            // Every instance before it: attacks, their Searing Brilliance projectiles (3 per cast), bolts and field ticks.
+            const before = (k: 'Q' | 'W' | 'E') => (w.castTimes?.[k] ?? []).filter((x) => x < t).length;
+            const ticks = Math.max(0, Math.floor(ctx.opt<number>('eFieldTime') / E_TICK + 1e-9));
+            const autos = (w.autoTimes ?? []).filter((a) => a < t).length;
+            const casts = before('Q') + before('W') + before('E');
+            stacks = autos + Math.min(P_MAX * autos, P_PER_CAST * casts) + before('Q') * qHitsOf(ctx.rank('Q') || 1, ctx) + before('W') * wBoltsOf(ctx) + before('E') * (1 + ticks);
+          }
+          return { magic: rFlat(rank, ctx.sheet) + stacks * rStack(rank, ctx.sheet) };
+        },
+      },
       canCast: (sim) => sim.target.getStacks(OVERWHELM) > 0,
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {

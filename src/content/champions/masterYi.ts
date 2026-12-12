@@ -2,7 +2,8 @@
  * Master Yi — numbers from CommunityDragon game data (reference/kits/MasterYi.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -58,10 +59,31 @@ function alphaRefund(sim: SimApi) {
   if (sim.rank('Q') > 0) sim.setCooldownRemaining('Q', Math.max(0, sim.cooldownRemaining('Q') - Q_ATTACK_REFUND));
 }
 
+/** Double Strike: every 4th attack strikes again. */
+const doubles = (w: AnalyticWindow) => (w.fresh ? Math.floor(w.autos / P_ATTACKS) : w.autos / P_ATTACKS);
+const Q_TOTAL = 1 + (Q_MARKS - 1) * Q_SUBSEQUENT;
+
 const effect: Effect = {
   id: ID,
   name: 'Master Yi',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const e = ctx.rank('E');
+      return [
+        { source: 'P · Double Strike', physical: doubles(w) * P_AD * ctx.sheet.total.ad * critFactor(ctx.sheet), basic: true, onHit: true },
+        { source: 'E · Wuju Style', true: e > 0 ? w.attacks * uptime(w.castsBySlot.E ?? 0, w, E_DURATION) * wujuDamage(e, ctx.sheet) : 0, onHit: true },
+      ];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('R');
+      const up = r > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(R_AS, r), kind: 'buff', source: 'Highlander' }] : [];
+    },
+    adjust: (_ctx, w) => {
+      w.attacks += doubles(w);
+    },
+  },
   options: [
     {
       id: 'meditate',
@@ -137,6 +159,15 @@ export const masterYi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_LOCKOUT,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) * Q_TOTAL * critFactor(ctx.sheet) }),
+        aoe: true,
+        hits: Q_MARKS,
+        attacks: Q_ON_HIT * Q_TOTAL,
+        dash: 1,
+        // Each attack takes 1 s off it.
+        period: (_rank, ctx, cd) => cd / (1 + Q_ATTACK_REFUND * attacksPerSecond(ctx.sheet) * (1 + 1 / P_ATTACKS)),
+      },
       cast(sim, rank) {
         sim.dash();
         const s = sim.state(st);
@@ -171,6 +202,14 @@ export const masterYi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        lockout: () => 4,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: ([120, 200, 280, 360, 440][rank - 1] + ctx.sheet.total.ap) * (1 + (100 - ctx.setting<number>('selfHealthPct')) / 100) },
+        ],
+      },
       cast(sim, rank) {
         sim.blockAttacks(4);
         const amp = 1 + (100 - sim.setting<number>('selfHealthPct')) / 100;
@@ -190,6 +229,7 @@ export const masterYi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.state(st).wujuUntil = sim.t + E_DURATION;
       },
@@ -206,6 +246,7 @@ export const masterYi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(
           R_BUFF,
