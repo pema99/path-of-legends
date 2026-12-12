@@ -260,6 +260,7 @@ export const tahmKench: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 3,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {
@@ -281,7 +282,11 @@ export const tahmKench: ChampionKit = {
         damage: (rank, ctx) =>
           ctx.opt<string>('devourTarget') === 'ally'
             ? {}
-            : { magic: rankValue(R_BASE, rank) + (0.15 + 0.07 * (ctx.sheet.total.ap / 100)) * ctx.target.maxHealth },
+            : [{ source: 'R · Regurgitate', magic: rankValue(R_BASE, rank) + (0.15 + 0.07 * (ctx.sheet.total.ap / 100)) * ctx.target.maxHealth }],
+        // The devoured enemy can't be hit until it is spat out.
+        lockout: (_rank, ctx) => 0.25 + (ctx.opt<string>('devourTarget') === 'ally' ? 0 : Number(ctx.opt<string>('regurgitate'))),
+        cc: 2,
+        immobilize: 2,
         restore: (rank, ctx) =>
           ctx.opt<string>('devourTarget') === 'ally'
             ? [{ type: 'shield', amount: rankValue(R_ALLY_SHIELD, rank) + ctx.sheet.total.ap, source: 'R · Devour (ally)', ally: true }]

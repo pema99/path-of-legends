@@ -2,7 +2,7 @@
  * Zyra — values from CommunityDragon zyra.bin.json (reference/kits/Zyra.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Zyra/*, Zyra#Pets).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -104,10 +104,74 @@ function grow(sim: SimApi, slot: 'Q' | 'E', name: string) {
   sim.schedule(0, attack, 'dot');
 }
 
+const plantUptimeOf = (ctx: AnalyticContext) => Math.min(PLANT_LIFE, Math.max(0, ctx.opt<number>('plantUptime')));
+/**
+ * Plants: Deadly Spines and Grasping Roots grow one per seed (from the passive and Rampant Growth);
+ * each attacks every 1.25 s while on the target, at 50% unless it is the oldest alive, 150% enraged
+ * by Stranglethorns. Followed along a combo; in a rotation, seeds limit the plants.
+ */
+function plants(ctx: AnalyticContext, w: AnalyticWindow) {
+  const up = plantUptimeOf(ctx);
+  const per = up > 0 ? Math.floor(up / PLANT_INTERVAL + 1e-9) + 1 : 0;
+  const passive = ctx.opt<boolean>('passiveSeeds');
+  if (!w.castTimes) {
+    const seeds = (passive ? w.duration / seedInterval(ctx.level) : 0) + (w.castsBySlot.W ?? 0);
+    const grow = { Q: w.castsBySlot.Q ?? 0, E: w.castsBySlot.E ?? 0 };
+    const f = Math.min(1, seeds / Math.max(1e-9, grow.Q + grow.E));
+    const k = Math.max(1, (grow.Q + grow.E) * f * (up / Math.max(1e-9, w.duration)));
+    const mult = (1 + PLANT_SECOND * (k - 1)) / k;
+    return { Q: grow.Q * f * per * mult, E: grow.E * f * per * mult };
+  }
+  let seeds = passive ? 1 : 0;
+  const nextSeed = passive ? seedInterval(ctx.level) : Infinity;
+  const live: { slot: 'Q' | 'E'; from: number; stop: number; until: number; enraged: number }[] = [];
+  const ev: { t: number; s: string }[] = [];
+  for (const t of w.castTimes.W ?? []) ev.push({ t, s: 'W' });
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_DELAY, s: 'Q' });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_HIT, s: 'E' });
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + CAST, s: 'R' });
+  ev.sort((a, b) => a.t - b.t);
+  let seedAt = nextSeed;
+  let enrageGrowUntil = -1;
+  for (const e of ev) {
+    for (; seedAt <= e.t; seedAt += seedInterval(ctx.level)) seeds = Math.min(MAX_SEEDS, seeds + 1);
+    if (e.s === 'W') seeds = Math.min(MAX_SEEDS, seeds + 1);
+    else if (e.s === 'R') {
+      enrageGrowUntil = e.t + R_KNOCKUP_AT;
+      for (const p of live)
+        if (p.until >= e.t) {
+          p.enraged = e.t + ENRAGE_LIFE;
+          p.until = e.t + PLANT_LIFE;
+          p.stop = Math.max(p.stop, e.t + up);
+        }
+    } else if (seeds > 0) {
+      seeds--;
+      live.push({ slot: e.s as 'Q' | 'E', from: e.t, stop: e.t + up, until: e.t + PLANT_LIFE, enraged: e.t <= enrageGrowUntil ? e.t + ENRAGE_LIFE : -1 });
+    }
+  }
+  const out = { Q: 0, E: 0 };
+  for (const p of live)
+    for (let t = p.from; t <= Math.min(p.stop, p.until) + 1e-9; t += PLANT_INTERVAL) {
+      const first = live.find((o) => o.from <= t && o.until >= t) === p;
+      out[p.slot] += (first ? 1 : PLANT_SECOND) * (t <= p.enraged ? PLANT_ENRAGED : 1);
+    }
+  return out;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Zyra',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const p = plants(ctx, w);
+      const d = plantDamage(ctx.sheet);
+      return [
+        { source: 'Q · Thorn Spitter', magic: p.Q * d, aoe: true },
+        { source: 'E · Vine Lasher', magic: p.E * d, aoe: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'passiveSeeds',
@@ -174,6 +238,7 @@ export const zyra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_DELAY, () => {
           if (sim.target.targetable) sim.deal(hit(ID, 'Q', 'Q · Deadly Spines', 'magic', qDamage(rank, sim.sheet), ['ability', 'aoe']));
@@ -194,6 +259,7 @@ export const zyra: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(W_RECHARGE, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, charges: W_CHARGES },
       canCast: (sim, rank) => updateCharges(sim, rank).wCharges > 0,
       cast(sim, rank) {
         const s = updateCharges(sim, rank);
@@ -216,6 +282,7 @@ export const zyra: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => CAST + 0.15,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_HIT, () => {
           if (sim.target.targetable) {
@@ -239,6 +306,7 @@ export const zyra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           const s = sim.state(st);

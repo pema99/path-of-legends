@@ -2,7 +2,7 @@
  * Zoe — values from CommunityDragon zoe.bin.json (reference/kits/Zoe.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Zoe/*).
  */
-import { simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -54,10 +54,43 @@ const eDamage = (rank: number, s: StatSheet) => rankValue(E_BASE, rank) + E_AP *
 
 const st = simState(() => ({ sparkUntil: -1, sleepUntil: -1, wakeUntil: -1, wakeCap: 0 }));
 
+const qBonusOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('qBonus'));
+/** More Sparkles!: the next attack within 5 s of a cast. Followed along a combo. */
+function sparkleProcs(w: AnalyticWindow) {
+  if (!w.presses) return Math.min(w.autos, w.casts);
+  let until = -1;
+  let n = 0;
+  for (const p of w.presses)
+    if (p.a !== 'AA') until = p.t + P_WINDOW;
+    else if (p.t <= until) {
+      n++;
+      until = -1;
+    }
+  return n;
+}
+/**
+ * Sleepy Trouble Bubble wake-ups: the first hit while asleep deals its damage again as true damage,
+ * up to the bubble's. Along a combo, that hit; an attack in a rotation.
+ */
+function wakeDamage(rank: number, ctx: AnalyticContext, w: AnalyticWindow) {
+  const cap = eDamage(rank, ctx.sheet);
+  const attack = Math.min(cap, ctx.sheet.total.ad * ctx.mult('physical'));
+  const star = Math.min(cap, qMin(Math.max(1, ctx.rank('Q')), ctx.sheet) * (1 + qBonusOf(ctx) / 100) * ctx.mult('magic'));
+  const es = w.castTimes?.E;
+  if (!es) return attack;
+  if (!es.length) return 0;
+  const hits = [...(w.autoTimes ?? []).map((t) => ({ t, d: attack })), ...(w.castTimes?.Q ?? []).filter((_, i) => i % 2 === 1).map((t) => ({ t: t + (Q_DISTANCE[ctx.opt<string>('qBonus')] ?? 800) / Q_RECAST_SPEED, d: star }))].sort((x, y) => x.t - y.t);
+  // (A hit landing just before the sleep counts: the timeline is approximate.)
+  return es.reduce((sum, t) => sum + (hits.find((h) => h.t >= t + E_HIT + E_DROWSY - 0.25 && h.t <= t + E_HIT + E_DROWSY + E_WAKE_WINDOW)?.d ?? 0), 0) / es.length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Zoe',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · More Sparkles!', magic: sparkleProcs(w) * sparkles(ctx.sheet), onHit: true }],
+  },
   options: [
     {
       id: 'qBonus',
@@ -130,6 +163,11 @@ export const zoe: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // A use: the cast and the redirected star.
+        damage: (rank, ctx) => ({ magic: qMin(rank, ctx.sheet) * (1 + qBonusOf(ctx) / 100) }),
+        aoe: true,
+      },
       cast() {},
       recast: {
         window: Q_WINDOW,
@@ -158,6 +196,7 @@ export const zoe: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -175,6 +214,16 @@ export const zoe: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx, w) => [
+          { source: 'E · Sleepy Trouble Bubble', magic: eDamage(rank, ctx.sheet) },
+          { source: 'E · Wake-up', true: wakeDamage(rank, ctx, w) },
+        ],
+        cc: 1,
+        immobilize: 1,
+        // A hit refunds part of its cooldown.
+        period: (rank, _ctx, cd) => cd * (1 - rankValue(E_REFUND, rank)),
+      },
       cast(sim, rank) {
         sim.schedule(E_HIT, () => {
           if (!sim.target.targetable) return;
@@ -206,6 +255,7 @@ export const zoe: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LOCKOUT,
+      analytic: { damage: () => ({}), hits: 0, dash: 2, resets: 1, cycleExtra: () => R_RETURN },
       cast(sim, rank) {
         sim.schedule(0.4, () => {
           sim.dash();
