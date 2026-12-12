@@ -2,7 +2,8 @@
  * Jinx — values from CommunityDragon jinx.bin.json (reference/kits/Jinx.json), mechanics from
  * the League Wiki (Template:Data_Jinx/*).
  */
-import { ATTACK_SPEED_CAP, bonus, simState, type ChampionKit, type Effect, type Modifier, type StatSheet } from '../../engine/types';
+import { critFactor, stacksOf } from '../../engine/analytic';
+import { ATTACK_SPEED_CAP, bonus, simState, type ChampionKit, type Effect, type Modifier, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -61,10 +62,26 @@ const revd = simState(() => ({ stacks: 0, until: -1 }));
 
 const usingRockets = (opt: (id: string) => unknown) => opt('weapon') === 'rockets';
 
+const rockets = (ctx: AnalyticContext) => usingRockets((id) => ctx.opt(id));
+const rMissing = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const t = w.castTimes?.R?.[0];
+  return Math.max(0, 1 - (t !== undefined ? ctx.targetHpAt(t + R_CAST) : ctx.targetHp));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Jinx',
   kind: 'kit',
+  analytic: {
+    // Fishbones: rockets deal 110%; Pow-Pow: attacks build Rev'd up attack speed (3 stacks, 2.5 s).
+    autoAttack: (ctx) => ctx.sheet.total.ad * critFactor(ctx.sheet) * (ctx.rank('Q') > 0 && rockets(ctx) ? Q_ROCKET_AD : 1),
+    stats: (ctx, w) => {
+      const r = ctx.rank('Q');
+      if (r <= 0 || rockets(ctx)) return [];
+      const n = stacksOf(w.autos, w, Q_REVD_DURATION, Q_REVD_STACKS);
+      return n > 0 ? [{ stat: 'attackSpeed', op: 'add', value: revdUpAttackSpeed(r, Math.max(1, n)) * Math.min(1, n), kind: 'buff', source: "Rev'd up" }] : [];
+    },
+  },
   options: [
     {
       id: 'weapon',
@@ -172,6 +189,7 @@ export const jinx: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 0.9,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false, // the weapon is an option
       cast() {},
       describe(rank, sheet) {
@@ -191,6 +209,7 @@ export const jinx: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, sheet) => zapCastTime(sheet),
+      analytic: { damage: (rank, ctx) => ({ physical: rankValue(W_BASE, rank) + W_AD * ctx.sheet.total.ad }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(zapCastTime(sim.sheet), () => {
           if (!sim.target.targetable) return;
@@ -215,6 +234,7 @@ export const jinx: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0.25,
+      analytic: { damage: (rank, ctx) => ({ magic: rankValue(E_BASE, rank) + ctx.sheet.total.ap }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(0.25 + E_ARM_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -236,6 +256,13 @@ export const jinx: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const d = Number(ctx.opt<number>('rDistance'));
+          return { physical: rocketBase(rank, ctx.sheet, d) + rankValue(R_MISSING, rank) * rMissing(ctx, w) * ctx.target.maxHealth };
+        },
+        aoe: true,
+      },
       cast(sim, rank) {
         const distance = Number(sim.opt<number>(ID, 'rDistance'));
         sim.schedule(R_CAST + rocketTravel(distance), () => {

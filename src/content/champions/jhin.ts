@@ -2,8 +2,9 @@
  * Jhin — numbers from CommunityDragon game data (reference/kits/Jhin.json, 16.24), mechanics
  * from the League Wiki.
  */
+import { critFactor } from '../../engine/analytic';
 import { growthFactor } from '../../engine/stats';
-import { ATTACK_SPEED_CAP, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
+import { ATTACK_SPEED_CAP, attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -100,10 +101,31 @@ function updateCharges(sim: SimApi, rank: number) {
   return s;
 }
 
+const rShotsOf = (ctx: AnalyticContext) => Math.min(4, Math.max(0, Number(ctx.opt<number>('rShots'))));
+const missingAt = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const t = w.castTimes?.R?.[0];
+  return Math.max(0, 1 - (t !== undefined ? ctx.targetHpAt(t + R_CAST) : ctx.targetHp));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Jhin',
   kind: 'kit',
+  analytic: {
+    // Four shots, then a 2.5 s reload; the 4th always crits and executes a share of missing health.
+    autoAttack: (ctx) => {
+      const s = ctx.sheet;
+      const fourth = s.total.ad * critDamage(s) + fourthShotExecute(ctx.level) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth;
+      return (3 * s.total.ad * critFactor(s) + fourth) / MAX_AMMO;
+    },
+    adjust: (ctx, w) => {
+      if (w.fresh || !(w.autos > 0)) return;
+      const I = 1 / attacksPerSecond(ctx.sheet);
+      const k = (MAX_AMMO / (3 * I + Math.max(I, RELOAD))) * I - 1;
+      w.attacks += k * w.autos;
+      w.autos += k * w.autos;
+    },
+  },
   options: [
     {
       id: 'qKills',
@@ -223,6 +245,7 @@ export const jhin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) * (1 + Q_KILL_AMP * Math.min(3, Math.max(0, Number(ctx.opt<number>('qKills'))))) }) },
       cast(sim, rank) {
         const kills = Math.min(3, Math.max(0, Number(sim.opt<number>(ID, 'qKills'))));
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -244,6 +267,7 @@ export const jhin: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -269,6 +293,12 @@ export const jhin: ChampionKit = {
       // charge left, else the time until the next charge (analytical DPS sees the recharge).
       cooldown: () => E_STATIC,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<boolean>('eTriggers') ? eDamage(rank, ctx.sheet) : 0 }),
+        aoe: true,
+        charges: E_CHARGES,
+        period: (rank, ctx) => (rankValue(E_RECHARGE, rank) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste),
+      },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const s = updateCharges(sim, rank);
@@ -298,6 +328,21 @@ export const jhin: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_RECAST + 3 * R_GAP,
+      analytic: {
+        // Each shot scales with the missing health the earlier ones left.
+        damage: (rank, ctx, w) => {
+          let missing = missingAt(ctx, w);
+          let raw = 0;
+          for (let i = 0; i < rShotsOf(ctx); i++) {
+            const d = rShot(rank, ctx.sheet) * (i === 3 ? R_FOURTH + rawBonusCrit(ctx.sheet) : 1) * (1 + R_MISSING_AMP * missing);
+            raw += d;
+            if (w.fresh) missing = Math.min(1, missing + (d * ctx.mult('physical')) / ctx.target.maxHealth);
+          }
+          return { physical: raw };
+        },
+        hits: (_rank, ctx) => rShotsOf(ctx),
+        cycleExtra: () => R_CAST + R_RECAST + 3 * R_GAP,
+      },
       cast(sim, rank) {
         const shots = Math.min(4, Math.max(0, Number(sim.opt<number>(ID, 'rShots'))));
         // The cooldown starts when the channel ends.

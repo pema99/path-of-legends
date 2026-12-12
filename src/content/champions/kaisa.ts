@@ -2,8 +2,9 @@
  * Kai'Sa — values from CommunityDragon kaisa.bin.json (reference/kits/Kaisa.json), mechanics
  * from the League Wiki (Template:Data_Kai'Sa/*).
  */
+import { uptime } from '../../engine/analytic';
 import { champions } from '../../data';
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -92,10 +93,30 @@ function applyPlasma(sim: SimApi, n: number) {
 
 const share = (sim: SimApi) => Number(sim.opt<string>(ID, 'qShare'));
 
+const wPlasma = (ctx: AnalyticContext) => (evolutions(ctx.sheet).W ? 3 : 2);
+/** Plasma stacks applied: one per attack, two (three evolved) per Void Seeker; every 5th detonates. */
+const plasma = (ctx: AnalyticContext, w: AnalyticWindow) => w.attacks + (w.castsBySlot.W ?? 0) * wPlasma(ctx);
+
 const effect: Effect = {
   id: ID,
   name: "Kai'Sa",
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const n = plasma(ctx, w);
+      const detonations = w.fresh ? Math.floor(n / PLASMA_DETONATE) : n / PLASMA_DETONATE;
+      // Caustic Wounds grows with the stacks already on the target (0–4, about 2 on average).
+      const stacks = Math.min(4, (PLASMA_DETONATE - 1) / 2);
+      return [
+        { source: 'Passive · Caustic Wounds', magic: w.attacks * causticWounds(ctx.sheet, stacks), onHit: true },
+        { source: 'Passive · Plasma detonation', magic: detonations * detonationRatio(ctx.sheet) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth },
+      ];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('E') > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(E_AS, ctx.rank('E')), kind: 'buff', source: 'Supercharge' }] : [];
+    },
+  },
   options: [
     {
       id: 'qShare',
@@ -178,6 +199,11 @@ export const kaisa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: missilesTotal(rank, ctx.sheet, qMissiles(ctx.sheet, Number(ctx.opt<string>('qShare')))) }),
+        aoe: true,
+        hits: (_rank, ctx) => qMissiles(ctx.sheet, Number(ctx.opt<string>('qShare'))),
+      },
       cast(sim, rank) {
         const n = qMissiles(sim.sheet, share(sim));
         for (let i = 0; i < n; i++)
@@ -205,6 +231,11 @@ export const kaisa: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0.4,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        // Evolved: hitting a champion refunds 75% of the cooldown.
+        period: (_rank, ctx, cd) => (evolutions(ctx.sheet).W ? cd * (1 - W_EVOLVED_REFUND) : cd),
+      },
       cast(sim, rank) {
         // Travel time assumes the target is at basic attack range.
         sim.schedule(0.4 + 525 / W_SPEED, () => {
@@ -240,6 +271,13 @@ export const kaisa: ChampionKit = {
           sim.setBuff(E_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, rank), source: 'Supercharge' }], E_DURATION),
         );
       },
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        lockout: (_rank, ctx) => chargeTime(ctx.sheet),
+        // Each attack takes 0.5 s off its cooldown.
+        period: (_rank, ctx, cd) => cd / (1 + E_REDUCTION_PER_ATTACK * attacksPerSecond(ctx.sheet)),
+      },
       describe(rank, sheet) {
         return [
           `+${fmt(rankValue(E_AS, rank))}% attack speed for 4 s after a ${fmt(chargeTime(sheet), 2)} s charge`,
@@ -256,6 +294,16 @@ export const kaisa: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        dash: 1,
+        resets: 1,
+        restore: (rank, ctx) => {
+          const s = ctx.sheet.total;
+          return [{ type: 'shield', amount: rankValue(R_BASE, rank) + rankValue(R_AD, rank) * s.ad + R_AP * s.ap, inEhp: ctx.opt<boolean>('rShield') }];
+        },
+      },
       canCast: (sim) => sim.t - sim.state(plasmaSeen).lastAt <= PLASMA_DURATION,
       cast(sim, rank) {
         const s = sim.sheet.total;

@@ -2,7 +2,8 @@
  * K'Sante — numbers from CommunityDragon game data (reference/kits/KSante.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { nextAttacks, uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -101,10 +102,39 @@ function mark(sim: SimApi) {
   sim.target.setStacks(MARK, 1, MARK_DURATION);
 }
 
+/** All Out's uptime (15 s per ultimate); before the window is known, from its cooldown. */
+const aoUp = (ctx: AnalyticContext, w?: AnalyticWindow) => {
+  const r = ctx.rank('R');
+  if (r <= 0) return 0;
+  if (w) return uptime(w.castsBySlot.R ?? 0, w, R_CAST + R_PULL + R_DURATION);
+  return Math.min(1, (R_DURATION * (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste)) / (100 * rankValue(R_CD, r)));
+};
+const aoHit = (ctx: AnalyticContext, w: AnalyticWindow) => aoUp(ctx, w) * allOutPct(ctx.sheet) * ctx.target.maxHealth;
+const wChargeOf = (ctx: AnalyticContext) => (ctx.opt<string>('wCharge') === 'full' ? W_FULL_CHARGE : W_MIN_CHARGE);
+const marks = (w: AnalyticWindow) => (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.R ?? 0);
+
 const effect: Effect = {
   id: ID,
   name: "K'Sante",
   kind: 'kit',
+  analytic: {
+    // Marks from Q/W/R, spent by the next attack; during All Out, attacks deal a share of max health more.
+    damage: (ctx, w) => [
+      { source: 'Passive · Dauntless Instinct', physical: nextAttacks(marks(w), w) * (markDamage(ctx.level, ctx.target.maxHealth) + aoHit(ctx, w)), onHit: true },
+      { source: 'R · All Out', physical: w.autos * aoHit(ctx, w), basic: true },
+    ],
+    stats: (ctx, w) => {
+      const up = aoUp(ctx, w);
+      if (!(up > 0)) return [];
+      const p = ctx.target;
+      const pen = p.armor > 0 ? (100 * R_BONUS_ARMOR_PEN * Math.max(0, p.bonusArmor)) / p.armor : 0;
+      return [
+        { stat: 'attackSpeed', op: 'add', value: up * rankValue(R_AS, ctx.rank('R')), kind: 'buff', source: 'All Out' },
+        { stat: 'armorPenPct', op: 'add', value: up * pen, kind: 'buff', source: 'All Out' },
+        { stat: 'omnivamp', op: 'add', value: up * R_OMNIVAMP, kind: 'buff', source: 'All Out' },
+      ];
+    },
+  },
   options: [
     {
       id: 'wCharge',
@@ -206,6 +236,16 @@ export const kSante: ChampionKit = {
       noHaste: true, // wiki: static cooldown (3.5 → 2 s from bonus resists), not reduced by ability haste
       cooldown: (_rank, sheet, sim) => qCooldown(sheet, !!sim && allOut(sim)),
       lockout: (_rank, sheet) => qCastTime(sheet),
+      analytic: {
+        damage: (rank, ctx, w) => ({ physical: qDamage(rank, ctx.sheet) + aoHit(ctx, w) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1 / 3,
+        resets: 1,
+        lockout: (_rank, ctx) => qCastTime(ctx.sheet),
+        // Static cooldown, two thirds during All Out.
+        period: (_rank, ctx) => qCooldown(ctx.sheet) * (1 - aoUp(ctx) / 3),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         if (sim.t > s.qStacksUntil) s.qStacks = 0;
@@ -246,6 +286,21 @@ export const kSante: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => wCharge(sim) + W_DASH,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const base = wDamage(rank, ctx.sheet, ctx.target.maxHealth);
+          const frac = W_AO_TRUE_MIN + (W_AO_TRUE_MAX - W_AO_TRUE_MIN) * chargeFrac(wChargeOf(ctx));
+          return [
+            { source: 'W · Path Maker', physical: base + aoHit(ctx, w), aoe: true },
+            { source: 'W · Path Maker (All Out)', true: aoUp(ctx, w) * frac * base, aoe: true },
+          ];
+        },
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        lockout: (_rank, ctx) => wChargeOf(ctx) + W_DASH,
+        cycleExtra: (_rank, ctx) => wChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = wCharge(sim);
         const ao = allOut(sim);
@@ -282,6 +337,13 @@ export const kSante: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank, _sheet, sim) => rankValue(E_CD, rank) * (sim && allOut(sim) ? E_AO_CD : 1),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') }],
+        period: (_rank, ctx, cd) => cd * (1 - aoUp(ctx) * (1 - E_AO_CD)),
+      },
       cast(sim, rank) {
         shield(sim, 'KSante', 'E', 'E · Footwork', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
         sim.dash();
@@ -302,6 +364,12 @@ export const kSante: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_PULL,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet, ctx.opt<boolean>('rWall')) }),
+        cc: 2,
+        immobilize: 2,
+        dash: 1,
+      },
       cast(sim, rank) {
         const wall = sim.opt<boolean>(ID, 'rWall');
         sim.schedule(R_CAST, () => {
