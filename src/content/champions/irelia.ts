@@ -2,7 +2,8 @@
  * Irelia — numbers from CommunityDragon game data (reference/kits/Irelia.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -68,10 +69,31 @@ function markHit(sim: SimApi) {
   sim.target.setStacks(MARK, 1, MARK_DURATION);
 }
 
+const haste = (ctx: AnalyticContext, base: number, ult = false) =>
+  (base * 100) / (100 + ctx.sheet.total.abilityHaste + (ult ? ctx.sheet.total.ultimateHaste : ctx.sheet.total.basicAbilityHaste));
+/** Ionian Fervor stacks: a stack per ability hit, kept up by attacks (6 s). */
+const fervor = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const hits = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
+  if (!w.fresh) return hits > 0 ? FERVOR_MAX : 0;
+  return stacksOf(hits + w.autos, w, FERVOR_DURATION, FERVOR_MAX, Math.round(ctx.opt<number>('fervorStart'))) * (hits > 0 ? 1 : 0);
+};
+const wChargeOf = (ctx: AnalyticContext) => Math.min(W_MAX_CHARGE, Math.max(0, ctx.opt<number>('wCharge')));
+
 const effect: Effect = {
   id: ID,
   name: 'Irelia',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const n = fervor(ctx, w);
+      const full = w.fresh ? Math.max(0, n - (FERVOR_MAX - 1)) : n >= FERVOR_MAX ? 1 : 0;
+      return [{ source: 'P · Ionian Fervor', magic: w.attacks * full * fervorOnHit(ctx.sheet), onHit: true }];
+    },
+    stats: (ctx, w) => {
+      const n = fervor(ctx, w);
+      return n > 0 ? fervorMods(ctx.level, n) : [];
+    },
+  },
   options: [
     {
       id: 'fervorStart',
@@ -167,6 +189,18 @@ export const irelia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        attacks: 1,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [0.09, 0.1, 0.11, 0.12, 0.13][rank - 1] * ctx.sheet.total.ad }],
+        // Hitting a target marked by Flawless Duet or Vanguard's Edge resets it.
+        period: (_rank, ctx, cd) => {
+          const e = ctx.rank('E') > 0 ? 1 / haste(ctx, rankValue(E_CD, ctx.rank('E'))) : 0;
+          const r = ctx.rank('R') > 0 ? 1 / haste(ctx, rankValue(R_CD, ctx.rank('R')), true) : 0;
+          return 1 / (1 / cd + e + r);
+        },
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -195,6 +229,12 @@ export const irelia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? Math.min(W_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'wCharge'))) : W_FULL_CHARGE),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet, wChargeOf(ctx)) }),
+        aoe: true,
+        lockout: (_rank, ctx) => wChargeOf(ctx),
+        cycleExtra: (_rank, ctx) => wChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = Math.min(W_MAX_CHARGE, Math.max(0, sim.opt<number>(ID, 'wCharge')));
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + charge); // cooldown starts on release
@@ -222,6 +262,7 @@ export const irelia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_RECAST_DELAY,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, lockout: () => E_RECAST_DELAY + E_CONVERGE },
       cast(sim) {
         sim.state(st).eCastAt = sim.t;
       },
@@ -257,6 +298,12 @@ export const irelia: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (ctx.opt<boolean>('rWall') ? 2 : 1) }),
+        aoe: true,
+        hits: (_rank, ctx) => (ctx.opt<boolean>('rWall') ? 2 : 1),
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

@@ -2,7 +2,8 @@
  * Illaoi — numbers from CommunityDragon game data (reference/kits/Illaoi.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, missingHealth } from './shared';
 
@@ -71,10 +72,38 @@ function commandTentacles(sim: SimApi) {
   });
 }
 
+/** Slams within 0.66 s of each other deal less: 100%, 50%, then 25% each. */
+const slamSum = (n: number) => (n <= 0 ? 0 : n === 1 ? 1 : 1.5 + 0.25 * (n - 2));
+const tentaclesOf = (ctx: AnalyticContext) => Math.max(0, Math.round(ctx.opt<number>('tentacles')));
+const eSlamsOf = (ctx: AnalyticContext) => Math.max(0, Math.round(ctx.opt<number>('eSlams')));
+const rUp = (ctx: AnalyticContext, w: AnalyticWindow) => (ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0);
+/** Tentacle slams over the window (each heals 5% of missing health). */
+/**
+ * A slam's share after the overlap reduction (50% if another slammed in the last 0.66 s). A
+ * combo: Tentacle Smash after a Harsh Lesson's slams; a rotation: by the slam rate.
+ */
+function overlap(ctx: AnalyticContext, w: AnalyticWindow, slot: 'Q' | 'E') {
+  if (w.fresh && slot === 'Q' && w.castTimes?.Q?.length) {
+    const land = w.castTimes.Q[0] + Q_CAST;
+    const lesson = 1 / attacksPerSecond(ctx.sheet) + TENTACLE_WINDUP;
+    return (w.castTimes.W ?? []).some((t) => land - (t + lesson) >= 0 && land - (t + lesson) <= SLAM_WINDOW) ? 1 - SLAM_REDUCTION : 1;
+  }
+  if (w.fresh) return 1;
+  const rate = slams(ctx, w) / w.duration;
+  return 1 - SLAM_REDUCTION * (1 - Math.exp(-rate * SLAM_WINDOW));
+}
+const slams = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) * (tentaclesOf(ctx) + rUp(ctx, w)) + (w.castsBySlot.E ?? 0) * eSlamsOf(ctx);
+
 const effect: Effect = {
   id: ID,
   name: 'Illaoi',
   kind: 'kit',
+  analytic: {
+    restore: (ctx, w) => [
+      { type: 'heal', source: 'P · Prophet of an Elder God', amount: slams(ctx, w) * 0.05 * Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health },
+    ],
+  },
   options: [
     {
       id: 'tentacles',
@@ -143,6 +172,7 @@ export const illaoi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx, w) => ({ physical: tentacleDamage(ctx.sheet, rank) * overlap(ctx, w, 'Q') }), aoe: true },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => slam(sim, 'Q', 'Q · Tentacle Smash', tentacleDamage(sim.sheet, rank), ['ability', 'aoe']));
       },
@@ -161,6 +191,21 @@ export const illaoi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (_rank, _sheet, sim) => (sim && sim.state(st).rUntil > sim.t ? W_CD_DURING_R : W_CD),
       lockout: () => 0,
+      analytic: {
+        // The empowered attack, and the tentacles it commands slamming together.
+        damage: (rank, ctx, w) => [
+          { source: 'W · Harsh Lesson', physical: harshLesson(rank, ctx.sheet, ctx.target.maxHealth) },
+          { source: 'W · Tentacle', physical: slamSum(tentaclesOf(ctx) + rUp(ctx, w)) * tentacleDamage(ctx.sheet, ctx.rank('Q')) },
+        ],
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+        // Its cooldown halves during Leap of Faith.
+        period: (_rank, ctx, cd) => {
+          const r = ctx.rank('R');
+          const up = r > 0 ? Math.min(1, (R_DURATION * (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.ultimateHaste)) / (100 * rankValue(R_CD, r))) : 0;
+          return cd / (1 + up);
+        },
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -195,6 +240,10 @@ export const illaoi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (_rank, ctx, w) => ({ physical: eSlamsOf(ctx) * tentacleDamage(ctx.sheet, ctx.rank('Q')) * overlap(ctx, w, 'E') }),
+        hits: (_rank, ctx) => eSlamsOf(ctx),
+      },
       cast(sim) {
         const n = Math.max(0, Math.round(sim.opt<number>(ID, 'eSlams')));
         const first = E_CAST + E_TRAVEL + E_PULL + TENTACLE_WINDUP;
@@ -216,6 +265,7 @@ export const illaoi: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.state(st).rUntil = sim.t + R_DURATION;

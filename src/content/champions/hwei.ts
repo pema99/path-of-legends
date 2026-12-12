@@ -14,7 +14,7 @@
  *   for eHP when it is the chosen W.
  */
 import { byLevel, fmt, rankValue } from '../util';
-import { isImmobilize, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { isImmobilize, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { hit, kitIcon, shield } from './shared';
 
 const ID = 'kit:Hwei';
@@ -125,10 +125,33 @@ function abilityHit(sim: SimApi, cast: number, inst: DamageInstance, sign = true
   }
 }
 
+const optQ = (ctx: AnalyticContext) => ctx.opt<QSpell>('qSpell');
+const optW = (ctx: AnalyticContext) => ctx.opt<WSpell>('wSpell');
+const optE = (ctx: AnalyticContext) => ctx.opt<ESpell>('eSpell');
+/** Damaging casts (Q, E, R): a Signature for every second one landing within 4 s of the first. */
+const signatures = (w: AnalyticWindow) => {
+  const casts = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
+  if (w.fresh) return Math.floor(casts / 2);
+  const gap = w.duration / Math.max(1e-9, casts);
+  return gap <= MARK_DURATION ? casts / 2 : 0;
+};
+/** Stirring Lights: 3 charges for 9 s, spent by attacks and ability casts. */
+const lights = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (optW(ctx) !== 'WE' || ctx.rank('W') <= 0) return 0;
+  const per = (w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0)) * Math.min(1, WE_DURATION / Math.max(1e-9, w.duration));
+  return (w.castsBySlot.W ?? 0) * Math.min(WE_CHARGES, w.fresh ? per : per / Math.max(1e-9, w.castsBySlot.W ?? 0));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Hwei',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [
+      { source: 'Passive · Signature', magic: signatures(w) * signatureDamage(ctx.sheet), aoe: true },
+      { source: 'W · Stirring Lights', magic: lights(ctx, w) * weDamage(Math.max(1, ctx.rank('W')), ctx.sheet) },
+    ],
+  },
   options: [
     {
       id: 'qSpell',
@@ -323,6 +346,28 @@ export const hwei: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => Q_CAST[qSpell(sim)],
+      analytic: {
+        damage: (rank, ctx) => {
+          const s = ctx.sheet;
+          switch (optQ(ctx)) {
+            case 'QW': {
+              const missing = ctx.opt<boolean>('qwIsolated') ? Math.max(0, 1 - ctx.targetHp) : 0;
+              return [{ source: 'Q · Severing Bolt', magic: qwDamage(rank, s, missing) }];
+            }
+            case 'QE': {
+              const ticks = Math.round(Math.min(QE_LAVA, ctx.opt<number>('lavaTime')) / LAVA_TICK);
+              return [
+                { source: 'Q · Molten Fissure', magic: qeDamage(rank, s) },
+                { source: 'Q · Molten Fissure (lava)', magic: ticks * qeLavaDps(rank, s) * LAVA_TICK },
+              ];
+            }
+            default:
+              return [{ source: 'Q · Devastating Fire', magic: qqDamage(rank, s, ctx.target.maxHealth) }];
+          }
+        },
+        aoe: true,
+        lockout: (_rank, ctx) => Q_CAST[optQ(ctx)],
+      },
       cast: castQ,
       describe(rank, sheet, target) {
         return [
@@ -340,6 +385,16 @@ export const hwei: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: (_rank, _sheet, sim) => W_CAST[wSpell(sim)],
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        lockout: (_rank, ctx) => W_CAST[optW(ctx)],
+        restore: (rank, ctx) => {
+          if (optW(ctx) !== 'WW') return [];
+          const amount = rankValue(WW_SHIELD, rank) + 0.6 * ctx.sheet.total.ap;
+          return [{ type: 'shield', amount, inEhp: true }, { type: 'shield', amount, ally: true }];
+        },
+      },
       // Stirring Lights for damage, Pool of Reflection for its shields; Fleeting Current is movement.
       canCast: (sim) => wSpell(sim) !== 'WQ',
       cast(sim, rank) {
@@ -371,6 +426,12 @@ export const hwei: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: (_rank, _sheet, sim) => E_CAST[eSpell(sim)],
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        cc: 1,
+        immobilize: 1,
+        lockout: (_rank, ctx) => E_CAST[optE(ctx)],
+      },
       cast: castE,
       describe(rank, sheet) {
         return [
@@ -387,6 +448,15 @@ export const hwei: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.25,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'R · Spiraling Despair (aura)', magic: rDps(rank, ctx.sheet) * R_DURATION },
+          { source: 'R · Spiraling Despair', magic: rDamage(rank, ctx.sheet) },
+        ],
+        aoe: true,
+        hits: R_DURATION / LAVA_TICK + 1,
+        cc: 1,
+      },
       cast: castR,
       describe(rank, sheet) {
         const aura = rDps(rank, sheet) * R_DURATION;

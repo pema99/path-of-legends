@@ -2,7 +2,7 @@
  * Graves — numbers from CommunityDragon game data (reference/kits/Graves.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type StatSheet, totalCritDamage, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -79,10 +79,33 @@ const wDamage = (rank: number, s: StatSheet) => rankValue(W_BASE, rank) + 0.6 * 
 const rDirect = (rank: number, s: StatSheet) => rankValue(R_BASE, rank) + 1.5 * bonus(s, 'ad');
 const rCone = (rank: number, s: StatSheet) => rankValue(R_CONE, rank) + 1.2 * bonus(s, 'ad');
 
+/** Time between a reload's two shells: 0.25 s, or the first shot's windup if longer. */
+const shellGap = (aps: number) => Math.max(SHELL_GAP, 0.26 / aps);
+const pelletsOf = (ctx: AnalyticContext) => Math.round(ctx.opt<number>('pellets'));
+/** Pellets hitting per attack (crits fire 6 when all 4 would hit). */
+const pelletHits = (ctx: AnalyticContext) => {
+  const c = Math.min(1, ctx.sheet.total.critChance / 100);
+  const p = pelletsOf(ctx);
+  return (1 - c) * p + c * critPellets(p);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Graves',
   kind: 'kit',
+  analytic: {
+    autoAttack: (ctx) => ctx.sheet.total.ad * attackRatio(ctx.sheet, pelletsOf(ctx)),
+    // Two shells per reload: the second after 0.25 s (or the first's windup), then the reload takes an attack timer.
+    adjust: (ctx, w) => {
+      if (w.fresh || !(w.autos > 0)) return;
+      const aps = attacksPerSecond(ctx.sheet);
+      const k = 2 / (1 + shellGap(aps) * aps) - 1;
+      w.autos += k * w.autos;
+      w.attacks += k * w.autos / (1 + k);
+    },
+    // Each pellet hit takes 0.5 s off Quickdraw.
+    cooldownRate: (ctx, slot) => (slot === 'E' ? 1 + E_CDR_PER_PELLET * pelletHits(ctx) * (2 / (1 / attacksPerSecond(ctx.sheet) + shellGap(attacksPerSecond(ctx.sheet)))) : 1),
+  },
   options: [
     {
       id: 'pellets',
@@ -189,6 +212,14 @@ export const graves: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · End of the Line', physical: qInitial(rank, ctx.sheet) },
+          { source: 'Q · Detonation', physical: ctx.opt<boolean>('qDetonation') ? qDetonation(rank, ctx.sheet) : 0 },
+        ],
+        aoe: true,
+        hits: 2,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -216,6 +247,7 @@ export const graves: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -238,6 +270,7 @@ export const graves: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       cast(sim) {
         sim.dash();
         sim.resetAttack();
@@ -260,6 +293,11 @@ export const graves: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: ctx.opt<string>('rHit') !== 'cone' ? rDirect(rank, ctx.sheet) : rCone(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.dash(); // the recoil

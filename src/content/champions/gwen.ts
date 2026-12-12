@@ -2,7 +2,8 @@
  * Gwen — numbers from CommunityDragon game data (reference/kits/Gwen.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -86,10 +87,41 @@ function needles(sim: SimApi, rank: number, cast: number) {
 
 const rGapLeft = (sim: SimApi) => Math.max(0, sim.state(st).rAt + R_GAP - sim.t);
 
+const rCastsOf = (ctx: AnalyticContext) => Math.max(1, Math.min(3, Math.round(ctx.opt<number>('rCasts'))));
+const needlesOf = (ctx: AnalyticContext) => R_NEEDLES.slice(0, rCastsOf(ctx)).reduce((a, b) => a + b, 0);
+/** Snip Snip! stacks at a cast: attacks since the last one (up to 4); in a combo, from the timeline. */
+function qStacks(ctx: AnalyticContext, w: AnalyticWindow) {
+  const q = w.castsBySlot.Q ?? 0;
+  if (!(q > 0)) return 0;
+  if (w.fresh && w.castTimes?.Q?.length) {
+    const t = w.castTimes.Q[0];
+    const before = (w.autoTimes ?? []).filter((a) => a < t).length;
+    return Math.min(Q_MAX_STACKS, before + Math.max(0, Math.round(ctx.opt<number>('qStartStacks'))));
+  }
+  return Math.min(Q_MAX_STACKS, w.autos / q);
+}
+/** Thousand Cuts hits: attacks, centered snips, needles. */
+const cuts = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  w.attacks +
+  (ctx.opt<boolean>('qCenter') ? (w.castsBySlot.Q ?? 0) * (qStacks(ctx, w) + 2) : 0) +
+  (ctx.rank('R') > 0 ? (w.castsBySlot.R ?? 0) * needlesOf(ctx) : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Gwen',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · A Thousand Cuts', magic: cuts(ctx, w) * thousandCuts(ctx.sheet, ctx.target.maxHealth), onHit: true }],
+    restore: (ctx, w) => {
+      const cap = byLevel(12, 40, ctx.level) + 0.07 * ctx.sheet.total.ap;
+      const per = Math.min(cap, 0.67 * thousandCuts(ctx.sheet, ctx.target.maxHealth) * ctx.mult('magic'));
+      return [{ type: 'heal', source: 'P · A Thousand Cuts', amount: cuts(ctx, w) * per }];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('E') > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, ctx.rank('E')) * up, kind: 'buff', source: "Skip 'n Slash" }] : [];
+    },
+  },
   options: [
     {
       id: 'qStartStacks',
@@ -194,6 +226,16 @@ export const gwen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // A snip per stack and one more, then the final snip (centered: half true damage).
+        damage: (rank, ctx, w) => {
+          const raw = (qStacks(ctx, w) + 1) * qMini(rank, ctx.sheet) + qFinal(rank, ctx.sheet);
+          const t = ctx.opt<boolean>('qCenter') ? Q_TRUE : 0;
+          return { magic: raw * (1 - t), true: raw * t };
+        },
+        aoe: true,
+        hits: 3,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const stacks = sim.t <= s.qStacksUntil ? s.qStacks : 0;
@@ -220,6 +262,7 @@ export const gwen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -236,6 +279,14 @@ export const gwen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (_rank, ctx, w) => ({ magic: w.attacks * uptime(1, w, E_DURATION) * eOnHit(ctx.sheet) }),
+        hits: 0,
+        dash: 1,
+        resets: 1,
+        // The first hit refunds part of the cooldown.
+        period: (rank, _ctx, cd) => cd * (1 - rankValue(E_REFUND, rank)),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.eUntil = sim.t + E_DURATION;
@@ -261,6 +312,12 @@ export const gwen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: needlesOf(ctx) * rNeedle(rank, ctx.sheet) }),
+        hits: (_rank, ctx) => needlesOf(ctx),
+        cc: 1,
+        cycleExtra: (_rank, ctx) => (rCastsOf(ctx) >= 3 ? R_GAP : 0) + R_RECAST_CAST,
+      },
       cast(sim, rank) {
         sim.state(st).rAt = sim.t;
         sim.schedule(R_CAST, () => needles(sim, rank, 1));

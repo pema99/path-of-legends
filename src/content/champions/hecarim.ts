@@ -2,7 +2,8 @@
  * Hecarim — numbers from CommunityDragon game data (reference/kits/Hecarim.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { dot, heal, hit, kitIcon } from './shared';
 
@@ -79,10 +80,26 @@ function endCharge(sim: SimApi) {
   sim.clearBuff(E_BUFF);
 }
 
+/** Rampage stacks at a cast: 3 in a rotation; 0, 1, 2... in a combo. */
+const qStacksAvg = (w: AnalyticWindow) => {
+  if (!w.fresh) return Q_MAX_STACKS;
+  const n = Math.round(w.castsBySlot.Q ?? 0);
+  if (n <= 0) return 0;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += Math.min(Q_MAX_STACKS, i);
+  return sum / n;
+};
+const charge = (ctx: AnalyticContext) => E_CHARGE[ctx.opt<string>('eCharge')] ?? E_CHARGE.max;
+
 const effect: Effect = {
   id: ID,
   name: 'Hecarim',
   kind: 'kit',
+  analytic: {
+    late: true,
+    // Spirit of Dread heals for 25% of damage dealt while it's up.
+    restore: (ctx, w) => (ctx.rank('W') > 0 ? [{ type: 'heal', source: 'W · Spirit of Dread', amount: 0.25 * ctx.dealt * uptime(w.castsBySlot.W ?? 0, w, W_DURATION) }] : []),
+  },
   options: [
     {
       id: 'eCharge',
@@ -174,6 +191,12 @@ export const hecarim: ChampionKit = {
       // The cooldown uses the stacks held when casting.
       cooldown: (_rank, _sheet, sim) => Q_CD - Q_CDR_PER_STACK * (sim ? rampageStacks(sim) : 0),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => ({ physical: qDamage(rank, ctx.sheet) * (1 + qStacksAvg(w) * qAmpPerStack(ctx.sheet)) }),
+        aoe: true,
+        // Each stack takes 0.75 s off its cooldown (3 in a rotation).
+        cooldown: () => Q_CD - Q_CDR_PER_STACK * Q_MAX_STACKS,
+      },
       cast(sim, rank) {
         const stacks = rampageStacks(sim);
         const raw = qDamage(rank, sim.sheet) * (1 + stacks * qAmpPerStack(sim.sheet));
@@ -201,6 +224,7 @@ export const hecarim: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), hits: W_DURATION / W_TICK, aoe: true },
       cast(sim, rank) {
         sim.state(wState).until = sim.t + W_DURATION;
         const ticks = W_DURATION / W_TICK;
@@ -221,6 +245,7 @@ export const hecarim: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: eMin(rank, ctx.sheet) * charge(ctx).mult }), resets: 1, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -253,6 +278,7 @@ export const hecarim: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_DASH, () => {

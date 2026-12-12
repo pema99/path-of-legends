@@ -2,7 +2,8 @@
  * Gragas — numbers from CommunityDragon game data (reference/kits/Gragas.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { procs } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -55,10 +56,16 @@ function rageHit(sim: SimApi, rank: number) {
   return hit(ID, 'W', 'W · Drunken Rage', 'magic', wDamage(rank, sim.sheet, sim.target.maxHp), ['ability', 'aoe']);
 }
 
+const ferment = (ctx: AnalyticContext) => Number(ctx.opt<string>('qFerment'));
+
 const effect: Effect = {
   id: ID,
   name: 'Gragas',
   kind: 'kit',
+  analytic: {
+    // Happy Hour: a heal on casting, once per 12–6 s.
+    restore: (ctx, w) => [{ type: 'heal', source: 'P · Happy Hour', amount: procs(w.casts, w, happyHourCd(ctx.level)) * 0.055 * ctx.sheet.total.health }],
+  },
   options: [
     {
       id: 'qFerment',
@@ -131,6 +138,7 @@ export const gragas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet, ferment(ctx)) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         const ferment = Number(sim.opt<string>(ID, 'qFerment'));
         sim.schedule(Q_CAST + Q_TRAVEL + ferment, () => {
@@ -153,6 +161,13 @@ export const gragas: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CHANNEL,
+      analytic: {
+        // The empowered attack after the 0.75 s channel; the cooldown starts after it.
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet, ctx.target.maxHealth) }),
+        aoe: true,
+        resets: 1,
+        cycleExtra: () => W_CHANNEL,
+      },
       cast(sim, rank) {
         sim.schedule(W_CHANNEL, () => {
           sim.restartCooldown('W'); // cooldown starts post-effect (wiki)
@@ -186,6 +201,15 @@ export const gragas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+        // Hitting refunds 40% of the cooldown.
+        period: (_rank, _ctx, cd) => cd * (1 - E_REFUND) + E_DASH,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_DASH, () => {
@@ -208,6 +232,7 @@ export const gragas: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

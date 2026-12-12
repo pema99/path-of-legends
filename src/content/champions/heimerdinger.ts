@@ -2,7 +2,7 @@
  * Heimerdinger — numbers from CommunityDragon game data (reference/kits/Heimerdinger.json, 16.24),
  * turret attack speeds from CommunityDragon heimertyellow/heimertblue.bin, mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -117,10 +117,32 @@ function apexTurret(sim: SimApi, rank: number) {
   sim.schedule(interval, attack, 'dot');
 }
 
+const turretsOf = (ctx: AnalyticContext) => (ctx.rank('Q') > 0 ? Math.min(Q_MAX_TURRETS, Math.max(0, Math.round(ctx.opt<number>('turrets')))) : 0);
+const rocketsOf = (ctx: AnalyticContext) => Math.min(W_ROCKETS, Math.max(1, Math.round(ctx.opt<number>('wRockets'))));
+const rSpell = (ctx: AnalyticContext) => ctx.opt<string>('rSpell');
+/** Beam charge per turret: 20% per Micro-Rocket hit, a full charge per Electron Storm or upgraded W/E. */
+const beamCharge = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  (w.castsBySlot.W ?? 0) * rocketsOf(ctx) * W_BEAM_CHARGE + (w.castsBySlot.E ?? 0) + (rSpell(ctx) !== 'Q' ? (w.castsBySlot.R ?? 0) : 0);
+/** Apex Turret: 8 s at 1.05 attacks a second; a beam per full charge (20% per attack + 12.5% a second). */
+const apexAttacks = Math.floor(RQ_DURATION * RQ_AS + 1e-9);
+const apexBeams = Math.floor(apexAttacks * (RQ_BEAM_PER_ATTACK + RQ_BEAM_PER_SECOND / RQ_AS) + 1e-9);
+
 const effect: Effect = {
   id: ID,
   name: 'Heimerdinger',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const n = turretsOf(ctx);
+      if (!n) return {};
+      const attacks = w.fresh ? Math.floor(w.duration * TURRET_AS) : w.duration * TURRET_AS;
+      const beams = n * (w.fresh ? Math.floor(beamCharge(ctx, w) + 1e-9) : beamCharge(ctx, w));
+      return [
+        { source: 'Q · Turret attacks', magic: n * attacks * turretAttack(ctx.rank('Q'), ctx.sheet) },
+        { source: 'Q · Turret beam', magic: beams * turretBeam(ctx.rank('Q'), ctx.sheet), aoe: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'turrets',
@@ -201,6 +223,7 @@ export const heimerdinger: ChampionKit = {
       // ENGINE-GAP: no ammo system; the Turret Kit recharge stands in for the cooldown.
       cooldown: () => Q_KIT_RECHARGE,
       lockout: () => CAST,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       canCast: (sim) => sim.state(st).charges.length < Q_MAX_TURRETS,
       cast(sim) {
         const turrets = sim.state(st).charges;
@@ -223,6 +246,10 @@ export const heimerdinger: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wFirst(rank, ctx.sheet) + (rocketsOf(ctx) - 1) * wExtra(rank, ctx.sheet) }),
+        hits: (_rank, ctx) => rocketsOf(ctx),
+      },
       cast(sim, rank) {
         sim.schedule(CAST, () => hitW(sim, rank));
       },
@@ -240,6 +267,7 @@ export const heimerdinger: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST, () => hitE(sim, eDamage(rank, sim.sheet), 'E · Electron Storm', 'E'));
       },
@@ -259,6 +287,20 @@ export const heimerdinger: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // The chosen upgraded spell.
+        damage: (rank, ctx) => {
+          const spell = rSpell(ctx);
+          if (spell === 'Q')
+            return [
+              { source: 'R · Apex Turret', magic: apexAttacks * apexAttack(rank, ctx.sheet) },
+              { source: 'R · Apex Beam', magic: apexBeams * apexBeam(rank, ctx.sheet), aoe: true },
+            ];
+          if (spell === 'E') return [{ source: 'R · Lightning Grenade', magic: reDamage(rank, ctx.sheet), aoe: true }];
+          return [{ source: 'R · Rocket Swarm', magic: rwTotal(rank, ctx.sheet, rocketsOf(ctx)) }];
+        },
+        cc: 1,
+      },
       canCast(sim) {
         const spell = sim.opt<string>(ID, 'rSpell');
         return spell === 'Q' || sim.cooldownRemaining(spell === 'E' ? 'E' : 'W') <= 0;
