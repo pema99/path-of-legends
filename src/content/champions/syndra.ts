@@ -2,7 +2,7 @@
  * Syndra — values from CommunityDragon syndra.bin.json (reference/kits/Syndra.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -85,10 +85,19 @@ function updateCharges(sim: SimApi) {
   return s;
 }
 
+const splintersOf = (ctx: AnalyticContext) => splinters(ctx.level, ctx.opt<number>('champSplinters'));
+/** Dark Spheres on the field at t: those cast in the last 6.6 s (Force of Will moves one, keeping the count). */
+function spheresAt(w: AnalyticWindow, t?: number) {
+  const qs = w.castTimes?.Q;
+  if (!qs || t === undefined) return Math.min(R_MAX_EXTRA, (w.castsBySlot.Q ?? 0) * (Q_LAND + SPHERE_LIFE));
+  return Math.min(R_MAX_EXTRA, qs.filter((q) => q + Q_LAND <= t && t < q + Q_LAND + SPHERE_LIFE).length);
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Syndra',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'champSplinters',
@@ -152,6 +161,16 @@ export const syndra: ChampionKit = {
         return (Q_CD * (100 + h)) / (100 + qHaste(sheet, sim.rank('R')));
       },
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        // Unleashed Power's ranks give Dark Sphere haste.
+        cooldown: (_rank, ctx) => {
+          const h = ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste;
+          return (Q_CD * (100 + h)) / (100 + qHaste(ctx.sheet, ctx.rank('R')));
+        },
+        charges: Q_CHARGES,
+      },
       canCast: (sim) => simSplinters(sim) < UP_Q || updateCharges(sim).charges > 0,
       cast(sim, rank) {
         if (simSplinters(sim) >= UP_Q) {
@@ -181,6 +200,13 @@ export const syndra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_LOCKOUT,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Force of Will', magic: wDamage(rank, ctx.sheet), aoe: true },
+          { source: 'W · Force of Will (true)', true: splintersOf(ctx) >= UP_W ? wTrue(rank, ctx.sheet) : 0, aoe: true },
+        ],
+        cc: 1,
+      },
       cast(sim, rank) {
         const field = spheres(sim);
         const grabbed = field.length > 0;
@@ -207,6 +233,12 @@ export const syndra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 2,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -230,6 +262,24 @@ export const syndra: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // Three spheres plus those on the field; at 100 splinters it executes below 15%.
+        damage: (rank, ctx, w) => {
+          const t = w.castTimes?.R?.[0];
+          const n = R_MIN_SPHERES + spheresAt(w, t);
+          const exec = splintersOf(ctx) >= UP_R;
+          let execute = 0;
+          if (exec && t !== undefined) {
+            const hp = ctx.targetHpAt(t + R_CAST + R_TRAVEL + n * R_SPACING);
+            execute = hp <= R_EXECUTE ? hp * ctx.target.maxHealth : 0;
+          } else if (exec) execute = (ctx.targetBelow(R_EXECUTE) * R_EXECUTE * ctx.target.maxHealth) / 2;
+          return [
+            { source: 'R · Unleashed Power', magic: n * rSphere(rank, ctx.sheet) },
+            { source: 'R · Execute', true: execute },
+          ];
+        },
+        hits: R_MIN_SPHERES + 1,
+      },
       cast(sim, rank) {
         const field = spheres(sim);
         const n = R_MIN_SPHERES + Math.min(R_MAX_EXTRA, field.length);

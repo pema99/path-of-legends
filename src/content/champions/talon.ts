@@ -2,7 +2,7 @@
  * Talon — numbers from CommunityDragon game data (reference/kits/Talon.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { BASE_CRIT_DAMAGE, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { BASE_CRIT_DAMAGE, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -71,10 +71,60 @@ function converge(sim: SimApi) {
   });
 }
 
+/** Noxian Diplomacy casts in melee range (crits): all, none, or all but the first. */
+function meleeShare(ctx: AnalyticContext, w: AnalyticWindow) {
+  const mode = ctx.opt<string>('qMode');
+  if (mode === 'melee') return 1;
+  if (mode !== 'firstLeap') return 0;
+  const n = w.castTimes?.Q?.length;
+  return n === undefined ? 1 : n > 0 ? (n - 1) / n : 0;
+}
+/**
+ * Blade's End bleeds: Q, W (each pass) and R (each pass) wound (not while bleeding); at 3, the
+ * next attack bleeds. Followed along a combo; a third of the wounds in a rotation.
+ */
+function bleeds(ctx: AnalyticContext, w: AnalyticWindow) {
+  const passes = ctx.opt<boolean>('wReturn') ? 2 : 1;
+  if (!w.castTimes) return Math.min(w.autos, ((w.castsBySlot.Q ?? 0) + passes * (w.castsBySlot.W ?? 0) + 2 * (w.castsBySlot.R ?? 0)) / WOUND_MAX);
+  const ev: { t: number; wound: boolean }[] = (w.autoTimes ?? []).map((t) => ({ t, wound: false }));
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_CAST, wound: true });
+  for (const t of w.castTimes.W ?? []) {
+    ev.push({ t: t + W_CAST + W_OUT_HIT, wound: true });
+    if (passes > 1) ev.push({ t: t + W_CAST + W_RET_HIT, wound: true });
+  }
+  for (const t of w.castTimes.R ?? []) {
+    ev.push({ t: t + R_OUT_HIT, wound: true });
+    const next = (w.autoTimes ?? []).concat(w.castTimes.Q ?? []).filter((x) => x > t).sort((a, b) => a - b)[0] ?? t + R_DURATION;
+    ev.push({ t: Math.max(next, t + R_MIN_LIFETIME) + R_RET_TRAVEL, wound: true });
+  }
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let last = -Infinity;
+  let bleedUntil = -Infinity;
+  let n = 0;
+  for (const e of ev) {
+    if (e.t > last + WOUND_DURATION) stacks = 0;
+    if (e.wound) {
+      if (e.t >= bleedUntil) {
+        stacks = Math.min(WOUND_MAX, stacks + 1);
+        last = e.t;
+      }
+    } else if (stacks >= WOUND_MAX && e.t >= bleedUntil) {
+      stacks = 0;
+      bleedUntil = e.t + BLEED_DURATION;
+      n++;
+    } else if (stacks > 0) last = e.t;
+  }
+  return n;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Talon',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: "Passive · Blade's End", physical: bleeds(ctx, w) * bleedDamage(ctx.sheet) }],
+  },
   options: [
     {
       id: 'qMode',
@@ -147,6 +197,10 @@ export const talon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ physical: qDamage(rank, ctx.sheet) * (1 + meleeShare(ctx, w) * (qCritMult(ctx.sheet) - 1)) }),
+        resets: 1,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const mode = sim.opt<string>(ID, 'qMode');
@@ -177,6 +231,14 @@ export const talon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Rake', physical: wOut(rank, ctx.sheet), aoe: true },
+          { source: 'W · Rake (return)', physical: ctx.opt<boolean>('wReturn') ? wRet(rank, ctx.sheet) : 0, aoe: true },
+        ],
+        hits: (_rank, ctx) => (ctx.opt<boolean>('wReturn') ? 2 : 1),
+        cc: 1,
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_OUT_HIT, () => {
           if (!sim.target.targetable) return;
@@ -204,6 +266,7 @@ export const talon: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -221,6 +284,7 @@ export const talon: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: (rank, ctx) => ({ physical: 2 * rDamage(rank, ctx.sheet) }), aoe: true, hits: 2 },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.rId;

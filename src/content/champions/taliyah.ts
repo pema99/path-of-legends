@@ -2,7 +2,7 @@
  * Taliyah — values from CommunityDragon taliyah.bin.json (reference/kits/Taliyah.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -53,6 +53,27 @@ export const detonation = (rank: number, s: StatSheet, stones: number) => {
 const st = simState(() => ({ worked: false, fieldFrom: Infinity, fieldUntil: -Infinity }));
 
 const qMode = (sim: SimApi) => sim.opt<string>(ID, 'qGround');
+
+const qModeOf = (ctx: AnalyticContext) => ctx.opt<string>('qGround');
+const shardsOf = (ctx: AnalyticContext) => Math.max(1, Math.min(Q_SHARDS, Math.round(ctx.opt<number>('qShards'))));
+/** Share of Threaded Volley casts that are boulders (Worked Ground). */
+const boulders = (ctx: AnalyticContext) => (qModeOf(ctx) === 'worked' ? 1 : qModeOf(ctx) === 'alternate' ? 0.5 : 0);
+/** Share of Seismic Shove casts throwing the target through stones: right after Unraveled Earth. */
+function detonations(w: AnalyticWindow) {
+  const ws = w.castTimes?.W;
+  const es = w.castTimes?.E;
+  if (!ws) return Math.min(1, (w.castsBySlot.E ?? 0) / Math.max(1e-9, w.castsBySlot.W ?? 0));
+  let used = -Infinity;
+  let n = 0;
+  for (const t of ws) {
+    const e = (es ?? []).filter((x) => x + E_CAST <= t + W_ERUPT && t + W_ERUPT <= x + E_CAST + E_ROWS + E_STONES_LAST && x > used);
+    if (e.length) {
+      n++;
+      used = e[e.length - 1];
+    }
+  }
+  return n / Math.max(1, ws.length);
+}
 
 const effect: Effect = {
   id: ID,
@@ -122,6 +143,24 @@ export const taliyah: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const b = boulders(ctx);
+          return [
+            { source: 'Q · Threaded Volley', magic: (1 - b) * volley(rank, ctx.sheet, shardsOf(ctx)) },
+            { source: 'Q · Boulder', magic: b * Q_BOULDER * rock(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => (1 - boulders(ctx)) * shardsOf(ctx) + boulders(ctx),
+        lockout: (_rank, ctx) => Q_CAST + (1 - boulders(ctx)) * Q_VOLLEY,
+        // Worked Ground halves the cooldown (at least 0.75 s).
+        period: (rank, ctx, cd) => {
+          const b = boulders(ctx);
+          const haste = ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste;
+          const worked = Math.max(Q_WORKED_MIN, (rankValue(Q_CD, rank) * Q_WORKED_CD * 100) / (100 + haste));
+          return (1 - b) * cd + b * worked;
+        },
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const mode = qMode(sim);
@@ -164,6 +203,16 @@ export const taliyah: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (_rank, ctx, w) => {
+          const stones = Math.round(ctx.opt<number>('stones'));
+          const e = ctx.rank('E');
+          return [{ source: 'E · Stone detonation', magic: e > 0 && stones > 0 ? detonations(w) * detonation(e, ctx.sheet, stones) : 0, aoe: true }];
+        },
+        hits: 1,
+        cc: 2,
+        immobilize: 2,
+      },
       cast(sim) {
         sim.schedule(W_ERUPT, () => {
           if (!sim.target.targetable) return;
@@ -197,6 +246,7 @@ export const taliyah: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         const s = sim.state(st);
         s.fieldFrom = sim.t + E_CAST;
@@ -223,6 +273,7 @@ export const taliyah: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 1,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
