@@ -2,7 +2,7 @@
  * Xerath — numbers from CommunityDragon game data (reference/kits/Xerath.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import type { AnalyticContext, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -49,6 +49,8 @@ export const rMissile = (rank: number, sheet: StatSheet, stacks: number) =>
 /** Missiles fired and hitting: all shots fired, the misses taken last. */
 const rHits = (rank: number, missed: number) => Math.max(0, rankValue(R_SHOTS, rank) - Math.max(0, Math.round(missed)));
 const rChannel = (rank: number) => R_FIRST + (rankValue(R_SHOTS, rank) - 1) * R_INTERVAL;
+
+const qFireOf = (ctx: AnalyticContext) => Math.max(0, ctx.opt<number>('qCharge')) + Q_FIRE_DELAY;
 
 const effect: Effect = {
   id: ID,
@@ -115,6 +117,12 @@ export const xerath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? Math.max(0, sim.opt<number>(ID, 'qCharge')) : 0.75) + Q_FIRE_DELAY,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        lockout: (_rank, ctx) => qFireOf(ctx),
+        cycleExtra: (_rank, ctx) => qFireOf(ctx),
+      },
       cast(sim, rank) {
         const fire = Math.max(0, sim.opt<number>(ID, 'qCharge')) + Q_FIRE_DELAY;
         sim.blockAttacks(fire);
@@ -139,6 +147,11 @@ export const xerath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) * (ctx.opt<boolean>('wCenter') ? W_CENTER : 1) }),
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         const center = sim.opt<boolean>(ID, 'wCenter');
         sim.schedule(W_CAST + W_DELAY, () => {
@@ -163,6 +176,7 @@ export const xerath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_DISTANCE / E_SPEED, () => {
           if (!sim.target.targetable) return;
@@ -185,6 +199,18 @@ export const xerath: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (rank) => rChannel(rank),
+      analytic: {
+        // Each missile hit adds to the next.
+        damage: (rank, ctx) => {
+          let raw = 0;
+          for (let i = 0; i < rHits(rank, ctx.opt<number>('rMissed')); i++) raw += rMissile(rank, ctx.sheet, i);
+          return { magic: raw };
+        },
+        aoe: true,
+        hits: (rank, ctx) => rHits(rank, ctx.opt<number>('rMissed')),
+        lockout: (rank) => rChannel(rank),
+        cycleExtra: (rank) => rChannel(rank),
+      },
       cast(sim, rank) {
         const channel = rChannel(rank);
         sim.blockAttacks(channel);

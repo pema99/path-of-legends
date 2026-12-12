@@ -2,7 +2,8 @@
  * Xayah — numbers from CommunityDragon game data (reference/kits/Xayah.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -72,10 +73,67 @@ function plant(sim: SimApi, n: number) {
 }
 const liveFeathers = (sim: SimApi) => sim.state(xayahState).feathers.filter((t) => t > sim.t).length;
 
+/**
+ * Feathers along a combo: each cast gives 3 stacks (up to 5, 8 s), each attack spends one to plant
+ * a feather (6 s); Double Daggers plant 2, Featherstorm 5; Bladecaller pulls those alive.
+ * Returns the feathers per Bladecaller and the attacks during Deadly Plumage.
+ */
+function feathers(w: AnalyticWindow) {
+  if (!w.presses) {
+    const casts = w.casts;
+    const planted = Math.min(w.autos, P_STACKS_PER_CAST * casts) + 2 * (w.castsBySlot.Q ?? 0) + R_FEATHERS * (w.castsBySlot.R ?? 0);
+    const e = w.castsBySlot.E ?? 0;
+    const per = e > 0 ? Math.min(planted / e, (planted / w.duration) * FEATHER_DURATION) : 0;
+    return { perE: Math.max(1, per), plumage: w.autos * uptime(w.castsBySlot.W ?? 0, w, W_DURATION) };
+  }
+  let stacks = 0;
+  let stacksUntil = -1;
+  let field: number[] = [];
+  let pulled = 0;
+  let es = 0;
+  let plumage = 0;
+  const ws = w.castTimes?.W ?? [];
+  const plant = (t: number, n: number) => {
+    for (let i = 0; i < n; i++) field.push(t + FEATHER_DURATION);
+  };
+  for (const p of w.presses) {
+    const t = p.t;
+    if (p.a === 'AA') {
+      if (ws.some((x) => t >= x + W_CAST && t < x + W_CAST + W_DURATION)) plumage++;
+      if (stacks > 0 && t <= stacksUntil) {
+        stacks--;
+        plant(t, 1);
+      }
+      continue;
+    }
+    if (!['Q', 'W', 'E', 'R'].includes(p.a)) continue;
+    if (t > stacksUntil) stacks = 0;
+    stacks = Math.min(P_STACK_MAX, stacks + P_STACKS_PER_CAST);
+    stacksUntil = t + P_STACK_DURATION;
+    if (p.a === 'Q') plant(t, 2);
+    else if (p.a === 'R') plant(t + R_DELAY, R_FEATHERS);
+    else if (p.a === 'E') {
+      pulled += Math.max(1, field.filter((x) => x > t).length);
+      field = [];
+      es++;
+    }
+  }
+  return { perE: es ? pulled / es : 0, plumage };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Xayah',
   kind: 'kit',
+  analytic: {
+    // Deadly Plumage: attacks fire an extra feather for 25% of their damage.
+    damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Deadly Plumage', physical: feathers(w).plumage * W_EXTRA * ctx.sheet.total.ad * critFactor(ctx.sheet), onHit: true }] : []),
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Deadly Plumage' }] : [];
+    },
+  },
   options: [
     {
       id: 'featherHitPct',
@@ -145,6 +203,12 @@ export const xayah: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: (_rank, sheet) => (sheet ? qCastTime(sheet) : Q_CAST),
+      analytic: {
+        damage: (rank, ctx) => ({ physical: 2 * qDagger(rank, ctx.sheet) }),
+        aoe: true,
+        hits: 2,
+        lockout: (_rank, ctx) => qCastTime(ctx.sheet),
+      },
       cast(sim, rank) {
         const cast = qCastTime(sim.sheet);
         // Feathers still in flight are recalled by Bladecaller once they land: count both now.
@@ -169,6 +233,7 @@ export const xayah: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Deadly Plumage' }], W_DURATION);
       },
@@ -187,6 +252,15 @@ export const xayah: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const hits = Math.round((feathers(w).perE * ctx.opt<number>('featherHitPct')) / 100);
+          return { physical: hits > 0 ? featherDamage(rank, ctx.sheet) * featherFactor(hits) : 0 };
+        },
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       canCast: (sim) => liveFeathers(sim) > 0,
       cast(sim, rank) {
         const st = sim.state(xayahState);
@@ -220,6 +294,7 @@ export const xayah: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.blockAttacks(R_LOCKOUT);
         sim.schedule(R_DELAY, () => {

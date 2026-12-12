@@ -2,7 +2,8 @@
  * Xin Zhao — numbers from CommunityDragon game data (reference/kits/XinZhao.json, 16.24),
  * mechanics from the League Wiki (V26.21).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -90,10 +91,51 @@ function qAttackEffects(sim: SimApi) {
   }
 }
 
+/** Three Talon Strike attacks per cast: the next three within 5 s of each other (one if none follows). */
+function talonAttacks(w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  const n = w.castsBySlot.Q ?? 0;
+  if (!qs) return n > 0 ? Math.min(Q_HITS, w.autos / n) : 0;
+  const autos = w.autoTimes ?? [];
+  let sum = 0;
+  qs.forEach((t, i) => {
+    let last = t;
+    let k = 0;
+    for (const a of autos)
+      if (a >= t && a < (qs[i + 1] ?? Infinity) && a <= last + Q_DURATION && k < Q_HITS) {
+        k++;
+        last = a;
+      }
+    sum += Math.max(1, k);
+  });
+  return sum / Math.max(1, qs.length);
+}
+/** Determination: every third hit (attacks, Wind Becomes Lightning's first slash and thrust). */
+const determinations = (w: AnalyticWindow) => (w.fresh ? Math.floor((w.autos + 2 * (w.castsBySlot.W ?? 0)) / P_STACKS) : (w.autos + 2 * (w.castsBySlot.W ?? 0)) / P_STACKS);
+
 const effect: Effect = {
   id: ID,
   name: 'Xin Zhao',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Determination', physical: determinations(w) * passiveDamage(ctx.sheet) }],
+    restore: (ctx, w) => {
+      const L = ctx.level;
+      return [{ type: 'heal', source: 'Passive · Determination', amount: determinations(w) * ((L >= 11 ? 0.05 : L >= 6 ? 0.035 : 0.02) * ctx.sheet.total.health + (L >= 11 ? 0.7 : L >= 6 ? 0.5 : 0.4) * ctx.sheet.total.ap) }];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_AS_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * eAttackSpeed(r, ctx.sheet), kind: 'buff', source: 'Audacious Charge' }] : [];
+    },
+    // Each Three Talon Strike attack takes 1 s off the other cooldowns.
+    cooldownRate: (ctx, slot) => {
+      const r = ctx.rank('Q');
+      if (slot === 'Q' || r <= 0) return 1;
+      const cd = (rankValue(Q_CD, r) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+      return 1 + (Q_CDR * Q_HITS) / (cd + Q_HITS / attacksPerSecond(ctx.sheet));
+    },
+  },
   notes: [
     'If no basic attack follows Three Talon Strike, one empowered hit is still counted.',
     'Wind Becomes Lightning hits can complete Determination’s third stack and deal its bonus damage.',
@@ -143,6 +185,14 @@ export const xinZhao: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => [{ source: 'Q · Three Talon Strike', physical: talonAttacks(w) * qBonus(rank, ctx.sheet) * critFactor(ctx.sheet), basic: true }],
+        cc: 1,
+        immobilize: 1,
+        resets: 1,
+        // Its cooldown starts after the third attack.
+        cycleExtra: (_rank, ctx) => Q_HITS / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.qCast;
@@ -174,6 +224,14 @@ export const xinZhao: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'W · Slash', physical: wSlashes(rank, ctx.sheet), aoe: true },
+          { source: 'W · Thrust', physical: wThrust(rank, ctx.sheet) * (1 + W_CRIT_AMP * Math.min(1, ctx.sheet.total.critChance / 100)), aoe: true },
+        ],
+        hits: W_SLASHES + 1,
+        cc: 1,
+      },
       cast(sim, rank) {
         for (let i = 0; i < W_SLASHES; i++)
           sim.schedule(i * W_SLASH_GAP, () => {
@@ -206,6 +264,7 @@ export const xinZhao: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         const as = eAttackSpeed(rank, sim.sheet);
@@ -233,6 +292,14 @@ export const xinZhao: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const rs = w.castTimes?.R;
+          const hp = rs?.length ? rs.reduce((a, t) => a + ctx.targetHpAt(t + R_CAST - 0.01), 0) / rs.length : ctx.targetHp;
+          return { physical: rFlat(rank, ctx.sheet) + R_CURRENT * hp * ctx.target.maxHealth };
+        },
+        aoe: true,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;
