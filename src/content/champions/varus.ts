@@ -90,13 +90,38 @@ const chargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('qCharge'));
  * Returns the stacks detonated by each slot per cast, and Blighted Quiver's empowered arrows.
  * A rotation detonates three stacks each time.
  */
+/**
+ * Stacks per detonation in a rotation, at `stacks` new stacks a second. Shared refunds keep
+ * Piercing Arrow and Hail of Arrows in step, cast back to back: the first takes what built up
+ * since the last pair, the second little more. The hail settles first when its cooldown is
+ * clearly the longer (as the simulation's rotation does), else the arrow.
+ */
+const hailFirst = (ctx: AnalyticContext) =>
+  ctx.rank('Q') > 0 && ctx.rank('E') > 0 && rankValue(E_CD, ctx.rank('E')) > 1.2 * rankValue(Q_CD, ctx.rank('Q'));
+function rotationStacks(stacks: number, rQ: number, rE: number, rR: number, hailFirst: boolean) {
+  const d = rQ + rE + rR;
+  if (!(d > 0)) return { Q: 0, E: 0, R: 0 };
+  if (!(rQ > 0 && rE > 0)) {
+    const per = Math.min(BLIGHT_MAX, stacks / d);
+    return { Q: per, E: per, R: per };
+  }
+  const gap = E_CAST + E_LAND;
+  let q = Math.min(BLIGHT_MAX, hailFirst ? stacks * gap : stacks / rQ);
+  let e = Math.min(BLIGHT_MAX, hailFirst ? stacks / rE : stacks * gap);
+  const used = q * rQ + e * rE;
+  if (used > stacks) {
+    q *= stacks / used;
+    e *= stacks / used;
+  }
+  return { Q: q, E: e, R: Math.min(BLIGHT_MAX, stacks / d) };
+}
+
 function blight(ctx: AnalyticContext, w: AnalyticWindow) {
   const charge = chargeOf(ctx);
   if (!w.castTimes) {
     // Detonations share the stacks attacks build.
-    const d = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
-    const per = d > 0 ? Math.min(BLIGHT_MAX, (w.autos + BLIGHT_MAX * (w.castsBySlot.R ?? 0)) / d) : 0;
-    return { Q: per, E: per, R: per, empowered: (w.castsBySlot.W ?? 0) / Math.max(1e-9, w.castsBySlot.Q ?? 0) };
+    const k = rotationStacks((w.autos + BLIGHT_MAX * (w.castsBySlot.R ?? 0)) / w.duration, w.castsBySlot.Q ?? 0, w.castsBySlot.E ?? 0, w.castsBySlot.R ?? 0, hailFirst(ctx));
+    return { ...k, empowered: (w.castsBySlot.W ?? 0) / Math.max(1e-9, w.castsBySlot.Q ?? 0) };
   }
   const ev: { t: number; s: string }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' }));
   for (const t of w.castTimes.Q ?? []) ev.push({ t: t + charge + Q_TRAVEL, s: 'Q' });
@@ -141,10 +166,9 @@ function refundRates(ctx: AnalyticContext) {
   const stacks = 0.9 * attacksPerSecond(ctx.sheet);
   const r: Record<string, number> = { Q: 1, W: 1, E: 1, R: 1 };
   for (let i = 0; i < 5; i++) {
-    const rates = (['Q', 'E', 'R'] as const).map((s) => r[s] / cds[s]);
-    const d = rates.reduce((a, x) => a + x, 0);
-    const per = d > 0 ? Math.min(BLIGHT_MAX, stacks / d) : 0;
-    const drain = (['Q', 'E', 'R'] as const).reduce((a, s, i) => a + rates[i] * W_CDR_PER_STACK * per * mult[s], 0);
+    const rates = (['Q', 'E', 'R'] as const).map((s) => (cds[s] < Infinity ? r[s] / cds[s] : 0));
+    const per = rotationStacks(stacks, rates[0], rates[1], rates[2], hailFirst(ctx));
+    const drain = (['Q', 'E', 'R'] as const).reduce((a, s, i) => a + rates[i] * W_CDR_PER_STACK * per[s] * mult[s], 0);
     for (const s of ['Q', 'W', 'E'] as const) if (cds[s] < Infinity) r[s] = 1 + cds[s] * drain;
   }
   return r;
@@ -298,7 +322,18 @@ export const varus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
-      analytic: { damage: () => ({}), hits: 0 },
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        // Cast only as an arrow is about to fire: it waits for the arrow after its cooldown.
+        period: (_rank, ctx, cd) => {
+          const q = ctx.rank('Q');
+          if (q <= 0) return cd;
+          const haste = 100 / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+          const arrow = (rankValue(Q_CD, q) * haste) / refundRates(ctx).Q + chargeOf(ctx);
+          return arrow * Math.max(1, Math.ceil(cd / arrow - 0.05));
+        },
+      },
       // Used when Piercing Arrow is (nearly) ready, so the empowerment isn't wasted.
       canCast: (sim) => sim.rank('Q') > 0 && sim.cooldownRemaining('Q') <= 1,
       cast(sim) {
