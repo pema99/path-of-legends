@@ -2,7 +2,8 @@
  * Fizz — numbers from CommunityDragon game data (reference/kits/Fizz.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { covered, uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -80,10 +81,26 @@ function wEmpowered(sim: SimApi, rank: number) {
   return hit(ID, 'W', 'W · Seastone Trident', 'magic', wActive(rank, sim.sheet), ['ability']);
 }
 
+const shark = (ctx: AnalyticContext) => SHARKS[ctx.opt<string>('shark')] ?? SHARKS.chomper;
+
 const effect: Effect = {
   id: ID,
   name: 'Fizz',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const rank = ctx.rank('W');
+      if (rank <= 0) return {};
+      // Attacks bleed (ticks every 0.5 s for 3 s); after the active, attacks deal bonus damage for 5 s.
+      const bleed = (covered(w.attacks, w, W_DOT_DURATION) / W_DOT_INTERVAL) * wTick(rank, ctx.sheet);
+      const after = Math.max(0, w.autos - (w.castsBySlot.W ?? 0)) * uptime(w.castsBySlot.W ?? 0, w, W_ONHIT_DURATION);
+      return [
+        { source: 'W · Seastone Trident (bleed)', magic: bleed, onHit: false },
+        { source: 'W · Seastone Trident (on-hit)', magic: after * wOnHit(rank, ctx.sheet) },
+      ];
+    },
+  },
   options: [
     {
       id: 'shark',
@@ -148,6 +165,14 @@ export const fizz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'Q · Urchin Strike (physical)', physical: ctx.sheet.total.ad, basic: true },
+          { source: 'Q · Urchin Strike', magic: qMagic(rank, ctx.sheet) },
+        ],
+        attacks: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -172,6 +197,11 @@ export const fizz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wActive(rank, ctx.sheet) }),
+        resets: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -202,6 +232,7 @@ export const fizz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_PLAYFUL,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1, cycleExtra: () => E_PLAYFUL },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_PLAYFUL, () => {
@@ -226,6 +257,7 @@ export const fizz: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rSmall(rank, ctx.sheet) * shark(ctx).mult }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         const shark = SHARKS[sim.opt<string>(ID, 'shark')] ?? SHARKS.chomper;
         const flight = shark.distance / R_LURE_SPEED;

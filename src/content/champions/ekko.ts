@@ -2,7 +2,7 @@
  * Ekko — numbers from CommunityDragon game data (reference/kits/Ekko.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Ekko/*).
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -84,10 +84,29 @@ function startECooldown(sim: SimApi, castAt: number) {
   sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + (sim.t - castAt));
 }
 
+/** Z-Drive Resonance: 3 hits, then not again on the target for 4 s. */
+function resonances(w: AnalyticWindow) {
+  const hits = w.autos + w.abilityHits;
+  if (!(hits > 0)) return 0;
+  if (w.fresh) return hits >= 3 ? 1 + Math.floor(Math.max(0, w.duration - RESONANCE_LOCKOUT) / (RESONANCE_LOCKOUT + (3 * w.duration) / hits)) : 0;
+  return w.duration / ((3 * w.duration) / hits + RESONANCE_LOCKOUT);
+}
+const wShieldOf = (ctx: AnalyticContext) => rankValue(W_SHIELD, Math.max(1, ctx.rank('W'))) + W_SHIELD_AP * ctx.sheet.total.ap;
+
 const effect: Effect = {
   id: ID,
   name: 'Ekko',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const below = ctx.rank('W') > 0 ? ctx.targetBelow(W_THRESHOLD) : 0;
+      return [
+        { source: 'Passive · Z-Drive Resonance', magic: resonances(w) * resonance(ctx.sheet) },
+        // Below 30% health, attacks deal a share of the missing health (85% missing on average there).
+        { source: 'W · Parallel Convergence', magic: w.attacks * below * wRatio(ctx.sheet) * (1 - W_THRESHOLD / 2) * ctx.target.maxHealth, onHit: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'qReturn',
@@ -174,6 +193,12 @@ export const ekko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qOut(rank, ctx.sheet) + (ctx.opt<boolean>('qReturn') ? qBack(rank, ctx.sheet) : 0) }),
+        hits: (_rank, ctx) => (ctx.opt<boolean>('qReturn') ? 2 : 1),
+        aoe: true,
+        cc: 1,
+      },
       cast(sim, rank) {
         const back = sim.opt<boolean>(ID, 'qReturn');
         sim.schedule(Q_CAST, () => {
@@ -202,6 +227,13 @@ export const ekko: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        cc: 1,
+        immobilize: 1,
+        restore: (_rank, ctx) => (ctx.opt<boolean>('wStun') ? [{ type: 'shield', amount: wShieldOf(ctx), inEhp: ctx.opt<boolean>('wShield') }] : []),
+      },
       cast(sim) {
         if (!sim.opt<boolean>(ID, 'wStun')) return;
         sim.schedule(W_STUN_AT, () => {
@@ -226,6 +258,12 @@ export const ekko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        dash: 1,
+        resets: 1,
+        cycleExtra: (_rank, ctx) => E_DASH + 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const castAt = sim.t;
@@ -255,6 +293,14 @@ export const ekko: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        dash: 1,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: ([100, 150, 200][rank - 1] + 0.6 * ctx.sheet.total.ap) * (1 + 0.03 * (100 - ctx.setting<number>('selfHealthPct'))) },
+        ],
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => sim.dash());
         sim.schedule(R_CAST + R_DASH, () => {

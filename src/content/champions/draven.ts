@@ -2,7 +2,8 @@
  * Draven — numbers from CommunityDragon game data (reference/kits/Draven.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Draven/*).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -77,10 +78,33 @@ function executeCheck(sim: SimApi) {
   if (hp > 0 && hp <= threshold) sim.deal(hit(ID, 'R', 'R · Execute', 'true', hp));
 }
 
+/**
+ * Spinning Axe attacks. Caught axes come back 1.4 s after each hit: with two axes juggled, up to
+ * 2 / 1.4 axe attacks a second. Not caught: one axe attack per cast.
+ */
+function axeAttacks(ctx: AnalyticContext, w: AnalyticWindow) {
+  const casts = w.castsBySlot.Q ?? 0;
+  if (!(casts > 0) || !(w.autos > 0)) return 0;
+  if (!ctx.opt<boolean>('catchAxes')) return Math.min(w.autos, casts);
+  const axes = Math.min(Q_MAX_AXES, w.fresh ? casts : Q_MAX_AXES);
+  return Math.min(w.autos, (axes / Q_AXE_RETURN) * w.duration);
+}
+/** Blood Rush: caught axes reset it, so it stays up while juggling. */
+const rushUp = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.opt<boolean>('catchAxes') && (w.castsBySlot.Q ?? 0) > 0 && w.used.has('W') ? 1 : uptime(w.castsBySlot.W ?? 0, w, W_DURATION);
+const rPasses = (ctx: AnalyticContext) => (ctx.opt<boolean>('rReturn') ? 2 : 1);
+
 const effect: Effect = {
   id: ID,
   name: 'Draven',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Q · Spinning Axe', physical: axeAttacks(ctx, w) * qBonus(Math.max(1, ctx.rank('Q')), ctx.sheet) * critFactor(ctx.sheet), basic: true }],
+    stats: (ctx, w) => {
+      const up = ctx.rank('W') > 0 ? rushUp(ctx, w) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, ctx.rank('W')) * up, kind: 'buff', source: 'Blood Rush' }] : [];
+    },
+  },
   options: [
     {
       id: 'catchAxes',
@@ -152,6 +176,7 @@ export const draven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         readyAxe(sim);
         const s = sim.state(axes);
@@ -176,6 +201,7 @@ export const draven: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Blood Rush' }], W_DURATION);
       },
@@ -193,6 +219,7 @@ export const draven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), aoe: true, cc: 2, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -216,6 +243,17 @@ export const draven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const thr = Math.max(0, ctx.opt<number>('adoration')) / ctx.target.maxHealth;
+          const execute = ctx.targetHpEnd <= thr ? ctx.targetHpEnd * ctx.target.maxHealth : 0;
+          return [
+            { source: 'R · Whirling Death', physical: rPasses(ctx) * rDamage(rank, ctx.sheet), aoe: true },
+            { source: 'R · Execute', true: execute },
+          ];
+        },
+        hits: (_rank, ctx) => rPasses(ctx),
+      },
       cast(sim, rank) {
         const pass = () => {
           if (!sim.target.targetable) return;

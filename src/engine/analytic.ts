@@ -70,12 +70,13 @@ export function rampStacks(w: AnalyticWindow, start: number, max: number) {
 /**
  * Seconds an effect lasting `lasts` is up when `events` refresh it over the window: in steady
  * state, refreshes at random times (1 − e^(−rate × lasts) of the time); from a fresh start, from
- * the first event, until `lasts` after the last (capped at the window plus its tail).
+ * the first event until `lasts` after the last, events spread over the window.
  */
 export function covered(events: number, w: AnalyticWindow, lasts: number) {
   if (!(events > 0)) return 0;
   if (!w.fresh) return w.duration * (1 - Math.exp((-events / w.duration) * lasts));
-  return Math.min(w.duration + lasts, events * lasts);
+  // Events spread over the window overlap: from the first to the last, plus the duration.
+  return Math.min(events * lasts, (w.duration * Math.max(0, events - 1)) / Math.max(1, events) + lasts);
 }
 
 /**

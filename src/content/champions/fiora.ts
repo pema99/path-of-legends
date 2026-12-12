@@ -2,7 +2,8 @@
  * Fiora — numbers from CommunityDragon game data (reference/kits/Fiora.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -88,10 +89,55 @@ function vital(sim: SimApi): DamageInstance | undefined {
   return hit(ID, 'P', 'Passive · Vital', 'true', raw, ['proc']);
 }
 
+const vitalHits = (w: AnalyticWindow) => w.autos + (w.castsBySlot.Q ?? 0);
+const rVitalsOf = (ctx: AnalyticContext) => Math.max(0, Math.min(R_VITALS, Math.round(ctx.opt<number>('rVitals'))));
+/** Vitals struck: the passive's (one per gap) and Grand Challenge's (up to 4 per cast). */
+function vitals(ctx: AnalyticContext, w: AnalyticWindow) {
+  const hits = vitalHits(w);
+  let r = ctx.rank('R') > 0 ? Math.min(hits, (w.castsBySlot.R ?? 0) * rVitalsOf(ctx)) : 0;
+  // A combo: hits from 0.5 s after the challenge, for 8 s.
+  const rAt = w.castTimes?.R?.[0];
+  if (w.fresh && rAt !== undefined) {
+    const inWindow = (t: number) => t >= rAt + R_REVEAL && t <= rAt + R_DURATION;
+    const n = (w.autoTimes ?? []).filter(inWindow).length + (w.castTimes?.Q ?? []).filter((t) => inWindow(t + Q_DASH)).length;
+    r = Math.min(n, rVitalsOf(ctx));
+  }
+  const gap = Math.max(VITAL_MIN_GAP, ctx.opt<number>('vitalGap'));
+  const passive = ctx.opt<boolean>('vitals') ? procs(Math.max(0, hits - r), w, gap) : 0;
+  return { passive, r, zones: r >= rVitalsOf(ctx) * (w.castsBySlot.R ?? 0) && rVitalsOf(ctx) > 0 ? (w.castsBySlot.R ?? 0) : 0 };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Fiora',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const v = vitals(ctx, w);
+      const raw = vitalPct(ctx.sheet) * ctx.target.maxHealth;
+      return [
+        { source: 'Passive · Vital', true: v.passive * raw },
+        { source: 'R · Grand Challenge Vital', true: v.r * raw },
+      ];
+    },
+    restore: (ctx, w) => {
+      const v = vitals(ctx, w);
+      const zone = v.zones * ([80, 105, 130][Math.max(0, ctx.rank('R') - 1)] + 0.7 * bonus(ctx.sheet, 'ad')) * 5;
+      return [
+        { type: 'heal', source: "P · Duelist's Dance", amount: (v.passive + v.r) * byLevel(35, 100, ctx.level) },
+        { type: 'heal', source: 'R · Grand Challenge', amount: zone },
+        { type: 'heal', source: 'R · Grand Challenge', amount: zone, ally: true },
+      ];
+    },
+    stats: (ctx, w) => {
+      const up = ctx.rank('E') > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(E_AS, ctx.rank('E')) * up, kind: 'buff', source: 'Bladework' }] : [];
+    },
+    // Bladework's attacks are two of the attacks.
+    adjust: (_ctx, w) => {
+      w.autos = Math.max(0, w.autos - 2 * (w.castsBySlot.E ?? 0));
+    },
+  },
   options: [
     {
       id: 'vitals',
@@ -178,6 +224,13 @@ export const fiora: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        attacks: 1,
+        dash: 1,
+        // Hitting refunds half the cooldown.
+        period: (_rank, _ctx, cd) => cd * (1 - Q_REFUND) + Q_DASH,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -201,6 +254,7 @@ export const fiora: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_LOCK,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), cc: 1, cycleExtra: () => W_POISE },
       cast(sim, rank) {
         sim.schedule(W_POISE, () => {
           sim.restartCooldown('W'); // cooldown starts after the stab (post-effect)
@@ -223,6 +277,17 @@ export const fiora: ChampionKit = {
       targetsEnemy: false, // empowers the next two attacks; their damage is the basic attack's
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // Two empowered attacks: the first can't crit, the second always does.
+        damage: (rank, ctx) => [
+          { source: 'E · Bladework (1st)', physical: ctx.sheet.total.ad, basic: true, onHit: true },
+          { source: 'E · Bladework (2nd, crit)', physical: ctx.sheet.total.ad * eCrit(rank, ctx.sheet), basic: true, onHit: true },
+        ],
+        hits: 0,
+        resets: 1,
+        cc: 1,
+        cycleExtra: (_rank, ctx) => 2 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         s.eLeft = 2;
@@ -253,6 +318,7 @@ export const fiora: ChampionKit = {
       targetsEnemy: false, // its damage is the Vitals struck by later attacks and Lunges
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         const s = sim.state(st);
         s.rLeft = Math.max(0, Math.min(R_VITALS, Math.round(sim.opt<number>(ID, 'rVitals'))));

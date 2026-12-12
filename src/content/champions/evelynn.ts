@@ -2,7 +2,8 @@
  * Evelynn — numbers from CommunityDragon game data (reference/kits/Evelynn.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -94,10 +95,17 @@ function abilityHit(sim: SimApi, inst: DamageInstance) {
   if (m) sim.deal(m);
 }
 
+const spikesOf = (ctx: AnalyticContext) => Math.max(0, Math.min(Q_SPIKES, Math.round(ctx.opt<number>('spikes'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Evelynn',
   kind: 'kit',
+  analytic: {
+    // Allure, empowered: magic resistance shred for 4 s.
+    shred: (ctx, type, w) =>
+      type === 'magic' && ctx.rank('W') > 0 ? { pct: rankValue(W_SHRED, ctx.rank('W')) * uptime(w.castsBySlot.W ?? 0, w, W_SHRED_DURATION) } : undefined,
+  },
   options: [
     {
       id: 'allureEmpowered',
@@ -171,6 +179,16 @@ export const evelynn: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        // The dart and its spikes (each recast), then 3 marks spent by the next hits.
+        damage: (rank, ctx) => [
+          { source: 'Q · Hate Spike', magic: (1 + spikesOf(ctx)) * spike(rank, ctx.sheet) },
+          { source: 'Q · Hate Spike mark', magic: Q_MARKS * markBonus(rank, ctx.sheet) },
+        ],
+        hits: (_rank, ctx) => 1 + spikesOf(ctx),
+        presses: 1 + Q_SPIKES,
+        lockout: (_rank, ctx) => Q_CAST * (1 + spikesOf(ctx)),
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -213,6 +231,7 @@ export const evelynn: ChampionKit = {
       targetsEnemy: false, // deals no damage itself; the shred applies to the hit that consumes it
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 },
       cast(sim) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -238,6 +257,16 @@ export const evelynn: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        // Only the first Whiplash of a fight can be empowered (Demon Shade).
+        damage: (rank, ctx, w) => {
+          const empowered = ctx.opt<boolean>('demonShade') && w.fresh ? 1 / Math.max(1, w.castsBySlot.E ?? 1) : 0;
+          return {
+            magic: empowered * eDamage(rank, ctx.sheet, ctx.target.maxHealth, true) + (1 - empowered) * eDamage(rank, ctx.sheet, ctx.target.maxHealth, false),
+          };
+        },
+        attacks: 1,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const empowered = s.eEmpowered;
@@ -267,6 +296,15 @@ export const evelynn: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_BLINK,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const t = w.castTimes?.R;
+          const below = t?.length ? (ctx.targetHpAt(t[0] + R_CAST) < R_EXECUTE ? 1 : 0) : ctx.targetBelow(R_EXECUTE);
+          return { magic: rDamage(rank, ctx.sheet) * (1 + (R_EXECUTE_MULT - 1) * below) };
+        },
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

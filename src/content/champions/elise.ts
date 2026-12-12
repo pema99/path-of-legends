@@ -11,7 +11,8 @@
  * summons the stored ones (at full health), which attack the target until killed (an option)
  * or stored again when Elise turns Human.
  */
-import { simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { formIcon, heal, hit, kitIcon } from './shared';
 
@@ -117,10 +118,63 @@ function unsummon(sim: SimApi, st: EliseState) {
   st.spiderGen++;
 }
 
+/**
+ * Elise in closed form: switching forms (R in use) she casts both forms' spells, each at its own
+ * cooldown, so a use of Q/W/E is one human and one spider cast; she spends about three quarters
+ * of the fight in Spider Form (its spells are quicker to chain). Without switching she stays in
+ * her starting form.
+ */
+const spiderShare = (ctx: AnalyticContext, w: AnalyticWindow) =>
+  ctx.rank('R') > 0 && w.used.has('R') ? 0.75 : ctx.opt<string>('startForm') === 'spider' ? 1 : 0;
+const both = (ctx: AnalyticContext, w: AnalyticWindow) => spiderShare(ctx, w) > 0 && spiderShare(ctx, w) < 1;
+/**
+ * Spiderling attacks (each hit: all of them). They come out in Spider Form: one stored per human
+ * spell hit, up to the cap (returning to storage on the way back, so a rotation keeps the cap).
+ * A combo: those stored before turning into a spider, attacking for their lifetime.
+ */
+function spiderlings(ctx: AnalyticContext, w: AnalyticWindow) {
+  const r = Math.max(1, ctx.rank('R'));
+  const share = spiderShare(ctx, w);
+  if (share <= 0) return 0;
+  const cap = rankValue(SPIDERLING_CAP, r);
+  const start = Math.round(ctx.opt<number>('spiderlingsStart'));
+  let n = cap;
+  if (w.fresh) {
+    const rAt = w.castTimes?.R?.[0] ?? 0;
+    const human = (['Q', 'W', 'E'] as const).reduce((a, k) => a + (w.castTimes?.[k] ?? []).filter((t) => t < rAt).length, 0);
+    n = share >= 1 ? start : Math.min(cap, start + human);
+  }
+  const wr = ctx.rank('W');
+  const life = Math.max(0, ctx.opt<number>('spiderlingLifetime'));
+  const time = w.fresh ? life : w.duration * share;
+  // Skittering Frenzy speeds them up too (3 s per spider W).
+  const frenzy = wr > 0 && time > 0 ? Math.min(1, (SW_DURATION * (w.castsBySlot.W ?? 0) * (w.fresh ? 0.5 : share)) / time) : 0;
+  const as = SPIDERLING_AS * (1 + ((wr > 0 ? rankValue(SW_PASSIVE_AS, wr) : 0) + frenzy * (wr > 0 ? rankValue(SW_ACTIVE_AS, wr) : 0)) / 100);
+  return Math.max(0, n) * as * time;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Elise',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const r = Math.max(1, ctx.rank('R'));
+      const share = spiderShare(ctx, w);
+      const rappel = ctx.rank('E') > 0 ? rankValue(SE_AMP, ctx.rank('E')) * uptime(w.castsBySlot.E ?? 0, w, SE_AMP_DURATION) * (both(ctx, w) ? 0.5 : 1) : 0;
+      return [
+        { source: 'R · Spider Form attack', magic: w.autos * share * spiderOnHit(r, ctx.sheet) * (1 + rappel), onHit: true },
+        // Each spiderling hit is all of them attacking together.
+        { source: 'R · Spiderlings', magic: spiderlings(ctx, w) * spiderlingHit(r, ctx.sheet), aoe: true },
+      ];
+    },
+    restore: (ctx, w) => [{ type: 'heal', source: 'R · Spider Form', amount: w.autos * spiderShare(ctx, w) * ([6, 8, 10, 12][Math.max(0, ctx.rank('R') - 1)] + 0.08 * ctx.sheet.total.ap) }],
+    stats: (ctx, w) => {
+      const wr = ctx.rank('W');
+      const up = wr > 0 && spiderShare(ctx, w) > 0 ? uptime(w.castsBySlot.W ?? 0, w, SW_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(SW_ACTIVE_AS, wr) * up, kind: 'buff', source: 'Skittering Frenzy' }] : [];
+    },
+  },
   options: [
     {
       id: 'startForm',
@@ -391,3 +445,25 @@ export const elise: ChampionKit = {
     },
   },
 };
+
+// Closed forms (Analytical): each use is one cast per form while switching.
+elise.abilities.Q.analytic = {
+  damage: (rank, ctx, w) => {
+    const share = spiderShare(ctx, w);
+    const k = both(ctx, w) ? 1 : 0;
+    return [
+      { source: 'Q · Neurotoxin', magic: (share < 1 ? 1 : 0) * neurotoxinDamage(rank, ctx.sheet, ctx.targetHp * ctx.target.maxHealth) },
+      { source: 'Q · Venomous Bite', magic: (share >= 1 || k ? 1 : 0) * biteDamage(rank, ctx.sheet, (1 - ctx.targetHp) * ctx.target.maxHealth) },
+    ];
+  },
+  hits: 2,
+  // Switching forms, a combo presses it once per form.
+  presses: 2,
+};
+elise.abilities.W.analytic = {
+  damage: (rank, ctx, w) => ({ magic: spiderShare(ctx, w) < 1 ? hwDamage(rank, ctx.sheet) : 0 }),
+  aoe: true,
+  presses: 2,
+};
+elise.abilities.E.analytic = { damage: () => ({}), hits: 0, cc: 1, immobilize: 1 };
+elise.abilities.R.analytic = { damage: () => ({}), hits: 0 };

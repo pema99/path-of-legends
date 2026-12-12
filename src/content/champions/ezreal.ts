@@ -2,7 +2,8 @@
  * Ezreal — numbers from CommunityDragon game data (reference/kits/Ezreal.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type AbilitySlot, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf } from '../../engine/analytic';
+import { bonus, simState, type AbilitySlot, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -72,10 +73,22 @@ function abilityHit(sim: SimApi, inst: DamageInstance) {
   addStack(sim);
 }
 
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Mystic Shot's time between casts: its cooldown less its own 1.5 s refund. */
+const qPeriod = (ctx: AnalyticContext) => Math.max(Q_CAST, haste(ctx, rankValue(Q_CD, Math.max(1, ctx.rank('Q')))) - Q_REFUND);
+
 const effect: Effect = {
   id: ID,
   name: 'Ezreal',
   kind: 'kit',
+  analytic: {
+    stats: (_ctx, w) => {
+      const n = stacksOf(w.abilityHits, w, P_DURATION, P_MAX);
+      return n > 0 ? [{ stat: 'attackSpeed', op: 'add', value: P_AS * n, kind: 'buff', source: 'Rising Spell Force' }] : [];
+    },
+    // Every Mystic Shot hit takes 1.5 s off the other cooldowns.
+    cooldownRate: (ctx, slot) => (slot === 'Q' || ctx.rank('Q') <= 0 ? 1 : 1 + Q_REFUND / qPeriod(ctx)),
+  },
   notes: ['Projectile travel time is ignored: every skillshot lands at the end of its cast.'],
   hooks: {
     onAttack(sim, h) {
@@ -110,6 +123,7 @@ export const ezreal: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), attacks: 1, period: (_rank, ctx) => qPeriod(ctx) },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -137,6 +151,7 @@ export const ezreal: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }) },
       cast(sim) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -158,6 +173,7 @@ export const ezreal: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           sim.dash();
@@ -179,6 +195,7 @@ export const ezreal: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

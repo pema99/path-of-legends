@@ -2,7 +2,7 @@
  * Fiddlesticks — numbers from CommunityDragon game data (reference/kits/Fiddlesticks.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -66,10 +66,20 @@ function abilityHit(sim: SimApi, inst: DamageInstance) {
   }
 }
 
+const rTicksOf = (ctx: AnalyticContext) => Math.round(Math.max(0, Math.min(R_DURATION, ctx.opt<number>('rSeconds'))) / R_TICK);
+/** A combo opening unseen fears with its first hit, so a Terrify after it lands on a feared target. */
+const qDoubled = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (!w.fresh || !ctx.opt<boolean>('unseen') || !w.castTimes?.Q?.length) return 0;
+  const q = w.castTimes.Q[0];
+  return (['W', 'E', 'R'] as const).some((k) => (w.castTimes?.[k] ?? []).some((t) => t < q)) ? 1 : 0;
+};
+const wMissing = (rank: number, ctx: AnalyticContext) => rankValue(W_MISSING, rank) * Math.max(0, 1 - ctx.targetHpEnd) * ctx.target.maxHealth;
+
 const effect: Effect = {
   id: ID,
   name: 'Fiddlesticks',
   kind: 'kit',
+  analytic: {},
   options: [
     {
       id: 'unseen',
@@ -122,6 +132,11 @@ export const fiddlesticks: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: qDamage(rank, ctx.sheet, ctx.targetHp * ctx.target.maxHealth, false) * (1 + qDoubled(ctx, w)) }),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -151,6 +166,17 @@ export const fiddlesticks: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: W_TICKS * wTick(rank, ctx.sheet) + wMissing(rank, ctx) }),
+        hits: W_TICKS,
+        aoe: true,
+        lockout: () => W_CAST + W_TICKS * W_TICK,
+        // Completing the drain refunds 60% of the remaining cooldown.
+        period: (_rank, _ctx, cd) => W_CAST + W_TICKS * W_TICK + (1 - W_REFUND) * Math.max(0, cd - W_CAST - W_TICKS * W_TICK),
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: [0.25, 0.325, 0.4, 0.475, 0.55][rank - 1] * (W_TICKS * wTick(rank, ctx.sheet) + wMissing(rank, ctx)) * ctx.mult('magic') },
+        ],
+      },
       cast(sim, rank) {
         sim.blockAttacks(W_CAST + W_TICKS * W_TICK);
         for (let i = 1; i <= W_TICKS; i++)
@@ -178,6 +204,7 @@ export const fiddlesticks: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -199,6 +226,12 @@ export const fiddlesticks: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CHANNEL,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rTicksOf(ctx) * rTick(rank, ctx.sheet) }),
+        hits: (_rank, ctx) => rTicksOf(ctx),
+        aoe: true,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CHANNEL, () => sim.dash());
         const seconds = Math.max(0, Math.min(R_DURATION, sim.opt<number>(ID, 'rSeconds')));
