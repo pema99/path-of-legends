@@ -91,29 +91,6 @@ const bladeOf = (ctx: AnalyticContext, w: AnalyticWindow, slot: AbilitySlot, del
   const ts = w.castTimes?.[slot];
   return ts?.length ? ts.reduce((a, t) => a + bladeAt(ctx, t + delay), 0) / ts.length : bladeAt(ctx);
 };
-/**
- * Share of Inferno Trigger casts with 6 Style (a hit unlike the previous one adds 1). In a
- * rotation, every cast between attacks adds 2 (it and the next attack), so it waits for that.
- */
-function rReady(ctx: AnalyticContext, w: AnalyticWindow) {
-  if (!w.castTimes) return 1;
-  const ev: { t: number; s: string }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' }));
-  for (const s of ['Q', 'W', 'E', 'R'] as const) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
-  ev.sort((a, b) => a.t - b.t);
-  let stacks = Math.max(0, Math.min(STYLE_MAX, Math.round(ctx.opt<number>('startStyle'))));
-  let last = '';
-  let ok = 0;
-  for (const e of ev)
-    if (e.s === 'R') {
-      if (stacks >= STYLE_MAX) ok++;
-      stacks = 0;
-      last = '';
-    } else if (e.s !== last) {
-      stacks = Math.min(STYLE_MAX, stacks + 1);
-      last = e.s;
-    }
-  return ok / Math.max(1, w.castTimes.R?.length ?? 0);
-}
 const meleeOf = (ctx: AnalyticContext) => ctx.opt<boolean>('melee');
 
 const effect: Effect = {
@@ -320,7 +297,7 @@ export const samira: ChampionKit = {
       cooldown: () => R_CD,
       lockout: () => 0,
       analytic: {
-        damage: (rank, ctx, w) => ({ physical: rReady(ctx, w) * R_SHOTS * rShot(rank, ctx.sheet) * critFactor(ctx.sheet) }),
+        damage: (rank, ctx) => ({ physical: R_SHOTS * rShot(rank, ctx.sheet) * critFactor(ctx.sheet) }),
         aoe: true,
         hits: R_SHOTS,
         lockout: () => R_DURATION,

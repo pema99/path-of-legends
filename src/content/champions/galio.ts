@@ -298,8 +298,8 @@ export const galio: ChampionKit = {
         restore: (_rank, ctx) =>
           ctx.rank('W') > 0
             ? [
-                { type: 'shield', amount: wShieldOf(ctx), inEhp: ctx.opt<boolean>('wShield') },
-                { type: 'shield', amount: wShieldOf(ctx), ally: true },
+                { type: 'shield', source: "R · Hero's Entrance", amount: wShieldOf(ctx), inEhp: ctx.opt<boolean>('wShield') },
+                { type: 'shield', source: "R · Hero's Entrance", amount: wShieldOf(ctx), ally: true },
               ]
             : [],
       },

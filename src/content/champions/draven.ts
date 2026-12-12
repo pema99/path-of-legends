@@ -2,7 +2,7 @@
  * Draven — numbers from CommunityDragon game data (reference/kits/Draven.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Draven/*).
  */
-import { critFactor, uptime } from '../../engine/analytic';
+import { critFactor, unfollowed, uptime } from '../../engine/analytic';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
@@ -176,7 +176,11 @@ export const draven: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
-      analytic: { damage: () => ({}), hits: 0 },
+      analytic: {
+        // Its attacks are the passive's; with none after it, the bonus counts once.
+        damage: (rank, ctx, w) => [{ source: 'Q · Spinning Axe', physical: unfollowed(w, 'Q') * qBonus(rank, ctx.sheet) * critFactor(ctx.sheet), basic: true }],
+        hits: 0,
+      },
       cast(sim, rank) {
         readyAxe(sim);
         const s = sim.state(axes);

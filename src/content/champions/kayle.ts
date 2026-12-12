@@ -6,7 +6,7 @@
  * 525 range), 11 Aflame (fire waves while Exalted), 16 Transcendent (625 range, permanently
  * Exalted). Current game data has no true-damage step at 16.
  */
-import { critFactor, stacksOf, uptime } from '../../engine/analytic';
+import { critFactor, stacksOf, unfollowed, uptime } from '../../engine/analytic';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
@@ -219,7 +219,11 @@ export const kayle: ChampionKit = {
       lockout: () => 0,
       analytic: {
         // The empowered attack's execute: a share of missing health.
-        damage: (rank, ctx) => ({ magic: eExecuteRatio(rank, ctx.sheet) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth }),
+        // With no attack after it, its on-hit still counts once.
+        damage: (rank, ctx, w) => [
+          { source: 'E · Starfire Spellblade', magic: eExecuteRatio(rank, ctx.sheet) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth },
+          { source: 'E · Passive on-hit', magic: unfollowed(w, 'E') * ePassiveDamage(rank, ctx.sheet), onHit: true },
+        ],
         resets: 1,
         cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
       },

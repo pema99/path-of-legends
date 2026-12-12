@@ -79,6 +79,8 @@ describe.each(Object.keys(kits))('%s kit', (key) => {
       const input = setup(key, 18, BUILD);
       // Recast abilities: one use is both presses.
       input.scenario.combo = kit.abilities[slot].recast ? [slot, slot] : [slot];
+      // Bushwhack's trap only deals damage when it is set to hit.
+      if (key === 'Nidalee') input.options = { 'kit:Nidalee': { trapHits: true } };
       // Analytical mode runs it ignoring cast conditions (stacks, forms...).
       const r = evaluate(input, { combo: true, mode: 'expr' }).combo!;
       const own = r.breakdown.filter((b) => b.slot === slot).reduce((a, b) => a + b.total, 0);

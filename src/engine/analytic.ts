@@ -176,6 +176,9 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     castTimes = {};
     autoTimes = [];
     const pressed: Partial<Record<AbilitySlot, number>> = {};
+    // An attack starts when the attack timer allows; the next action follows its windup.
+    const windup = (cfg.windupFraction ?? 0.25) / aps;
+    let attackReady = 0;
     for (const a of actions) {
       if (a !== 'AA' && !isItemAction(a) && cfg.ranks[a] > 0) {
         const ab = cfg.kit.abilities[a];
@@ -192,8 +195,10 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       }
       if (a === 'AA') {
         attacks++;
-        autoTimes.push(duration);
-        duration += 1 / aps;
+        const start = Math.max(duration, attackReady);
+        autoTimes.push(start);
+        attackReady = start + 1 / aps;
+        duration = start + windup;
       } else if (isItemAction(a)) {
         const act = actives.get(a);
         if (!act) continue;
@@ -206,6 +211,7 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         castsBySlot[a] = (castsBySlot[a] ?? 0) + 1 / per;
         (castTimes[a] ??= []).push(duration);
         duration += lockout(a) / per;
+        if (ab.analytic?.resets) attackReady = Math.min(attackReady, duration);
       }
     }
   }
@@ -361,7 +367,8 @@ function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: Actio
     parts(d, source, effectId, slot, n, flags) {
       if (!Array.isArray(d)) return rows.add(source, effectId, slot, scale(d, n), n, flags);
       for (const p of d)
-        rows.add(p.source ?? source, effectId, slot, scale(p, n), n, {
+        // A kit passive's row labelled for an ability ("Q · …") belongs to that ability.
+        rows.add(p.source ?? source, effectId, slot === 'P' ? (/^([QWER]) · /.exec(p.source ?? '')?.[1] ?? slot) : slot, scale(p, n), n, {
           onHit: p.onHit ?? flags.onHit,
           aoe: p.aoe ?? flags.aoe,
           basic: p.basic ?? flags.basic,
@@ -522,6 +529,17 @@ function cooldown(cfg: SimConfig, ctx: AnalyticContext, slot: AbilitySlot) {
 }
 
 export type { Effect };
+
+/**
+ * In a combo, the share of a slot's casts that no attack follows (before its next cast): the
+ * simulation still counts an empowered attack that never comes, once. None in a rotation.
+ */
+export function unfollowed(w: AnalyticWindow, slot: AbilitySlot) {
+  const ts = w.castTimes?.[slot];
+  if (!ts?.length) return 0;
+  const autos = w.autoTimes ?? [];
+  return ts.filter((t, i) => !autos.some((a) => a >= t && a < (ts[i + 1] ?? Infinity))).length / ts.length;
+}
 
 /** Share of the window an effect lasting `lasts` after each of `events` is up (0–1). */
 export function uptime(events: number, w: AnalyticWindow, lasts: number) {

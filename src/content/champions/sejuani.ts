@@ -88,55 +88,24 @@ function stun(sim: SimApi, duration: number) {
   sim.target.setStacks(FROZEN, 1, duration);
 }
 
-/**
- * Frost along a combo: attacks and each Winter's Wrath swing add 1 (up to 4, 5 s); Permafrost
- * needs 4 and consumes them, as does Glacial Prison; consuming locks Frost for 8 s. Returns the
- * share of Permafrost casts with 4 Frost and the shatters (stuns followed by a hit).
- */
-function frost(w: AnalyticWindow) {
-  if (!w.castTimes) return { e: 1, shatters: (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0) };
+/** Shatters: Permafrost and Glacial Prison stun, and the next hit (in a combo, if any) shatters. */
+function shatters(w: AnalyticWindow) {
+  if (!w.castTimes) return (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
   // Ties: earlier casts land first.
-  const ev: { t: number; s: string }[] = [];
-  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_CAST + R_TRAVEL, s: 'R' });
-  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_DASH, s: 'Q' });
-  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_CAST, s: 'E' });
-  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_FIRST, s: 'W' }, { t: t + W_CAST, s: 'W' });
-  for (const t of w.autoTimes ?? []) ev.push({ t, s: 'AA' });
+  const ev: { t: number; stun: boolean }[] = [];
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_CAST + R_TRAVEL, stun: true });
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_DASH, stun: false });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_CAST, stun: true });
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_FIRST, stun: false });
+  for (const t of w.autoTimes ?? []) ev.push({ t, stun: false });
   ev.sort((a, b) => a.t - b.t);
-  let stacks = 0;
-  let until = -1;
-  let lock = -1;
   let frozen = false;
-  let ok = 0;
-  let shatters = 0;
-  const consume = (t: number) => {
-    if (stacks > 0 && t <= until) lock = t + FROST_LOCK_DURATION;
-    stacks = 0;
-  };
+  let n = 0;
   for (const e of ev) {
-    if (e.t > until) stacks = 0;
-    if (frozen && e.s !== 'E') {
-      shatters++;
-      frozen = false;
-    }
-    if (e.s === 'AA' || e.s === 'W') {
-      if (e.t >= lock && !frozen) {
-        stacks = Math.min(FROST_MAX, stacks + 1);
-        until = e.t + FROST_DURATION;
-      }
-    } else if (e.s === 'E') {
-      if (stacks >= FROST_MAX) {
-        if (frozen) shatters++;
-        ok++;
-        consume(e.t);
-        frozen = true;
-      }
-    } else if (e.s === 'R') {
-      consume(e.t);
-      frozen = true;
-    }
+    if (frozen) n++;
+    frozen = e.stun;
   }
-  return { e: ok / Math.max(1, w.castTimes.E?.length ?? 0), shatters };
+  return n;
 }
 
 const effect: Effect = {
@@ -144,7 +113,7 @@ const effect: Effect = {
   name: 'Sejuani',
   kind: 'kit',
   analytic: {
-    damage: (ctx, w) => [{ source: 'P · Fury of the North', magic: frost(w).shatters * P_SHATTER * ctx.target.maxHealth }],
+    damage: (ctx, w) => [{ source: 'P · Fury of the North', magic: shatters(w) * P_SHATTER * ctx.target.maxHealth }],
   },
   options: [
     {
@@ -264,7 +233,7 @@ export const sejuani: ChampionKit = {
       cooldown: () => E_CD,
       lockout: () => E_CAST,
       analytic: {
-        damage: (rank, ctx, w) => ({ magic: frost(w).e * eDamage(rank, ctx.sheet) }),
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
         cc: 1,
         immobilize: 1,
         resets: 1,
