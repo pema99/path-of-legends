@@ -267,7 +267,7 @@ export const kayn: ChampionKit = {
         dash: 2,
         cycleExtra: () => R_TOTAL,
         restore: (_rank, ctx) =>
-          formOf(ctx) === 'darkin' ? [{ type: 'heal', amount: R_DARKIN_HEAL * rDarkinPct(ctx.sheet) * ctx.target.maxHealth * ctx.mult('physical') }] : [],
+          formOf(ctx) === 'darkin' ? [{ type: 'heal', amount: R_DARKIN_HEAL * rDarkinPct(ctx.sheet) * ctx.target.maxHealth }] : [],
       },
       canCast: (sim) => sim.t - sim.state(kaynState).lastHitAt <= R_MARK,
       cast(sim, rank) {

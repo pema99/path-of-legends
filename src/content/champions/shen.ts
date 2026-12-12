@@ -2,7 +2,7 @@
  * Shen — numbers from CommunityDragon game data (reference/kits/Shen.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Shen/*).
  */
-import { procs, uptime } from '../../engine/analytic';
+import { castProcs, uptime } from '../../engine/analytic';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
@@ -66,7 +66,7 @@ const effect: Effect = {
   name: 'Shen',
   kind: 'kit',
   analytic: {
-    restore: (ctx, w) => [{ type: 'shield', source: 'P · Ki Barrier', amount: procs(w.casts, w, 11, true) * kiBarrier(ctx.sheet), inEhp: ctx.opt<boolean>('kiBarrier') }],
+    restore: (ctx, w) => [{ type: 'shield', source: 'P · Ki Barrier', amount: castProcs(w, 11, true) * kiBarrier(ctx.sheet), inEhp: ctx.opt<boolean>('kiBarrier') }],
     stats: (ctx, w) => {
       if (ctx.rank('Q') <= 0 || !ctx.opt<boolean>('qHitsChampion')) return [];
       const n = w.castsBySlot.Q ?? 0;

@@ -199,8 +199,13 @@ const effect: Effect = {
   name: 'Gnar',
   kind: 'kit',
   analytic: {
-    // Mega Gnar is melee.
-    meleeShare: (ctx, w) => megaShare(ctx, w),
+    // Mega Gnar is melee. A combo starting at full Rage: the attacks after the first ability (it transforms).
+    meleeShare: (ctx, w) => {
+      if (!w.fresh || !w.castTimes || ctx.opt<string>('startForm') !== 'rage') return megaShare(ctx, w);
+      const first = Math.min(...Object.values(w.castTimes).flatMap((ts) => ts ?? []));
+      const hits = w.autoTimes ?? [];
+      return hits.length ? hits.filter((t) => t >= first).length / hits.length : 1;
+    },
     damage: (ctx, w) => (ctx.rank('W') > 0 ? [{ source: 'W · Hyper', magic: hyperProcs(ctx, w) * hyperDamage(ctx.rank('W'), ctx.sheet, ctx.target.maxHealth) }] : {}),
     // Mega Gnar's stats for its share of the time.
     stats: (ctx, w) => {

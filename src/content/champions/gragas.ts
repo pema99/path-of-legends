@@ -2,7 +2,7 @@
  * Gragas — numbers from CommunityDragon game data (reference/kits/Gragas.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { procs } from '../../engine/analytic';
+import { castProcs } from '../../engine/analytic';
 import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
@@ -64,7 +64,7 @@ const effect: Effect = {
   kind: 'kit',
   analytic: {
     // Happy Hour: a heal on casting, once per 12–6 s.
-    restore: (ctx, w) => [{ type: 'heal', source: 'P · Happy Hour', amount: procs(w.casts, w, happyHourCd(ctx.level)) * 0.055 * ctx.sheet.total.health }],
+    restore: (ctx, w) => [{ type: 'heal', source: 'P · Happy Hour', amount: castProcs(w, happyHourCd(ctx.level)) * 0.055 * ctx.sheet.total.health }],
   },
   options: [
     {

@@ -2,7 +2,7 @@
  * Akshan — numbers from CommunityDragon game data (reference/kits/Akshan.json, 16.24),
  * mechanics from the League Wiki (Akshan page, Template:Data_Akshan/*).
  */
-import { procs } from '../../engine/analytic';
+import { addStrikes, autoHits, procs } from '../../engine/analytic';
 import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
@@ -119,6 +119,27 @@ const dfProcs = (w: AnalyticWindow) => {
   const hits = 2 * w.autos + w.abilityHits;
   return w.fresh ? Math.floor(hits / 3) : hits / 3;
 };
+/**
+ * Dirty Fighting shields: in a combo, along its hits (attacks and second shots, ability shots,
+ * Avengerang's) with the cooldown from each; else spread procs.
+ */
+function dfShields(ctx: AnalyticContext, w: AnalyticWindow) {
+  const icd = DF_SHIELD_DURATION + atLevel(DF_LEVELS, DF_SHIELD_CD, ctx.level);
+  if (!w.castTimes || !w.attackTimes) return procs(dfProcs(w), w, icd);
+  const back = ctx.opt<boolean>('qReturn');
+  const hits = [
+    ...(w.attackHits ?? w.attackTimes),
+    ...(w.castTimes.Q ?? []).flatMap((t) => (back ? [t + Q_CAST + Q_OUT, t + Q_CAST + Q_OUT + Q_BACK] : [t + Q_CAST + Q_OUT])),
+  ].sort((a, b) => a - b);
+  let readyAt = -Infinity;
+  let n = 0;
+  for (let i = DF_MAX - 1; i < hits.length; i += DF_MAX)
+    if (hits[i] >= readyAt) {
+      n++;
+      readyAt = hits[i] + icd;
+    }
+  return n;
+}
 const eShots = (ctx: AnalyticContext) => Math.max(0, Math.round(ctx.opt<number>('eShots'))) + 1;
 /** Expected multiplier of a shot that crits for a share `mod` of the bonus crit damage. */
 const shotCrit = (sheet: StatSheet, mod: number) => 1 + mod * Math.min(1, sheet.total.critChance / 100) * (totalCritDamage(sheet) - 1);
@@ -133,11 +154,13 @@ const effect: Effect = {
       { source: 'P · Dirty Fighting', magic: dfProcs(w) * dfDamage(ctx.sheet) },
     ],
     restore: (ctx, w) => [
-      { type: 'shield', source: 'P · Dirty Fighting', amount: procs(dfProcs(w), w, DF_SHIELD_DURATION + atLevel(DF_LEVELS, DF_SHIELD_CD, ctx.level)) * dfShield(ctx.sheet), inEhp: ctx.opt<boolean>('dfShield') },
+      { type: 'shield', source: 'P · Dirty Fighting', amount: dfShields(ctx, w) * dfShield(ctx.sheet), inEhp: ctx.opt<boolean>('dfShield') },
     ],
-    // The second shot applies on-hit effects again.
-    adjust: (_ctx, w) => {
+    // The second shot applies on-hit effects again (in a combo, on the attack timeline).
+    adjust: (ctx, w) => {
       w.attacks += w.autos;
+      const d = secondShotDelay(ctx.sheet);
+      addStrikes(w, autoHits(w).map((h) => [h + d, 1, h + d]));
     },
   },
   options: [
@@ -275,9 +298,15 @@ export const akshan: ChampionKit = {
         attacks: (_rank, ctx) => eShots(ctx),
         onHitScale: E_ON_HIT,
         attackSpacing: E_SHOT_INTERVAL,
-        attackDelay: E_HOOK + E_SHOT_INTERVAL,
+        // From the recast, pressed as the hook lands (a combo's presses).
+        attackDelay: E_SHOT_INTERVAL,
         dash: 2,
         lockout: (_rank, ctx) => E_HOOK + (eShots(ctx) - 1) * E_SHOT_INTERVAL + E_JUMP,
+        // The swing blocks attacks; the recast waits for it to end, then jumps.
+        comboPresses: (_rank, ctx) => {
+          const swing = E_HOOK + (eShots(ctx) - 1) * E_SHOT_INTERVAL;
+          return [{ lockout: E_HOOK, block: swing }, { lockout: swing - E_HOOK + E_JUMP }];
+        },
       },
       cast(sim, rank) {
         const shots = Math.max(0, Math.round(sim.opt<number>(ID, 'eShots')));

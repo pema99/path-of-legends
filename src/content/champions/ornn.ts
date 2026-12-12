@@ -249,6 +249,8 @@ export const ornn: ChampionKit = {
         immobilize: 1,
         dash: 1,
         lockout: () => R_CAST + R_DASH,
+        // A combo's recast goes off once it unlocks (1.25 s after the cast), then dashes.
+        comboPresses: () => [{ lockout: R_CAST }, { gap: R_RECAST_AFTER, lockout: R_DASH }],
       },
       cast(sim, rank) {
         sim.state(rState).castAt = sim.t;

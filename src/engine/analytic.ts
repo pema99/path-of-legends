@@ -54,6 +54,20 @@ export function procs(n: number, w: AnalyticWindow, icd: number, charged = true)
   return first >= n ? 0 : Math.min(n, 1 + (n - 1 - first) / step);
 }
 
+/** Procs on ability casts with an internal cooldown: along a combo's casts, else spread (procs). */
+export function castProcs(w: AnalyticWindow, icd: number, charged = true) {
+  if (!w.castTimes || !w.fresh) return procs(w.casts, w, icd, charged);
+  const ts = Object.values(w.castTimes).flatMap((t) => t ?? []).sort((x, y) => x - y);
+  let ready = charged ? -Infinity : icd;
+  let n = 0;
+  for (const t of ts)
+    if (t >= ready) {
+      n++;
+      ready = t + icd;
+    }
+  return n;
+}
+
 /**
  * Average stacks of an effect that gains one per second in combat (Liandry's, Riftmaker): full
  * in steady state; from a fresh start, the average over the window from `start` stacks.
@@ -188,6 +202,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     duration = 0;
     // Pressing an ability again waits for its cooldown (a recast press doesn't).
     const readyAt: Partial<Record<AbilitySlot, number[]>> = {};
+    // Each slot's last cooldown (for refunds as a share of it).
+    const lastCd: Partial<Record<AbilitySlot, number>> = {};
     castTimes = {};
     autoTimes = [];
     const pressed: Partial<Record<AbilitySlot, number>> = {};
@@ -218,7 +234,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
           const cctx = armed ? armedCtx : ctx;
           const cd = an?.comboCooldown ? cooldown(cfg, cctx, a, an.comboCooldown(cfg.ranks[a], cctx, Math.floor((n - 1) / per), duration, castTimes)) : cooldown(cfg, cctx, a);
           const hasted = cd + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
-          charges[i] = duration + (an?.period && !an.comboCooldown ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted);
+          lastCd[a] = an?.period && !an.comboCooldown ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted;
+          charges[i] = duration + lastCd[a]!;
         }
       }
       if (a === 'AA') {
@@ -264,6 +281,11 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
           }
         }
         duration += press ? press.lockout : lockout(a) / per;
+        for (const f of ab.analytic?.refundsCooldown?.(cfg.ranks[a], ctx) ?? []) {
+          const c = readyAt[f.slot];
+          const at = (castTimes[a]?.at(-1) ?? duration) + f.delay;
+          if (c) for (let j = 0; j < c.length; j++) if (c[j] > at) c[j] = Math.max(at, c[j] - f.fraction * (lastCd[f.slot] ?? 0));
+        }
         for (const x of ab.analytic?.resetsCooldowns ?? []) {
           const c = readyAt[x];
           if (c) for (let j = 0; j < c.length; j++) c[j] = Math.min(c[j], duration);

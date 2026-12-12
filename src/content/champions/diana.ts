@@ -252,6 +252,13 @@ export const diana: ChampionKit = {
           const q = ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0;
           return 1 / (1 / cd + 0.25 * q);
         },
+        // In a combo: reset when it lands on Moonlight no earlier Lunar Rush consumed.
+        comboCooldown: (rank, _ctx, _use, t, casts) => {
+          const lit = (q: number, at: number) => at >= q + Q_CAST && at <= q + Q_CAST + MOONLIGHT_DURATION;
+          const earlier = (casts.E ?? []).filter((e) => e < t).map((e) => e + E_DASH);
+          const moon = (casts.Q ?? []).some((q) => lit(q, t + E_DASH) && !earlier.some((e) => lit(q, e)));
+          return moon ? E_RESET : rankValue(E_CD, rank);
+        },
       },
       cast(sim, rank) {
         sim.dash();

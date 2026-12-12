@@ -124,16 +124,22 @@ and so does the passive effect when it has hooks (`engine/analytic.ts`, DESIGN �
 - `damage(rank, ctx, w)`: per use, `{ physical, magic, true }` or labelled parts (label them
   like the simulation's rows; a passive's part labelled `Q · …` belongs to Q). `w` is the
   window: casts per second in a rotation, or a combo's timeline (`castTimes`, `autoTimes`,
-  `attackTimes`, `presses`).
-- Counts for other effects: `hits`, `attacks` (strikes with on-hit), `cc`, `immobilize`,
-  `dash`. Timing: `lockout`, `cycleExtra` (cooldown starting late), `period` (refunds, resets,
-  resources), `charges`, `presses` (per use; default 2 with a recast), `resets`.
+  `attackTimes` with `attackWeights` and `attackHits`, `presses`).
+- Counts for other effects: `hits`, `attacks` (strikes with on-hit; `onHitScale`,
+  `attackSpacing`, `attackDelay` place them on a combo's timeline), `cc`, `immobilize`,
+  `dash`. Timing: `lockout`, `blocksAttacks`, `cycleExtra` (cooldown starting late), `period`
+  (refunds, resets, resources), `charges`, `presses` (per use; default 2 with a recast),
+  `resets`. Combos only: `comboCooldown` (by use and cast time: stacks, marks),
+  `comboPresses` (each press's gap, lockout and attack block), `resetsCooldowns`,
+  `refundsCooldown` (a cooldown cut when something lands).
 - The passive: `stats` (buffs as uptimes), `damage`, `restore`, `shred`, `amp`,
-  `cooldownRate`, `autoAttack` (an attack's damage when the kit changes it), `adjust`, and
-  `late` to read the damage dealt.
-- Use helpers from `engine/analytic.ts` (`procs`, `attackProcs`, `uptime`, `stacksOf`,
-  `critFactor`, `unfollowed`). Where order matters in a combo, walk its timeline; in a rotation
-  use steady-state rates. Cast conditions are ignored.
+  `cooldownRate`, `autoAttack` (an attack's damage when the kit changes it), `adjust`,
+  `meleeShare` (form swappers: items and runes blend melee and ranged values), and `late` to
+  read the damage dealt. Items: `armedAttackSpeed` (Spellblade's attack speed while armed).
+- Use helpers from `engine/analytic.ts` (`procs`, `attackProcs`, `castProcs`, `uptime`,
+  `hitShare`, `stacksOf`, `critFactor`, `unfollowed`, `autoHits`, `addStrikes`). Where order
+  matters in a combo, walk its timeline (hits at `attackHits`: a ranged attack lands before the
+  next step); in a rotation use steady-state rates. Cast conditions are ignored.
 - Check against the simulation: `npx vite-node scripts/analytic-check.ts <Champion>` prints both
   breakdowns at level 18.
 

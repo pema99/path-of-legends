@@ -317,6 +317,8 @@ export const gwen: ChampionKit = {
         hits: (_rank, ctx) => needlesOf(ctx),
         cc: 1,
         cycleExtra: (_rank, ctx) => (rCastsOf(ctx) >= 3 ? R_GAP : 0) + R_RECAST_CAST,
+        // A combo's recast goes off 1 s after the cast (its static cooldown).
+        comboPresses: () => [{ lockout: R_CAST }, { gap: R_GAP, lockout: R_RECAST_CAST }],
       },
       cast(sim, rank) {
         sim.state(st).rAt = sim.t;

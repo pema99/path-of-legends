@@ -576,6 +576,11 @@ export interface AbilityAnalytic {
    * how long attacks stay blocked from it (instead of `lockout` split over the presses).
    */
   comboPresses?(rank: number, ctx: AnalyticContext): { gap?: number; lockout: number; block?: number }[];
+  /**
+   * In a combo, cooldowns this one cuts `delay` after its cast, by `fraction` of their total
+   * (never below that moment): a dagger picked up.
+   */
+  refundsCooldown?(rank: number, ctx: AnalyticContext): { slot: AbilitySlot; fraction: number; delay: number }[];
   /** In a combo, abilities whose cooldowns this one ends (once its cast time is over). */
   resetsCooldowns?: AbilitySlot[];
   /** Time between uses, overriding the cooldown after haste (`cd`): resource limits. `w`: a first estimate of the window, when there is one. */

@@ -143,7 +143,11 @@ export const katarina: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
-      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        // Its dagger, picked up as it lands, cuts Shunpo's cooldown.
+        refundsCooldown: (_rank, ctx) => (ctx.opt<boolean>('pickup') ? [{ slot: 'E', fraction: pShunpoRefund(ctx.level), delay: Q_CAST + Q_TRAVEL + Q_LAND }] : []),
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -164,7 +168,11 @@ export const katarina: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
-      analytic: { damage: () => ({}), hits: 0 },
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        refundsCooldown: (_rank, ctx) => (ctx.opt<boolean>('pickup') ? [{ slot: 'E', fraction: pShunpoRefund(ctx.level), delay: W_LAND }] : []),
+      },
       cast(sim) {
         sim.schedule(W_LAND, () => daggerLands(sim));
       },
@@ -193,6 +201,8 @@ export const katarina: ChampionKit = {
           const rate = (ctx.rank('Q') > 0 ? 1 / haste(ctx, rankValue(Q_CD, ctx.rank('Q'))) : 0) + (ctx.rank('W') > 0 ? 1 / haste(ctx, rankValue(W_CD, ctx.rank('W'))) : 0);
           return cd / (1 + 0.5 * pShunpoRefund(ctx.level) * cd * rate);
         },
+        // A combo's pickups cut it as they come (refundsCooldown).
+        comboCooldown: (rank) => rankValue(E_CD, rank),
       },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {

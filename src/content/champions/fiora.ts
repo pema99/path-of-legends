@@ -2,7 +2,7 @@
  * Fiora — numbers from CommunityDragon game data (reference/kits/Fiora.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { procs, uptime } from '../../engine/analytic';
+import { autoHits, procs, uptime } from '../../engine/analytic';
 import { attacksPerSecond, bonus, simState, type ChampionKit, type DamageInstance, type Effect, type SimApi, type StatSheet, totalCritDamage, BASE_CRIT_DAMAGE, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
@@ -93,6 +93,7 @@ const vitalHits = (w: AnalyticWindow) => w.autos + (w.castsBySlot.Q ?? 0);
 const rVitalsOf = (ctx: AnalyticContext) => Math.max(0, Math.min(R_VITALS, Math.round(ctx.opt<number>('rVitals'))));
 /** Vitals struck: the passive's (one per gap) and Grand Challenge's (up to 4 per cast). */
 function vitals(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (w.castTimes && w.fresh) return comboVitals(ctx, w);
   const hits = vitalHits(w);
   let r = ctx.rank('R') > 0 ? Math.min(hits, (w.castsBySlot.R ?? 0) * rVitalsOf(ctx)) : 0;
   // A combo: hits from 0.5 s after the challenge, for 8 s.
@@ -105,6 +106,46 @@ function vitals(ctx: AnalyticContext, w: AnalyticWindow) {
   const gap = Math.max(VITAL_MIN_GAP, ctx.opt<number>('vitalGap'));
   const passive = ctx.opt<boolean>('vitals') ? procs(Math.max(0, hits - r), w, gap) : 0;
   return { passive, r, zones: r >= rVitalsOf(ctx) * (w.castsBySlot.R ?? 0) && rVitalsOf(ctx) > 0 ? (w.castsBySlot.R ?? 0) : 0 };
+}
+
+/**
+ * A combo's Vitals along its hits (attacks, Lunges): Grand Challenge's from 0.5 s after the cast,
+ * no passive one until they are all struck (or it ends), then one per gap.
+ */
+function comboVitals(ctx: AnalyticContext, w: AnalyticWindow) {
+  const gap = Math.max(VITAL_MIN_GAP, ctx.opt<number>('vitalGap'));
+  const total = ctx.rank('R') > 0 ? rVitalsOf(ctx) : 0;
+  const ev: [number, boolean][] = [
+    ...autoHits(w).map((t): [number, boolean] => [t, false]),
+    ...(w.castTimes?.Q ?? []).map((t): [number, boolean] => [t + Q_DASH, false]),
+    ...(w.castTimes?.R ?? []).map((t): [number, boolean] => [t, true]),
+  ].sort((a, b) => a[0] - b[0] || Number(b[1]) - Number(a[1]));
+  let next = 0;
+  let left = 0;
+  let from = 0;
+  let until = -1;
+  let passive = 0;
+  let r = 0;
+  let zones = 0;
+  for (const [t, isR] of ev) {
+    if (isR) {
+      left = total;
+      from = t + R_REVEAL;
+      until = t + R_DURATION;
+      if (left > 0) next = until;
+    } else if (left > 0 && t <= until) {
+      if (t < from) continue;
+      r++;
+      if (--left === 0) {
+        next = t + gap;
+        zones++;
+      }
+    } else if (ctx.opt<boolean>('vitals') && t >= next) {
+      passive++;
+      next = t + gap;
+    }
+  }
+  return { passive, r, zones };
 }
 
 const effect: Effect = {
