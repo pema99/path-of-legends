@@ -189,7 +189,7 @@ export const rakan: ChampionKit = {
           sim.applyCC('charm', rankValue(R_CHARM, rank));
         });
       },
-      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       describe(rank, sheet) {
         return [`Magic damage on touch: ${fmt(rDamage(rank, sheet))}; charms for ${rankValue(R_CHARM, rank)} s`];
       },

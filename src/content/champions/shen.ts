@@ -2,7 +2,8 @@
  * Shen — numbers from CommunityDragon game data (reference/kits/Shen.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Shen/*).
  */
-import { bonus, simState, type ChampionKit, type Effect, type StatSheet } from '../../engine/types';
+import { procs, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -49,10 +50,31 @@ const eDamage = (rank: number, sheet: StatSheet) => rankValue(E_BASE, rank) + E_
 /** Empowered attacks left from Twilight Assault. */
 const st = simState(() => ({ attacks: 0, until: -1, empowered: false }));
 
+/** Twilight Assault attacks per cast: the next three within 8 s (before the next cast). */
+function qAttacks(w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  const n = w.castsBySlot.Q ?? 0;
+  if (!qs) return n > 0 ? Math.min(Q_ATTACKS, w.autos / n) : 0;
+  const autos = w.autoTimes ?? [];
+  let sum = 0;
+  qs.forEach((t, i) => (sum += Math.min(Q_ATTACKS, autos.filter((a) => a >= t && a <= Math.min(t + Q_DURATION, qs[i + 1] ?? Infinity)).length)));
+  return sum / Math.max(1, qs.length);
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Shen',
   kind: 'kit',
+  analytic: {
+    restore: (ctx, w) => [{ type: 'shield', source: 'P · Ki Barrier', amount: procs(w.casts, w, 11, true) * kiBarrier(ctx.sheet), inEhp: ctx.opt<boolean>('kiBarrier') }],
+    stats: (ctx, w) => {
+      if (ctx.rank('Q') <= 0 || !ctx.opt<boolean>('qHitsChampion')) return [];
+      const n = w.castsBySlot.Q ?? 0;
+      const lasts = Math.min(Q_DURATION, Q_ATTACKS / attacksPerSecond(ctx.sheet));
+      const up = w.fresh ? uptime(n, w, lasts) : Math.min(1, (n * lasts) / Math.max(1e-9, w.duration));
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: Q_AS * up, kind: 'buff', source: 'Twilight Assault' }] : [];
+    },
+  },
   options: [
     {
       id: 'qHitsChampion',
@@ -121,6 +143,10 @@ export const shen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => [{ source: 'Q · Twilight Assault', magic: qAttacks(w) * qOnHit(rank, ctx.sheet, ctx.target.maxHealth, ctx.opt<boolean>('qHitsChampion')), onHit: true }],
+        cc: 1,
+      },
       cast(sim) {
         const s = sim.state(st);
         s.attacks = Q_ATTACKS;
@@ -147,6 +173,7 @@ export const shen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -163,6 +190,7 @@ export const shen: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: { damage: (rank, ctx) => ({ physical: eDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(E_HIT, () => {
@@ -185,6 +213,11 @@ export const shen: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rankValue(R_SHIELD, rank) + 1.35 * ctx.sheet.total.ap + 0.15 * bonus(ctx.sheet, 'health'), ally: true }],
+      },
       cast(sim, rank) {
         shield(sim, 'Shen', 'R', 'R · Stand United', rankValue(R_SHIELD, rank) + 1.35 * sim.sheet.total.ap + 0.15 * bonus(sim.sheet, 'health'), { ally: true });
       },

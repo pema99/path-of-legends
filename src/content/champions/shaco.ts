@@ -2,7 +2,8 @@
  * Shaco — values from CommunityDragon shaco.bin.json (reference/kits/Shaco.json, 16.24),
  * mechanics from the League Wiki (V26.24).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage } from '../../engine/types';
+import { critFactor, procs } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, totalCritDamage, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -144,10 +145,45 @@ function summonClone(sim: SimApi, rank: number) {
   );
 }
 
+const behindOf = (ctx: AnalyticContext) => ctx.opt<string>('behind');
+const boxN = (ctx: AnalyticContext, max: number) => Math.max(0, Math.min(max, Math.round(ctx.opt<number>('boxAttacks'))));
+const cloneTime = (ctx: AnalyticContext) => Math.max(0, Math.min(R_CLONE_LIFETIME, ctx.opt<number>('cloneTime')));
+const cloneAttacks = (ctx: AnalyticContext) => {
+  const t = cloneTime(ctx);
+  return t > 0 ? Math.floor((t - Math.min(t, CAST)) * attacksPerSecond(ctx.sheet)) + 1 : 0;
+};
+/** Deceive attacks: the first attack after each Deceive, within its stealth. */
+function deceives(w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  if (!qs) return Math.min(w.autos, w.castsBySlot.Q ?? 0);
+  const autos = w.autoTimes ?? [];
+  return qs.filter((t) => autos.some((a) => a >= t && a <= t + Q_STEALTH[0] + Q_EXTRA_AA_TIME)).length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Shaco',
   kind: 'kit',
+  analytic: {
+    // Deceive's attack (and Backstab from behind) crits for less; Backstab on its own every 3 s when always behind.
+    damage: (ctx, w) => {
+      const s = ctx.sheet;
+      const r = Math.max(1, ctx.rank('Q'));
+      const d = ctx.rank('Q') > 0 ? deceives(w) : 0;
+      const mode = behindOf(ctx);
+      const parts = [];
+      if (mode === 'never') parts.push({ source: 'Q · Deceive attack', physical: d * qBonus(r, s) * critFactor(s), basic: true });
+      else {
+        const m = deceiveCritMultiplier(s);
+        parts.push({ source: 'Q · Deceive attack', physical: d * ((qBonus(r, s) + backstabDamage(s, ctx.level)) * m + s.total.ad * (m - critFactor(s))), basic: true });
+      }
+      if (mode === 'always') {
+        const n = Math.max(0, procs(w.autos, w, BACKSTAB_CD) - d);
+        parts.push({ source: 'Basic Attack · Backstab', physical: n * backstabDamage(s, ctx.level) * critFactor(s), basic: true });
+      }
+      return parts;
+    },
+  },
   options: [
     {
       id: 'behind',
@@ -266,6 +302,7 @@ export const shaco: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_BLINK_DELAY,
+      analytic: { damage: () => ({}), hits: 0, dash: 1, lockout: () => Q_BLINK_DELAY },
       cast(sim, rank) {
         const s = sim.state(st);
         s.qRank = rank;
@@ -292,6 +329,13 @@ export const shaco: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 15,
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: Math.max(1, Math.round(ctx.opt<number>('boxesPerCast'))) * boxN(ctx, BOX_MAX_ATTACKS) * boxAttack(rank, ctx.sheet) }),
+        aoe: true,
+        hits: (_rank, ctx) => Math.max(1, Math.round(ctx.opt<number>('boxesPerCast'))) * boxN(ctx, BOX_MAX_ATTACKS),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const boxes = Math.max(1, Math.round(sim.opt<number>(ID, 'boxesPerCast')));
         sim.schedule(
@@ -324,6 +368,15 @@ export const shaco: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 8,
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const s = ctx.sheet;
+          // Shiv's Backstab only from stealth, or always from behind.
+          const mode = behindOf(ctx);
+          const back = mode === 'always' ? 1 : 0;
+          return { magic: (eDamage(rank, s) + back * shivBackstab(s, ctx.level)) * (1 + (EXECUTE_MULT - 1) * ctx.targetBelow(EXECUTE_THRESHOLD)) };
+        },
+      },
       cast(sim, rank) {
         const stealthed = breakStealth(sim);
         const backstab = fromBehind(sim, stealthed) && takeBackstab(sim);
@@ -353,6 +406,23 @@ export const shaco: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // The clone attacks for its lifetime, then explodes into three mini-boxes.
+        damage: (rank, ctx) => {
+          const s = ctx.sheet;
+          const n = cloneTime(ctx) > 0 ? boxN(ctx, MINIBOX_MAX_ATTACKS) : 0;
+          return [
+            { source: 'R · Clone attacks', physical: cloneAttacks(ctx) * R_CLONE_AD * s.total.ad * critFactor(s) },
+            { source: 'R · Clone explosion', magic: cloneTime(ctx) > 0 ? explosion(rank, s) : 0, aoe: true },
+            { source: 'R · Mini-boxes', magic: R_MINIBOXES * n * miniBoxAttack(rank, s), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => 1 + R_MINIBOXES * boxN(ctx, MINIBOX_MAX_ATTACKS),
+        attacks: (_rank, ctx) => (ctx.opt<boolean>('cloneOnHit') ? R_CLONE_AD * cloneAttacks(ctx) : 0),
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           sim.dash(); // Shaco blinks 150 units

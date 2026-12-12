@@ -2,9 +2,10 @@
  * Sett — numbers from CommunityDragon game data (reference/kits/Sett.json, 16.24),
  * mechanics from the League Wiki (Template:Data_Sett/*).
  */
+import { critFactor } from '../../engine/analytic';
 import { champions } from '../../data';
 import { statAtLevel } from '../../engine/stats';
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type TargetProfile, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -72,10 +73,63 @@ const st = simState(() => ({ nextRight: false, leftAt: -Infinity, qAttacks: 0, q
 
 const gritFraction = (sim: SimApi) => Math.max(0, Math.min(100, sim.opt<number>(ID, 'grit'))) / 100;
 
+const gritOf = (ctx: AnalyticContext) => gritSpent(ctx.sheet, Math.max(0, Math.min(100, ctx.opt<number>('grit'))) / 100);
+/**
+ * Right Punches and Knuckle Down attacks: punches alternate (a Right Punch within 2 s of a left),
+ * Knuckle Down empowers the next two attacks (left then right). Followed along a combo; half the
+ * attacks in a rotation.
+ */
+function punches(w: AnalyticWindow) {
+  if (!w.castTimes) {
+    const q = Math.min(w.autos, Q_ATTACKS * (w.castsBySlot.Q ?? 0));
+    return { right: w.autos / 2, q };
+  }
+  const ev: { t: number; q: boolean }[] = (w.castTimes.Q ?? []).map((t) => ({ t, q: true }));
+  for (const t of w.autoTimes ?? []) ev.push({ t, q: false });
+  ev.sort((a, b) => a.t - b.t);
+  let next = false;
+  let leftAt = -Infinity;
+  let qLeft = 0;
+  let qUntil = -1;
+  let right = 0;
+  let q = 0;
+  for (const e of ev) {
+    if (e.q) {
+      qLeft = Q_ATTACKS;
+      qUntil = e.t + Q_DURATION;
+      next = false;
+      continue;
+    }
+    const inQ = qLeft > 0 && e.t <= qUntil;
+    if (!inQ) qLeft = 0;
+    if (next && (inQ || e.t - leftAt <= RIGHT_TIMEOUT)) {
+      next = false;
+      right++;
+    } else {
+      next = true;
+      leftAt = e.t;
+    }
+    if (inQ) {
+      qLeft--;
+      q++;
+    }
+  }
+  return { right, q };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Sett',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Right Punch', physical: punches(w).right * rightPunchBonus(ctx.sheet) * critFactor(ctx.sheet), basic: true }],
+    restore: (ctx, w) => {
+      const missing = 100 - ctx.setting<number>('selfHealthPct');
+      if (!(missing > 0)) return [];
+      const seconds = w.fresh ? Math.floor(w.duration / REGEN_TICK) * REGEN_TICK : w.duration;
+      return [{ type: 'heal', source: 'P · Heart of the Half-Beast', amount: regenPerMissingPct(ctx.level) * missing * seconds, power: false }];
+    },
+  },
   assumptions: ['selfHealthPct'],
   options: [
     {
@@ -187,6 +241,16 @@ export const sett: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const q = w.castsBySlot.Q ?? 0;
+          const per = q > 0 ? punches(w).q / q : Q_ATTACKS;
+          return [{ source: 'Q · Knuckle Down', physical: per * knuckleDownBonus(rank, ctx.sheet, ctx.target.maxHealth) * critFactor(ctx.sheet), basic: true }];
+        },
+        resets: 1,
+        // Its cooldown starts after the second attack.
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim) {
         const s = sim.state(st);
         s.qAttacks = Q_ATTACKS;
@@ -212,6 +276,14 @@ export const sett: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx) => {
+          const raw = haymakerDamage(rank, ctx.sheet, gritOf(ctx));
+          return ctx.opt<boolean>('wCenter') ? { true: raw } : { physical: raw };
+        },
+        aoe: true,
+        restore: (_rank, ctx) => (gritOf(ctx) > 0 ? [{ type: 'shield', amount: gritOf(ctx), inEhp: ctx.opt<boolean>('wShield') }] : []),
+      },
       cast(sim, rank) {
         const grit = gritSpent(sim.sheet, gritFraction(sim));
         if (grit > 0) shield(sim, 'Sett', 'W', 'W · Haymaker', grit, { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -238,6 +310,12 @@ export const sett: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST + E_LOCK,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: rankValue(E_BASE, rank) + E_AD * ctx.sheet.total.ad }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => {
           if (!sim.target.targetable) return;
@@ -260,6 +338,13 @@ export const sett: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LOCK,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: showStopperDamage(rank, ctx.sheet, ctx.target) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.applyCC('suppress', R_SLAM);
