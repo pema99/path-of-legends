@@ -2,7 +2,7 @@
  * Rakan — numbers from CommunityDragon game data (reference/kits/Rakan.json, 16.24),
  * mechanics from the League Wiki.
  */
-import type { ChampionKit, Effect, StatSheet } from '../../engine/types';
+import type { AnalyticWindow, ChampionKit, Effect, StatSheet } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -41,10 +41,19 @@ const qDamage = (rank: number, sheet: StatSheet) => rankValue(Q_BASE, rank) + Q_
 const wDamage = (rank: number, sheet: StatSheet) => rankValue(W_BASE, rank) + W_AP * sheet.total.ap;
 const rDamage = (rank: number, sheet: StatSheet) => rankValue(R_BASE, rank) + R_AP * sheet.total.ap;
 
+/** Fey Feathers: a shield at the start of the fight and then every 40 s (less with levels). */
+const feathers = (level: number, w: AnalyticWindow) => {
+  const cd = 40 - 1.5 * (Math.min(18, level) - 1);
+  return w.fresh ? 1 + Math.floor(w.duration / cd) : w.duration / cd;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Rakan',
   kind: 'kit',
+  analytic: {
+    restore: (ctx, w) => [{ type: 'shield', source: 'P · Fey Feathers', amount: feathers(ctx.level, w) * featherShield(ctx.sheet) }],
+  },
   hooks: {
     init(sim) {
       const cd = 40 - 1.5 * (Math.min(18, sim.level) - 1);
@@ -94,6 +103,16 @@ export const rakan: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        restore: (_rank, ctx) => {
+          const amount = byLevel(40, 210, ctx.level) + 0.55 * ctx.sheet.total.ap;
+          return [
+            { type: 'heal', amount },
+            { type: 'heal', amount, ally: true },
+          ];
+        },
+      },
       cast(sim, rank) {
         sim.schedule(Q_HIT, () => {
           if (!sim.target.targetable) return;
@@ -119,6 +138,7 @@ export const rakan: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_LOCKOUT,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(W_HIT, () => {
@@ -140,6 +160,11 @@ export const rakan: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: rankValue(E_SHIELD, rank) + E_AP * ctx.sheet.total.ap, ally: true }],
+      },
       cast(sim, rank) {
         shield(sim, 'Rakan', 'E', 'E · Battle Dance', rankValue(E_SHIELD, rank) + E_AP * sim.sheet.total.ap, { ally: true });
       },
@@ -164,6 +189,7 @@ export const rakan: ChampionKit = {
           sim.applyCC('charm', rankValue(R_CHARM, rank));
         });
       },
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
       describe(rank, sheet) {
         return [`Magic damage on touch: ${fmt(rDamage(rank, sheet))}; charms for ${rankValue(R_CHARM, rank)} s`];
       },

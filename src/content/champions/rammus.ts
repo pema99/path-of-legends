@@ -2,7 +2,8 @@
  * Rammus — numbers from CommunityDragon game data (reference/kits/Rammus.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -75,10 +76,28 @@ function endCurl(sim: SimApi) {
   st.until = -1;
 }
 
+/** Share of the fight curled up: Powerball and Soaring Slam end it early. */
+const curled = (w: AnalyticWindow) => {
+  const ws = w.castTimes?.W;
+  if (!ws) return uptime(w.castsBySlot.W ?? 0, w, W_DURATION);
+  const ends = [...(w.castTimes?.Q ?? []), ...(w.castTimes?.R ?? [])];
+  let up = 0;
+  for (const t of ws) up += Math.min(t + W_DURATION, w.duration, ...ends.filter((e) => e > t)) - t;
+  return w.duration > 0 ? Math.max(0, up) / w.duration : 0;
+};
+const tauntAttacks = (dur: number) => Math.max(0, Math.ceil((dur - E_FIRST_ATTACK) * E_ENEMY_AS));
+
 const effect: Effect = {
   id: ID,
   name: 'Rammus',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      const up = r > 0 ? curled(w) : 0;
+      return up > 0 ? curlMods(r).map((m) => ({ ...m, value: m.op === 'mul' ? 1 + up * ((m.value as number) - 1) : up * (m.value as number) })) : [];
+    },
+  },
   options: [
     {
       id: 'curlEhp',
@@ -136,6 +155,13 @@ export const rammus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_ROLL,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: () => Q_ROLL,
+      },
       cast(sim, rank) {
         endCurl(sim);
         sim.setCooldownRemaining('Q', sim.cooldownRemaining('Q') + Q_ROLL);
@@ -160,6 +186,7 @@ export const rammus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, cycleExtra: () => W_DURATION },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, curlMods(rank), W_DURATION);
         sim.state(curlState).until = sim.t + W_DURATION;
@@ -182,6 +209,19 @@ export const rammus: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        // Ball Curl's return damage from the taunted enemy's attacks while curled.
+        damage: (rank, ctx, w) => {
+          if (!ctx.opt<boolean>('tauntReturn') || ctx.rank('W') <= 0) return {};
+          const ws = w.castTimes?.W;
+          const es = w.castTimes?.E;
+          const on = ws && es ? es.filter((t) => ws.some((s) => s <= t + E_CAST && t + E_CAST < s + W_DURATION)).length / Math.max(1, es.length) : curled(w);
+          return [{ source: 'W · Ball Curl return', magic: on * tauntAttacks(rankValue(E_DURATION, rank)) * returnDamage(ctx.sheet) }];
+        },
+        hits: (rank) => tauntAttacks(rankValue(E_DURATION, rank)),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const dur = rankValue(E_DURATION, rank);
         sim.schedule(E_CAST, () => {
@@ -208,6 +248,7 @@ export const rammus: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
       cast(sim, rank) {
         endCurl(sim);
         sim.dash();

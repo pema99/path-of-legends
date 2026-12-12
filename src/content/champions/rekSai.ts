@@ -8,7 +8,8 @@
  * triggers Unburrow first. Fury (0–100) is tracked per run: at 100, Furious Bite deals 120%
  * as true damage.
  */
-import { attacksPerSecond, bonus, simState, type AbilityDef, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type AbilityDef, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
 import { fmt, rankValue } from '../util';
 import { formIcon, hit, kitIcon } from './shared';
 
@@ -360,4 +361,108 @@ export const rekSai: ChampionKit = {
       },
     },
   },
+};
+
+/** Whether Rek'Sai is still burrowed at t in a combo: until Unburrow (casts at the same moment come first), her first attack, or Void Rush. */
+function burrowedAt(ctx: AnalyticContext, w: AnalyticWindow, t: number) {
+  if (!ctx.opt<boolean>('startBurrowed') || ctx.rank('W') <= 0) return false;
+  return t <= (w.castTimes?.W?.[0] ?? Infinity) && t <= (w.autoTimes?.[0] ?? Infinity) && t < (w.castTimes?.R?.[0] ?? Infinity) + R_CAST;
+}
+const surfaces = (ctx: AnalyticContext) => ctx.opt<boolean>('startBurrowed') && ctx.rank('W') > 0;
+
+/** Q casts: Prey Seeker while still burrowed, then Queen's Wrath, with the attacks it empowers per cast. */
+function qSplit(ctx: AnalyticContext, w: AnalyticWindow) {
+  const qs = w.castTimes?.Q;
+  if (!qs) {
+    const n = w.castsBySlot.Q ?? 0;
+    return { prey: 0, wrath: 1, hits: n > 0 ? Math.min(Q_ATTACKS, Math.max(1, w.autos / n)) : 1, wraths: n };
+  }
+  const autos = w.autoTimes ?? [];
+  let prey = 0;
+  let wraths = 0;
+  let hits = 0;
+  qs.forEach((t, i) => {
+    if (burrowedAt(ctx, w, t)) return void prey++;
+    wraths++;
+    const end = Math.min(qs[i + 1] ?? Infinity, t + Q_DURATION);
+    hits += Math.max(1, Math.min(Q_ATTACKS, autos.filter((a) => a >= t && a < end).length));
+  });
+  const n = Math.max(1, qs.length);
+  return { prey: prey / n, wrath: wraths / n, hits: wraths ? hits / wraths : 0, wraths };
+}
+
+/** Share of Furious Bites at max Fury (25 per attack and per ability hit; it doesn't decay or get spent). */
+function fullFury(ctx: AnalyticContext, w: AnalyticWindow) {
+  const es = w.castTimes?.E;
+  if (!es) return 1;
+  const start = Math.min(FURY_MAX, Math.max(0, ctx.opt<number>('startFury')));
+  const up = Math.min(w.castTimes?.W?.[0] ?? Infinity, w.autoTimes?.[0] ?? Infinity);
+  const before = (t: number) => {
+    const hits =
+      (w.autoTimes ?? []).filter((a) => a < t).length +
+      es.filter((e) => e < t).length +
+      (w.castTimes?.Q ?? []).filter((q) => q < t && burrowedAt(ctx, w, q)).length +
+      (surfaces(ctx) && up < t ? 1 : 0);
+    return start + FURY_PER_HIT * hits >= FURY_MAX;
+  };
+  return es.filter(before).length / Math.max(1, es.length);
+}
+
+effect.analytic = {
+  // Unburrowing from the start (once a fight: nothing in steady state), and Queen's Wrath's attack speed.
+  damage: (ctx, w) => {
+    const n = w.fresh && ctx.opt<boolean>('startBurrowed') && ctx.rank('W') > 0 ? 1 : 0;
+    return [{ source: 'W · Unburrow', magic: n * uwDamage(ctx.rank('W'), ctx.sheet) }];
+  },
+  adjust: (ctx, w) => {
+    if (w.fresh && ctx.opt<boolean>('startBurrowed') && ctx.rank('W') > 0) {
+      w.cc += 1;
+      w.immobilizes += 1;
+    }
+  },
+  stats: (ctx, w) => {
+    if (ctx.rank('Q') <= 0) return [];
+    // Recast before its three attacks are used, it stays up.
+    const lasts = Math.min(Q_DURATION, Q_ATTACKS / attacksPerSecond(ctx.sheet));
+    const n = qSplit(ctx, w).wraths;
+    const up = w.fresh ? uptime(n, w, lasts) : Math.min(1, (n * lasts) / Math.max(1e-9, w.duration));
+    return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: Q_AS * up, kind: 'buff', source: "Queen's Wrath" }] : [];
+  },
+};
+rekSai.abilities.Q.analytic = {
+  damage: (rank, ctx, w) => {
+    const q = qSplit(ctx, w);
+    return [
+      { source: 'Q · Prey Seeker', magic: q.prey * pqDamage(rank, ctx.sheet), aoe: true },
+      { source: "Q · Queen's Wrath", physical: q.wrath * q.hits * qBonus(rank, ctx.sheet) * critFactor(ctx.sheet) },
+    ];
+  },
+  lockout: () => 0,
+  // Each form keeps its own cooldown.
+  charges: 2,
+  presses: 1,
+  // It resets the attack timer, but comes up every two or three attacks: about half a reset.
+  resets: 0.5,
+};
+rekSai.abilities.W.analytic = {
+  damage: () => ({}),
+  hits: 0,
+  lockout: () => 0,
+  // Only surfacing, unless reburrowing is on.
+  period: (_rank, ctx, cd) => (ctx.opt<boolean>('reburrow') ? cd : 1e9),
+};
+rekSai.abilities.E.analytic = {
+  damage: (rank, ctx, w) => {
+    const f = fullFury(ctx, w);
+    const d = eDamage(rank, ctx.sheet);
+    return [
+      { source: 'E · Furious Bite', physical: (1 - f) * d },
+      { source: 'E · Furious Bite (max Fury)', true: f * E_MAX_FURY * d },
+    ];
+  },
+  presses: 1,
+};
+rekSai.abilities.R.analytic = {
+  damage: (rank, ctx) => ({ physical: rBase(rank, ctx.sheet) + rankValue(R_PCT, rank) * ctx.target.maxHealth }),
+  dash: 1,
 };
