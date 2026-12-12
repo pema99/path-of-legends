@@ -2,7 +2,7 @@
  * Yuumi — numbers from CommunityDragon game data (reference/kits/Yuumi.json, 16.24), mechanics
  * from the League Wiki (Template:Data_Yuumi/*).
  */
-import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -67,10 +67,51 @@ function felineFriendship(sim: SimApi) {
   if (attached(sim)) heal(sim, 'Yuumi', 'P', 'P · Feline Friendship', amount, { ally: true });
 }
 
+const attachedOf = (ctx: AnalyticContext) => ctx.opt<boolean>('attached');
+const wavesOf = (ctx: AnalyticContext) => Math.max(1, Math.min(R_WAVES, Math.round(ctx.opt<number>('rWaves'))));
+/** Feline Friendship: Prowling Projectile hits, attacks and (attached) Final Chapter waves, on its cooldown. */
+function friendships(ctx: AnalyticContext, w: AnalyticWindow) {
+  const cd = pCooldown(ctx.level);
+  if (!w.castTimes) return Math.min(w.autos + (w.castsBySlot.Q ?? 0) + (attachedOf(ctx) ? wavesOf(ctx) * (w.castsBySlot.R ?? 0) : 0), w.duration / cd);
+  const ts = [...(w.autoTimes ?? []), ...(w.castTimes.Q ?? []).map((t) => t + (attachedOf(ctx) ? Q_STEER + Q_ACCEL : Q_FLIGHT))];
+  if (attachedOf(ctx)) for (const t of w.castTimes.R ?? []) for (let i = 0; i < wavesOf(ctx); i++) ts.push(t + R_FIRST + i * R_INTERVAL);
+  let ready = 0;
+  let n = 0;
+  for (const t of ts.sort((a, b) => a - b))
+    if (t >= ready) {
+      n++;
+      ready = t + cd;
+    }
+  return n;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Yuumi',
   kind: 'kit',
+  analytic: {
+    // Attached, Yuumi doesn't attack.
+    adjust: (ctx, w) => {
+      if (!attachedOf(ctx)) return;
+      w.attacks = Math.max(0, w.attacks - w.autos);
+      w.autos = 0;
+      if (w.autoTimes) w.autoTimes = [];
+      if (w.presses) w.presses = w.presses.filter((p) => p.a !== 'AA');
+    },
+    restore: (ctx, w) => {
+      const amount = friendships(ctx, w) * pHeal(ctx.sheet);
+      const out = [{ type: 'heal' as const, source: 'P · Feline Friendship', amount }];
+      if (attachedOf(ctx)) out.push({ type: 'heal' as const, source: 'P · Feline Friendship', amount, ally: true } as never);
+      // The Best Friend: healing on the ally's attacks.
+      const r = ctx.rank('W');
+      const aps = ctx.opt<number>('allyAttacks');
+      if (attachedOf(ctx) && ctx.opt<boolean>('bestFriend') && r > 0 && aps > 0) {
+        const n = w.fresh ? Math.floor(w.duration * aps + 1e-9) : w.duration * aps;
+        out.push({ type: 'heal' as const, source: 'W · Best Friend', amount: n * (rankValue(W_ON_HIT, r) + W_ON_HIT_AP * ctx.sheet.total.ap), ally: true } as never);
+      }
+      return out;
+    },
+  },
   options: [
     {
       id: 'attached',
@@ -188,6 +229,12 @@ export const yuumi: ChampionKit = {
       cooldown: () => Q_CD,
       canCast: (sim) => sim.t >= sim.state(st).channelUntil,
       lockout: (_rank, _sheet, sim) => (sim && attached(sim) ? Q_STEER : 0),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet, attachedOf(ctx) && ctx.opt<boolean>('qEnhanced')) }),
+        cc: 1,
+        lockout: (_rank, ctx) => (attachedOf(ctx) ? Q_STEER : 0),
+        cycleExtra: (_rank, ctx) => (attachedOf(ctx) ? Q_STEER + Q_ACCEL : 0),
+      },
       cast(sim, rank) {
         const isAttached = attached(sim);
         const enhanced = qEnhanced(sim);
@@ -214,6 +261,7 @@ export const yuumi: ChampionKit = {
       isCast: false,
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -233,6 +281,11 @@ export const yuumi: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [attachedOf(ctx) ? { type: 'shield', amount: eShield(rank, ctx.sheet), ally: true } : { type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') }],
+      },
       cast(sim, rank) {
         if (attached(sim)) {
           shield(sim, 'Yuumi', 'E', 'E · Zoomies', eShield(rank, sim.sheet), { ally: true });
@@ -257,6 +310,16 @@ export const yuumi: ChampionKit = {
       cooldown: (rank) => rankValue(R_CD, rank),
       // Zoomies and You and Me! stay castable while channeling; attacks and Q don't.
       lockout: () => 0,
+      analytic: {
+        // Later waves deal 25% to an enemy already hit.
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (1 + R_LATER * (wavesOf(ctx) - 1)) }),
+        aoe: true,
+        hits: (_rank, ctx) => wavesOf(ctx),
+        cc: 1,
+        lockout: () => R_CHANNEL,
+        cycleExtra: () => R_CHANNEL,
+        restore: (rank, ctx) => [{ type: 'heal', amount: wavesOf(ctx) * ([30, 50, 70][rank - 1] + 0.12 * ctx.sheet.total.ap), ally: true }],
+      },
       cast(sim, rank) {
         sim.state(st).channelUntil = sim.t + R_CHANNEL;
         sim.blockAttacks(R_CHANNEL);

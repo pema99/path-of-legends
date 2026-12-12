@@ -2,7 +2,7 @@
  * Yunara — numbers from CommunityDragon game data (reference/kits/Yunara.json, 16.24),
  * mechanics from the League Wiki (V26.20).
  */
-import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -81,10 +81,49 @@ function transcendSwap(sim: SimApi) {
   sim.setCooldownRemaining('E', 0);
 }
 
+/**
+ * Cultivation of Spirit active (doubled on-hit, attack speed): 5 s once 8 stacks (2 per attack)
+ * build, and through Transcendence. Along a combo, the share of attacks during it.
+ */
+function qActiveShare(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (ctx.rank('Q') <= 0) return 0;
+  const rDur = ctx.rank('R') > 0 ? Math.min(1, ((w.castsBySlot.R ?? 0) * R_DURATION) / Math.max(1e-9, w.duration)) : 0;
+  if (!w.castTimes) {
+    const aps = Math.max(0.1, w.autos / Math.max(1e-9, w.duration));
+    const cycle = Q_DURATION + Q_STACKS / Q_STACKS_CHAMPION / aps;
+    return rDur + (1 - rDur) * (Q_DURATION / cycle);
+  }
+  const windows = [...(w.castTimes.Q ?? []).map((t) => [t, t + Q_DURATION]), ...(w.castTimes.R ?? []).map((t) => [t, t + R_DURATION])];
+  const ts = w.autoTimes ?? [];
+  return ts.length ? ts.filter((a) => windows.some(([s, e]) => a >= s && a <= e)).length / ts.length : 0;
+}
+const transcendShare = (w: AnalyticWindow) => {
+  const ws = w.castTimes?.W;
+  const rs = w.castTimes?.R ?? [];
+  if (!ws) return Math.min(1, ((w.castsBySlot.R ?? 0) * R_DURATION) / Math.max(1e-9, w.duration));
+  return ws.length ? ws.filter((t) => rs.some((r) => t >= r && t <= r + R_DURATION)).length / ws.length : 0;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Yunara',
   kind: 'kit',
+  analytic: {
+    // Vow of the First Lands: crits deal extra magic damage.
+    damage: (ctx, w) => {
+      const s = ctx.sheet;
+      const c = Math.min(1, s.total.critChance / 100);
+      const parts = [{ source: 'Passive · Vow of the First Lands', magic: w.autos * c * totalCritDamage(s) * s.total.ad * passiveRatio(s) }];
+      const q = ctx.rank('Q');
+      if (q > 0) parts.push({ source: 'Q · Cultivation of Spirit', magic: w.autos * qOnHit(q, s) * (1 + qActiveShare(ctx, w)), onHit: true } as never);
+      return parts;
+    },
+    stats: (ctx, w) => {
+      const q = ctx.rank('Q');
+      const up = q > 0 ? qActiveShare(ctx, w) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(Q_AS, q), kind: 'buff', source: 'Cultivation of Spirit' }] : [];
+    },
+  },
   options: [
     {
       id: 'qStartStacks',
@@ -161,6 +200,16 @@ export const yunara: ChampionKit = {
       targetsEnemy: false, // a self-buff: its damage is on-hit
       cooldown: () => 0,
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        resets: 1,
+        // Unleashed once 8 stacks build (2 per attack), for 5 s.
+        period: (_rank, ctx, _cd, w) => {
+          const aps = w && w.autos > 0 ? w.autos / w.duration : attacksPerSecond(ctx.sheet);
+          return Q_DURATION + Q_STACKS / Q_STACKS_CHAMPION / aps;
+        },
+      },
       canCast: (sim) => !qActive(sim) && unleash(sim) >= Q_STACKS,
       cast(sim) {
         startQ(sim, sim.t + Q_DURATION);
@@ -184,6 +233,20 @@ export const yunara: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: (_rank, sheet, sim) => (transcendent(sim) ? castTime(0.6, 0.45, sheet) : castTime(0.45, 0.225, sheet)),
+      analytic: {
+        // In Transcendence, Arc of Ruin.
+        damage: (rank, ctx, w) => {
+          const t = transcendShare(w);
+          const d = wDamage(rank, ctx.sheet);
+          const ticks = Math.max(0, Math.min(4, Math.round(ctx.opt<number>('wLingerTicks'))));
+          return [
+            { source: 'W · Arc of Judgment', magic: (1 - t) * d },
+            { source: 'W · Arc of Judgment (linger)', magic: (1 - t) * ticks * W_LINGER * d },
+            { source: 'R · Arc of Ruin', magic: t * rwDamage(Math.max(1, ctx.rank('R')), ctx.sheet) },
+          ];
+        },
+        cc: 1,
+      },
       cast(sim, rank) {
         if (transcendent(sim)) {
           sim.schedule(castTime(0.6, 0.45, sim.sheet), () => {
@@ -223,6 +286,7 @@ export const yunara: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => E_CD,
       lockout: (_rank, _sheet, sim) => (transcendent(sim) ? RE_DASH_RANGE / rankValue(RE_DASH_SPEED, sim!.rank('R')) : 0),
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       canCast: (sim) => transcendent(sim),
       cast(sim) {
         if (!transcendent(sim)) return;
@@ -244,6 +308,7 @@ export const yunara: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: (sim) => !transcendent(sim),
       cast(sim) {
         const s = sim.state(st);

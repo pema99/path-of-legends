@@ -2,7 +2,8 @@
  * Yorick — numbers from CommunityDragon game data (reference/kits/Yorick.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { unfollowed, uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, missingHealth } from './shared';
 
@@ -100,10 +101,38 @@ function consumeMaidenMark(sim: SimApi, add: (inst: ReturnType<typeof hit>) => v
   add(hit(ID, 'R', 'R · Touch of the Maiden', 'magic', rankValue(R_MARK, sim.rank('R')) * sim.target.maxHp, ['proc']));
 }
 
+const walkerAttacks = (ctx: AnalyticContext, uptime: number) => (uptime > 0 ? Math.floor(uptime * walkerAS(ctx.level)) + 1 : 0);
+/**
+ * Mist Walkers raised by Awakening: each Last Rites hit adds a grave; at 3+ graves they rise (up to
+ * 4 alive). Followed along a combo; one per Last Rites in a rotation (at most 4 per lifetime).
+ */
+function walkersRaised(ctx: AnalyticContext, w: AnalyticWindow) {
+  const life = SPAWN_DELAY + ctx.opt<number>('walkerUptime');
+  if (!w.castTimes) return Math.min(w.castsBySlot.Q ?? 0, (MAX_WALKERS * w.duration) / life);
+  let graves = Math.max(0, Math.min(MAX_GRAVES, Math.round(ctx.opt<number>('graves'))));
+  const alive: number[] = [];
+  let raised = 0;
+  for (const t of w.castTimes.Q ?? []) {
+    graves = Math.min(MAX_GRAVES, graves + 1);
+    if (!ctx.opt<boolean>('autoAwaken') || graves < AWAKEN_GRAVES) continue;
+    const n = Math.min(graves, MAX_WALKERS - alive.filter((u) => u > t).length);
+    graves = 0;
+    for (let i = 0; i < n; i++) alive.push(t + life);
+    raised += n;
+  }
+  return raised;
+}
+const maidenAttacks = (ctx: AnalyticContext) => walkerAttacksAt(ctx.opt<number>('maidenUptime'), MAIDEN_AS);
+const walkerAttacksAt = (uptime: number, as: number) => (uptime > 0 ? Math.floor(uptime * as) + 1 : 0);
+
 const effect: Effect = {
   id: ID,
   name: 'Yorick',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Mist Walkers', physical: walkersRaised(ctx, w) * walkerAttacks(ctx, ctx.opt<number>('walkerUptime')) * walkerAD(ctx.sheet) }],
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('E') > 0 ? { pct: rankValue(E_SHRED, ctx.rank('E')) * uptime(w.castsBySlot.E ?? 0, w, E_CAST + E_TRAVEL + E_MARK) } : undefined),
+  },
   options: [
     {
       id: 'graves',
@@ -199,6 +228,19 @@ export const yorick: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => [{ source: 'Q · Last Rites', physical: qBonus(rank, ctx.sheet), basic: true }],
+        resets: 1,
+        // Its cooldown starts after the attack, which comes at once (a reset): about a windup.
+        cycleExtra: (_rank, ctx) => 0.25 / attacksPerSecond(ctx.sheet),
+        // It heals only when no attack follows (the simulation's convention).
+        restore: (rank, ctx, w) => {
+          const L = Math.min(18, ctx.level);
+          const base = 10 + 2 * (Math.min(L, 6) - 1) + 3 * Math.max(0, Math.min(L, 12) - 6) + 5 * Math.max(0, L - 12);
+          const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
+          return [{ type: 'heal', amount: unfollowed(w, 'Q') * (base + ([6, 7, 8, 9, 10][rank - 1] / 100) * missing) }];
+        },
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const id = ++s.qCast;
@@ -230,6 +272,7 @@ export const yorick: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -246,6 +289,7 @@ export const yorick: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: ePct(rank, ctx.sheet) * ctx.target.maxHealth }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST + E_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -274,6 +318,29 @@ export const yorick: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        // The Maiden and her walkers stay on the target; each Maiden hit marks it, and Yorick's next hit takes the mark.
+        damage: (rank, ctx, w) => {
+          const maiden = maidenAttacks(ctx);
+          const n = rankValue(R_WALKERS, rank);
+          // Marks taken by attacks and Mourning Mist after her first hit.
+          const rs = w.castTimes?.R;
+          const up = ctx.opt<number>('maidenUptime');
+          const marks = rs
+            ? rs.reduce((a, t) => {
+                const from = t + R_CAST + SPAWN_DELAY;
+                const hits = [...(w.autoTimes ?? []), ...(w.castTimes?.E ?? []).map((e) => e + E_CAST + E_TRAVEL)];
+                return a + Math.min(maiden, hits.filter((x) => x > from && x <= from + up + 1).length);
+              }, 0) / Math.max(1, rs.length)
+            : Math.min(maiden, up * Math.min(MAIDEN_AS, w.autos / Math.max(1e-9, w.duration)));
+          return [
+            { source: 'R · Maiden of the Mist', magic: maiden * maidenHit(rank, ctx.sheet) },
+            { source: 'R · Mist Walkers', physical: n * walkerAttacks(ctx, ctx.opt<number>('walkerUptime')) * walkerAD(ctx.sheet) },
+            { source: 'R · Touch of the Maiden', magic: marks * rankValue(R_MARK, rank) * ctx.target.maxHealth },
+          ];
+        },
+        hits: 0,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           const s = sim.state(st);
