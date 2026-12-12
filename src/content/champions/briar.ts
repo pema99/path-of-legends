@@ -2,7 +2,8 @@
  * Briar — numbers from CommunityDragon game data (reference/kits/Briar.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Briar/*).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf, uptime, covered } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Modifier, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -111,10 +112,41 @@ function snackDamage(sim: SimApi) {
   return wFlat(sim.rank('W'), sim.sheet) + wMissingRatio(sim.sheet) * missing;
 }
 
+const healAmpOf = (ctx: AnalyticContext) =>
+  1 + ((100 - ctx.setting<number>('selfHealthPct')) * (0.4 + 0.00025 * bonus(ctx.sheet, 'health'))) / 100;
+/** Hits applying the bleed: attacks, Head Rush, Snack Attack, Chilling Scream, Certain Death. */
+const bleedHits = (w: AnalyticWindow) => w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0);
+/** The bleed's damage over the window: 2 ticks a second while up, stronger per stack. */
+function bleedDamage(ctx: AnalyticContext, w: AnalyticWindow) {
+  const hits = bleedHits(w);
+  if (!(hits > 0)) return 0;
+  const up = covered(hits, w, BLEED_DURATION);
+  return (up / BLEED_TICK) * bleedTick(ctx.sheet) * bleedMult(Math.max(1, stacksOf(hits, w, BLEED_DURATION, BLEED_MAX, 1)));
+}
+const frenzyUp = (w: AnalyticWindow) =>
+  Math.min(1, uptime(w.castsBySlot.W ?? 0, w, W_DASH + W_DURATION) + uptime(w.castsBySlot.R ?? 0, w, HEMOMANIA_DURATION));
+const snackDamageOf = (ctx: AnalyticContext) =>
+  wFlat(Math.max(1, ctx.rank('W')), ctx.sheet) + wMissingRatio(ctx.sheet) * Math.max(0, 1 - ctx.targetHp) * ctx.target.maxHealth;
+
 const effect: Effect = {
   id: ID,
   name: 'Briar',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Crimson Curse bleed', physical: bleedDamage(ctx, w) }],
+    stats: (ctx, w) => {
+      const mods: Modifier[] = [];
+      const up = frenzyUp(w);
+      if (up > 0) mods.push({ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, Math.max(1, ctx.rank('W'))) * up, kind: 'buff', source: 'Blood Frenzy' });
+      const r = ctx.rank('R');
+      const ls = r > 0 ? uptime(w.castsBySlot.R ?? 0, w, HEMOMANIA_DURATION) : 0;
+      if (ls > 0) mods.push({ stat: 'lifeSteal', op: 'add', value: 100 * rankValue(R_LIFE_STEAL, r) * ls, kind: 'buff', source: 'Hematomania' });
+      return mods;
+    },
+    // Head Rush's armor reduction (5 s).
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('Q') > 0 ? { pct: rankValue(Q_SHRED, ctx.rank('Q')) * uptime(w.castsBySlot.Q ?? 0, w, Q_SHRED_DURATION) } : undefined),
+    restore: (ctx, w) => [{ type: 'heal', source: 'Passive · Crimson Curse', amount: 0.25 * bleedDamage(ctx, w) * healAmpOf(ctx) }],
+  },
   options: [
     {
       id: 'eWall',
@@ -193,6 +225,7 @@ export const briar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DASH,
+      analytic: { damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }), attacks: 1, resets: 1, dash: 1, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -222,6 +255,15 @@ export const briar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: {
+        // The frenzy, then the Snack Attack (an empowered attack).
+        damage: (_rank, ctx) => [{ source: 'W · Snack Attack', physical: snackDamageOf(ctx), basic: true }],
+        resets: 1,
+        dash: 1,
+        restore: (rank, ctx) => [
+          { type: 'heal', amount: (0.05 * ctx.sheet.total.health + rankValue(W_SNACK_HEAL, rank) * snackDamageOf(ctx) * ctx.mult('physical')) * healAmpOf(ctx) },
+        ],
+      },
       cast(sim) {
         sim.dash();
         frenzy(sim, FRENZY, W_DASH + W_DURATION);
@@ -265,6 +307,14 @@ export const briar: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CHANNEL + E_RELEASE,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) + (ctx.opt<boolean>('eWall') ? eWall(rank, ctx.sheet) : 0) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: () => E_CHANNEL + E_RELEASE,
+        restore: (rank, ctx) => [{ type: 'heal', amount: rankValue(E_HEAL, rank) * ctx.sheet.total.health * healAmpOf(ctx) }],
+      },
       cast(sim, rank) {
         // Post-effect cooldown.
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_CHANNEL + E_RELEASE);
@@ -303,6 +353,7 @@ export const briar: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), dash: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => sim.dash());
         sim.schedule(R_CAST + R_DASH, () => {

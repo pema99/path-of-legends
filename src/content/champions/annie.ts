@@ -2,7 +2,7 @@
  * Annie — values from CommunityDragon annie.bin.json (reference/kits/Annie.json, 16.24),
  * mechanics from the League Wiki (V26.23).
  */
-import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -112,10 +112,40 @@ const rPenMods = (pen: number): Modifier[] => [
   },
 ];
 
+/** Tibbers' attacks in `T` seconds: enraged for 3 s (5 faster attacks), then 0.625 per second. */
+function tibbersAttacks(T: number) {
+  let t = 0;
+  let n = 0;
+  for (let k = 0; k < ENRAGE_AS.length; k++) {
+    const next = t + 1 / ENRAGE_AS[k];
+    if (next > Math.min(T, ENRAGE_DURATION + 1 / ENRAGE_AS[k])) break;
+    t = next;
+    n++;
+  }
+  return n + Math.max(0, Math.floor((T - t) * TIBBERS_AS + 1e-9));
+}
+const tibbersTime = (ctx: AnalyticContext) => Math.max(0, ctx.opt<number>('tibbersDuration'));
+/** Pyromania stuns: every 5th spell (4 stacks, then an offensive spell), the first one ready at the start. */
+const pyroStuns = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const offensive = (w.castsBySlot.Q ?? 0) + (w.castsBySlot.W ?? 0) + (w.castsBySlot.R ?? 0);
+  const spells = offensive + (w.castsBySlot.E ?? 0);
+  if (!(offensive > 0)) return 0;
+  if (!w.fresh) return spells / (PYRO_MAX + 1);
+  const start = Math.max(0, Math.min(PYRO_MAX, Math.round(ctx.opt<number>('pyroStart'))));
+  return Math.min(offensive, Math.floor((spells + start) / (PYRO_MAX + 1)));
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Annie',
   kind: 'kit',
+  analytic: {
+    adjust: (ctx, w) => {
+      const n = pyroStuns(ctx, w);
+      w.cc += n;
+      w.immobilizes += n;
+    },
+  },
   options: [
     {
       id: 'pyroStart',
@@ -198,6 +228,7 @@ export const annie: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 4,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         const stuns = pyromania(sim, true);
         sim.schedule(CAST, () => {
@@ -221,6 +252,7 @@ export const annie: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 7,
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true },
       cast(sim, rank) {
         const stuns = pyromania(sim, true);
         sim.schedule(CAST, () => {
@@ -244,6 +276,11 @@ export const annie: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 10,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: ctx.opt<boolean>('eReflect') ? eReflect(rank, ctx.sheet) : 0 }),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') }],
+      },
       cast(sim, rank) {
         pyromania(sim, false);
         shield(sim, 'Annie', 'E', 'E · Molten Shield', eShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'eShield') });
@@ -274,6 +311,19 @@ export const annie: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        // The summon, then Tibbers for the chosen time: attacks and a burning aura (0.25 s ticks).
+        damage: (rank, ctx) => {
+          const T = tibbersTime(ctx);
+          return [
+            { source: 'R · Summon: Tibbers', magic: rInitial(rank, ctx.sheet), aoe: true },
+            { source: 'R · Tibbers attacks', magic: tibbersAttacks(T) * tibbersAttack(rank, ctx.sheet) },
+            { source: 'R · Tibbers aura', magic: Math.floor(T / AURA_TICK + 1e-9) * auraTick(rank, ctx.sheet), aoe: true },
+          ];
+        },
+        hits: (_rank, ctx) => 1 + tibbersAttacks(tibbersTime(ctx)) + tibbersTime(ctx) / AURA_TICK,
+        aoe: true,
+      },
       cast(sim, rank) {
         const stuns = pyromania(sim, true);
         sim.schedule(CAST, () => {

@@ -2,7 +2,7 @@
  * Aurora — values from CommunityDragon game data (reference/kits/Aurora.json, 16.24), mechanics
  * from the League Wiki (V26.x).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -72,10 +72,20 @@ function returnBolt(sim: SimApi, rank: number) {
   sim.deal(hit(ID, 'Q', 'Q · Twofold Hex (return)', 'magic', qDamage(rank, sim.sheet) * mult));
 }
 
+/** Spirit Abjuration: every 3rd attack or ability hit. */
+const abjProcs = (w: AnalyticWindow) => {
+  const hits = w.autos + w.abilityHits;
+  return w.fresh ? Math.floor(hits / ABJ_MAX) : hits / ABJ_MAX;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Aurora',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Spirit Abjuration', magic: abjProcs(w) * abjurationDamage(ctx.sheet, ctx.target.maxHealth) }],
+    restore: (ctx, w) => [{ type: 'heal', source: 'Passive · Spirit Abjuration', amount: abjProcs(w) * 4 * (2 + ctx.level + 0.02 * ctx.sheet.total.ap) }],
+  },
   notes: ['Twofold Hex’s return bolt hits the target once (no extra bolts from other marked enemies).'],
   hooks: {
     onAttack(sim, h) {
@@ -122,6 +132,14 @@ export const aurora: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // The bolt, and its return (stronger on a wounded target).
+        damage: (rank, ctx) => [
+          { source: 'Q · Twofold Hex', magic: qDamage(rank, ctx.sheet) },
+          { source: 'Q · Twofold Hex (return)', magic: qDamage(rank, ctx.sheet) * (1 + Q2_MISSING_HEALTH * Math.min(1, 1 - ctx.targetHpEnd)) },
+        ],
+        hits: 2,
+      },
       cast(sim, rank) {
         const s = sim.state(st);
         const gen = ++s.qGen;
@@ -164,6 +182,7 @@ export const aurora: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DASH,
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       cast(sim) {
         sim.dash();
       },
@@ -180,6 +199,7 @@ export const aurora: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }), aoe: true, dash: 1, cc: 1 },
       cast(sim, rank) {
         sim.schedule(E_CAST, () => sim.dash());
         sim.schedule(E_CAST + E_TRAVEL, () => {
@@ -205,6 +225,7 @@ export const aurora: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LEAP,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, dash: 1, cc: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(R_SHOCKWAVE, () => {

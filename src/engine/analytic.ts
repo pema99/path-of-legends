@@ -132,6 +132,9 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
     return own ?? ab.lockout(rank, sheet) + (ab.recast?.lockout?.(rank, sheet) ?? 0);
   };
   const actives = new Map(cfg.effects.filter((e) => e.active).map((e) => [e.id as ItemActionId, e.active!]));
+  // The attack timer runs during a cast: cast right after an attack, a lockout only costs attack
+  // time beyond the rest of that attack's cooldown (on average, 0.4 of an attack interval).
+  const lost = (lockout: number) => Math.max(0, lockout - 0.4 / aps);
   if ('dps' in mode) {
     let busy = 0;
     let resets = 0;
@@ -142,8 +145,9 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       const cd = an?.period ? an.period(cfg.ranks[a], ctx, hasted, undefined) : hasted;
       if (!(cd > 0) || !Number.isFinite(cd)) continue;
       castsBySlot[a] = 1 / cd;
-      resets += (an?.resets ?? 0) / cd;
-      busy += lockout(a) / cd;
+      // A reset right after an attack's windup and this cast: the next attack comes that much sooner.
+      resets += ((an?.resets ?? 0) * Math.max(0, 1 - (cfg.windupFraction ?? 0.25) - lockout(a) * aps)) / cd;
+      busy += lost(lockout(a)) / cd;
     }
     // Item actives: on cooldown (item haste) unless the setting ignores them, or when in the rotation.
     for (const [id, act] of actives) {
@@ -151,9 +155,9 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
       const cd = (act.cooldown * 100) / (100 + sheet.total.itemHaste);
       if (!(cd > 0)) continue;
       itemActions[id] = 1 / cd;
-      busy += (act.lockout ?? 0) / cd;
+      busy += lost(act.lockout ?? 0) / cd;
     }
-    attacks = actions.includes('AA') ? aps * Math.max(0, 1 - busy) + 0.8 * resets : 0;
+    attacks = actions.includes('AA') ? aps * Math.max(0, 1 - busy) + resets : 0;
     duration = 1;
   } else {
     duration = 0;
@@ -337,7 +341,11 @@ function evaluateOnce(cfg: SimConfig, mode: { dps: ActionId[] } | { combo: Actio
     },
   };
   const kctx = ctxOf(cfg.kit.effect);
-  if (w.autos > 0) rows.add('Basic Attack', cfg.kit.effect.id, undefined, { physical: w.autos * s.ad * critFactor(sheet) }, w.autos, { onHit: true, basic: true });
+  if (w.autos > 0) {
+    const per = cfg.kit.effect.analytic?.autoAttack?.(kctx, w) ?? s.ad * critFactor(sheet);
+    const label = typeof per === 'number' ? 'Basic Attack' : (per.source ?? 'Basic Attack');
+    rows.add(label, cfg.kit.effect.id, undefined, scale(typeof per === 'number' ? { physical: per } : per, w.autos), w.autos, { onHit: true, basic: true });
+  }
   for (const slot of SLOTS) {
     const n = castsBySlot[slot];
     if (!n) continue;
@@ -481,4 +489,15 @@ export type { Effect };
 /** Share of the window an effect lasting `lasts` after each of `events` is up (0–1). */
 export function uptime(events: number, w: AnalyticWindow, lasts: number) {
   return w.duration > 0 ? Math.min(1, covered(events, w, lasts) / w.duration) : 0;
+}
+
+/**
+ * Attacks empowered by "your next attack after <event>": events between two attacks arm only one.
+ * In steady state, with events at random times, an attack is empowered when at least one event
+ * came since the previous attack: attacks × (1 − e^(−events/attacks)). A combo: one per event.
+ */
+export function nextAttacks(events: number, w: AnalyticWindow, attacks = w.autos) {
+  if (!(events > 0) || !(attacks > 0)) return 0;
+  if (w.fresh) return Math.min(attacks, events);
+  return attacks * (1 - Math.exp(-events / attacks));
 }

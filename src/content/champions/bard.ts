@@ -2,7 +2,7 @@
  * Bard — numbers from CommunityDragon game data (reference/kits/Bard.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -58,10 +58,24 @@ function takeMeep(sim: SimApi): boolean {
   return true;
 }
 
+/** Meeps: the stored ones, then one per recharge. */
+const meepHits = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  const c = chimes((id) => ctx.opt(id));
+  const gained = w.duration / meepRecharge(c);
+  return Math.min(w.autos, w.fresh ? meepCap(c) + Math.floor(gained) : gained);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Bard',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => [{ source: 'P · Meep', magic: meepHits(ctx, w) * meepDamage(chimes((id) => ctx.opt(id)), ctx.sheet) }],
+    adjust: (ctx, w) => {
+      if (chimes((id) => ctx.opt(id)) >= 5) w.cc += meepHits(ctx, w);
+    },
+  },
   options: [
     {
       id: 'chimes',
@@ -121,6 +135,11 @@ export const bard: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -142,6 +161,11 @@ export const bard: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 18,
       lockout: () => CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        restore: (rank, ctx) => [{ type: 'heal', ally: true, amount: rankValue(W_HEAL_MIN, rank) + 0.4 * ctx.sheet.total.ap }],
+      },
       cast(sim, rank) {
         // Cast on an ally: "healed for an amount based on the shrine's power" (the minimum, 25–125 + 40% AP).
         heal(sim, 'Bard', 'W', "W · Caretaker's Shrine", rankValue(W_HEAL_MIN, rank) + 0.4 * sim.sheet.total.ap, { ally: true });
@@ -159,6 +183,7 @@ export const bard: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -175,6 +200,7 @@ export const bard: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0.5,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {

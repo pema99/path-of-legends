@@ -2,7 +2,8 @@
  * Aurelion Sol — values from CommunityDragon game data (reference/kits/AurelionSol.json, 16.24),
  * mechanics from the League Wiki (V26.x).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -67,10 +68,34 @@ function qChannel(rank: number, sim?: SimApi) {
   return rank >= 5 || (sim && flying(sim)) ? wanted : Math.min(Q_CHANNEL, wanted);
 }
 
+const dust = (ctx: AnalyticContext) => Math.max(0, Number(ctx.opt<number>('stardust')));
+const qChannelOf = (rank: number, ctx: AnalyticContext) => {
+  const wanted = Math.max(0.25, Number(ctx.opt<number>('qChannel')));
+  return rank >= 5 ? wanted : Math.min(Q_CHANNEL, wanted);
+};
+/** Astral Flight's duration: its distance at 340 + movement speed. */
+const flightTime = (ctx: AnalyticContext) => {
+  const s = ctx.sheet.total;
+  return W_CAST + (W_RANGE + W_DISTANCE_PER_STACK * dust(ctx)) / (W_SPEED + s.moveSpeed * (1 + s.moveSpeedPct / 100));
+};
+const eInside = (ctx: AnalyticContext) => Math.min(E_DURATION, Math.max(0, Number(ctx.opt<number>('eSeconds'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Aurelion Sol',
   kind: 'kit',
+  analytic: {
+    late: true,
+    // Singularity's execute: the last few % of the target's health while it is inside.
+    damage: (ctx, w) => {
+      const rank = ctx.rank('E');
+      if (rank <= 0 || !ctx.opt<boolean>('eExecute') || !(w.castsBySlot.E ?? 0)) return {};
+      const thr = executeThreshold(dust(ctx));
+      if (w.fresh) return ctx.targetHpEnd <= thr ? [{ source: 'E · Execute', true: ctx.targetHpEnd * ctx.target.maxHealth }] : {};
+      const up = uptime(w.castsBySlot.E ?? 0, w, eInside(ctx));
+      return [{ source: 'E · Execute', true: (thr * ctx.dealt * up) / Math.max(1e-9, 1 - thr) }];
+    },
+  },
   options: [
     {
       id: 'stardust',
@@ -153,6 +178,20 @@ export const aurelionSol: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD + Q_CHANNEL,
       lockout: (rank, _sheet, sim) => qChannel(rank, sim),
+      analytic: {
+        // The beam (amplified during Astral Flight) and a burst every full second.
+        damage: (rank, ctx, w) => {
+          const c = qChannelOf(rank, ctx);
+          const amp = 1 + rankValue(W_Q_AMP, rank) * uptime(w.castsBySlot.W ?? 0, w, flightTime(ctx));
+          return [
+            { source: 'Q · Breath of Light', magic: c * qDps(rank, ctx.sheet) * amp },
+            { source: 'Q · Burst', magic: Math.floor(c + 1e-9) * (qBurst(rank, ctx.sheet) + Q_HP_PER_STACK * dust(ctx) * ctx.target.maxHealth) },
+          ];
+        },
+        hits: (rank, ctx) => qChannelOf(rank, ctx) / Q_TICK + Math.floor(qChannelOf(rank, ctx)),
+        lockout: (rank, ctx) => qChannelOf(rank, ctx),
+        period: (rank, ctx) => qChannelOf(rank, ctx) + (Q_CD * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste),
+      },
       cast(sim, rank) {
         const channel = qChannel(rank, sim);
         const amp = flying(sim) ? 1 + rankValue(W_Q_AMP, rank) : 1;
@@ -190,6 +229,7 @@ export const aurelionSol: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0, dash: 1 },
       cast(sim) {
         const ms = sim.sheet.total.moveSpeed * (1 + sim.sheet.total.moveSpeedPct / 100);
         const distance = W_RANGE + W_DISTANCE_PER_STACK * stardust(sim);
@@ -212,6 +252,11 @@ export const aurelionSol: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: Math.round(eInside(ctx) / E_TICK) * eDps(rank, ctx.sheet) * E_TICK }),
+        hits: (_rank, ctx) => Math.round(eInside(ctx) / E_TICK),
+        aoe: true,
+      },
       cast(sim, rank) {
         const inside = Math.min(E_DURATION, Math.max(0, Number(sim.opt<number>(ID, 'eSeconds'))));
         const ticks = Math.round(inside / E_TICK);
@@ -245,6 +290,12 @@ export const aurelionSol: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * (ctx.opt<boolean>('skies') ? R2_RATIO : 1) }),
+        aoe: true,
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         const skies = sim.opt<boolean>(ID, 'skies');
         sim.schedule(skies ? R2_DELAY : R_DELAY, () => {

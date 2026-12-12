@@ -2,6 +2,7 @@
  * Akali — numbers from CommunityDragon game data (reference/kits/Akali.json, 16.24), mechanics
  * from the League Wiki (Akali page, Template:Data_Akali/*).
  */
+import { nextAttacks } from '../../engine/analytic';
 import { bonus, simState, type AnalyticContext, type AnalyticWindow, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
@@ -125,7 +126,7 @@ function mark(sim: SimApi) {
 const armings = (w: AnalyticWindow) =>
   (w.castsBySlot.Q ?? 0) + 2 * (w.castsBySlot.E ?? 0) + 2 * (w.castsBySlot.R ?? 0);
 const empoweredAttacks = (ctx: AnalyticContext, w: AnalyticWindow) =>
-  ctx.opt<boolean>('passiveExit') ? Math.min(w.autos, armings(w)) : 0;
+  ctx.opt<boolean>('passiveExit') ? nextAttacks(armings(w), w) : 0;
 
 /**
  * Five Point Strike's time between casts under energy: 10/s, +100 per Twilight Shroud, minus

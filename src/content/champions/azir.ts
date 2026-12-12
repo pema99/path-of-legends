@@ -2,7 +2,8 @@
  * Azir — values from CommunityDragon game data (reference/kits/Azir.json, 16.24), mechanics from
  * the League Wiki (V26.23).
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -91,10 +92,31 @@ function grantCharge(sim: SimApi) {
   sim.setCooldownRemaining('W', Math.min(sim.cooldownRemaining('W'), W_STATIC_CD * hasteFactor(sim)));
 }
 
+const haste = (ctx: AnalyticContext, base: number) => (base * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+/** Shifting Sands hitting a champion readies a soldier charge. */
+const eRefund = (ctx: AnalyticContext) => (ctx.opt<boolean>('eHitsChampion') && ctx.rank('E') > 0 ? 1 / haste(ctx, rankValue(E_CD, ctx.rank('E'))) : 0);
+/** Soldiers on the target: in a DPS rotation, those alive (10 s each); in a combo, those summoned. */
+const soldiersOn = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (ctx.rank('W') <= 0 || !w.used.has('W')) return 0;
+  const up = w.fresh ? (w.castsBySlot.W ?? 0) : SOLDIER_DURATION * (w.castsBySlot.W ?? 0);
+  return Math.min(Math.max(1, Math.round(ctx.opt<number>('soldiersInRange'))), up);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Azir',
   kind: 'kit',
+  analytic: {
+    // With a soldier up, attacks are soldier attacks: magic, no crits, on-hit effects at 67%.
+    autoAttack: (ctx, w) => {
+      const n = soldiersOn(ctx, w);
+      if (n < 1) return ctx.sheet.total.ad * critFactor(ctx.sheet);
+      return { source: 'W · Sand Soldier', magic: soldierDamage(ctx.rank('W'), ctx.sheet) * (1 + EXTRA_SOLDIER * (n - 1)) };
+    },
+    adjust: (ctx, w) => {
+      if (soldiersOn(ctx, w) >= 1) w.attacks -= (1 - SOLDIER_ON_HIT) * w.autos;
+    },
+  },
   options: [
     {
       id: 'soldiersInRange',
@@ -181,6 +203,7 @@ export const azir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       canCast: (sim) => soldiers(sim) > 0,
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -208,6 +231,12 @@ export const azir: ChampionKit = {
       // Base: the charge recharge time (the long-run cast rate). The cast sets the real cooldown.
       cooldown: (rank) => rankValue(W_RECHARGE, rank),
       lockout: () => W_CAST,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        charges: W_CHARGES,
+        period: (_rank, ctx, cd) => 1 / (1 / cd + eRefund(ctx)),
+      },
       canCast: (sim, rank) => updateCharges(sim, rank).charges > 0,
       cast(sim, rank) {
         const s = updateCharges(sim, rank);
@@ -236,6 +265,11 @@ export const azir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }),
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: eShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('eShield') }],
+      },
       canCast: (sim) => soldiers(sim) > 0,
       cast(sim, rank) {
         sim.dash();
@@ -259,6 +293,7 @@ export const azir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

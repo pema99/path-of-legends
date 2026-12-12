@@ -3,7 +3,7 @@
  * Each value is transcribed from the wiki's Module:ItemData (patch in meta.json).
  */
 import { bonus, simState, type SimApi, type SimHooks } from '../../engine/types';
-import { covered, procs, rampStacks } from '../../engine/analytic';
+import { covered, nextAttacks, procs, rampStacks } from '../../engine/analytic';
 import type { AnalyticWindow, EffectAnalytic } from '../../engine/types';
 import type { ItemBehavior } from './types';
 
@@ -345,7 +345,7 @@ export const nashors: ItemBehavior = {
 };
 
 /** Spellblade procs over a window: an attack after each cast, at most one per 1.5 s. */
-export const spellbladeProcs = (w: AnalyticWindow) => procs(Math.min(w.casts, w.attacks), w, 1.5);
+export const spellbladeProcs = (w: AnalyticWindow) => procs(nextAttacks(w.casts, w, w.attacks), w, 1.5);
 
 /** Spellblade's closed form: `ratio` × base AD physical per proc. */
 export const spellbladeAnalytic = (ratio: number): EffectAnalytic => ({

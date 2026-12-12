@@ -2,7 +2,8 @@
  * Bel'Veth — numbers from CommunityDragon game data (reference/kits/Belveth.json, 16.24),
  * mechanics from the League Wiki (V26.16).
  */
-import { ATTACK_SPEED_CAP, bonus, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf, uptime } from '../../engine/analytic';
+import { ATTACK_SPEED_CAP, bonus, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -98,10 +99,36 @@ function trueFormMods(rank: number): Modifier[] {
   ];
 }
 
+/** Hits that stack Endless Banquet: attacks, Void Surge and Royal Maelstrom strikes. */
+const banquetHits = (w: AnalyticWindow, s: StatSheet) => w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) * eStrikes(s);
+const stackCap = (ctx: AnalyticContext) => Math.max(1, Math.round(Number(ctx.opt<number>('rStackCap')) || 1));
+/** Damage of a Royal Maelstrom strike grows with the target's missing health. */
+const eMissing = (ctx: AnalyticContext) => 1 + Math.max(0, Math.min(1, 1 - ctx.targetHp));
+
 const effect: Effect = {
   id: ID,
   name: "Bel'Veth",
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const rank = ctx.rank('R');
+      if (rank <= 0) return {};
+      const hits = banquetHits(w, ctx.sheet);
+      // Royal Maelstrom strikes add stacks but apply on-hit effects at 12%.
+      const applied = w.autos + (w.castsBySlot.Q ?? 0) + (w.castsBySlot.E ?? 0) * eStrikes(ctx.sheet) * E_ON_HIT * eMissing(ctx);
+      return [{ source: 'R · Endless Banquet (on-hit)', true: applied * stacksOf(hits, w, R_MARK_DURATION, stackCap(ctx), 1) * rOnHit(rank, ctx.sheet), onHit: true }];
+    },
+    stats: (ctx, w) => {
+      const mods: Modifier[] = [];
+      const up = uptime(w.casts, w, DECREE_DURATION);
+      if (up > 0) mods.push({ stat: 'attackSpeed', op: 'add', value: DECREE_AS * up, kind: 'buff', source: "Empress's Decree" });
+      // True Form cast during a combo: for the rest of it.
+      const rank = ctx.rank('R');
+      if (rank > 0 && ctx.opt<string>('banquet') === 'coral' && w.fresh && (w.castsBySlot.R ?? 0) > 0)
+        for (const m of trueFormMods(rank)) mods.push({ ...m, value: (s: StatSheet) => 0.5 * (m.value as (s: StatSheet) => number)(s) });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'lavender',
@@ -231,6 +258,18 @@ export const belveth: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank, sheet) => qCooldown(rank, sheet),
       lockout: () => Q_DASH,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        attacks: 1,
+        resets: 1,
+        dash: 1,
+        // Above and Below hitting a champion resets a direction: half a cooldown saved on average.
+        period: (_rank, ctx, cd) => {
+          const w = ctx.rank('W');
+          const wRate = ctx.opt<boolean>('wHitsChampion') && w > 0 ? (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste) / (100 * rankValue(W_CD, w)) : 0;
+          return 1 / (1 / cd + 0.5 * wRate);
+        },
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -257,6 +296,7 @@ export const belveth: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -280,6 +320,19 @@ export const belveth: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => E_DURATION,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: eStrikes(ctx.sheet) * eStrike(rank, ctx.sheet) * eMissing(ctx) }),
+        hits: (_rank, ctx) => eStrikes(ctx.sheet),
+        attacks: (_rank, ctx) => eStrikes(ctx.sheet) * E_ON_HIT * eMissing(ctx),
+        // Life steal on its strikes, plus the bonus during the channel.
+        restore: (rank, ctx) => [
+          {
+            type: 'heal',
+            power: false,
+            amount: (ctx.sheet.total.lifeSteal / 100 + rankValue(E_LIFE_STEAL, rank)) * eStrikes(ctx.sheet) * eStrike(rank, ctx.sheet) * eMissing(ctx) * ctx.mult('physical'),
+          },
+        ],
+      },
       cast(sim, rank) {
         const n = eStrikes(sim.sheet);
         const interval = E_DURATION / n;
@@ -314,6 +367,12 @@ export const belveth: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => 1,
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ true: rExplosion(rank, ctx.sheet) + R_MISSING * (1 - ctx.targetHpEnd) * ctx.target.maxHealth }),
+        aoe: true,
+        dash: 1,
+        period: () => Infinity,
+      },
       canCast: (sim) => sim.opt<string>(ID, 'banquet') === 'coral',
       cast(sim, rank) {
         sim.dash();

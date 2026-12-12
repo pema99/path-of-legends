@@ -2,7 +2,8 @@
  * Blitzcrank — numbers from CommunityDragon game data (reference/kits/Blitzcrank.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -60,10 +61,24 @@ function knockUp(sim: SimApi) {
   sim.applyCC('knockup', E_KNOCKUP);
 }
 
+/** Static Field's passive charges attacks only while the ultimate is off cooldown: never in a rotation casting it. */
+const zapShare = (w: AnalyticWindow) => (!w.used.has('R') ? 1 : w.fresh ? 0.5 : 0);
+const overdrive = (ctx: AnalyticContext, w: AnalyticWindow) => uptime(w.castsBySlot.W ?? 0, w, W_DURATION) * rankValue(W_AS, ctx.rank('W'));
+
 const effect: Effect = {
   id: ID,
   name: 'Blitzcrank',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const rank = ctx.rank('R');
+      return rank > 0 ? [{ source: 'R · Static Field (passive)', magic: w.autos * zapShare(w) * rZap(rank, ctx.sheet) }] : {};
+    },
+    stats: (ctx, w) => {
+      const as = overdrive(ctx, w);
+      return as > 0 ? [{ stat: 'attackSpeed', op: 'add', value: as, kind: 'buff', source: 'Overdrive' }] : [];
+    },
+  },
   options: [
     {
       id: 'manaBarrier',
@@ -133,6 +148,7 @@ export const blitzcrank: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST + Q_TRAVEL + Q_AFTER,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -153,6 +169,7 @@ export const blitzcrank: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => W_CD,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.setBuff(
           'blitz.overdrive',
@@ -174,6 +191,14 @@ export const blitzcrank: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // The empowered attack's extra: another AD (critting) and 25% AP; its cooldown starts after it.
+        damage: (_rank, ctx) => ({ physical: ctx.sheet.total.ad * critFactor(ctx.sheet) + E_AP * ctx.sheet.total.ap }),
+        resets: 1,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim) {
         const f = sim.state(fist);
         const castAt = sim.t;
@@ -206,6 +231,7 @@ export const blitzcrank: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rActive(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           if (!sim.target.targetable) return;

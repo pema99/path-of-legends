@@ -2,7 +2,8 @@
  * Brand — numbers from CommunityDragon game data (reference/kits/Brand.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { stacksOf, uptime } from '../../engine/analytic';
+import { simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -83,10 +84,41 @@ function ablaze(sim: SimApi) {
 
 const isAblaze = (sim: SimApi) => sim.target.getStacks(BLAZE) > 0;
 
+/**
+ * Blaze in closed form. A rotation: 3 stacks detonate 2 s later; for 4 s after, one stack at most;
+ * then two more hits rebuild it. A combo: up to one detonation, stacks burning to the end plus 4 s.
+ */
+function blaze(w: AnalyticWindow) {
+  const hits = w.abilityHits;
+  if (!(hits > 0)) return { stackSeconds: 0, detonations: 0, ablaze: 0 };
+  if (w.fresh) {
+    const stacks = Math.min(BLAZE_MAX, hits);
+    const detonations = hits >= BLAZE_MAX ? 1 + Math.floor(Math.max(0, w.duration - DETONATE_DELAY - DETONATED_DURATION) / 8) : 0;
+    return { stackSeconds: stacks * (w.duration + BLAZE_DURATION) * 0.6, detonations, ablaze: (hits - 1) / hits };
+  }
+  const rate = hits / w.duration;
+  if (rate * BLAZE_DURATION < 1) {
+    const avg = stacksOf(hits, w, BLAZE_DURATION, BLAZE_MAX);
+    return { stackSeconds: avg * w.duration, detonations: 0, ablaze: uptime(hits, w, BLAZE_DURATION) };
+  }
+  const cycle = DETONATE_DELAY + DETONATED_DURATION + 2 / rate;
+  const avg = (BLAZE_MAX * DETONATE_DELAY + 1 * DETONATED_DURATION + 1.5 * (2 / rate)) / cycle;
+  return { stackSeconds: avg * w.duration, detonations: w.duration / cycle, ablaze: 1 };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Brand',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      const b = blaze(w);
+      return [
+        { source: 'P · Blaze', magic: b.stackSeconds * (BLAZE_PCT / BLAZE_DURATION) * ctx.target.maxHealth },
+        { source: 'P · Blaze detonation', magic: b.detonations * detonationPct(ctx.sheet) * ctx.target.maxHealth, aoe: true },
+      ];
+    },
+  },
   options: [
     {
       id: 'rHits',
@@ -134,6 +166,7 @@ export const brand: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(CAST + Q_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -156,6 +189,7 @@ export const brand: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx, w) => ({ magic: wDamage(rank, ctx.sheet) * (1 + (W_ABLAZE - 1) * blaze(w).ablaze) }), aoe: true },
       cast(sim, rank) {
         sim.schedule(CAST + W_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -178,6 +212,7 @@ export const brand: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet) }) },
       cast(sim, rank) {
         sim.schedule(CAST, () => {
           if (!sim.target.targetable) return;
@@ -199,6 +234,10 @@ export const brand: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) * Math.max(1, Math.min(3, Math.round(ctx.opt<number>('rHits')))) }),
+        hits: (_rank, ctx) => Math.max(1, Math.min(3, Math.round(ctx.opt<number>('rHits')))),
+      },
       cast(sim, rank) {
         const hits = Math.max(1, Math.min(3, Math.round(sim.opt<number>(ID, 'rHits'))));
         for (let i = 0; i < hits; i++)

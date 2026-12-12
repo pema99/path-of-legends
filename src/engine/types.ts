@@ -505,6 +505,8 @@ export interface EffectAnalytic {
   aoe?: boolean;
   /** Heals and shields over the window. */
   restore?(ctx: AnalyticContext, w: AnalyticWindow): AnalyticRestore[];
+  /** A kit's plain basic attack: pre-mitigation damage of one (a number: physical; default AD × expected crit). */
+  autoAttack?(ctx: AnalyticContext, w: AnalyticWindow): number | AnalyticPart;
   /** Adjusts the window's counts (a kit's extra attacks, hits...). */
   adjust?(ctx: AnalyticContext, w: AnalyticWindow): void;
   /** Amplifies heals and shields (like the `restoreAmp` hook). */
@@ -549,7 +551,7 @@ export interface AbilityAnalytic {
   charges?: number;
   /** Combo presses per full use (default: 2 with a recast, else 1). */
   presses?: number;
-  /** Attack timer resets per use: cast right after an attack, each adds most of an attack (DPS). */
+  /** Attack timer resets per use: cast right after an attack's windup, each brings the next attack forward (DPS). */
   resets?: number;
 }
 

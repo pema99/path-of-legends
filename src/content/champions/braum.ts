@@ -2,7 +2,7 @@
  * Braum — numbers from CommunityDragon game data (reference/kits/Braum.json, patch 16.24),
  * mechanics from the League Wiki (Template:Data_Braum/*).
  */
-import { bonus, type AttackHit, type ChampionKit, type Effect, type SimApi } from '../../engine/types';
+import { bonus, type AttackHit, type ChampionKit, type Effect, type SimApi, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -68,10 +68,43 @@ function applyConcussive(sim: SimApi, h?: AttackHit) {
 
 const wResists = (rank: number, bonusResist: number) => rankValue(W_RESISTS, rank) + W_SELF_RATIO * bonusResist;
 
+/**
+ * Concussive Blows: 4 stacks (attacks and Winter's Bite) stun, then the target is immune for
+ * 8/6/4 s, during which attacks deal 40% of the damage on-hit.
+ */
+function concussive(ctx: AnalyticContext, w: AnalyticWindow) {
+  const hits = w.autos + (w.castsBySlot.Q ?? 0);
+  const immune = immunityDuration(ctx.level);
+  if (!(hits > 0)) return { procs: 0, immuneAutos: 0 };
+  if (w.fresh) {
+    const procs = hits >= P_MAX ? 1 : 0;
+    // The hits after the stun land during the immunity.
+    return { procs, immuneAutos: procs ? Math.min(w.autos, hits - P_MAX) : 0 };
+  }
+  const rate = hits / w.duration;
+  const cycle = P_MAX / rate + immune;
+  return { procs: w.duration / cycle, immuneAutos: w.autos * (immune / cycle) };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Braum',
   kind: 'kit',
+  analytic: {
+    onHit: true,
+    damage: (ctx, w) => {
+      const c = concussive(ctx, w);
+      return [
+        { source: 'Passive · Concussive Blows stun', magic: c.procs * concussiveDamage(ctx.level) },
+        { source: 'Passive · Concussive Blows on-hit', magic: c.immuneAutos * P_ONHIT * concussiveDamage(ctx.level) },
+      ];
+    },
+    adjust: (ctx, w) => {
+      const n = concussive(ctx, w).procs;
+      w.cc += n;
+      w.immobilizes += n;
+    },
+  },
   options: [
     {
       id: 'standBehindMe',
@@ -145,6 +178,7 @@ export const braum: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet.total.health) }), cc: 1 },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -167,6 +201,7 @@ export const braum: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank, sheet) {
@@ -185,6 +220,7 @@ export const braum: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe(rank) {
@@ -201,6 +237,7 @@ export const braum: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rankValue(R_BASE, rank) + 0.6 * ctx.sheet.total.ap }), aoe: true, cc: 1, immobilize: 1 },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           if (!sim.target.targetable) return;

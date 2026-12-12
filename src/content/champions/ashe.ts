@@ -2,7 +2,7 @@
  * Ashe — values from CommunityDragon game data (reference/kits/Ashe.json, 16.24), mechanics
  * from the League Wiki (V26.x).
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -67,10 +67,48 @@ function focusNow(sim: SimApi) {
 
 const qActive = (sim: SimApi) => sim.t <= sim.state(st).flurryUntil + 1e-9;
 
+/** Ranger's Focus in use: in a DPS rotation, cycles of 4 attacks building Focus then a 6 s flurry; in a combo, the attacks after casting it. */
+const qUsed = (ctx: AnalyticContext, w: AnalyticWindow) => ctx.rank('Q') > 0 && w.used.has('Q');
+/** Share of time in the flurry (DPS), from the attack rate without it. */
+const flurryTime = (ctx: AnalyticContext, w: AnalyticWindow) => {
+  if (!qUsed(ctx, w)) return 0;
+  if (w.fresh) return 1;
+  const aps = attacksPerSecond(ctx.sheet);
+  return Q_DURATION / (Q_DURATION + FOCUS_MAX / aps);
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Ashe',
   kind: 'kit',
+  analytic: {
+    // Frost Shot: no crits, crit chance raises every attack instead; the flurry multiplies it.
+    autoAttack: (ctx, w) => {
+      const base = ctx.sheet.total.ad * frostShotMultiplier(ctx.sheet);
+      if (!qUsed(ctx, w)) return base;
+      const flurry = rankValue(Q_FLURRY, ctx.rank('Q'));
+      if (w.fresh) return base * flurry * (1 + (Q_FIRST_FLURRY - 1) / Math.max(1, w.autos));
+      // Attacks in a flurry: at the flurry's attack speed (the sheet has it averaged over the cycle).
+      const bonusAs = rankValue(Q_AS, ctx.rank('Q'));
+      const now = 100 + ctx.sheet.total.attackSpeed;
+      const perCycle = Q_DURATION * attacksPerSecond(ctx.sheet) * ((now + bonusAs * (1 - flurryTime(ctx, w))) / now);
+      const f = perCycle / (perCycle + FOCUS_MAX);
+      return base * (1 + f * (flurry - 1) + (flurry * (Q_FIRST_FLURRY - 1)) / (perCycle + FOCUS_MAX));
+    },
+    stats: (ctx, w) => {
+      const up = flurryTime(ctx, w);
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: rankValue(Q_AS, ctx.rank('Q')) * up, kind: 'buff', source: 'Ranger’s Focus' }] : [];
+    },
+    adjust: (ctx, w) => {
+      // Casting Ranger's Focus resets the attack timer once per cycle.
+      if (!w.fresh && qUsed(ctx, w) && w.autos > 0) {
+        const extra = (0.8 * flurryTime(ctx, w)) / Q_DURATION;
+        w.autos += extra;
+        w.attacks += extra;
+      }
+      w.cc += w.attacks;
+    },
+  },
   options: [
     {
       id: 'focusStart',
@@ -151,6 +189,7 @@ export const ashe: ChampionKit = {
       noHaste: true,
       cooldown: (_rank, sheet) => Q_DURATION + FOCUS_MAX / (sheet ? attacksPerSecond(sheet) : 0.658),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, period: () => Infinity },
       canCast: (sim) => !qActive(sim) && focusNow(sim) >= FOCUS_MAX,
       cast(sim, rank) {
         const s = sim.state(st);
@@ -181,6 +220,7 @@ export const ashe: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: wDamage(rank, ctx.sheet) }), aoe: true, cc: 1 },
       cast(sim, rank) {
         sim.schedule(W_CAST + W_TRAVEL, () => {
           if (!sim.target.targetable) return;
@@ -201,6 +241,7 @@ export const ashe: ChampionKit = {
       targetsEnemy: false,
       cooldown: () => 5,
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       canCast: () => false,
       cast() {},
       describe() {
@@ -219,6 +260,7 @@ export const ashe: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: { damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }), cc: 2, immobilize: 1 },
       cast(sim, rank) {
         const distance = Math.max(0, sim.opt<number>(ID, 'rDistance'));
         sim.schedule(R_CAST + distance / R_SPEED, () => {
