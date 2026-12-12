@@ -148,7 +148,8 @@ export const vayne: ChampionKit = {
       analytic: {
         // The next attack's bonus (counted even with no attack after it).
         damage: (rank, ctx) => ({ physical: qBonus(rank, ctx.sheet) }),
-        // It resets the attack timer, but the dash delays the attack as much.
+        // It resets the attack timer, but the dash delays the attack as much: no gain in a rotation.
+        resets: 0,
         dash: 1,
         lockout: () => Q_DASH,
       },

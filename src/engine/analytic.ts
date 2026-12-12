@@ -214,7 +214,8 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
         (castTimes[a] ??= []).push(duration);
         presses.push({ a, t: duration });
         duration += lockout(a) / per;
-        if (ab.analytic?.resets) attackReady = Math.min(attackReady, duration);
+        // (resets: 0 still resets the timer in a combo; it only adds nothing in a rotation.)
+        if (ab.analytic?.resets !== undefined) attackReady = Math.min(attackReady, duration);
       }
     }
   }

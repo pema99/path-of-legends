@@ -126,7 +126,8 @@ function rockAttacks(w: AnalyticWindow) {
         k++;
         last = a;
       }
-    sum += k;
+    // With no attack after it, one empowered hit still counts (cast conditions aside).
+    sum += Math.max(1, k);
   });
   return sum / Math.max(1, qs.length);
 }

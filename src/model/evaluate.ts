@@ -48,8 +48,9 @@ export interface Want {
   /** The rotation until out of mana. */
   oom?: boolean;
   /**
-   * How damage metrics are computed: simulate the rotation/combo (default), or sum each
-   * action in isolation (see expression.ts). eHP is always a closed-form expression.
+   * How damage metrics are computed: simulate the rotation/combo (default), or closed-form
+   * formulas (engine/analytic.ts; the measured model of expression.ts for content without them).
+   * eHP is always a closed-form expression.
    */
   mode?: EvalMode;
 }

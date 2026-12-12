@@ -560,7 +560,10 @@ export interface AbilityAnalytic {
   charges?: number;
   /** Combo presses per full use (default: 2 with a recast, else 1). */
   presses?: number;
-  /** Attack timer resets per use: cast right after an attack's windup, each brings the next attack forward (DPS). */
+  /**
+   * Attack timer resets per use: cast right after an attack's windup, each brings the next attack
+   * forward (DPS). Set (even 0: no gain in a rotation), a combo's next attack follows the cast at once.
+   */
   resets?: number;
 }
 

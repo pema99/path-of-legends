@@ -261,14 +261,9 @@ export const belveth: ChampionKit = {
       analytic: {
         damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
         attacks: 1,
-        resets: 1,
+        // It resets the attack timer, but the dash delays the attack as much: no gain in a rotation.
+        resets: 0,
         dash: 1,
-        // Above and Below hitting a champion resets a direction: half a cooldown saved on average.
-        period: (_rank, ctx, cd) => {
-          const w = ctx.rank('W');
-          const wRate = ctx.opt<boolean>('wHitsChampion') && w > 0 ? (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste) / (100 * rankValue(W_CD, w)) : 0;
-          return 1 / (1 / cd + 0.5 * wRate);
-        },
       },
       cast(sim, rank) {
         sim.dash();
