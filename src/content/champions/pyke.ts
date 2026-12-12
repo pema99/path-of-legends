@@ -143,7 +143,8 @@ export const pyke: ChampionKit = {
           const max = ctx.target.maxHealth;
           const t = w.castTimes?.R?.[0];
           if (t !== undefined) {
-            const hp = ctx.targetHpAt(t) * max;
+            // At the hit (just before the path counts this cast's own damage, 0.25 s in).
+            const hp = ctx.targetHpAt(t + Math.min(R_CAST, 0.249)) * max;
             return hp <= thr ? [{ source: 'R · Death from Below (execute)', true: hp, aoe: true }] : [{ source: 'R · Death from Below', physical: R_REDUCED * thr, aoe: true }];
           }
           const below = ctx.targetBelow(thr / max);

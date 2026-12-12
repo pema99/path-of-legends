@@ -191,7 +191,10 @@ function windowOf(cfg: SimConfig, sheet: StatSheet, mode: { dps: ActionId[] } | 
           let i = 0;
           for (let j = 1; j < charges.length; j++) if (charges[j] < charges[i]) i = j;
           duration = Math.max(duration, charges[i]);
-          charges[i] = duration + cooldown(cfg, ctx, a);
+          // The cooldown (and any late start); refunds and resets in its period shorten the wait.
+          const an = ab.analytic;
+          const hasted = cooldown(cfg, ctx, a) + (an?.cycleExtra?.(cfg.ranks[a], ctx) ?? 0);
+          charges[i] = duration + (an?.period ? Math.min(hasted, an.period(cfg.ranks[a], ctx, hasted, prev)) : hasted);
         }
       }
       if (a === 'AA') {
@@ -269,10 +272,22 @@ export function analyticEvaluate(cfg: SimConfig, mode: { dps: ActionId[] } | { c
   // over the combo.
   const w = first.window;
   const hits: [number, number][] = [];
+  const casts = Object.values(w.castTimes ?? {}).flatMap((ts) => ts ?? []);
   let spread = 0;
   for (const r of first.breakdown) {
     if (r.type === 'heal' || r.type === 'shield' || r.nearby) continue;
-    const times = r.source === 'Basic Attack' ? w.autoTimes : r.slot && r.slot !== 'P' ? w.castTimes?.[r.slot as AbilitySlot] : undefined;
+    // Rows of effects without an ability: with attacks (on-hits) or with casts (procs on ability hits).
+    const how = first.timing?.get(r);
+    const times =
+      r.source === 'Basic Attack'
+        ? w.autoTimes
+        : r.slot && r.slot !== 'P'
+          ? w.castTimes?.[r.slot as AbilitySlot]
+          : how === 'attack'
+            ? w.attackTimes
+            : how === 'cast'
+              ? casts
+              : undefined;
     if (times?.length) for (const t of times) hits.push([t + 0.25, r.total / times.length]);
     else spread += r.total;
   }
@@ -368,6 +383,7 @@ function evaluateOnce(
   // Damage rows, post-mitigation; area damage also hits the nearby enemies (rows marked nearby).
   const nearby = cfg.nearbyEnemies ?? 0;
   const map = new Map<string, BreakdownRow>();
+  const timing = new Map<BreakdownRow, 'attack' | 'cast'>();
   const restores: BreakdownRow[] = [];
   const restoreAmps = cfg.effects.filter((e) => e.analytic?.restoreAmp);
   let damage = 0;
@@ -384,7 +400,12 @@ function evaluateOnce(
         if (!(raw > 0)) continue;
         const add = (key: string, k: number, isNearby: boolean) => {
           let row = map.get(key);
-          if (!row) map.set(key, (row = { source, effectId, type, slot, total: 0, raw: 0, count: 0, ...(isNearby ? { nearby: true } : {}) }));
+          if (!row) {
+            map.set(key, (row = { source, effectId, type, slot, total: 0, raw: 0, count: 0, ...(isNearby ? { nearby: true } : {}) }));
+            // Items and runes: with attacks if on-hit, else with casts; a kit passive's on-hits with attacks.
+            if (!slot) timing.set(row, flags.onHit || flags.basic ? 'attack' : 'cast');
+            else if (slot === 'P' && (flags.onHit || flags.basic)) timing.set(row, 'attack');
+          }
           row.raw += raw * k;
           row.total += raw * k * mult[type];
           row.count += count * k;
@@ -478,6 +499,7 @@ function evaluateOnce(
     timeline: [],
     notes: [],
     window: w,
+    timing,
   };
   // Cooldowns after haste and cooldown effects (items: after item haste).
   result.cooldownOf = (a) => {
@@ -492,7 +514,11 @@ function evaluateOnce(
 }
 
 /** An analytic result, with the counts it was computed from. */
-export type AnalyticResult = SimResult & { window: AnalyticWindow };
+export type AnalyticResult = SimResult & {
+  window: AnalyticWindow;
+  /** Rows without an ability's times that land with attacks (on-hits) or with casts (procs). */
+  timing?: Map<BreakdownRow, 'attack' | 'cast'>;
+};
 
 /**
  * Out of mana in closed form: the DPS rotation spends mana at its cast rates while it
