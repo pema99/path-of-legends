@@ -2,7 +2,8 @@
  * Vladimir — numbers from CommunityDragon game data (reference/kits/Vladimir.json, 16.24),
  * mechanics from the League Wiki (V26.17).
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, missingHealth } from './shared';
 
@@ -79,10 +80,47 @@ function castTransfusion(sim: SimApi) {
   return empowered;
 }
 
+const eChargeOf = (ctx: AnalyticContext) => Number(ctx.opt<string>('eCharge'));
+/**
+ * Crimson Rush: a point per Transfusion cooldown completed; at 2, the next cast (within 2.5 s) is
+ * empowered. Along a combo; every other cast in a rotation.
+ */
+function rushShare(ctx: AnalyticContext, w: AnalyticWindow, cd: number) {
+  const qs = w.castTimes?.Q;
+  if (!qs) return 0.5;
+  if (!qs.length) return 0;
+  let points = Number(ctx.opt<string>('rushStart'));
+  let surgeUntil = points >= 2 ? Q_SURGE : -1;
+  let gainAt = Infinity;
+  let n = 0;
+  for (const t of qs) {
+    if (gainAt <= t + 1e-9) {
+      points = Math.min(2, points + 1);
+      if (points >= 2) surgeUntil = gainAt + Q_SURGE;
+      gainAt = Infinity;
+    }
+    if (points >= 2 && t > surgeUntil + 1e-9) points = 0;
+    if (points >= 2) {
+      n++;
+      points = 0;
+    }
+    gainAt = t + cd;
+  }
+  return n / qs.length;
+}
+const qCd = (rank: number, ctx: AnalyticContext) => (rankValue(Q_CD, rank) * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+
 const effect: Effect = {
   id: ID,
   name: 'Vladimir',
   kind: 'kit',
+  analytic: {
+    // Hemoplague: +10% damage taken for 4 s.
+    amp: (ctx, w) => {
+      const up = ctx.rank('R') > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DELAY) : 0;
+      return up > 0 ? { physical: R_AMP * up, magic: R_AMP * up } : {};
+    },
+  },
   options: [
     {
       id: 'rushStart',
@@ -167,6 +205,22 @@ export const vladimir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const f = rushShare(ctx, w, qCd(rank, ctx));
+          return [
+            { source: 'Q · Transfusion', magic: (1 - f) * qDamage(rank, ctx.sheet) },
+            { source: 'Q · Transfusion (empowered)', magic: f * Q_EMPOWER * qDamage(rank, ctx.sheet) },
+          ];
+        },
+        restore: (rank, ctx, w) => {
+          const f = rushShare(ctx, w, qCd(rank, ctx));
+          const ap = ctx.sheet.total.ap;
+          const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
+          const extra = 30 + 10 * (Math.min(18, ctx.level) - 1) + ((5 + 0.04 * ap) / 100) * missing;
+          return [{ type: 'heal', amount: [20, 25, 30, 35, 40][rank - 1] + 0.35 * ap + f * extra }];
+        },
+      },
       cast(sim, rank) {
         const empowered = castTransfusion(sim);
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
@@ -193,6 +247,13 @@ export const vladimir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_DURATION,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: wDamage(rank, ctx.sheet) }),
+        aoe: true,
+        hits: W_TICKS,
+        cc: 1,
+        restore: (rank, ctx) => [{ type: 'heal', amount: 0.3 * wDamage(rank, ctx.sheet) * ctx.mult('magic') }],
+      },
       cast(sim, rank) {
         for (let i = 0; i < W_TICKS; i++)
           sim.schedule(i * (W_DURATION / W_TICKS), () => {
@@ -215,6 +276,12 @@ export const vladimir: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? Number(sim.opt<string>(ID, 'eCharge')) : E_RAMP),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet, eChargeOf(ctx)) }),
+        aoe: true,
+        cc: 1,
+        lockout: (_rank, ctx) => eChargeOf(ctx),
+      },
       cast(sim, rank) {
         const charge = Number(sim.opt<string>(ID, 'eCharge'));
         sim.schedule(charge + E_TRAVEL, () => {
@@ -237,6 +304,11 @@ export const vladimir: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet) }),
+        aoe: true,
+        restore: (rank, ctx) => [{ type: 'heal', amount: rDamage(rank, ctx.sheet) * ctx.mult('magic') }],
+      },
       cast(sim, rank) {
         // A hair longer than 4 s so the detonation itself is amplified.
         sim.target.setDebuff(R_DEBUFF, R_DELAY + 1e-6);

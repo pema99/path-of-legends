@@ -2,7 +2,8 @@
  * Warwick — numbers from CommunityDragon game data (reference/kits/Warwick.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon } from './shared';
 
@@ -65,10 +66,32 @@ function howl(sim: SimApi) {
   if (sim.target.targetable) sim.applyCC('fear', E_FEAR);
 }
 
+const lowHealth = (ctx: AnalyticContext) => ctx.setting<number>('selfHealthPct');
+
 const effect: Effect = {
   id: ID,
   name: 'Warwick',
   kind: 'kit',
+  analytic: {
+    // On attacks, Jaws of the Beast and Infinite Duress' strikes.
+    damage: (ctx, w) => [
+      { source: 'Passive · Eternal Hunger', magic: (w.autos + (w.castsBySlot.Q ?? 0) + R_TICKS / 2 * (w.castsBySlot.R ?? 0)) * eternalHunger(ctx.sheet), onHit: true },
+    ],
+    restore: (ctx, w) => {
+      const hp = lowHealth(ctx);
+      if (hp > 50) return [];
+      const n = w.autos + (w.castsBySlot.Q ?? 0) + (R_TICKS / 2) * (w.castsBySlot.R ?? 0);
+      return [{ type: 'heal', source: 'Passive · Eternal Hunger', amount: (hp <= 25 ? 2.5 : 1) * n * eternalHunger(ctx.sheet) * ctx.mult('magic') }];
+    },
+    // Blood Hunt: below 50% health (or marked by its active), twice as much below 25%.
+    stats: (ctx, w) => {
+      const r = ctx.rank('W');
+      if (r <= 0) return [];
+      const marked = uptime(w.castsBySlot.W ?? 0, w, W_MARK_DURATION);
+      const up = Math.max(ctx.targetBelow(0.5), marked) + ctx.targetBelow(0.25);
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, r), kind: 'buff', source: 'Blood Hunt' }] : [];
+    },
+  },
   options: [
     {
       id: 'eDR',
@@ -129,6 +152,12 @@ export const warwick: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DELAY,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet, ctx.target.maxHealth) }),
+        attacks: 1,
+        dash: 1,
+        restore: (rank, ctx) => [{ type: 'heal', amount: [0.25, 0.375, 0.5, 0.625, 0.75][rank - 1] * qDamage(rank, ctx.sheet, ctx.target.maxHealth) * ctx.mult('magic') }],
+      },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DELAY, () => {
@@ -155,6 +184,7 @@ export const warwick: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim) {
         sim.schedule(W_CAST, () => {
           sim.target.setDebuff(W_MARK, W_MARK_DURATION);
@@ -178,6 +208,7 @@ export const warwick: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0, cc: 1, immobilize: 1, resets: 1 },
       cast(sim) {
         const st = sim.state(howlState);
         const id = ++st.id;
@@ -216,6 +247,14 @@ export const warwick: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST + R_CHANNEL,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rTotal(rank, ctx.sheet) }),
+        hits: R_TICKS,
+        attacks: R_TICKS / 2,
+        cc: 1,
+        immobilize: 1,
+        dash: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST, () => {
           sim.dash();

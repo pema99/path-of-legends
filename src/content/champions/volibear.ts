@@ -2,7 +2,8 @@
  * Volibear — numbers from CommunityDragon game data (reference/kits/Volibear.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, bonus, simState, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, missingHealth, shield } from './shared';
 
@@ -88,10 +89,58 @@ function startQCooldown(sim: SimApi, castAt: number) {
   sim.setCooldownRemaining('Q', sim.cooldownRemaining('Q') + (sim.t - castAt));
 }
 
+/**
+ * The Relentless Storm along a combo: attacks (Frenzied Maul too) and E, R hits add stacks (up to 5, 6 s); at 5,
+ * attacks deal Lightning Claws. Returns claw procs and the average stacks. Full in a rotation.
+ */
+function storm(w: AnalyticWindow) {
+  // Frenzied Maul strikes count as attacks.
+  if (!w.castTimes) return { claws: w.autos + (w.castsBySlot.W ?? 0), stacks: P_MAX };
+  const ev: { t: number; attack: boolean }[] = (w.autoTimes ?? []).map((t) => ({ t, attack: true }));
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_CAST, attack: true });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_DELAY, attack: false });
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_LEAP, attack: false });
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let until = -1;
+  let last = 0;
+  let area = 0;
+  let claws = 0;
+  for (const e of ev) {
+    area += (e.t <= until ? stacks : 0) * (e.t - last);
+    last = e.t;
+    if (e.t > until) stacks = 0;
+    stacks = Math.min(P_MAX, stacks + 1);
+    until = e.t + P_DURATION;
+    if (e.attack && stacks >= P_MAX) claws++;
+  }
+  area += stacks * Math.max(0, Math.min(w.duration, until) - last);
+  return { claws, stacks: w.duration > 0 ? area / w.duration : 0 };
+}
+/** Frenzied Maul hits on a Wounded target (8 s after a previous one). */
+function bites(w: AnalyticWindow) {
+  const ws = w.castTimes?.W;
+  if (!ws) return 1;
+  if (!ws.length) return 0;
+  return ws.filter((t, i) => i > 0 && t - ws[i - 1] <= W_MARK_DURATION).length / ws.length;
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Volibear',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'Passive · Lightning Claws', magic: storm(w).claws * clawsDamage(ctx.sheet), onHit: true }],
+    stats: (ctx, w) => {
+      const mods = [];
+      const s = storm(w).stacks;
+      if (s > 0) mods.push({ stat: 'attackSpeed' as const, op: 'add' as const, value: s * (P_AS + P_AS_AP * ctx.sheet.total.ap), kind: 'buff' as const, source: 'The Relentless Storm' });
+      const r = ctx.rank('R');
+      const up = r > 0 ? uptime(w.castsBySlot.R ?? 0, w, R_DURATION) : 0;
+      if (up > 0) mods.push({ stat: 'health' as const, op: 'add' as const, value: up * rankValue(R_HEALTH, r), kind: 'buff' as const, source: 'Stormbringer' });
+      return mods;
+    },
+  },
   options: [
     {
       id: 'eShield',
@@ -177,6 +226,15 @@ export const volibear: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => 0,
+      analytic: {
+        // The next attack's bonus (counted even with no attack after it).
+        damage: (rank, ctx) => [{ source: 'Q · Thundering Smash', physical: qBonus(rank, ctx.sheet), basic: true }],
+        cc: 1,
+        immobilize: 1,
+        resets: 1,
+        // Its cooldown starts after the attack.
+        cycleExtra: (_rank, ctx) => 1 / attacksPerSecond(ctx.sheet),
+      },
       cast(sim, rank) {
         const st = sim.state(qState);
         const castAt = sim.t;
@@ -211,6 +269,20 @@ export const volibear: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: () => W_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => {
+          const b = bites(w);
+          return [
+            { source: 'W · Frenzied Maul', physical: (1 - b) * wDamage(rank, ctx.sheet) },
+            { source: 'W · Frenzied Maul (bite)', physical: b * wDamage(rank, ctx.sheet) * wWoundMult(ctx.sheet) },
+          ];
+        },
+        attacks: 1,
+        restore: (rank, ctx, w) => {
+          const missing = Math.max(0, 1 - ctx.setting<number>('selfHealthPct') / 100) * ctx.sheet.total.health;
+          return [{ type: 'heal', amount: bites(w) * ([20, 35, 50, 65, 80][rank - 1] + [0.08, 0.11, 0.14, 0.17, 0.2][rank - 1] * missing) }];
+        },
+      },
       cast(sim, rank) {
         sim.schedule(W_CAST, () => {
           if (!sim.target.targetable) return;
@@ -239,6 +311,12 @@ export const volibear: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: eDamage(rank, ctx.sheet, ctx.target.maxHealth) }),
+        aoe: true,
+        cc: 1,
+        restore: (_rank, ctx) => [{ type: 'shield', amount: E_SHIELD_HP * ctx.sheet.total.health + E_SHIELD_AP * ctx.sheet.total.ap, inEhp: ctx.opt<boolean>('eShield') }],
+      },
       cast(sim, rank) {
         sim.schedule(E_DELAY, () => {
           if (!sim.target.targetable) return;
@@ -265,6 +343,7 @@ export const volibear: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_LEAP,
+      analytic: { damage: (rank, ctx) => ({ physical: rDamage(rank, ctx.sheet) }), aoe: true, cc: 1, dash: 1 },
       cast(sim, rank) {
         sim.setBuff(R_BUFF, [{ stat: 'health', op: 'add', value: rankValue(R_HEALTH, rank), kind: 'buff', source: 'Stormbringer' }], R_DURATION);
         sim.dash();
