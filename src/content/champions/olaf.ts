@@ -2,7 +2,8 @@
  * Olaf — numbers from CommunityDragon game data (reference/kits/Olaf.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet } from '../../engine/types';
+import { uptime } from '../../engine/analytic';
+import { attacksPerSecond, simState, type ChampionKit, type Effect, type Modifier, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { byLevelGrowth, fmt, rankValue } from '../util';
 import { hit, kitIcon, shield } from './shared';
 
@@ -73,10 +74,30 @@ function extendRagnarok(sim: SimApi) {
   }
 }
 
+/** Ragnarok: attacks keep extending it, so it lasts the rest of a fight once cast. */
+const ragnarokUp = (w: AnalyticWindow) => {
+  const r = w.castTimes?.R?.[0];
+  if (r !== undefined) return w.duration > 0 ? Math.max(0, (w.duration - r) / w.duration) : 0;
+  return (w.castsBySlot.R ?? 0) > 0 ? 1 : 0;
+};
+
 const effect: Effect = {
   id: ID,
   name: 'Olaf',
   kind: 'kit',
+  analytic: {
+    stats: (ctx, w) => {
+      const mods: Modifier[] = [];
+      const wr = ctx.rank('W');
+      const up = wr > 0 ? uptime(w.castsBySlot.W ?? 0, w, W_DURATION) : 0;
+      if (up > 0) mods.push({ stat: 'attackSpeed', op: 'add', value: up * rankValue(W_AS, wr), kind: 'buff', source: 'Tough It Out' });
+      const r = ctx.rank('R');
+      const rag = r > 0 ? ragnarokUp(w) : 0;
+      if (rag > 0) for (const m of rMods(r)) mods.push({ ...m, value: (s: StatSheet) => rag * (m.value as (s: StatSheet) => number)(s) });
+      return mods;
+    },
+    shred: (ctx, type, w) => (type === 'physical' && ctx.rank('Q') > 0 ? { pct: Q_SHRED * uptime(w.castsBySlot.Q ?? 0, w, Q_CAST + Q_TRAVEL + Q_SHRED_DURATION) } : undefined),
+  },
   assumptions: ['selfHealthPct'],
   options: [
     {
@@ -159,6 +180,14 @@ export const olaf: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => Q_CD,
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ physical: qDamage(rank, ctx.sheet) }),
+        aoe: true,
+        cc: 1,
+        // Picking up the axe brings the cooldown down to 2.5 s.
+        period: (_rank, ctx, cd) =>
+          ctx.opt<boolean>('qPickup') ? Math.min(cd, Q_CAST + Q_TRAVEL + Q_PICKUP_DELAY + (Q_PICKUP_CD * 100) / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste)) : cd,
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST + Q_TRAVEL, () => {
           if (sim.target.targetable) {
@@ -188,6 +217,12 @@ export const olaf: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: () => ({}),
+        hits: 0,
+        resets: 1,
+        restore: (rank, ctx) => [{ type: 'shield', amount: wShield(rank, ctx.sheet.total.health, ctx.setting<number>('selfHealthPct')), inEhp: ctx.opt<boolean>('wShield') }],
+      },
       cast(sim, rank) {
         sim.setBuff(W_BUFF, [{ stat: 'attackSpeed', op: 'add', value: rankValue(W_AS, rank), kind: 'buff', source: 'Tough It Out' }], W_DURATION);
         shield(sim, 'Olaf', 'W', 'W · Tough It Out', wShield(rank, sim.sheet.total.health, sim.setting<number>('selfHealthPct')), { inEhp: sim.opt<boolean>(ID, 'wShield') });
@@ -210,6 +245,12 @@ export const olaf: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: (_rank, sheet) => eCast(sheet),
+      analytic: {
+        damage: (rank, ctx) => ({ true: eDamage(rank, ctx.sheet) }),
+        lockout: (_rank, ctx) => eCast(ctx.sheet),
+        // Each attack takes 1 s off it.
+        period: (_rank, ctx, cd) => cd / (1 + E_CDR_PER_ATTACK * attacksPerSecond(ctx.sheet)),
+      },
       cast(sim, rank) {
         extendRagnarok(sim);
         sim.schedule(eCast(sim.sheet), () => {
@@ -231,6 +272,7 @@ export const olaf: ChampionKit = {
       targetsEnemy: false,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => 0,
+      analytic: { damage: () => ({}), hits: 0 },
       cast(sim, rank) {
         sim.state(rState).until = sim.t + R_DURATION;
         sim.setBuff(R_BUFF, rMods(rank), R_DURATION);

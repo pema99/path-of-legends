@@ -2,7 +2,7 @@
  * Nunu & Willump — numbers from CommunityDragon game data (reference/kits/Nunu.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticContext } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { heal, hit, kitIcon, shield } from './shared';
 
@@ -69,10 +69,21 @@ const rShield = (rank: number, sheet: StatSheet) =>
 const rollTime = (sim: SimApi) => Math.min(10, Math.max(0.5, sim.opt<number>(ID, 'wRoll')));
 const channelTime = (sim: SimApi) => Math.min(R_CHANNEL, Math.max(0.5, sim.opt<number>(ID, 'rChannel')));
 
+const rollOf = (ctx: AnalyticContext) => Math.min(10, Math.max(0.5, ctx.opt<number>('wRoll')));
+const channelOf = (ctx: AnalyticContext) => Math.min(R_CHANNEL, Math.max(0.5, ctx.opt<number>('rChannel')));
+const eHitsOf = (ctx: AnalyticContext) => Math.min(E_VOLLEYS * E_PER_VOLLEY, Math.max(1, Math.round(ctx.opt<number>('eHits'))));
+
 const effect: Effect = {
   id: ID,
   name: 'Nunu & Willump',
   kind: 'kit',
+  analytic: {
+    // Call of the Freljord: attack speed while damaging the target (after the first hit in a combo).
+    stats: (_ctx, w) => {
+      const up = w.fresh ? (w.casts + w.autos > 0 ? 0.9 : 0) : 1;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: P_AS * up, kind: 'buff', source: 'Call of the Freljord' }] : [];
+    },
+  },
   options: [
     {
       id: 'wRoll',
@@ -155,6 +166,13 @@ export const nunu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }),
+        restore: (rank, ctx) => {
+          const low = ctx.setting<number>('selfHealthPct') < 50 ? 1.5 : 1;
+          return [{ type: 'heal', amount: low * 0.6 * ([65, 95, 125, 155, 185][rank - 1] + 0.1 * bonus(ctx.sheet, 'health') + 0.9 * ctx.sheet.total.ap) }];
+        },
+      },
       cast(sim, rank) {
         sim.schedule(Q_CAST, () => {
           if (!sim.target.targetable) return;
@@ -179,6 +197,14 @@ export const nunu: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => W_CD,
       lockout: (_rank, _sheet, sim) => (sim ? rollTime(sim) : 3),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: snowballDamage(rank, ctx.sheet, rollOf(ctx)) }),
+        aoe: true,
+        cc: 2,
+        immobilize: 2,
+        lockout: (_rank, ctx) => rollOf(ctx),
+        cycleExtra: (_rank, ctx) => rollOf(ctx),
+      },
       cast(sim, rank) {
         const t = rollTime(sim);
         sim.setCooldownRemaining('W', sim.cooldownRemaining('W') + t); // post-effect cooldown
@@ -206,6 +232,16 @@ export const nunu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(E_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx) => [
+          { source: 'E · Snowball Barrage', magic: eHitsOf(ctx) * eBall(rank, ctx.sheet), aoe: true },
+          { source: 'E · Snowball Barrage (root)', magic: eRoot(rank, ctx.sheet), aoe: true },
+        ],
+        hits: (_rank, ctx) => eHitsOf(ctx) + 1,
+        cc: 1,
+        immobilize: 1,
+        cycleExtra: () => E_DURATION,
+      },
       cast(sim, rank) {
         sim.setCooldownRemaining('E', sim.cooldownRemaining('E') + E_DURATION);
         const hits = Math.min(E_VOLLEYS * E_PER_VOLLEY, Math.max(1, Math.round(sim.opt<number>(ID, 'eHits'))));
@@ -241,6 +277,14 @@ export const nunu: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: (_rank, _sheet, sim) => (sim ? channelTime(sim) : R_CHANNEL),
+      analytic: {
+        damage: (rank, ctx) => ({ magic: absoluteZeroDamage(rank, ctx.sheet, channelOf(ctx)) }),
+        aoe: true,
+        cc: 1,
+        lockout: (_rank, ctx) => channelOf(ctx),
+        cycleExtra: (_rank, ctx) => channelOf(ctx),
+        restore: (rank, ctx) => [{ type: 'shield', amount: rShield(rank, ctx.sheet), inEhp: ctx.opt<boolean>('rShield') }],
+      },
       cast(sim, rank) {
         shield(sim, 'Nunu', 'R', 'R · Absolute Zero', rShield(rank, sim.sheet), { inEhp: sim.opt<boolean>(ID, 'rShield') });
         const t = channelTime(sim);
