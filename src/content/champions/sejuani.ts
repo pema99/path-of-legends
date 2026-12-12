@@ -2,7 +2,7 @@
  * Sejuani — numbers from CommunityDragon game data (reference/kits/Sejuani.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { bonus, type ChampionKit, type Effect, type SimApi, type StatSheet, type AnalyticWindow } from '../../engine/types';
 import { fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -88,10 +88,64 @@ function stun(sim: SimApi, duration: number) {
   sim.target.setStacks(FROZEN, 1, duration);
 }
 
+/**
+ * Frost along a combo: attacks and each Winter's Wrath swing add 1 (up to 4, 5 s); Permafrost
+ * needs 4 and consumes them, as does Glacial Prison; consuming locks Frost for 8 s. Returns the
+ * share of Permafrost casts with 4 Frost and the shatters (stuns followed by a hit).
+ */
+function frost(w: AnalyticWindow) {
+  if (!w.castTimes) return { e: 1, shatters: (w.castsBySlot.E ?? 0) + (w.castsBySlot.R ?? 0) };
+  // Ties: earlier casts land first.
+  const ev: { t: number; s: string }[] = [];
+  for (const t of w.castTimes.R ?? []) ev.push({ t: t + R_CAST + R_TRAVEL, s: 'R' });
+  for (const t of w.castTimes.Q ?? []) ev.push({ t: t + Q_DASH, s: 'Q' });
+  for (const t of w.castTimes.E ?? []) ev.push({ t: t + E_CAST, s: 'E' });
+  for (const t of w.castTimes.W ?? []) ev.push({ t: t + W_FIRST, s: 'W' }, { t: t + W_CAST, s: 'W' });
+  for (const t of w.autoTimes ?? []) ev.push({ t, s: 'AA' });
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = 0;
+  let until = -1;
+  let lock = -1;
+  let frozen = false;
+  let ok = 0;
+  let shatters = 0;
+  const consume = (t: number) => {
+    if (stacks > 0 && t <= until) lock = t + FROST_LOCK_DURATION;
+    stacks = 0;
+  };
+  for (const e of ev) {
+    if (e.t > until) stacks = 0;
+    if (frozen && e.s !== 'E') {
+      shatters++;
+      frozen = false;
+    }
+    if (e.s === 'AA' || e.s === 'W') {
+      if (e.t >= lock && !frozen) {
+        stacks = Math.min(FROST_MAX, stacks + 1);
+        until = e.t + FROST_DURATION;
+      }
+    } else if (e.s === 'E') {
+      if (stacks >= FROST_MAX) {
+        if (frozen) shatters++;
+        ok++;
+        consume(e.t);
+        frozen = true;
+      }
+    } else if (e.s === 'R') {
+      consume(e.t);
+      frozen = true;
+    }
+  }
+  return { e: ok / Math.max(1, w.castTimes.E?.length ?? 0), shatters };
+}
+
 const effect: Effect = {
   id: ID,
   name: 'Sejuani',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => [{ source: 'P · Fury of the North', magic: frost(w).shatters * P_SHATTER * ctx.target.maxHealth }],
+  },
   options: [
     {
       id: 'frostArmor',
@@ -155,6 +209,7 @@ export const sejuani: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_DASH,
+      analytic: { damage: (rank, ctx) => ({ magic: qDamage(rank, ctx.sheet) }), aoe: true, cc: 1, immobilize: 1, dash: 1 },
       cast(sim, rank) {
         sim.dash();
         sim.schedule(Q_DASH, () => {
@@ -178,6 +233,7 @@ export const sejuani: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => W_CAST,
+      analytic: { damage: (rank, ctx) => ({ physical: w1(rank, ctx.sheet) + w2(rank, ctx.sheet) }), aoe: true, hits: 2 },
       cast(sim, rank) {
         sim.schedule(W_FIRST, () => {
           if (!sim.target.targetable) return;
@@ -207,6 +263,17 @@ export const sejuani: ChampionKit = {
       targetsEnemy: true,
       cooldown: () => E_CD,
       lockout: () => E_CAST,
+      analytic: {
+        damage: (rank, ctx, w) => ({ magic: frost(w).e * eDamage(rank, ctx.sheet) }),
+        cc: 1,
+        immobilize: 1,
+        resets: 1,
+        // Frost is locked for 8 s after it is consumed, then 4 hits (attacks, two per Winter's Wrath).
+        period: (_rank, ctx, cd, w) => {
+          const hits = (w ? w.autos / Math.max(1e-9, w.duration) : 1) + 2 / (rankValue(W_CD, Math.max(1, ctx.rank('W'))) * (100 / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste)));
+          return Math.max(cd, FROST_LOCK_DURATION + E_CAST + FROST_MAX / hits);
+        },
+      },
       canCast: (sim) => sim.target.getStacks(FROST) >= FROST_MAX,
       cast(sim, rank) {
         sim.resetAttack();
@@ -232,6 +299,11 @@ export const sejuani: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(R_CD, rank),
       lockout: () => R_CAST,
+      analytic: {
+        damage: (rank, ctx) => ({ magic: rDamage(rank, ctx.sheet, ctx.opt<boolean>('rEmpowered')) }),
+        cc: 1,
+        immobilize: 1,
+      },
       cast(sim, rank) {
         sim.schedule(R_CAST + R_TRAVEL, () => {
           if (!sim.target.targetable) return;

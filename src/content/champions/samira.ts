@@ -2,7 +2,8 @@
  * Samira — numbers from CommunityDragon game data (reference/kits/Samira.json, 16.24),
  * mechanics from the League Wiki.
  */
-import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet } from '../../engine/types';
+import { critFactor, uptime } from '../../engine/analytic';
+import { bonus, simState, totalCritDamage, type ChampionKit, type Effect, type SimApi, type StatSheet, type AbilitySlot, type AnalyticContext, type AnalyticWindow } from '../../engine/types';
 import { byLevel, fmt, rankValue } from '../util';
 import { hit, kitIcon } from './shared';
 
@@ -84,10 +85,54 @@ function blade(sim: SimApi, slot: string, source: string) {
   sim.deal(hit(ID, slot, source, 'magic', bladeDamage(sim), slot === 'P' ? ['proc'] : ['ability']));
 }
 
+/** The blade bonus: more the lower the target (at t in a combo, on average in a rotation). */
+const bladeAt = (ctx: AnalyticContext, t?: number) => bladeBase(ctx.sheet) * (2 - (t === undefined ? ctx.targetHp : ctx.targetHpAt(t)));
+const bladeOf = (ctx: AnalyticContext, w: AnalyticWindow, slot: AbilitySlot, delay: number) => {
+  const ts = w.castTimes?.[slot];
+  return ts?.length ? ts.reduce((a, t) => a + bladeAt(ctx, t + delay), 0) / ts.length : bladeAt(ctx);
+};
+/**
+ * Share of Inferno Trigger casts with 6 Style (a hit unlike the previous one adds 1). In a
+ * rotation, every cast between attacks adds 2 (it and the next attack), so it waits for that.
+ */
+function rReady(ctx: AnalyticContext, w: AnalyticWindow) {
+  if (!w.castTimes) return 1;
+  const ev: { t: number; s: string }[] = (w.autoTimes ?? []).map((t) => ({ t, s: 'AA' }));
+  for (const s of ['Q', 'W', 'E', 'R'] as const) for (const t of w.castTimes[s] ?? []) ev.push({ t, s });
+  ev.sort((a, b) => a.t - b.t);
+  let stacks = Math.max(0, Math.min(STYLE_MAX, Math.round(ctx.opt<number>('startStyle'))));
+  let last = '';
+  let ok = 0;
+  for (const e of ev)
+    if (e.s === 'R') {
+      if (stacks >= STYLE_MAX) ok++;
+      stacks = 0;
+      last = '';
+    } else if (e.s !== last) {
+      stacks = Math.min(STYLE_MAX, stacks + 1);
+      last = e.s;
+    }
+  return ok / Math.max(1, w.castTimes.R?.length ?? 0);
+}
+const meleeOf = (ctx: AnalyticContext) => ctx.opt<boolean>('melee');
+
 const effect: Effect = {
   id: ID,
   name: 'Samira',
   kind: 'kit',
+  analytic: {
+    damage: (ctx, w) => {
+      if (!meleeOf(ctx)) return [];
+      const ts = w.autoTimes;
+      const per = ts?.length ? ts.reduce((a, t) => a + bladeAt(ctx, t), 0) / ts.length : bladeAt(ctx);
+      return [{ source: 'P · Daredevil Impulse', magic: w.autos * per }];
+    },
+    stats: (ctx, w) => {
+      const r = ctx.rank('E');
+      const up = r > 0 ? uptime(w.castsBySlot.E ?? 0, w, E_AS_DURATION) : 0;
+      return up > 0 ? [{ stat: 'attackSpeed', op: 'add', value: up * rankValue(E_AS, r), kind: 'buff', source: 'Wild Rush' }] : [];
+    },
+  },
   options: [
     {
       id: 'melee',
@@ -158,6 +203,17 @@ export const samira: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(Q_CD, rank),
       lockout: () => Q_CAST,
+      analytic: {
+        // Crits for half the bonus crit damage.
+        damage: (rank, ctx, w) => [
+          {
+            source: meleeOf(ctx) ? 'Q · Flair (slash)' : 'Q · Flair',
+            physical: qDamage(rank, ctx.sheet) * (1 + Math.min(1, ctx.sheet.total.critChance / 100) * (qCritDamage(ctx.sheet) - 1)),
+          },
+          { source: 'Q · Daredevil Impulse', magic: meleeOf(ctx) ? bladeOf(ctx, w, 'Q', Q_CAST) : 0 },
+        ],
+        hits: (_rank, ctx) => (meleeOf(ctx) ? 2 : 1),
+      },
       canCast(sim) {
         const st = sim.state(styleState);
         return sim.t >= st.wUntil && sim.t >= st.rUntil;
@@ -190,6 +246,14 @@ export const samira: ChampionKit = {
       targetsEnemy: true,
       cooldown: (rank) => rankValue(W_CD, rank),
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => [
+          { source: 'W · Blade Whirl', physical: 2 * wSlash(rank, ctx.sheet), aoe: true },
+          { source: 'W · Daredevil Impulse', magic: meleeOf(ctx) ? 2 * bladeOf(ctx, w, 'W', W_SPIN / 2) : 0 },
+        ],
+        hits: (_rank, ctx) => (meleeOf(ctx) ? 4 : 2),
+        lockout: () => W_SPIN,
+      },
       canCast(sim) {
         return sim.t >= sim.state(styleState).rUntil;
       },
@@ -219,6 +283,15 @@ export const samira: ChampionKit = {
       cooldown: (rank) => rankValue(E_CD, rank),
       // Flair and Inferno Trigger can be cast during the dash; attacks wait for it to end.
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => [
+          { source: 'E · Wild Rush', magic: eDamage(rank, ctx.sheet), aoe: true },
+          { source: 'E · Daredevil Impulse', magic: bladeOf(ctx, w, 'E', E_DASH / 2) },
+        ],
+        hits: 2,
+        dash: 1,
+        lockout: () => E_DASH,
+      },
       cast(sim, rank) {
         sim.dash();
         sim.blockAttacks(E_DASH);
@@ -246,6 +319,19 @@ export const samira: ChampionKit = {
       noHaste: true,
       cooldown: () => R_CD,
       lockout: () => 0,
+      analytic: {
+        damage: (rank, ctx, w) => ({ physical: rReady(ctx, w) * R_SHOTS * rShot(rank, ctx.sheet) * critFactor(ctx.sheet) }),
+        aoe: true,
+        hits: R_SHOTS,
+        lockout: () => R_DURATION,
+        // 6 Style first: two per other cast (it and the next attack).
+        period: (_rank, ctx, cd) => {
+          const haste = 100 / (100 + ctx.sheet.total.abilityHaste + ctx.sheet.total.basicAbilityHaste);
+          const rate = (cds: number[], slot: 'Q' | 'W' | 'E') => (ctx.rank(slot) > 0 ? 1 / (rankValue(cds, ctx.rank(slot)) * haste) : 0);
+          const s = 2 * (rate(Q_CD, 'Q') + rate(W_CD, 'W') + rate(E_CD, 'E'));
+          return Math.max(cd, s > 0 ? STYLE_MAX / s + R_DURATION : 1e9);
+        },
+      },
       canCast(sim) {
         return currentStyle(sim).stacks >= STYLE_MAX;
       },
