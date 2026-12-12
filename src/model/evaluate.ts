@@ -207,6 +207,11 @@ export function makeEvaluator(input: CalcInput) {
   };
 
   /** `extraMods`: modifiers added on top of the build (stat values: "+1000 gold of AP"). */
+  // DPS window (setting): the default 240 s stretches to several cycles of the longest cooldown
+  // (up to 600 s); shorter is a fixed window (faster, less precise), longer a longer minimum.
+  const windowSetting = Number(setting('dpsWindow')) || 240;
+  const dpsWindow = windowSetting < 240 ? { minWindow: windowSetting, maxHorizon: windowSetting } : { minWindow: windowSetting };
+
   function evaluateItems(items: number[], want: Want, extraMods?: Modifier[]): Evaluation {
     const itemEffects = items.map(itemEffect);
     for (const e of itemEffects) byId.set(e.id, e);
@@ -267,7 +272,7 @@ export function makeEvaluator(input: CalcInput) {
     if (want.dps)
       out.dps = expr
         ? expressionDps(simConfig(), input.scenario.priority)
-        : new Simulator(simConfig()).runSteadyState(input.scenario.priority, want.dps === true ? {} : want.dps);
+        : new Simulator(simConfig()).runSteadyState(input.scenario.priority, want.dps === true ? dpsWindow : want.dps);
     if (want.oom) {
       // Mana: the pool, base regeneration (per 5 s, scaled by bonus regeneration) per second, ability costs.
       const champ = champions[input.champion];

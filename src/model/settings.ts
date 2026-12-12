@@ -54,6 +54,16 @@ export const GLOBAL_SETTINGS: OptionDef[] = [
     help: "Liandry's burns, Scorch etc. that are still ticking when the last action resolves.",
   },
   {
+    id: 'dpsWindow',
+    label: 'DPS simulation length (s)',
+    type: 'number',
+    default: 240,
+    min: 60,
+    max: 600,
+    step: 30,
+    affects: ['damage'],
+  },
+  {
     id: 'dpsTargetHealth',
     label: 'Enemy health in DPS',
     type: 'select',

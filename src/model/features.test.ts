@@ -486,3 +486,16 @@ describe('healing amplifiers', () => {
     expect(heal.total / d.dps!.duration).toBeCloseTo(0.008 * d.sheet.total.mana * (1 + d.sheet.total.healShieldPower / 100), 1);
   });
 });
+
+describe('DPS simulation length setting', () => {
+  it('240 s (default) is the usual window; shorter is a fixed window', () => {
+    const input = defaultInput();
+    const run = (patch: Record<string, number>) =>
+      makeEvaluator({ ...input, settings: { ...input.settings, ...patch } })(input.items, { dps: true }).dps!;
+    const usual = run({});
+    expect(run({ dpsWindow: 240 }).dps).toBe(usual.dps);
+    // The steady-state window's effective duration is half its span.
+    expect(run({ dpsWindow: 120 }).duration).toBeCloseTo(60, 6);
+    expect(run({ dpsWindow: 120 }).dps).toBeCloseTo(usual.dps, -1);
+  });
+});
