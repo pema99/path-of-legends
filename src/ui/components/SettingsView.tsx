@@ -13,7 +13,7 @@ import { ItemIcon } from './items';
 /** An effect's options; items and runes get a self-contained card with their icon and name. */
 export function Options({ effect, icon }: { effect: Effect; icon: ReactNode }) {
   const { input, setOption } = useStore();
-  const controls = effect.options!.map((o) => (
+  const controls = (effect.options ?? []).map((o) => (
     <OptionControl key={o.id} def={o} value={optionValue(input, effect, o.id)} onChange={(v) => setOption(effect.id, o.id, v)} />
   ));
   if (effect.kind === 'kit') return <div className="col">{controls}</div>;
